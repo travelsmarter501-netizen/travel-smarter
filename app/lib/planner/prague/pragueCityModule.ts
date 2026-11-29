@@ -86,6 +86,7 @@ import { ENABLE_MUST_SEE_PRIORITY, FLAGSHIP_MUST_SEE_BOOST, FLAGSHIP_TIER_B_BOOS
 import { V2_PLANNER_INTERESTS, type V2PlannerInterest } from "../v2PlannerTypes";
 import { PRAGUE_PLACES, PRAGUE_PLACE_COORDINATES } from "./praguePlaces";
 import { pragueDaylightLateMinutes, pragueDaylightNoteAr } from "./pragueDaylight";
+import { pragueSeason } from "./pragueSeason";
 import { PRAGUE_PLANNER_METADATA, getPraguePlannerMetadataById, praguePlannerMetadataForInterests, praguePlaceRelevance } from "./pragueMetadata";
 import type { CityPlannerModule } from "../cityPlannerModule";
 import type { V2Plan } from "../barcelonaV2Resolve";
@@ -807,6 +808,9 @@ export const PRAGUE_CITY_MODULE: CityPlannerModule = {
   // 2026-11-24 (Prague quality pass): daylight notes and positions for added places, added places at their best position, and the
   // title / summary of an edited day re-written for its places.
   daylight: { lateMinutes: pragueDaylightLateMinutes, noteAr: pragueDaylightNoteAr },
+  // Christmas season 2026/27 (owner, 2026-11-25; dated plans only): market notes on the squares, at most two evening market ideas,
+  // the New Year's Eve note. Official dates and hours of this season only (pragueSeason.ts).
+  season: pragueSeason(travelMinutes),
   addAtBestPosition: true,
   rejectEditsThatBreakHours: true,
   exclusiveGroups: PRAGUE_EXCLUSIVE_GROUPS,

@@ -4,7 +4,7 @@ import type { PlannerOperationalWarning } from "./barcelonaPlannerOperationalWar
 import { addDaysToIsoDate, weekdayOfIsoDate } from "./dateOnly";
 import { buildSupplementaryForDay, type V2FoodSuggestion, type V2ShoppingSuggestion, type V2NightlifeSuggestion } from "./barcelonaV2Supplementary";
 import { buildMealStopsForDay, type MealStopCityContext, type V2MealStop } from "./barcelonaV2MealStops";
-import type { CityPlannerModule } from "./cityPlannerModule";
+import type { CityPlannerModule, CitySeason, SeasonDay } from "./cityPlannerModule";
 import { legMidMinutes, timelineLegBetween } from "./timelineLegs";
 import { classifyDayDensity, buildDensitySummary, type PlannerDayDensity } from "./barcelonaV2Density";
 import { isPlaceClosedOnWeekday } from "./barcelonaV2DateEligibility";
@@ -101,6 +101,9 @@ export type V2Day = {
   foodSuggestions: V2FoodSuggestion[];
   shoppingSuggestions: V2ShoppingSuggestion[];
   nightlifeSuggestions: V2NightlifeSuggestion[];
+  /** Cities with a seasonal layer (CityPlannerModule.season), dated days only: notes shown at the top of the day (e.g. New Year's Eve).
+   * Optional: older saved plans have none. */
+  notes?: string[];
   /** Build Real Daily Timeline: this day's real clock schedule (see barcelonaV2Timeline.ts) --
    * additive, computed from the already-final `stops`/`legs`/`mealStops` above, never changes
    * which places are on the day or their order. Optional (same backward-compatibility pattern as
@@ -241,6 +244,32 @@ export function resolveStop(city: CityPlannerModule, placeId: string, score: num
 // "shopping" last: a shopping area suggested next to a day (Prague, an unmet shopping goal) resolves from the shopping collection; every
 // id that already resolves as one of the other types resolves exactly as before.
 const NEARBY_RESOLUTION_ORDER: ReadyPlanPlaceType[] = ["attraction", "food", "experience", "nightlife", "shopping"];
+
+/**
+ * A dated day as the seasonal layer sees it (null without a date). The end of the program and the point the evening starts from are
+ * taken from the SAME item: the last scheduled one, a visit or a scheduled meal (e.g. a lunch after the last visit); optional meals
+ * (the suggested dinner) never count. A lunch break has no place of its own, so it starts from the visit before it.
+ */
+export function seasonDayOf(day: V2Day): SeasonDay | null {
+  if (!day.actualDate) return null;
+  const base = { dayNumber: day.dayNumber, date: day.actualDate, stopIds: day.stops.map((s) => s.id) };
+  const t = day.timeline;
+  const items = t ? [...t.stops.map((s) => ({ placeId: s.placeId, end: s.endMinutes })), ...t.meals.filter((m) => !m.optional).map((m) => ({ placeId: m.placeId, end: m.endMinutes }))] : [];
+  if (!t || items.length === 0) return { ...base, lastStopId: day.stops[day.stops.length - 1]?.id ?? null, programEnd: null };
+  const last = items.reduce((a, b) => (b.end >= a.end ? b : a));
+  const from = last.placeId === LUNCH_BREAK_ID ? (t.stops.filter((s) => s.endMinutes <= last.end).reduce<{ placeId: string; endMinutes: number } | null>((a, b) => (!a || b.endMinutes >= a.endMinutes ? b : a), null)?.placeId ?? null) : last.placeId;
+  return { ...base, lastStopId: from, programEnd: last.end };
+}
+
+/** The season's note on each stop for this date: an earlier seasonal note is dropped first, so a note never repeats or goes stale. */
+export function withSeasonStopNotes<T extends { id: string; warnings: PlannerOperationalWarning[] }>(season: CitySeason, stops: T[], date: string | undefined): T[] {
+  return stops.map((stop) => {
+    const kept = stop.warnings.filter((w) => !season.seasonNoteTexts.includes(w.textAr));
+    const note = date ? season.stopNote(stop.id, date) : null;
+    if (!note && kept.length === stop.warnings.length) return stop;
+    return { ...stop, warnings: note ? [...kept, { textAr: note }] : kept };
+  });
+}
 
 function resolveOptionalNearby(city: CityPlannerModule, suggestion: PlannerOptionalSuggestion, placeDetails: Record<string, ResolvedPlace>): V2ResolvedNearby | null {
   for (const placeType of NEARBY_RESOLUTION_ORDER) {
@@ -579,6 +608,22 @@ export function resolveV2Plan(
     // final stops/mealStops/timeline to reproduce the client's own chronological adjacency).
     return { ...resolvedDay, mealLegs: buildMealAdjacentLegs(city, resolvedDay) };
   });
+
+  // Seasonal layer (cities with `season`; dated days only): stop notes, day notes and optional evening ideas. The schedule never changes.
+  if (city.season) {
+    const season = city.season;
+    days.forEach((day, i) => {
+      if (!day.actualDate) return;
+      const notes = season.dayNotes(day.actualDate);
+      days[i] = { ...day, stops: withSeasonStopNotes(season, day.stops, day.actualDate), ...(notes.length ? { notes } : {}) };
+    });
+    const picks = season.eveningSuggestions(days.map(seasonDayOf).filter((d): d is SeasonDay => d !== null));
+    for (const [dayNumber, pick] of picks) {
+      const i = days.findIndex((d) => d.dayNumber === dayNumber);
+      const entry = i >= 0 ? resolveOptionalNearby(city, { placeId: pick.placeId, type: "local", reason: pick.reason }, placeDetails) : null;
+      if (entry) days[i] = { ...days[i], optionalNearby: [...days[i].optionalNearby, entry] };
+    }
+  }
 
   // Per-day hours: a stop's details are the record of ITS OWN day (that date's hours and last entry); a suggestion of the same place
   // on another day never overwrites them. Omitted cityForDay: nothing changes.

@@ -1,7 +1,7 @@
 import "server-only";
 import { buildBarcelonaDayTimeline, lunchPlacementFromTimeline, type TimelineMealInput, type TimelineStopInput } from "./barcelonaV2Timeline";
 import { timelineLegBetween } from "./timelineLegs";
-import { buildMealAdjacentLegs, hoursOfPlaceIn, resolveStop, withDayHours, withDaylightNotes, withShowWindowNotes, type V2Day, type V2Plan } from "./barcelonaV2Resolve";
+import { buildMealAdjacentLegs, hoursOfPlaceIn, resolveStop, seasonDayOf, withDayHours, withDaylightNotes, withSeasonStopNotes, withShowWindowNotes, type V2Day, type V2Plan } from "./barcelonaV2Resolve";
 import { lunchIndexByClock } from "./barcelonaV2MealStops";
 import type { CityPlannerModule } from "./cityPlannerModule";
 import { findTimingViolations, scheduleProblems, TIMING_WARNING_AR } from "./plannerTimingGuard";
@@ -543,6 +543,16 @@ function buildDay(city: CityPlannerModule, baseDay: V2Day, edit: DayCustomizatio
     totalVisitMinutes: stops.reduce((sum, stop) => sum + stop.visitDurationMinutes, 0),
     optionalNearby: baseDay.optionalNearby.filter((n) => !order.includes(n.id)),
   };
+  // Seasonal layer (dated days): the stops' seasonal notes for this date, and a seasonal evening idea only while it still fits the day.
+  if (city.season && day.actualDate) {
+    const season = city.season;
+    const seasonDay = seasonDayOf(day);
+    day = {
+      ...day,
+      stops: withSeasonStopNotes(season, day.stops, day.actualDate),
+      optionalNearby: day.optionalNearby.filter((n) => !season.isSeasonalSuggestion(n.id) || (!!seasonDay && season.stillSuggested(n.id, seasonDay))),
+    };
+  }
   const late = new Set(findTimingViolations(day).filter((v) => v.kind === "stop").map((v) => v.placeId));
   if (late.size > 0) day = { ...day, stops: day.stops.map((s) => (late.has(s.id) ? { ...s, warnings: [...s.warnings, { textAr: TIMING_WARNING_AR }] } : s)) };
   return { ...day, mealLegs: buildMealAdjacentLegs(city, day) };

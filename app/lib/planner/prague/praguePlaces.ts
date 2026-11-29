@@ -2,6 +2,7 @@ import type { Area, Attraction, Experience, FoodCategory, FoodPlace, NightlifeVe
 import type { HoursDateException, HoursInfo, SeasonalSchedule, TimeRange, Weekday, WeeklySchedule } from "../../hours";
 import type { CityPlaceData } from "../cityPlannerModule";
 import { withPhoto } from "./praguePhotos";
+import { PRAGUE_MARKET_PLACES, pragueMarketCoordinates } from "./pragueSeason";
 
 /**
  * Prague -- PLANNER place data (multi-city foundation, first new city). NOT a destination guide: nothing here is sold
@@ -1411,6 +1412,10 @@ addPhotos(PRAGUE_FOOD_PLACES);
 addPhotos(PRAGUE_SHOPPING_AREAS);
 addPhotos(PRAGUE_NIGHTLIFE_VENUES);
 
+// Christmas markets 2026/27 (pragueSeason.ts): resolvable places for the seasonal evening ideas only. They have no planner metadata, so
+// the day builder never schedules them, and no planning hours (never a stop).
+PRAGUE_EXPERIENCES.push(...PRAGUE_MARKET_PLACES);
+
 export const PRAGUE_PLACES: CityPlaceData = {
   attractions: PRAGUE_ATTRACTIONS,
   experiences: PRAGUE_EXPERIENCES,
@@ -1428,6 +1433,7 @@ export const PRAGUE_PLACES: CityPlaceData = {
 export const PRAGUE_PLACE_COORDINATES: Record<string, { lat: number; lng: number }> = {
   ...Object.fromEntries(PRAGUE_ATTRACTIONS.filter((a) => a.coordinates).map((a) => [a.id, a.coordinates!])),
   "vltava-one-hour-cruise": { lat: 50.073392087388, lng: 14.413590431213 },
+  ...pragueMarketCoordinates((placeId) => PRAGUE_ATTRACTIONS.find((a) => a.id === placeId)?.coordinates),
   "na-prikope": { lat: 50.085555555556, lng: 14.425694444444 }, // Wikidata Q1841356
   palladium: { lat: 50.0891861, lng: 14.4287219 },
   "havelske-market": { lat: 50.0850787, lng: 14.4207661 },

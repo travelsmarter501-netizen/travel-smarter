@@ -3,6 +3,7 @@
 import { Fragment, useRef, useState } from "react";
 import SmartPlannerTransportConnector from "../smart-planner/SmartPlannerTransportConnector";
 import SmartPlannerNearbyCard from "../smart-planner/SmartPlannerNearbyCard";
+import { TimesText } from "../smart-planner/planDisplay";
 import PlaceDetailsSheet from "../guide/PlaceDetailsSheet";
 import BottomSheet from "../guide/BottomSheet";
 import { buildUnifiedTimelineEntries, type UnifiedTimelineEntry } from "../../lib/planner/v2TimelineItems";
@@ -205,6 +206,16 @@ export default function SmartPlannerV2Day({
           </div>
         )}
       </div>
+      {/* Seasonal day notes (dated days of cities with a seasonal layer, e.g. New Year's Eve in Prague). */}
+      {day.notes && day.notes.length > 0 && (
+        <div className="mt-2 flex flex-col gap-1">
+          {day.notes.map((note, index) => (
+            <p key={index} dir="auto" className="rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold leading-5 text-amber-800">
+              <TimesText text={note} />
+            </p>
+          ))}
+        </div>
+      )}
       {busy && <p className="mt-2 text-xs font-semibold text-slate-400">{ui.saving}</p>}
       {editing && editMode && day.stops.length > 1 && <p className="mt-2 text-xs text-slate-500">{ui.dragHint}</p>}
 

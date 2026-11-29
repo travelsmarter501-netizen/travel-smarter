@@ -101,6 +101,26 @@ export type DatedPlanPostProcessContext = {
   weekdayForDayNumber: (dayNumber: number) => Weekday | null;
 };
 
+/** One dated day as the season rules see it (seasonal notes and suggestions; see CityPlannerModule.season). */
+export type SeasonDay = { dayNumber: number; date: string; stopIds: readonly string[]; lastStopId: string | null; programEnd: number | null };
+
+/**
+ * Optional seasonal layer (Prague, 2026-11-25: Christmas markets, New Year's Eve). DATED days only; it never changes the schedule.
+ * - stopNote: a note on a stop for that date (e.g. the market on the square), or null.
+ * - seasonNoteTexts: every text stopNote can return (an edited day drops them before adding the current one, so a note never repeats).
+ * - dayNotes: notes shown at the top of a day for that date.
+ * - eveningSuggestions: optional evening ideas for the trip's days, by day number (the city applies its own limits).
+ * - isSeasonalSuggestion / stillSuggested: on an edited day, a seasonal suggestion stays only while it still fits the day.
+ */
+export type CitySeason = {
+  stopNote: (placeId: string, date: string) => string | null;
+  seasonNoteTexts: readonly string[];
+  dayNotes: (date: string) => string[];
+  eveningSuggestions: (days: readonly SeasonDay[]) => Map<number, { placeId: string; reason: string }>;
+  isSeasonalSuggestion: (placeId: string) => boolean;
+  stillSuggested: (placeId: string, day: SeasonDay) => boolean;
+};
+
 export type CityPlannerModule = {
   id: string;
   nameAr: string;
@@ -229,6 +249,8 @@ export type CityPlannerModule = {
    * closure: places that truly need daylight are held by their own hours. Unset: no daylight rule.
    */
   daylight?: { lateMinutes: (placeId: string, endMinutes: number, month: number | null) => number; noteAr: (month: number) => string };
+  /** Optional seasonal layer for dated plans (see CitySeason). Unset: nothing seasonal. */
+  season?: CitySeason;
   /**
    * Optional (Prague): a place the customer adds is tried at EVERY position of the day, each trial being the whole day rebuilt (legs,
    * opening hours, meals, fixed sessions, daylight); it is offered only when some position works, and it is added at the best one.
