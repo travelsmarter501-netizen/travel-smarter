@@ -43,16 +43,23 @@ export type NormalizedPersonalizedAnswers = { destinationId: string; answers: Pe
 export type NormalizePersonalizedAnswersResult = ({ ok: true } & NormalizedPersonalizedAnswers) | { ok: false };
 
 /**
- * Which destinations include a destination guide at no extra charge. Data-driven on purpose: Barcelona's
- * "barcelona-guide" is granted for a Barcelona plan only, and a destination that is not listed here grants
- * no guide. (Today Barcelona is the only purchasable destination anyway.)
+ * Which destinations include that city's guide at no extra charge, decided by the destination the Personalized Plan was BOUGHT for
+ * (personalized_plan_requests.destination_id): a Barcelona plan includes "barcelona-guide", a Prague plan includes "prague-guide"
+ * (owner decision 2026-11-29), and a destination that is not listed here (Budapest, every other city) includes no guide.
  */
 export const DESTINATION_INCLUDED_GUIDE_SLUG: Record<string, string> = {
   barcelona: PRODUCT_SLUGS.guide,
+  prague: PRODUCT_SLUGS.pragueGuide,
 };
 
+/** The guide product slug a plan for this destination includes, or null when it includes none. */
+export function includedGuideSlugForDestination(destinationId: string | null | undefined): string | null {
+  if (!destinationId || !Object.prototype.hasOwnProperty.call(DESTINATION_INCLUDED_GUIDE_SLUG, destinationId)) return null;
+  return DESTINATION_INCLUDED_GUIDE_SLUG[destinationId];
+}
+
 export function destinationIncludesGuide(destinationId: string | null | undefined): boolean {
-  return !!destinationId && Object.prototype.hasOwnProperty.call(DESTINATION_INCLUDED_GUIDE_SLUG, destinationId);
+  return includedGuideSlugForDestination(destinationId) !== null;
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {

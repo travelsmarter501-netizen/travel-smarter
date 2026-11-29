@@ -3,7 +3,7 @@ import { createClient } from "../../utils/supabase/server";
 import { createServiceRoleClient } from "../../utils/supabase/service-role";
 import { hasProductAccess, GUIDE_BUNDLE_PRODUCT_SLUGS } from "./entitlements";
 import { hashClaimToken } from "./commerce/claimToken";
-import { PRODUCT_SLUGS } from "./commerce/catalog";
+import { PRODUCT_SLUGS, isIncludedOnlyProductSlug } from "./commerce/catalog";
 import type { CheckoutErrorCode } from "./commerce/checkoutErrors";
 
 /**
@@ -171,6 +171,16 @@ const PLANNER_ANSWERS_REQUIRED: { ok: false; error: string; code: CheckoutErrorC
   code: "planner_answers_required",
 };
 
+/**
+ * A product that only ever comes WITH another purchase (the Prague guide, included with a Prague Personalized Plan) can never be ordered
+ * on its own, whoever calls this module. The database refuses it too (no price -> the NOT NULL order line fails), but the refusal starts here.
+ */
+const NOT_SOLD_ALONE: { ok: false; error: string; code: CheckoutErrorCode } = {
+  ok: false,
+  error: "منتج غير صالح في السلة.",
+  code: "invalid_product",
+};
+
 /** Dedupe + trim the requested slugs. */
 function dedupeSlugs(productSlugs: string[]): string[] {
   return [...new Set((productSlugs ?? []).map((slug) => slug?.trim()).filter((slug): slug is string => !!slug))];
@@ -238,6 +248,9 @@ export async function createPendingOrder(productSlugs: string[]): Promise<Create
   if (deduped.length === 0) {
     return { ok: false, error: "لم يتم تحديد أي منتج للشراء.", code: "no_product_selected" };
   }
+  if (deduped.some(isIncludedOnlyProductSlug)) {
+    return NOT_SOLD_ALONE;
+  }
   if (deduped.includes(PRODUCT_SLUGS.personalizedPlan)) {
     return PLANNER_ANSWERS_REQUIRED;
   }
@@ -290,6 +303,9 @@ export async function createGuestPendingOrder(
   const finalSlugs = dropRedundantGuide(dedupeSlugs(productSlugs));
   if (finalSlugs.length === 0) {
     return { ok: false, error: "لم يتم تحديد أي منتج للشراء.", code: "no_product_selected" };
+  }
+  if (finalSlugs.some(isIncludedOnlyProductSlug)) {
+    return NOT_SOLD_ALONE;
   }
   if (finalSlugs.includes(PRODUCT_SLUGS.personalizedPlan)) {
     return PLANNER_ANSWERS_REQUIRED;

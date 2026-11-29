@@ -1,0 +1,382 @@
+import type { Attraction, DestinationGuideContent, Experience, Hotel, Casino, MustTryDish, NightlifeVenue, PhotoSpot, ShoppingArea, StayArea } from "./guideTypes";
+import type { HoursInfo } from "./hours";
+import { PRAGUE_PLACES } from "./planner/prague/praguePlaces";
+
+/**
+ * The Prague guide (owner, 2026-11-29): the same design, interaction and sections as the Barcelona guide, without beaches.
+ *
+ * Two sources, kept apart on purpose:
+ * - PLANNER places (attractions, areas, food, the planner's shopping places, the river cruise, Reduta) are read from the planner's own
+ *   data (`PRAGUE_PLACES`), so the plan and the guide can never disagree. Nothing here changes them.
+ * - GUIDE-ONLY content below (hotels, the casino, the other evening venues, the outlet, the theatres, the practical sections) exists only
+ *   in the guide: it is never added to the planner and never changes plans.
+ *
+ * Sources for every fact are listed in docs/prague/guide-2026-11-29/SOURCES.md (read 2026-11-29). Photos: Wikimedia Commons, licence read
+ * from the Commons API and each photo looked at; local copies in /public/images-prague/guide. Guide pages are Arabic only, like Barcelona's.
+ */
+
+const CHECKED = "2026-11-29";
+const COMMONS = "Wikimedia Commons";
+const PRAGUE_EU = "prague.eu";
+
+function maps(query: string) {
+  const q = encodeURIComponent(`${query}, Prague`).replace(/%20/g, "+");
+  return { mapsUrl: `https://www.google.com/maps/search/?api=1&query=${q}`, appleMapsUrl: `https://maps.apple.com/?q=${q}` };
+}
+
+/** Hours as the source states them (shown as text; the guide never plans with them). */
+function statedHours(display: string, sourceUrl: string, source = PRAGUE_EU): HoursInfo {
+  return { type: "variable", display, source, sourceUrl, lastVerified: CHECKED };
+}
+
+function commons(file: string, author: string, license: string, licenseUrl: string) {
+  return { imageSource: COMMONS, imageAuthor: author, imageSourceUrl: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replace(/ /g, "_"))}`, imageLicense: license, imageLicenseUrl: licenseUrl };
+}
+
+const CC_BY_SA_4 = "https://creativecommons.org/licenses/by-sa/4.0";
+const CC_BY_SA_3 = "https://creativecommons.org/licenses/by-sa/3.0";
+const CC0 = "https://creativecommons.org/publicdomain/zero/1.0/";
+
+/** A planner attraction's own photo and credit (already verified for the planner), for the photo spots. */
+function attractionPhoto(id: string): Pick<Attraction, "image" | "imageSource" | "imageAuthor" | "imageSourceUrl" | "imageLicense" | "imageLicenseUrl" | "address"> {
+  const a = PRAGUE_PLACES.attractions.find((x) => x.id === id);
+  if (!a) throw new Error(`prague-guide: unknown attraction ${id}`);
+  return { image: a.image, imageSource: a.imageSource, imageAuthor: a.imageAuthor, imageSourceUrl: a.imageSourceUrl, imageLicense: a.imageLicense, imageLicenseUrl: a.imageLicenseUrl, address: a.address };
+}
+
+// ── Guide-only: evening venues (prague.eu detail pages, read 2026-11-29) ─────────────────────────────────────────
+type VenueInput = Omit<NightlifeVenue, "mapsUrl" | "appleMapsUrl" | "lastVerified" | "hours"> & { hoursText?: string; sourceUrl: string };
+function venue(v: VenueInput): NightlifeVenue {
+  const { hoursText, sourceUrl, ...rest } = v;
+  return { ...rest, ...maps(v.name), lastVerified: CHECKED, ...(hoursText ? { hours: statedHours(hoursText, sourceUrl) } : {}) };
+}
+
+export const PRAGUE_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
+  venue({ id: "jazz-ungelt", name: "Jazz & Blues Club Ungelt", categoryId: "jazz", area: "Staré Město", address: "Týn 2, 110 00 Praha 1", description: "نادي جاز وبلوز بقلب البلدة القديمة، خطوات من ساحة البلدة القديمة.", officialUrl: "https://www.jazzungelt.cz", entryPriceText: "300 كرونة (250 كرونة بالحجز المسبق أونلاين)", tags: ["jazz", "live-music"], hoursText: "يوميًا 20:00–00:00", sourceUrl: "https://prague.eu/en/objevujte/jazz-blues-club-ungelt/" }),
+  venue({ id: "u-maleho-glena", name: "Jazz & Blues Club – U Malého Glena", categoryId: "jazz", area: "Malá Strana", address: "Karmelitská 23, 110 00 Praha 1", description: "نادي جاز صغير بأجواء مريحة بـMalá Strana؛ الحفلات بتبلّش 21:00.", officialUrl: "https://malyglen.cz", tags: ["jazz", "live-music"], hoursText: "يوميًا 19:30–02:00 (الحفلات من 21:00)", sourceUrl: "https://prague.eu/en/objevujte/u-maleho-glena/" }),
+  venue({ id: "jazz-dock", name: "Jazz Dock", categoryId: "jazz", area: "Smíchov", address: "Janáčkovo nábřeží 2, 150 00 Praha 5", description: "نادي جاز حديث على ضفة نهر Vltava.", officialUrl: "https://www.jazzdock.cz", tags: ["jazz", "river"], hoursText: "الإثنين–الأربعاء 17:00–02:00 · الخميس–الجمعة 15:00–03:00 · السبت 13:00–03:00 · الأحد 13:00–02:00", sourceUrl: "https://prague.eu/en/objevujte/jazz-dock/" }),
+  venue({ id: "lucerna-music-bar", name: "Lucerna Music Bar", categoryId: "live-music", area: "Nové Město", address: "Vodičkova 36, 110 00 Praha 1", description: "من أشهر نوادي الموسيقى الحية ببراغ، وإله تاريخ طويل.", officialUrl: "https://www.musicbar.cz", tags: ["live-music"], sourceUrl: "https://prague.eu/en/objevujte/lucerna-music-bar/" }),
+  venue({ id: "roxy", name: "Roxy", categoryId: "live-music", area: "Staré Město", address: "Dlouhá 33, 110 00 Praha 1", description: "نادي موسيقى عريق بوسط المدينة؛ المواعيد حسب الحفلات.", officialUrl: "https://www.roxy.cz", tags: ["live-music", "club"], sourceUrl: "https://prague.eu/en/objevujte/roxy/" }),
+  venue({ id: "cross-club", name: "Cross Club", categoryId: "live-music", area: "Holešovice", address: "Plynární 23, 170 00 Praha 7", description: "مركز ثقافي بتصميم مميز جدًا، بيخلط أنواع موسيقى وفنون مختلفة.", officialUrl: "https://www.crossclub.cz", tags: ["live-music", "design"], hoursText: "المقهى: الإثنين–الخميس 14:00–00:00 · الجمعة–السبت 14:00–01:30 · الأحد 14:00–23:00", sourceUrl: "https://prague.eu/en/objevujte/cross-club/" }),
+  venue({ id: "sky-lounge-360", name: "Sky Lounge 360", categoryId: "views", area: "Nové Město", address: "náměstí Republiky 3/4, 110 00 Praha 1", description: "لاونج على سطح بإطلالة بانورامية، حلو وقت الغروب.", officialUrl: "https://skylounge360.cz", tags: ["views", "rooftop"], hoursText: "يوميًا حسب الطقس، تقريبًا 11:00–20:00", sourceUrl: "https://prague.eu/en/objevujte/sky-lounge-360/" }),
+  venue({ id: "cloud-9", name: "Cloud 9 sky bar & lounge", categoryId: "views", area: "Karlín", address: "Pobřežní 1, 180 00 Praha 8", description: "بار على سطح فندق Hilton Prague، على ارتفاع 40 متر فوق نهر Vltava.", officialUrl: "https://cloud9.cz/en", tags: ["views", "rooftop"], hoursText: "الإثنين–السبت 18:00–01:00 · الأحد مسكّر", sourceUrl: "https://prague.eu/en/objevujte/cloud-9-sky-bar-lounge/" }),
+  venue({ id: "glass-bar-dancing-house", name: "Glass Bar (Dancing House)", categoryId: "views", area: "Nové Město", address: "Jiráskovo náměstí 6, 120 00 Praha 2", description: "بار بالطابق الأخير من Dancing House بإطلالة على النهر والقلعة.", officialUrl: "https://www.glassbar.cz", tags: ["views"], hoursText: "يوميًا 10:00–22:00", sourceUrl: "https://prague.eu/en/objevujte/ginger-fred-dancing-house/" }),
+  venue({ id: "u-fleku", name: "U Fleků", categoryId: "beer-halls", area: "Staré Město", address: "Křemencova 11, 110 00 Praha 1", description: "مصنع بيرة ومطعم بيرة بيتصنّع فيه بشكل متواصل من أكثر من 500 سنة؛ من أشهر بيوت البيرة.", officialUrl: "https://www.ufleku.cz", tags: ["beer-hall", "historic"], hoursText: "يوميًا 10:00–23:00", sourceUrl: "https://prague.eu/en/objevujte/u-fleku-brewery-and-restaurant/" }),
+  venue({ id: "u-zlateho-tygra", name: "U Zlatého tygra", categoryId: "beer-halls", area: "Staré Město", address: "Husova 17, 110 00 Praha 1", description: "بيت بيرة تشيكي كلاسيكي، اشتهر من قصص الكاتب Bohumil Hrabal.", officialUrl: "https://www.uzlatehotygra.cz", tags: ["beer-hall", "local"], hoursText: "يوميًا 15:00–23:00", sourceUrl: "https://prague.eu/en/objevujte/u-zlateho-tygra-beerhall/" }),
+];
+
+/** The planner's own evening venue (Reduta), read from the planner data. */
+const plannerNightlife: NightlifeVenue[] = PRAGUE_PLACES.nightlifeVenues.map((v) => ({ ...v, categoryId: "jazz" }));
+
+// ── Guide-only: shopping, experiences, hotels, casino ────────────────────────────────────────────────────────────
+const FASHION_ARENA: ShoppingArea = {
+  id: "fashion-arena-prague-outlet",
+  name: "Fashion Arena Prague Outlet",
+  image: "/images-prague/guide/shop-fashion-arena.jpg",
+  ...commons("Štěrboholy, Fashion Arena, přes parkoviště.jpg", "ŠJů (cs:ŠJů)", "CC BY-SA 3.0", CC_BY_SA_3),
+  bestFor: "ماركات بأسعار Outlet",
+  description: "أكبر Outlet بالتشيك (prague.eu)، برا وسط المدينة بحي Štěrboholy.",
+  address: "Zamenhofova 440, 102 00 Praha – Štěrboholy",
+  hours: statedHours("يوميًا 10:00–20:00 · مسكّر 24 و25 ديسمبر و1 يناير", "https://prague.eu/en/objevujte/fashion-arena-prague-outlet/"),
+  officialUrl: "https://prague.eu/en/objevujte/fashion-arena-prague-outlet/",
+  ...maps("Fashion Arena Prague Outlet"),
+};
+
+export const PRAGUE_GUIDE_EXPERIENCES: Experience[] = [
+  {
+    id: "image-theatre",
+    name: "Image Theatre (المسرح الأسود)",
+    categoryId: "shows",
+    tags: ["black-light", "family"],
+    description: "مسرح أسود (black light) بيدمج الرقص والتمثيل الصامت، والعروض المسائية بدون كلام، فما في مشكلة لغة.",
+    area: "Nové Město",
+    address: "Národní 25, Praha 1",
+    duration: "75–90 دقيقة حسب العرض، بدون استراحة",
+    priceText: "590 كرونة للكبار · 450 كرونة للأطفال 3–14 (من 1 يناير 2027: 660 / 500 كرونة)",
+    priceVaries: false,
+    bookingRequired: true,
+    hours: statedHours("العروض المسائية الساعة 20:00 · شباك التذاكر من 16:00", "https://www.imagetheatre.cz/program-a-vstupenky/", "imagetheatre.cz (official)"),
+    officialUrl: "https://www.imagetheatre.cz",
+    lastVerified: CHECKED,
+    ...maps("Image Theatre Národní 25"),
+  },
+  {
+    id: "national-theatre",
+    name: "National Theatre (Národní divadlo)",
+    categoryId: "shows",
+    tags: ["opera", "ballet"],
+    description: "أوبرا وباليه ومسرح بمسارح المسرح الوطني: المبنى التاريخي على النهر، والـState Opera، وEstates Theatre.",
+    area: "Nové Město",
+    address: "Ostrovní 225/1, 110 00 Praha 1",
+    priceText: "السعر حسب العرض — شوف الموقع الرسمي",
+    priceVaries: true,
+    bookingRequired: true,
+    hours: statedHours("شباك التذاكر: الإثنين–الجمعة 9:00–18:00 · السبت–الأحد 10:00–18:00", "https://www.narodni-divadlo.cz/en", "narodni-divadlo.cz (official)"),
+    officialUrl: "https://www.narodni-divadlo.cz/en",
+    lastVerified: CHECKED,
+    ...maps("National Theatre Prague"),
+  },
+  {
+    id: "estates-theatre",
+    name: "Estates Theatre (Stavovské divadlo)",
+    categoryId: "shows",
+    tags: ["opera", "historic"],
+    description: "جزء من المسرح الوطني، وفيه مسرح وأوبرا وباليه، بقلب البلدة القديمة.",
+    area: "Staré Město",
+    address: "Železná, 110 00 Praha 1",
+    priceText: "السعر حسب العرض — شوف الموقع الرسمي",
+    priceVaries: true,
+    bookingRequired: true,
+    hours: statedHours("شباك التذاكر (Železná 24): يوميًا 10:00–18:00", "https://prague.eu/en/objevujte/estates-theatre-stavovske-divadlo/"),
+    officialUrl: "https://www.narodni-divadlo.cz/en",
+    lastVerified: CHECKED,
+    ...maps("Estates Theatre Prague"),
+  },
+];
+
+export const PRAGUE_GUIDE_HOTELS: Hotel[] = [
+  {
+    id: "four-seasons-prague",
+    name: "Four Seasons Hotel Prague",
+    image: "/images-prague/guide/hotel-four-seasons.jpg",
+    ...commons("Praha Four Seasons 1.jpg", "VitVit", "CC BY-SA 4.0", CC_BY_SA_4),
+    address: "Veleslavínova 1098/2a, 110 00 Praha 1 – Josefov",
+    area: "Josefov",
+    coordinates: { lat: 50.0878196, lng: 14.4142502 },
+    bestFor: "فخامة على النهر، جنب جسر تشارلز، مع سبا",
+    priceText: "الأسعار تتغير حسب الموسم — شوف السعر الحالي بالموقع الرسمي",
+    ...maps("Four Seasons Hotel Prague"),
+    officialUrl: "https://www.fourseasons.com/prague/",
+    rating: 4.7,
+    reviewCount: 2292,
+    ratingSource: "Google",
+    ratingUrl: "https://maps.google.com/maps?cid=8770241662577810453",
+    ratingLastVerified: CHECKED,
+  },
+  {
+    id: "mandarin-oriental-prague",
+    name: "Mandarin Oriental, Prague",
+    image: "/images-prague/guide/hotel-mandarin.jpg",
+    ...commons("Malá Strana Mandarin vstup.jpg", "VitVit", "CC BY-SA 4.0", CC_BY_SA_4),
+    address: "Nebovidská 459/1, 118 00 Praha 1 – Malá Strana",
+    area: "Malá Strana",
+    coordinates: { lat: 50.0844924, lng: 14.4055693 },
+    bestFor: "فندق فخم بدير قديم من القرن الـ14 بحي Malá Strana الهادي",
+    priceText: "الأسعار تتغير حسب الموسم — شوف السعر الحالي بالموقع الرسمي",
+    ...maps("Mandarin Oriental Prague"),
+    officialUrl: "https://www.mandarinoriental.com/en/prague",
+    rating: 4.8,
+    reviewCount: 967,
+    ratingSource: "Google",
+    ratingUrl: "https://maps.google.com/maps?cid=11618173459973357602",
+    ratingLastVerified: CHECKED,
+  },
+  {
+    id: "augustine-prague",
+    name: "Augustine Hotel, Prague",
+    image: "/images-prague/guide/hotel-augustine.jpg",
+    ...commons("Letenská, Augustine Hotel.jpg", "ŠJů (cs:ŠJů)", "CC BY-SA 3.0", CC_BY_SA_3),
+    address: "Letenská 12/33, 118 00 Praha 1 – Malá Strana",
+    area: "Malá Strana",
+    coordinates: { lat: 50.08879, lng: 14.4063774 },
+    bestFor: "مباني تاريخية بقلب Malá Strana، قريب من القلعة",
+    priceText: "الأسعار تتغير حسب الموسم — شوف السعر الحالي بالموقع الرسمي",
+    ...maps("Augustine Hotel Prague"),
+    rating: 4.7,
+    reviewCount: 897,
+    ratingSource: "Google",
+    ratingUrl: "https://maps.google.com/maps?cid=2730105104747239209",
+    ratingLastVerified: CHECKED,
+  },
+  {
+    id: "hotel-paris-prague",
+    name: "Hotel Paris Prague",
+    image: "/images-prague/guide/hotel-paris.jpg",
+    ...commons("Praha, Staré Město, U Obecního domu, Hotel Paříž 02.jpg", "Daniel Baránek", "CC BY-SA 3.0", CC_BY_SA_3),
+    address: "U Obecního domu 1, 110 00 Praha 1 – Staré Město",
+    area: "Staré Město",
+    coordinates: { lat: 50.08815, lng: 14.4274941 },
+    bestFor: "فندق خمس نجوم جنب Municipal House، ومشي لساحة البلدة القديمة",
+    priceText: "الأسعار تتغير حسب الموسم — شوف السعر الحالي بالموقع الرسمي",
+    ...maps("Hotel Paris Prague U Obecniho domu"),
+    rating: 4.6,
+    reviewCount: 1526,
+    ratingSource: "Google",
+    ratingUrl: "https://maps.google.com/maps?cid=172992131939330404",
+    ratingLastVerified: CHECKED,
+  },
+];
+
+export const PRAGUE_GUIDE_CASINOS: Casino[] = [
+  {
+    id: "casino-ambassador",
+    name: "Casino Ambassador",
+    image: "/images-prague/guide/casino-ambassador.jpg",
+    ...commons("Hotel Ambassador Praha.jpg", "Eliška Jindříšková", "CC BY-SA 4.0", CC_BY_SA_4),
+    address: "Václavské náměstí 840/5, 110 00 Praha 1",
+    coordinates: { lat: 50.0838012, lng: 14.4247817 },
+    description: "كازينو بمبنى فندق Ambassador على ساحة Wenceslas؛ مرخّص (موجود بقائمة وزارة المالية التشيكية للألعاب المرخّصة، تحديث 27 يوليو 2026). روليت وبلاك جاك وبوكر وماكينات.",
+    hours: statedHours("مفتوح 24 ساعة", "https://maps.google.com/maps?cid=9551145196841824967", "Google Maps"),
+    ...maps("Casino Ambassador Vaclavske namesti"),
+    rating: 3.7,
+    reviewCount: 1032,
+    ratingSource: "Google",
+    ratingUrl: "https://maps.google.com/maps?cid=9551145196841824967",
+    ratingLastVerified: CHECKED,
+  },
+];
+
+// ── Guide-only: practical sections ──────────────────────────────────────────────────────────────────────────────
+const DISHES: MustTryDish[] = [
+  { name: "Svíčková na smetaně", image: "/images-prague/guide/dish-svickova.jpg", ...commons("Restaurace Pod kaštanem, Hory, Czech Republic June 2022 - Svíčková na smetaně.jpg", "Sharon Hahn Darlin", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0"), description: "لحمة بقر مشوية مع صلصة كريمة بالخضار، وبتنقدّم مع كنيدلي (خبز مسلوق) وتوت بري — بيعتبروها الطبق الوطني.", dietary: "depends-ask" },
+  { name: "Guláš", image: "/images-prague/guide/dish-gulas.jpg", ...commons("Karlovarské knedlíky.JPG", "01x07x2022000", "CC0", CC0), description: "يخنة لحمة مع بصل، غالبًا لحمة بقر، وبتنقدّم مع كنيدلي أو خبز.", dietary: "depends-ask" },
+  { name: "Smažený sýr", image: "/images-prague/guide/dish-smazeny-syr.jpg", ...commons("Smažený sýr s tatarskou omáčkou a brambory.jpg", "Oldsoft", "CC0", CC0), description: "شريحة جبنة مقلية بالبقسماط مع بطاطا وصلصة تارتار — غالبًا الطبق الوحيد بدون لحمة بالمنيو.", dietary: "depends-ask" },
+  { name: "Koláče", image: "/images-prague/guide/dish-kolace.jpg", ...commons("Traditional Czech koláče in Sušice.jpg", "VictoriaRomarniuc", "CC BY-SA 4.0", CC_BY_SA_4), description: "معجنات حلوة تقليدية بحشوات متل الخشخاش والجبنة الطرية والفواكه.", dietary: "depends-ask" },
+  { name: "Trdelník", image: "/images-prague/guide/dish-trdelnik.jpg", ...commons("Trdelník in Prague, Czech Republic - 20140712.jpg", "Jacklee.", "CC BY-SA 4.0", CC_BY_SA_4), description: "الحلو اللي بتشوفه بكل زاوية بالمركز — بس انتبه: مش حلو تشيكي تقليدي، وأصله غالبًا من ترانسيلفانيا (VisitCzechia).", dietary: "depends-ask" },
+];
+
+const STAY_AREAS: StayArea[] = [
+  { id: "stare-mesto", name: "Staré Město (البلدة القديمة)", image: "/images-prague/guide/stay-stare-mesto.jpg", ...commons("Prague 07-2016 View from Old Town Hall Tower img3.jpg", "A.Savin", "FAL", "http://artlibre.org/licence/lal/en"), bestFor: ["أول زيارة", "المشي لكل شي"], pros: ["ساحة البلدة القديمة وجسر تشارلز ع المشي", "مطاعم ومقاهي كثير"], cons: ["زحمة سياح", "أغلى من الأحياء التانية"], priceLevel: "$$$", ...maps("Staré Město") },
+  { id: "mala-strana", name: "Malá Strana", image: "/images-prague/guide/stay-mala-strana.jpg", ...commons("20190817 View of Malá Strana from Petřín 1354 5556.jpg", "Jakub Hałun", "CC BY-SA 4.0", CC_BY_SA_4), bestFor: ["رومانسي وهادي", "قريب من القلعة"], pros: ["حواري تاريخية تحت القلعة", "جسر تشارلز للطرف التاني"], cons: ["طلعات للقلعة وPetřín", "خيارات أكل أقل بالليل"], priceLevel: "$$$", ...maps("Malá Strana") },
+  { id: "nove-mesto", name: "Nové Město (المدينة الجديدة)", image: "/images-prague/guide/stay-nove-mesto.jpg", ...commons("Praha - Václavské náměstí - View South.jpg", "Txllxt TxllxT", "CC BY-SA 4.0", CC_BY_SA_4), bestFor: ["مواصلات سهلة", "تسوق"], pros: ["ساحة Wenceslas وNa Příkopě", "مترو وترام بكل مكان"], cons: ["شوارع رئيسية أزحم وأعلى صوت"], priceLevel: "$$–$$$", ...maps("Nové Město") },
+  { id: "vinohrady", name: "Vinohrady", image: "/images-prague/guide/stay-vinohrady.jpg", ...commons("Praha - kostel sv. Ludmily, náměstí Míru.jpg", "Alena Tučímová", "CC BY-SA 4.0", CC_BY_SA_4), bestFor: ["أجواء محلية", "عائلات"], pros: ["مباني Art Nouveau جميلة (prague.eu)", "حدائق Riegrovy sady وHavlíček قريبة", "مترو وترام بساحة Míru"], cons: ["مش ع المشي للقلعة"], priceLevel: "$$", ...maps("Vinohrady") },
+  { id: "karlin", name: "Karlín", image: "/images-prague/guide/stay-karlin.jpg", ...commons("Karlín, Křižíkova 35.jpg", "ŠJů", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0"), bestFor: ["حي عصري", "مقاهي ومطاعم حديثة"], pros: ["حي ترندي بعد تجديده (prague.eu)", "على خط مترو B"], cons: ["بعيد شوي عن المعالم التاريخية"], priceLevel: "$$", ...maps("Karlín") },
+];
+
+/** Photo spots built on planner attractions (their verified photos), with the guide's own tips. */
+function spot(id: string, name: string, bestTime: string, whySpecial: string, tip: string): PhotoSpot {
+  return { id: `${id}-photo`, name, ...attractionPhoto(id), bestTime, whySpecial, tip, ...maps(name) };
+}
+const PHOTO_SPOTS: PhotoSpot[] = [
+  spot("charles-bridge", "Charles Bridge", "☀️ الصباح الباكر", "الجسر الحجري مع التماثيل والقلعة وراه.", "قبل ما تبلّش الزحمة، الصبح بدري."),
+  spot("old-town-square", "Old Town Square", "🌇 آخر النهار", "كنيسة Týn والساعة الفلكية بنفس الكادر.", "اطلع على برج دار البلدية لإطلالة من فوق (بتذكرة)."),
+  spot("petrin-tower", "Petřín Lookout Tower", "🌅 قبل الغروب", "بانوراما على المدينة والقلعة من فوق التلة.", "الـFunicular لـPetřín داخل بتذاكر 24 و72 ساعة."),
+  spot("letna-park", "Letná Park", "🌅 الغروب", "منظر الجسور على النهر واحد ورا التاني.", "الإطلالة من حافة الحديقة المطلة على النهر."),
+  spot("vysehrad", "Vyšehrad", "🌇 آخر النهار", "إطلالة على النهر والمدينة من القلعة القديمة، وأهدى من المركز.", "امشِ على الأسوار حوالين الموقع."),
+  spot("prague-castle", "Prague Castle", "☀️ الصبح", "مجمّع القلعة وكاتدرائية St. Vitus.", "ساحة Hradčany قدّام البوابة بتعطيك منظر على المدينة."),
+];
+
+export const pragueGuide: DestinationGuideContent = {
+  slug: "prague",
+  // Not sold separately: included with a Prague plan purchase (the hero never shows a price: showPurchaseCta is false).
+  priceILS: 0,
+  subtitle: "كل اللي بتحتاجه لرحلتك لبراغ — بدون قراءة طويلة. افتح القسم اللي بيهمك وخلص.",
+
+  quickFacts: [
+    { icon: "💰", label: "العملة", value: "Czech koruna (CZK)" },
+    { icon: "🗣", label: "اللغة", value: "Czech" },
+    { icon: "✈️", label: "المطار الرئيسي", value: "Václav Havel Airport Prague (PRG)" },
+    { icon: "📅", label: "أفضل مدة للزيارة", value: "3–5 أيام" },
+    { icon: "☀️", label: "أفضل وقت للزيارة", value: "4–6 / 9–10 · ديسمبر للأسواق" },
+    { icon: "🚋", label: "التنقل", value: "مترو + ترام + مشي" },
+    { icon: "🚶", label: "مناسبة للمشي؟", value: "نعم، المركز متقارب — القلعة وPetřín فيهم طلعات" },
+    { icon: "💵", label: "متوسط مستوى الأسعار", value: "متوسط" },
+  ],
+
+  categories: [
+    { id: "attractions", icon: "⭐", label: "أهم الأماكن", subtitle: "المعالم اللي ما لازم تفوّتها" },
+    { id: "areas", icon: "🗺️", label: "حسب المنطقة", subtitle: "شو قريب من شو" },
+    { id: "food", icon: "🍽️", label: "وين ناكل؟", subtitle: "مطبخ تشيكي، فطور، مقاهي وأكثر" },
+    { id: "stay", icon: "🏨", label: "وين تسكن؟", subtitle: "كل حي وشو بيناسبه" },
+    { id: "hotels", icon: "🛏️", label: "أفضل الفنادق", subtitle: "خيارات مختارة، من الفخم للبوتيك" },
+    { id: "transport", icon: "🚋", label: "كيف تتنقل؟", subtitle: "مترو، ترام، أو تاكسي؟" },
+    { id: "shopping", icon: "🛍️", label: "التسوق", subtitle: "من المولات للـ Outlet" },
+    { id: "photo-spots", icon: "📸", label: "أماكن التصوير", subtitle: "أحلى Views وSunset spots" },
+    { id: "nightlife", icon: "🌙", label: "براغ بالليل", subtitle: "جاز، إطلالات، وبيوت بيرة عريقة" },
+    { id: "casino", icon: "🎰", label: "الكازينو", subtitle: "مكان قمار مرخّص وحقيقي" },
+    { id: "experiences", icon: "🔥", label: "فعاليات وتجارب", subtitle: "أشياء تعملها، مش بس تشوفها" },
+    { id: "free", icon: "🆓", label: "براغ ببلاش", subtitle: "تجارب حلوة بدون ما تدفع" },
+    { id: "save-money", icon: "💸", label: "وفّر مصاري", subtitle: "نصائح عملية وسريعة" },
+    { id: "mistakes", icon: "⚠️", label: "أخطاء تجنّبها", subtitle: "قبل ما تكررها" },
+    { id: "checklist", icon: "✅", label: "قبل السفر", subtitle: "تشيك ليست جاهزة" },
+    { id: "favorites", icon: "❤️", label: "المحفوظات", subtitle: "كل اللي حفظته بمكان واحد" },
+  ],
+
+  // Planner places (read from the planner's data).
+  attractions: PRAGUE_PLACES.attractions,
+  areas: PRAGUE_PLACES.areas,
+  foodCategories: PRAGUE_PLACES.foodCategories,
+  foodPlaces: PRAGUE_PLACES.foodPlaces,
+  shoppingAreas: [...PRAGUE_PLACES.shoppingAreas, FASHION_ARENA],
+  beaches: [],
+
+  mustTryDishes: DISHES,
+  stayAreas: STAY_AREAS,
+  transportDecisions: [
+    { situation: "مسافة قصيرة", choice: "امشِ 🚶" },
+    { situation: "داخل المدينة", choice: "ترام أو مترو 🚋" },
+    { situation: "شنط كثيرة أو بالليل", choice: "تاكسي بتطبيق 🚕" },
+    { situation: "من/إلى المطار", choice: "باص 59 أو AE ✈️" },
+  ],
+  transportModes: [
+    { id: "pid", icon: "🚋", name: "مترو + ترام + باص (PID)", whenToUse: "أسهل طريقة بكل المدينة. التذكرة: 30 دقيقة 39 كرونة (36 بالتطبيق)، 90 دقيقة 50 كرونة (46)، 24 ساعة 150 كرونة (140)، 72 ساعة 350 كرونة (340). اختم التذكرة الورق بالماكينة الصفرا أول مرة بس، أو ادفع بالبطاقة contactless بالمركبة. المترو تقريبًا 5:00–24:00، وبالليل ترامات 91–99.", officialUrl: "https://pid.cz/en/tickets/" },
+    { id: "airport", icon: "✈️", name: "من المطار للمركز", whenToUse: "باص 59 لمحطة Veleslavín، وبعدها مترو A لوسط المدينة: الرحلة كلها حوالي 35 دقيقة، بتذكرة عادية وحدة 50 كرونة (46 بالتطبيق)؛ أو Airport Express (AE) لمحطة القطار الرئيسية بحوالي 40–45 دقيقة بـ200 كرونة — وتذاكر النقل العادية وتذاكر 24/72 ساعة مش صالحة عليه.", officialUrl: "https://pid.cz/en/travel-information/airport-and-stations/" },
+    { id: "taxi", icon: "🚕", name: "تاكسي أو تطبيق", whenToUse: "احجز بتطبيق (Liftago, Bolt, Uber) أو بالتلفون بدل ما توقف تاكسي بالشارع — الشارع غالبًا أغلى بكثير. الحد الأقصى للعداد: 60 كرونة فتحة، 36 كرونة للكيلو، 7 كرونة للدقيقة انتظار. اطلب إيصال.", officialUrl: "https://prague.eu/en/getting-around/" },
+    { id: "walk", icon: "🚶", name: "مشي", whenToUse: "المركز التاريخي متقارب ومناسب للمشي. للقلعة وPetřín في طلعات: الترام أو الـFunicular (داخل بتذاكر 24 و72 ساعة) بيوفّر عليك." },
+    { id: "bikes-scooters", icon: "🛴", name: "دراجات وسكوترات مشتركة", whenToUse: "موجودة (Rekola, Nextbike, Bolt, Lime) — بس اركنها بالأماكن المخصصة بس، وما تسوق على الرصيف.", officialUrl: "https://prague.eu/en/enjoy-respect/" },
+  ],
+
+  nightlifeCategories: [
+    { id: "jazz", icon: "🎷", title: "Jazz", description: "نوادي جاز صغيرة بالبلدة القديمة وMalá Strana، وعلى النهر." },
+    { id: "live-music", icon: "🎸", title: "موسيقى حية", description: "نوادي موسيقى عريقة بوسط المدينة وHolešovice." },
+    { id: "views", icon: "🌇", title: "إطلالات", description: "بارات على الأسطح بإطلالة على النهر والقلعة." },
+    { id: "beer-halls", icon: "🍺", title: "بيوت بيرة", description: "بيوت بيرة تشيكية تقليدية، جزء من ثقافة المدينة." },
+  ],
+  nightlifeVenues: [...plannerNightlife, ...PRAGUE_GUIDE_NIGHTLIFE_VENUES],
+
+  photoSpots: PHOTO_SPOTS,
+  freeExperiences: [
+    { id: "charles-bridge-free", name: "جسر تشارلز", description: "المشي على الجسر مع التماثيل مجاني بالكامل، وأحلى وقت الصبح بدري." },
+    { id: "old-town-square-free", name: "ساحة البلدة القديمة", description: "الساحة وكنيسة Týn والساعة الفلكية من برا — بدون تذكرة." },
+    { id: "guard-change-free", name: "تبديل الحرس بالقلعة", description: "يوميًا الساعة 12:00 بالساحة الأولى للقلعة، وتبديل كل ساعة من 9:00 لـ18:00 على البوابات (prague.eu)." },
+    { id: "vysehrad-free", name: "Vyšehrad", description: "التجول بالموقع والإطلالة على النهر مجاني؛ بعض الأماكن جواه بتذكرة." },
+    { id: "letna-free", name: "Letná Park", description: "حديقة واسعة بإطلالة على الجسور والمدينة، مجانية بالكامل." },
+  ],
+
+  experienceCategories: [
+    { id: "shows", icon: "🎭", label: "عروض" },
+    { id: "river", icon: "🛶", label: "نهر" },
+  ],
+  // The planner's year-round experience (the river cruise; seasonal markets are not listed here), then the guide-only shows.
+  experiences: [...PRAGUE_PLACES.experiences.filter((e) => e.categoryId !== "seasonal-market"), ...PRAGUE_GUIDE_EXPERIENCES],
+
+  saveMoneyTips: [
+    { id: "app-tickets", icon: "📱", title: "اشترِ تذاكر المواصلات بالتطبيق", tip: "تطبيق PID Lítačka أرخص من الورق: 30 دقيقة 36 بدل 39 كرونة، و24 ساعة 140 بدل 150 كرونة. فعّل التذكرة قبل الركوب بـ60 ثانية على الأقل.", sourceUrl: "https://pid.cz/en/new-pid-tariff-from-1-january-2026-dont-pay-more-than-you-have-to/" },
+    { id: "day-tickets", icon: "🎫", title: "تذكرة 24 أو 72 ساعة إذا بتتنقل كثير", tip: "تذكرة 24 ساعة (150 كرونة ورق) بتغطي كل المترو والترام والباص، ومعها Funicular لـPetřín — أوفر من كذا تذكرة 30 دقيقة باليوم.", sourceUrl: "https://pid.cz/en/tickets/" },
+    { id: "airport-bus", icon: "✈️", title: "من المطار بالباص 59 مش بالتاكسي", tip: "باص 59 + مترو A بتذكرة عادية 50 كرونة (46 بالتطبيق)، بدل Airport Express بـ200 كرونة أو تاكسي.", sourceUrl: "https://pid.cz/en/travel-information/airport-and-stations/" },
+    { id: "kids-seniors-free", icon: "👨‍👩‍👧", title: "الأطفال والكبار ممكن يركبوا ببلاش", tip: "تحت 6 سنين ببلاش، ومن 6 لـ10 ببلاش بدون وثيقة، ومن 10 لـ15 بس مع بطاقة صالحة؛ ومن 65 سنة ببلاش مع هوية فيها تاريخ الميلاد.", sourceUrl: "https://pid.cz/en/travel-information/airport-and-stations/" },
+    { id: "book-taxi", icon: "🚕", title: "احجز التاكسي بتطبيق", tip: "التاكسي من الشارع غالبًا أغلى بكثير. الحد الأقصى: 60 كرونة فتحة و36 كرونة للكيلو.", sourceUrl: "https://prague.eu/en/getting-around/" },
+    { id: "exchange-no-commission", icon: "💱", title: "الصرافة: ما في عمولة، واقرأ السعر", tip: "ممنوع الصراف ياخد عمولة على التصريف (إلا للعملات المعدنية والشيكات). اقرأ قائمة الأسعار منيح، واطلب إيصال.", sourceUrl: "https://www.cnb.cz/en/supervision-financial-market/consumer-protection-and-financial-literacy/consumer-protection/ten_golden_rules_currency_exchange/" },
+    { id: "exchange-cancel", icon: "↩️", title: "حقك تلغي التصريف خلال 3 ساعات", tip: "إذا ندمت على تصريف لحد ما يعادل €1,000، بتقدر تلغيه ببلاش وبدون سبب خلال 3 ساعات، ولازم يعطوك إيصال الإلغاء.", warning: "فوق €1,000 بتقدر تلغي بس جزء الـ€1,000.", sourceUrl: "https://www.cnb.cz/en/supervision-financial-market/consumer-protection-and-financial-literacy/consumer-protection/ten_golden_rules_currency_exchange/" },
+    { id: "jazz-presale", icon: "🎷", title: "احجز الجاز أونلاين", tip: "بنادي Ungelt التذكرة 300 كرونة على الباب و250 كرونة بالحجز المسبق أونلاين.", sourceUrl: "https://prague.eu/en/objevujte/jazz-blues-club-ungelt/" },
+  ],
+
+  touristMistakes: [
+    { id: "no-ticket", title: "تركب بدون تذكرة صالحة", explanation: "الغرامة 1,200 كرونة إذا دفعتها فورًا، 1,500 كرونة خلال 15 يوم، و2,000 كرونة غير هيك." },
+    { id: "double-validate", title: "تختم التذكرة مرتين", explanation: "التذكرة الورق بتنختم مرة وحدة أول ركوب؛ الختم التاني بيبطلها." },
+    { id: "late-app-ticket", title: "تفعّل تذكرة التطبيق وانت راكب", explanation: "تذكرة التطبيق لازم تتفعّل قبل الرحلة بـ60 ثانية على الأقل." },
+    { id: "ae-ticket", title: "تفكر تذكرتك العادية صالحة على Airport Express", explanation: "AE إله تعرفة خاصة (200 كرونة)، وتذاكر النقل العادية وتذاكر 24/72 ساعة مش صالحة عليه." },
+    { id: "street-taxi", title: "توقف تاكسي من الشارع", explanation: "غالبًا أغلى بكثير. احجز بتطبيق، وانتبه للعداد واطلب إيصال." },
+    { id: "street-tours", title: "تشتري جولة من بياع بالشارع", explanation: "بيع الجولات بالشارع بوسط المدينة ممنوع قانونيًا." },
+    { id: "public-drinking", title: "تشرب كحول بالشارع بالمركز", explanation: "ممنوع شرب الكحول بالأماكن العامة بوسط المدينة." },
+    { id: "night-noise", title: "الإزعاج بعد 22:00", explanation: "بعد 10 بالليل بتبلّش ساعات الهدوء، وغرامة الإزعاج €400." },
+    { id: "sidewalk-scooter", title: "تسوق سكوتر أو دراجة على الرصيف", explanation: "ممنوع، والركن بس بالأماكن المخصصة." },
+    { id: "trdelnik-myth", title: "تفكر الـTrdelník هو الحلو التشيكي التقليدي", explanation: "VisitCzechia نفسها بتقول أصله من مكان تاني. جرّب Koláče بداله." },
+  ],
+
+  checklist: [
+    { id: "passport", label: "جواز سفر ساري" },
+    { id: "visa", label: "تأشيرة شنغن إذا جنسيتك بتحتاجها (شيك عند سفارة التشيك)" },
+    { id: "ees", label: "نظام EES: بصمات وصورة على حدود شنغن الخارجية أول دخول" },
+    { id: "etias", label: "ETIAS (لجنسيات معفية من التأشيرة): الاتحاد الأوروبي حدّد بدايته آخر 2026 بدون تاريخ مؤكد — شيك travel-europe.europa.eu قبل السفر" },
+    { id: "insurance", label: "تأمين سفر صحي" },
+    { id: "pid-app", label: "نزّل تطبيق PID Lítačka للتذاكر" },
+    { id: "currency", label: "كرونة تشيكية (CZK) أو بطاقة — ما تصرف بالشارع" },
+    { id: "emergency", label: "رقم الطوارئ الأوروبي: 112" },
+    { id: "warm-clothes", label: "لبس دافي بالشتاء، وحذاء مريح للحجارة والطلعات" },
+    { id: "book-shows", label: "احجز العروض (الجاز، المسرح الأسود، الأوبرا) مسبقًا" },
+  ],
+
+  hotels: PRAGUE_GUIDE_HOTELS,
+  casinos: PRAGUE_GUIDE_CASINOS,
+};

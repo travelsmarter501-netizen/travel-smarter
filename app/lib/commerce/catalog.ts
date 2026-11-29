@@ -10,6 +10,8 @@ export const PRODUCT_SLUGS = {
   readyPlan3Day: "barcelona-ready-plan-3day",
   readyPlan5Day: "barcelona-ready-plan",
   personalizedPlan: "travel-smarter-personalized-plan",
+  /** Included with a Personalized Plan bought for Prague ONLY (DESTINATION_INCLUDED_GUIDE_SLUG). Never sold on its own: see INCLUDED_ONLY_PRODUCT_SLUGS. */
+  pragueGuide: "prague-guide",
 } as const;
 
 /**
@@ -24,8 +26,24 @@ export const PRODUCT_CONTENT_ROUTES: Record<string, string> = {
   [PRODUCT_SLUGS.readyPlan3Day]: "/ready-plans/barcelona/3-days",
   [PRODUCT_SLUGS.readyPlan5Day]: "/ready-plans/barcelona",
   [PRODUCT_SLUGS.personalizedPlan]: "/planner",
+  [PRODUCT_SLUGS.pragueGuide]: "/guides/prague",
   "barcelona-smart-planner": "/planner",
 };
+
+/**
+ * Products that exist only as something INCLUDED with another purchase and are never sold on their own. The Prague guide comes with a
+ * Personalized Plan bought for Prague (recordBundledGuideEntitlement); it has no price (`products.price_ils` is NULL) and is deliberately
+ * NOT in CART_ID_TO_PRODUCT_SLUG. Every server path that creates an order or a quote refuses these slugs:
+ *   - resolveCheckoutProductSlugs below (startCartCheckout and quoteCheckout both go through it);
+ *   - createPendingOrder / createGuestPendingOrder (app/lib/orders.ts), for any caller that skips the resolver;
+ *   - the database: create_pending_order copies products.price_ils into order_items.price_ils_at_purchase, which is NOT NULL, so an
+ *     order line for a product without a price fails and the whole order rolls back.
+ */
+export const INCLUDED_ONLY_PRODUCT_SLUGS: readonly string[] = [PRODUCT_SLUGS.pragueGuide];
+
+export function isIncludedOnlyProductSlug(slug: string): boolean {
+  return typeof slug === "string" && INCLUDED_ONLY_PRODUCT_SLUGS.includes(slug.trim());
+}
 
 /**
  * Maps storefront cart ids (homepage / localStorage) to `public.products.slug`.
@@ -46,7 +64,7 @@ const PRODUCT_SLUG_SET = new Set([
 ]);
 
 export function isSellableProductSlug(slug: string): boolean {
-  return PRODUCT_SLUG_SET.has(slug);
+  return PRODUCT_SLUG_SET.has(slug) && !isIncludedOnlyProductSlug(slug);
 }
 
 export function resolveCheckoutProductSlugs(input: { cartIds?: string[]; productSlugs?: string[] }): string[] {
@@ -59,6 +77,9 @@ export function resolveCheckoutProductSlugs(input: { cartIds?: string[]; product
     slugs.push(slug);
   }
   for (const slug of input.productSlugs ?? []) {
+    if (isIncludedOnlyProductSlug(slug)) {
+      throw new Error(`Product is not sold on its own: ${slug}`);
+    }
     if (!PRODUCT_SLUG_SET.has(slug)) {
       throw new Error(`Unknown product: ${slug}`);
     }

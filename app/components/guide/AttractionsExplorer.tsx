@@ -10,10 +10,13 @@ export default function AttractionsExplorer({
   guideSlug,
   attractions,
   areas,
+  cityName = "Barcelona",
 }: {
   guideSlug: string;
   attractions: Attraction[];
   areas: Area[];
+  /** The city's name in the search placeholder (default: Barcelona, as before). */
+  cityName?: string;
 }) {
   const [query, setQuery] = useState("");
   const [mustSeeOnly, setMustSeeOnly] = useState(false);
@@ -45,7 +48,7 @@ export default function AttractionsExplorer({
           type="text"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="شو بتدور عليه في Barcelona؟"
+          placeholder={`شو بتدور عليه في ${cityName}؟`}
           className="w-full rounded-full border border-slate-200 bg-white py-3 pe-11 ps-4 text-sm text-slate-700 shadow-sm outline-none placeholder:text-slate-400 focus:border-teal-400"
         />
       </div>

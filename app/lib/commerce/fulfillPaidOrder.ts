@@ -132,7 +132,8 @@ async function grantOrderEntitlements(
 
   if (entitlementError) return false;
 
-  // "+ Barcelona Guide" bundles: also record the guide entitlement (no-op for every other order).
+  // Included guides: "+ Barcelona Guide" Ready Plan bundles, and the city guide of a Personalized Plan bought for Barcelona or Prague
+  // (no-op for every other order).
   if (!(await recordBundledGuideEntitlement(serviceRole, { userId: order.user_id, orderId: order.id }))) {
     console.error("[allpay] bundled guide entitlement could not be recorded (webhook will be retried)");
     return false;

@@ -6,7 +6,7 @@ import type { PlanCardData } from "../planner/PlanCard";
 import { useLanguage } from "../../lib/language";
 import { fillCopy } from "../../lib/plannerCopy";
 import { formatPurchaseDate, productDisplayName, type AccountPurchase } from "../../lib/accountView";
-import { PRODUCT_SLUGS } from "../../lib/commerce/catalog";
+import { PRODUCT_CONTENT_ROUTES, PRODUCT_SLUGS } from "../../lib/commerce/catalog";
 
 const copy = {
   ar: {
@@ -67,7 +67,8 @@ export function AccountPurchases({ purchases, inheritedGuideFrom }: { purchases:
         <ul className="mt-3 space-y-3">
           {purchases.map((purchase) => {
             const name = productDisplayName(purchase.slug, lang, purchase.fallbackName);
-            const openLabel = purchase.slug === PRODUCT_SLUGS.guide ? c.openGuide : purchase.slug === PRODUCT_SLUGS.personalizedPlan ? c.openPlanner : c.open;
+            const isGuide = purchase.slug === PRODUCT_SLUGS.guide || purchase.slug === PRODUCT_SLUGS.pragueGuide;
+            const openLabel = isGuide ? c.openGuide : purchase.slug === PRODUCT_SLUGS.personalizedPlan ? c.openPlanner : c.open;
             return (
               <li key={purchase.key} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5">
                 <div className="min-w-0">
@@ -92,7 +93,7 @@ export function AccountPurchases({ purchases, inheritedGuideFrom }: { purchases:
                   {fillCopy(c.includedWith, { name: productDisplayName(inheritedGuideFrom.slug, lang, inheritedGuideFrom.name) })}
                 </p>
               </div>
-              <Button href="/guides/barcelona" size="md">
+              <Button href={PRODUCT_CONTENT_ROUTES[PRODUCT_SLUGS.guide]} size="md">
                 {c.openGuide}
               </Button>
             </li>

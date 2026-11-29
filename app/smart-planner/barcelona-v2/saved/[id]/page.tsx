@@ -6,9 +6,8 @@ import { SavedPlanNav, SavedPlanNotFound } from "../../../../components/smart-pl
 import { createClient } from "../../../../../utils/supabase/server";
 import { isValidSmartPlannerV2SavedPlanRow } from "../../../../lib/planner/smartPlannerV2SavedPlans";
 import IncludedGuideCard from "../../../../components/planner/IncludedGuideCard";
-import { destinationIncludesGuide } from "../../../../lib/planner/personalizedPlanAnswers";
+import { includedGuideSlugForDestination } from "../../../../lib/planner/personalizedPlanAnswers";
 import { hasProductAccess } from "../../../../lib/entitlements";
-import { PRODUCT_SLUGS } from "../../../../lib/commerce/catalog";
 import { withCurrentPlacePhotos } from "../../../../lib/planner/planPhotos";
 import { addRequestFromPreferences, applyPlanCustomizations, planAddOptions, sanitizeCustomizations } from "../../../../lib/planner/planCustomizations";
 import { cityForSavedPlan } from "../../../../lib/planner/savedPlanCity";
@@ -34,8 +33,8 @@ import { cityForSavedPlan } from "../../../../lib/planner/savedPlanCity";
  * V2Plan) before anything is rendered -- a row that fails this is treated exactly like "not
  * found", never rendered half-validated.
  *
- * A plan whose destination includes a guide (Barcelona) shows an "Included with your plan" card linking to the real guide, but only
- * when the signed-in owner actually has the guide entitlement (checked here on the server) -- the guide itself is never duplicated.
+ * A plan whose destination includes a guide (Barcelona, Prague) shows an "Included with your plan" card linking to that city's real guide,
+ * but only when the signed-in owner actually has that guide's entitlement (checked here on the server) -- the guide is never duplicated.
  *
  * Renders the exact frozen V2Plan from generated_plan_json -- never regenerates. Reuses
  * SmartPlannerV2Result with no onEditSelections/onRegenerate/saveAction props (all optional),
@@ -78,7 +77,9 @@ export default async function SavedSmartPlanV2Page(props: PageProps<"/smart-plan
   const plan = city ? applyPlanCustomizations(city, basePlan, customizations) : basePlan;
   const addOptions = city ? planAddOptions(city, basePlan, customizations, addRequestFromPreferences(validRow.preferences_json)) : undefined;
 
-  const showIncludedGuide = destinationIncludesGuide(validRow.destination_slug) && (await hasProductAccess(PRODUCT_SLUGS.guide, user.id));
+  // The guide of THIS plan's city (Barcelona -> barcelona-guide, Prague -> prague-guide, others none), shown only to an owner of that guide.
+  const includedGuideSlug = includedGuideSlugForDestination(validRow.destination_slug);
+  const showIncludedGuide = !!includedGuideSlug && (await hasProductAccess(includedGuideSlug, user.id));
 
   return (
     <main className="theme-brand pb-10">
@@ -86,9 +87,9 @@ export default async function SavedSmartPlanV2Page(props: PageProps<"/smart-plan
       <div className="mx-auto w-full max-w-3xl px-5 pt-4 sm:px-8 lg:px-10">
         {/* Opening a saved plan is separate from starting a new one: back to the list, or a fresh questionnaire. */}
         <SavedPlanNav />
-        {showIncludedGuide && (
+        {showIncludedGuide && includedGuideSlug && (
           <div className="mt-4">
-            <IncludedGuideCard />
+            <IncludedGuideCard guideSlug={includedGuideSlug} />
           </div>
         )}
         <div className="mt-4">

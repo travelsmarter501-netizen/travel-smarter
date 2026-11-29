@@ -53,8 +53,8 @@ export default function AreaDetail({
       </Link>
 
       <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="relative h-44 w-full">
-          <Image src={area.image} alt={area.name} fill sizes="100vw" className="object-cover" />
+        <div className={area.image ? "relative h-44 w-full" : "relative h-44 w-full bg-gradient-to-br from-teal-700 to-slate-800"}>
+          {area.image && <Image src={area.image} alt={area.name} fill sizes="100vw" className="object-cover" />}
           <p dir="ltr" className="absolute bottom-3 right-3 text-xl font-bold text-white drop-shadow">
             {area.name}
           </p>

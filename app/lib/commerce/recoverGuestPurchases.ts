@@ -2,7 +2,7 @@ import "server-only";
 import { createServiceRoleClient } from "../../../utils/supabase/service-role";
 import { normalizeEmailForClaim } from "./claimEmail";
 import { hashClaimToken } from "./claimToken";
-import { recordBundledGuideEntitlement } from "./bundles";
+import { recordBundledGuideEntitlement, retryIncludedGuidesForClaimedOrders } from "./bundles";
 import { clearPendingClaimCookie, readPendingClaimCookie } from "../../claim-purchase/pendingClaimCookie";
 import { setLinkedNoticeCookie } from "./linkedNoticeCookie";
 
@@ -88,11 +88,16 @@ export async function recoverGuestPurchases(user: RecoverableUser | null | undef
       if (result !== "claimed") continue;
 
       recoveredHashes.push(row.claim_token_hash);
-      // Same follow-up the token claim does: record the Barcelona Guide a bundle includes. Best effort and idempotent.
+      // Same follow-up the token claim does: record the guide the purchase includes (Barcelona bundle, or the Barcelona / Prague guide of a
+      // Personalized Plan bought for that city). Best effort and idempotent.
       if (!(await recordBundledGuideEntitlement(serviceRole, { userId: user.id, orderId: row.id }))) {
         console.error("[claim] email recovery: bundled guide entitlement could not be recorded");
       }
     }
+
+    // Retry: a guide whose recording failed above (or in an earlier claim) is not visible to the unowned-order lookup any more, because the
+    // order is now this customer's. Re-try it for their claimed orders that have no grant record (never re-grants a recorded guide).
+    await retryIncludedGuidesForClaimedOrders(serviceRole, user.id);
 
     if (recoveredHashes.length > 0) {
       console.info("[claim] email recovery: attached", recoveredHashes.length, "purchase(s)");

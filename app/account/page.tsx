@@ -10,6 +10,7 @@ import { INTEREST_OPTIONS } from "../components/smart-planner/InterestSelector";
 import { createClient } from "../../utils/supabase/server";
 import { getUserEntitlements, GUIDE_BUNDLE_PRODUCT_SLUGS } from "../lib/entitlements";
 import { buildAccountPurchases } from "../lib/accountView";
+import { PRODUCT_SLUGS } from "../lib/commerce/catalog";
 import { plannerEditPlanHref } from "../lib/planner/planLinks";
 import PendingClaimBanner from "../components/account/PendingClaimBanner";
 import PurchasesLinkedNotice from "../components/account/PurchasesLinkedNotice";
@@ -58,7 +59,9 @@ export default async function AccountPage() {
   // A qualifying bundle product (5-day Ready Plan, Smart Planner) also grants Guide access
   // (see lib/entitlements.ts GUIDE_BUNDLE_PRODUCT_SLUGS) -- this is never a fake/duplicate
   // purchase row, just a small note pointing at the real bundle product that grants it.
-  const ownsGuideDirectly = ownedProducts.some((product) => product.productSlug === "barcelona-guide");
+  // Barcelona only: the bundles above are Barcelona products. Every guide the customer owns as a row (Barcelona, Prague) is listed under
+  // the purchases with its own "Open guide" link (PRODUCT_CONTENT_ROUTES, see buildAccountPurchases).
+  const ownsGuideDirectly = ownedProducts.some((product) => product.productSlug === PRODUCT_SLUGS.guide);
   const inheritedGuideFrom = ownedProducts.find((product) =>
     (GUIDE_BUNDLE_PRODUCT_SLUGS as readonly string[]).includes(product.productSlug)
   );
