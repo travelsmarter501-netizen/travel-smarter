@@ -45,6 +45,26 @@ const copy = {
       cta: "פתיחת מדריך פראג",
     },
   },
+  [PRODUCT_SLUGS.budapestGuide]: {
+    ar: {
+      badge: "🎁 مشمول مع خطتك",
+      title: "دليل بودابست الكامل",
+      body: "الأماكن، المطاعم، التسوق والمزيد",
+      cta: "افتح دليل بودابست",
+    },
+    en: {
+      badge: "🎁 Included with your plan",
+      title: "Complete Budapest Guide",
+      body: "Places, restaurants, shopping and more",
+      cta: "Open Budapest Guide",
+    },
+    he: {
+      badge: "🎁 כלול בתוכנית שלכם",
+      title: "המדריך המלא לבודפשט",
+      body: "מקומות, מסעדות, קניות ועוד",
+      cta: "פתיחת מדריך בודפשט",
+    },
+  },
 } as const;
 
 function isIncludedGuideSlug(slug: string): slug is keyof typeof copy {
@@ -52,7 +72,7 @@ function isIncludedGuideSlug(slug: string): slug is keyof typeof copy {
 }
 
 /**
- * Shown inside a personalized plan whose destination includes a guide (Barcelona, Prague), ONLY for an owner who actually has THAT guide
+ * Shown inside a personalized plan whose destination includes a guide (Barcelona, Prague, Budapest), ONLY for an owner who actually has THAT guide
  * (the page checks the entitlement on the server before rendering this). It just links to the real guide -- the guide's content is never
  * duplicated here. `guideSlug` is the plan destination's guide product (includedGuideSlugForDestination); an unknown slug renders nothing.
  */

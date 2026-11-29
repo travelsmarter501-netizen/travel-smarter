@@ -77,7 +77,7 @@ export default async function SavedSmartPlanV2Page(props: PageProps<"/smart-plan
   const plan = city ? applyPlanCustomizations(city, basePlan, customizations) : basePlan;
   const addOptions = city ? planAddOptions(city, basePlan, customizations, addRequestFromPreferences(validRow.preferences_json)) : undefined;
 
-  // The guide of THIS plan's city (Barcelona -> barcelona-guide, Prague -> prague-guide, others none), shown only to an owner of that guide.
+  // The guide of THIS plan's city (Barcelona -> barcelona-guide, Prague -> prague-guide, Budapest -> budapest-guide, others none), shown only to an owner of that guide.
   const includedGuideSlug = includedGuideSlugForDestination(validRow.destination_slug);
   const showIncludedGuide = !!includedGuideSlug && (await hasProductAccess(includedGuideSlug, user.id));
 

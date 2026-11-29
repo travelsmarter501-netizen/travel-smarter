@@ -44,12 +44,13 @@ export type NormalizePersonalizedAnswersResult = ({ ok: true } & NormalizedPerso
 
 /**
  * Which destinations include that city's guide at no extra charge, decided by the destination the Personalized Plan was BOUGHT for
- * (personalized_plan_requests.destination_id): a Barcelona plan includes "barcelona-guide", a Prague plan includes "prague-guide"
- * (owner decision 2026-11-29), and a destination that is not listed here (Budapest, every other city) includes no guide.
+ * (personalized_plan_requests.destination_id): a Barcelona plan includes "barcelona-guide", a Prague plan includes "prague-guide", a
+ * Budapest plan includes "budapest-guide" (owner decisions 2026-11-29), and a destination that is not listed here includes no guide.
  */
 export const DESTINATION_INCLUDED_GUIDE_SLUG: Record<string, string> = {
   barcelona: PRODUCT_SLUGS.guide,
   prague: PRODUCT_SLUGS.pragueGuide,
+  budapest: PRODUCT_SLUGS.budapestGuide,
 };
 
 /** The guide product slug a plan for this destination includes, or null when it includes none. */

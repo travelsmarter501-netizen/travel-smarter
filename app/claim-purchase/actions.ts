@@ -102,10 +102,10 @@ export async function claimPurchaseAction(urlToken?: string): Promise<ClaimPurch
   if (data !== "not_paid_yet" && cookieToken === token) await clearPendingClaimCookie();
 
   if (data === "claimed" || data === "already_yours") {
-    // Included guides ("+ Barcelona Guide" bundles, the Barcelona / Prague guide of a Personalized Plan bought for that city): record the
+    // Included guides ("+ Barcelona Guide" bundles, the Barcelona / Prague / Budapest guide of a Personalized Plan bought for that city): record the
     // guide entitlement for the order THIS user just claimed (the SQL claim grants only the order's own items). Best effort and idempotent;
     // re-opening the claim link ("already_yours") retries it. Barcelona bundle access never depends on it (hasProductAccess accepts the
-    // bundle product), the Prague guide does (its access is the entitlement row).
+    // bundle product), the Prague and Budapest guides do (their access is the entitlement row).
     const { data: claimedOrder } = await serviceRole
       .from("orders")
       .select("id")

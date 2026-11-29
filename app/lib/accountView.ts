@@ -26,6 +26,7 @@ export function buildAccountPurchases(input: { entitlements: readonly OwnedProdu
 /** Names of products that are never on the storefront (included with a purchase only), so they have no storefront title to reuse. */
 const INCLUDED_PRODUCT_NAMES: Record<string, Record<Language, string>> = {
   [PRODUCT_SLUGS.pragueGuide]: { ar: "دليل براغ", en: "Prague Travel Guide", he: "מדריך הטיולים לפראג" },
+  [PRODUCT_SLUGS.budapestGuide]: { ar: "دليل بودابست", en: "Budapest Travel Guide", he: "מדריך הטיולים לבודפשט" },
 };
 
 /** The product's name in the visitor's language (the storefront's own titles), falling back to the database name. */

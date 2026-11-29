@@ -13,15 +13,17 @@ import type { Hotel } from "../../lib/guideTypes";
 export default function HotelDetailCard({ hotel, isFavorite, onToggleFavorite }: { hotel: Hotel; isFavorite: boolean; onToggleFavorite: () => void }) {
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div className="relative aspect-[16/10] w-full">
-        <Image
-          src={hotel.image}
-          alt={hotel.name}
-          fill
-          sizes="(min-width: 640px) 512px, 100vw"
-          style={hotel.imagePosition ? { objectPosition: hotel.imagePosition } : undefined}
-          className="object-cover"
-        />
+      <div className={hotel.image ? "relative aspect-[16/10] w-full" : "relative h-28 w-full bg-gradient-to-br from-teal-700 to-slate-800"}>
+        {hotel.image && (
+          <Image
+            src={hotel.image}
+            alt={hotel.name}
+            fill
+            sizes="(min-width: 640px) 512px, 100vw"
+            style={hotel.imagePosition ? { objectPosition: hotel.imagePosition } : undefined}
+            className="object-cover"
+          />
+        )}
         <button
           type="button"
           onClick={onToggleFavorite}

@@ -172,7 +172,7 @@ const PLANNER_ANSWERS_REQUIRED: { ok: false; error: string; code: CheckoutErrorC
 };
 
 /**
- * A product that only ever comes WITH another purchase (the Prague guide, included with a Prague Personalized Plan) can never be ordered
+ * A product that only ever comes WITH another purchase (the Prague or Budapest guide, included with a Personalized Plan for that city) can never be ordered
  * on its own, whoever calls this module. The database refuses it too (no price -> the NOT NULL order line fails), but the refusal starts here.
  */
 const NOT_SOLD_ALONE: { ok: false; error: string; code: CheckoutErrorCode } = {

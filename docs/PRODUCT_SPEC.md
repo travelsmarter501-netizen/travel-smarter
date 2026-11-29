@@ -18,7 +18,7 @@ Paths are relative to the repo root. Prefer function and file names over line nu
 - Price stays **₪39, one-time** (Allpay, ILS).
 - One purchase should give access to **all supported cities**. There is no per-city charge.
 - Customers keep the ability to **create and edit multiple plans**, with the current maximum of **30 saved plans per customer**. Never describe this as unlimited.
-- **Supported destinations: Barcelona, Prague and Budapest** (Prague public since 2026-11-08; Budapest from its launch commit, with a limited scope: at most 4 days and no dated trips touching 24–26 Dec 2026, 31 Dec 2026 or 1 Jan 2027, see 2.6c). The Barcelona guide is included only when the purchase is for a Barcelona plan.
+- **Supported destinations: Barcelona, Prague and Budapest** (Prague public since 2026-11-08; Budapest from its launch commit, with a limited scope: at most 4 days and no dated trips touching 24–26 Dec 2026, 31 Dec 2026 or 1 Jan 2027, see 2.6c). The city guide is included only with a purchase for that city's plan: Barcelona → Barcelona guide, Prague → Prague guide, Budapest → Budapest guide (the Budapest guide since 2026-11-29). No guide is sold on its own except the Barcelona guide.
 - Target destinations: Barcelona, Rome, Prague, Budapest, Dubai, Batumi, Istanbul, Vienna, Paris, London. These are targets, not a claim of support.
 - A destination stays unavailable until its data, generation, saving, viewing and quality checks are ready.
 - Priority: a simple **mobile-first** experience. A visitor should quickly understand the product, what they receive, the price, and the next step.
@@ -111,7 +111,7 @@ The saved-plan URL stays `/smart-planner/barcelona-v2/saved/<id>` for every city
 - **Transport:** no checked route table exists, so every leg is an **estimate** from straight-line distance between verified coordinates (×1.3 street factor, walking 4.5 km/h, public transport offered above 20 minutes at 18 km/h + 10 min access). Shown as "تقدير تقريبي" with the note "تقدير حسب المسافة، مش من تطبيق خرائط…". The "رتبنا يومك حتى تقلّل وقت التنقل" claim (`routeFirstApplied`) is never set by estimates.
 - **Interests:** no beaches, so the "طبيعة وشواطئ" group reads "طبيعة وإطلالات" for Prague (same two internal keys; relaxed parks / river banks / island); "تجارب وترفيه" = river cruise (only when chosen, seasonal warning), towers, zoo, technical museum.
 - **Meals:** breakfast only at places verified open by 9:00 every day (4); lunch/dinner from Czech, Lebanese and other restaurants mapped to areas by verified address; Lví dvůr (closes 19:00) is suggestion-only. Plans without dates cannot check restaurant hours (shared engine rule, unchanged).
-- **No Prague guide** is sold, promised or linked (`DESTINATION_INCLUDED_GUIDE_SLUG` still lists Barcelona only).
+- **Prague guide** (`/guides/prague`, product `prague-guide`, live since main f07e4e2, 2026-11-29): included only with a ₪39 purchase for a Prague plan, never sold on its own. See `docs/prague/guide-2026-11-29/`.
 
 ### 2.6b Vienna (engine-ready, not public; data verified 2026-11-07)
 
@@ -138,7 +138,7 @@ Public once the launch commit reaches `main` (`available: true`); research and c
 - **Content:**
   - 33 places a plan can show, 28 with a Commons photo (rights in `docs/budapest/photo-rights.md`), 5 without (deferred);
   - transport between stops is mostly a distance-based estimate, labelled as such;
-  - no Budapest guide is sold or promised.
+  - **Budapest guide** (`/guides/budapest`, product `budapest-guide`; released 2026-11-29 after the owner applied its migration): included only with a ₪39 purchase for a Budapest plan, never sold on its own; earlier Budapest buyers get it through `20261130120000_budapest_guide_product.sql` (applied by the owner in production project `glxdwkcsngpvlmdkiklr` on 2026-11-29, after the Prague guide migration and before the deploy). Package: `docs/budapest/guide-2026-11-29/`.
 - **Languages:**
   - Arabic, with English through the plan-view catalog (AI-written, the owner's spot fixes applied);
   - Hebrew stays off in Production (`releaseScope.ts`; Preview only).

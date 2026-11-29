@@ -15,8 +15,8 @@ type ItemRow = { products: { slug: string } | { slug: string }[] | null };
  *     already covered by hasProductAccess accepting a bundle product, this records the row).
  *   - The Personalized Plan includes a guide by DESTINATION, the one the plan was bought for (personalized_plan_requests.destination_id,
  *     validated against the server's allow-list when the order was created and immutable afterwards): Barcelona -> "barcelona-guide",
- *     Prague -> "prague-guide", any other destination (Budapest...) -> none. See DESTINATION_INCLUDED_GUIDE_SLUG. A Prague order can never
- *     grant "barcelona-guide" (and vice versa): the slug comes only from that order's own destination.
+ *     Prague -> "prague-guide", Budapest -> "budapest-guide", any other destination -> none. See DESTINATION_INCLUDED_GUIDE_SLUG. An order
+ *     can never grant another city's guide: the slug comes only from that order's own destination.
  *
  * It is called from the three places entitlements are created from a paid order, so a signed-in purchase and a claimed guest purchase end
  * with the identical set:

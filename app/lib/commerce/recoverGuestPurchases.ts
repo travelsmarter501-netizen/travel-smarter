@@ -88,7 +88,7 @@ export async function recoverGuestPurchases(user: RecoverableUser | null | undef
       if (result !== "claimed") continue;
 
       recoveredHashes.push(row.claim_token_hash);
-      // Same follow-up the token claim does: record the guide the purchase includes (Barcelona bundle, or the Barcelona / Prague guide of a
+      // Same follow-up the token claim does: record the guide the purchase includes (Barcelona bundle, or the Barcelona / Prague / Budapest guide of a
       // Personalized Plan bought for that city). Best effort and idempotent.
       if (!(await recordBundledGuideEntitlement(serviceRole, { userId: user.id, orderId: row.id }))) {
         console.error("[claim] email recovery: bundled guide entitlement could not be recorded");

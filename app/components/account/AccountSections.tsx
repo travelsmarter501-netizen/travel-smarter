@@ -6,7 +6,7 @@ import type { PlanCardData } from "../planner/PlanCard";
 import { useLanguage } from "../../lib/language";
 import { fillCopy } from "../../lib/plannerCopy";
 import { formatPurchaseDate, productDisplayName, type AccountPurchase } from "../../lib/accountView";
-import { PRODUCT_CONTENT_ROUTES, PRODUCT_SLUGS } from "../../lib/commerce/catalog";
+import { GUIDE_PRODUCT_SLUGS, PRODUCT_CONTENT_ROUTES, PRODUCT_SLUGS } from "../../lib/commerce/catalog";
 
 const copy = {
   ar: {
@@ -67,7 +67,7 @@ export function AccountPurchases({ purchases, inheritedGuideFrom }: { purchases:
         <ul className="mt-3 space-y-3">
           {purchases.map((purchase) => {
             const name = productDisplayName(purchase.slug, lang, purchase.fallbackName);
-            const isGuide = purchase.slug === PRODUCT_SLUGS.guide || purchase.slug === PRODUCT_SLUGS.pragueGuide;
+            const isGuide = GUIDE_PRODUCT_SLUGS.includes(purchase.slug);
             const openLabel = isGuide ? c.openGuide : purchase.slug === PRODUCT_SLUGS.personalizedPlan ? c.openPlanner : c.open;
             return (
               <li key={purchase.key} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5">

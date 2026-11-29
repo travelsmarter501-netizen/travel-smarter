@@ -12,7 +12,12 @@ export const PRODUCT_SLUGS = {
   personalizedPlan: "travel-smarter-personalized-plan",
   /** Included with a Personalized Plan bought for Prague ONLY (DESTINATION_INCLUDED_GUIDE_SLUG). Never sold on its own: see INCLUDED_ONLY_PRODUCT_SLUGS. */
   pragueGuide: "prague-guide",
+  /** Included with a Personalized Plan bought for Budapest ONLY (owner decision 2026-11-29). Never sold on its own, like the Prague guide. */
+  budapestGuide: "budapest-guide",
 } as const;
+
+/** Every city-guide product (sold or included). The account page shows each with its own "Open guide" link. */
+export const GUIDE_PRODUCT_SLUGS: readonly string[] = [PRODUCT_SLUGS.guide, PRODUCT_SLUGS.pragueGuide, PRODUCT_SLUGS.budapestGuide];
 
 /**
  * Where each owned product opens (the entitlement-gated content route). /account links owners here;
@@ -27,19 +32,20 @@ export const PRODUCT_CONTENT_ROUTES: Record<string, string> = {
   [PRODUCT_SLUGS.readyPlan5Day]: "/ready-plans/barcelona",
   [PRODUCT_SLUGS.personalizedPlan]: "/planner",
   [PRODUCT_SLUGS.pragueGuide]: "/guides/prague",
+  [PRODUCT_SLUGS.budapestGuide]: "/guides/budapest",
   "barcelona-smart-planner": "/planner",
 };
 
 /**
- * Products that exist only as something INCLUDED with another purchase and are never sold on their own. The Prague guide comes with a
- * Personalized Plan bought for Prague (recordBundledGuideEntitlement); it has no price (`products.price_ils` is NULL) and is deliberately
+ * Products that exist only as something INCLUDED with another purchase and are never sold on their own. The Prague and Budapest guides
+ * come with a Personalized Plan bought for that city (recordBundledGuideEntitlement); each has no price (`products.price_ils` is NULL) and is deliberately
  * NOT in CART_ID_TO_PRODUCT_SLUG. Every server path that creates an order or a quote refuses these slugs:
  *   - resolveCheckoutProductSlugs below (startCartCheckout and quoteCheckout both go through it);
  *   - createPendingOrder / createGuestPendingOrder (app/lib/orders.ts), for any caller that skips the resolver;
  *   - the database: create_pending_order copies products.price_ils into order_items.price_ils_at_purchase, which is NOT NULL, so an
  *     order line for a product without a price fails and the whole order rolls back.
  */
-export const INCLUDED_ONLY_PRODUCT_SLUGS: readonly string[] = [PRODUCT_SLUGS.pragueGuide];
+export const INCLUDED_ONLY_PRODUCT_SLUGS: readonly string[] = [PRODUCT_SLUGS.pragueGuide, PRODUCT_SLUGS.budapestGuide];
 
 export function isIncludedOnlyProductSlug(slug: string): boolean {
   return typeof slug === "string" && INCLUDED_ONLY_PRODUCT_SLUGS.includes(slug.trim());

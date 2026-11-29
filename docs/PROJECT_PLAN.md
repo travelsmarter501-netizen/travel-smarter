@@ -189,6 +189,18 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
 
 - **Lighter fonts (2026-11-09, performance fix, same look).** Measured what each page downloads: Rubik (Hebrew only) was preloaded on every Arabic / English page (44 KB unused), and Noto Kufi Arabic came as the 121 KB variable font (weights 100-900) although headlines are bold. Now: Rubik is not preloaded (loads only on a Hebrew page); Noto Kufi loads weight 700 only (43 KB static file); the one semibold headline (homepage video title) gets its own 600 face, not preloaded. Fonts: homepage 292 -> 197 KB, /planner 273 -> 121 KB, preloads 5 -> 3. Phone + slow 4G, empty cache, interleaved runs: homepage LCP 1.76 -> 1.42 s (network-bound), unchanged within noise with 4x CPU (2.92 vs 3.01 s, LCP there is driven by the intro animation); load 3.89 -> 3.43 s. Full-page screenshots before / after (ar / en, homepage and /planner) differ in 0.015% of pixels or less (anti-aliasing only).
 
+- Budapest guide (2026-11-29; built on branch `feat/budapest-guide` from main 2ba5792; RELEASED 2026-11-29 after the owner applied the migration in `glxdwkcsngpvlmdkiklr`):
+  - `/guides/budapest`, product `budapest-guide`: included only with a ₪39 Budapest plan purchase and never sold on its own.
+  - Same design and sections as the Barcelona and Prague guides, without beaches.
+  - Planner places are read from `BUDAPEST_PLACES` (live main), with the same ids.
+  - Guide-only content: 5 hotels (luxury to hostel), the casino (SZTFH register), 7 evening venues, Rudas, Müpa, and the practical sections.
+  - Migration `20261130120000_budapest_guide_product.sql`: needs the Prague guide migration first, and its guard stops it otherwise.
+  - Checks: tsc, eslint and `next build --webpack` pass; the data check finds 0 problems; the PGlite access test passes 93/93.
+  - Review package: `docs/budapest/guide-2026-11-29/`.
+  - Done: owner review (Rudas text corrected), migration applied by the owner, deploy. Remaining for the owner:
+    1. Run `select public.backfill_budapest_guide();`.
+    2. Run the read-only check (expected 0).
+
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).
 - **Image rights:** confirm the source and licence of `bunkers-del-carmel.jpg` and `sagrada-familia.jpg`, and add the attribution that the Wikimedia Commons photos (Mercat de la Sagrada Família, Recinte de Sant Pau) require, or replace them.
