@@ -91,6 +91,8 @@ export const BUDAPEST_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
   }),
   venue({
     id: "instant-fogas",
+    image: "/images-budapest/guide/night-instant-fogas.jpg",
+    ...commons("A Fogasház belső udvara.jpg", "Nikinikiniki3", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0"),
     name: "Instant-Fogas",
     categoryId: "ruin-bars",
     area: "Erzsébetváros",
@@ -134,6 +136,8 @@ export const BUDAPEST_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
   }),
   venue({
     id: "akvarium-klub",
+    image: "/images-budapest/guide/night-akvarium.jpg",
+    ...commons("Budapest, Erzsébet tér, Akvárium Klub.jpg", "Christo", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"),
     name: "Akvárium Klub",
     categoryId: "live-music",
     area: "Belváros (Erzsébet tér)",
@@ -146,6 +150,8 @@ export const BUDAPEST_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
   }),
   venue({
     id: "360-bar",
+    image: "/images-budapest/guide/night-360-bar.jpg",
+    ...commons("Andrássy Straße 39 von Andrássy Straße 36, 2023 Terézváros.jpg", "Globetrotter19", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0"),
     name: "360 Bar",
     categoryId: "views",
     area: "Terézváros (Andrássy út)",
@@ -171,6 +177,8 @@ export const BUDAPEST_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
   }),
   venue({
     id: "otkert",
+    image: "/images-budapest/guide/night-otkert.jpg",
+    ...commons("Zrínyi utca 4, Ötkert, Budapest (8397971428).jpg", "Steve Collis from Melbourne, Australia", "CC BY 2.0", "https://creativecommons.org/licenses/by/2.0"),
     name: "Ötkert",
     categoryId: "clubs",
     area: "Lipótváros",
@@ -188,14 +196,16 @@ export const BUDAPEST_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
 // ── Guide-only: attractions (owner research 2026-11-30; each page re-read 2026-11-30) ─────────────────────────────────────────
 // Ethnography and Memento Park are also among the places PROPOSED for the planner (docs/budapest/long-trips-8-10.md, not approved). If the
 // planner adds them, it must use these ids and these entries are removed (the data check fails while both exist), so nothing is duplicated.
-type GuideAttractionInput = Omit<Attraction, "mapsUrl" | "appleMapsUrl" | "lastVerified" | "image"> & { mapsQuery: string };
+type GuideAttractionInput = Omit<Attraction, "mapsUrl" | "appleMapsUrl" | "lastVerified"> & { mapsQuery: string };
 function guideAttraction(a: GuideAttractionInput): Attraction {
   const { mapsQuery, ...rest } = a;
-  return { ...rest, image: "", ...maps(mapsQuery), lastVerified: CHECKED_30 };
+  return { ...rest, ...maps(mapsQuery), lastVerified: CHECKED_30 };
 }
 export const BUDAPEST_GUIDE_ATTRACTIONS: Attraction[] = [
   guideAttraction({
     id: "museum-of-ethnography",
+    image: "/images-budapest/guide/attr-ethnography.jpg",
+    ...commons("Museum of Ethnography (Budapest) 05.jpg", "Lessormore", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0"),
     name: "Museum of Ethnography (Néprajzi Múzeum)",
     description: "متحف الإثنوغرافيا بمبناه الجديد بحديقة المدينة، عن ثقافات الشعوب وحياتها اليومية.",
     whyRecommend: "تجربة ثقافية مختلفة عن المتاحف الكلاسيكية، جنب ساحة الأبطال.",
@@ -217,6 +227,8 @@ export const BUDAPEST_GUIDE_ATTRACTIONS: Attraction[] = [
   }),
   guideAttraction({
     id: "dohany-street-synagogue",
+    image: "/images-budapest/guide/attr-dohany.jpg",
+    ...commons("Dohany-Street-Synagogue-Budapest.jpg", "Acediscovery", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0"),
     name: "Dohány Street Synagogue",
     description: "الكنيس الكبير بشارع Dohány، مع المتحف اليهودي جنبه، بالحي السابع.",
     whyRecommend: "معلم تاريخي وديني أساسي بالحي اليهودي القديم.",
@@ -236,6 +248,8 @@ export const BUDAPEST_GUIDE_ATTRACTIONS: Attraction[] = [
   }),
   guideAttraction({
     id: "memento-park",
+    image: "/images-budapest/guide/attr-memento.jpg",
+    ...commons("Memento Park, Budapest 01.jpg", "Pudelek", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"),
     name: "Memento Park",
     description: "حديقة فيها تماثيل الحقبة الشيوعية اللي انشالت من شوارع المدينة، برّا المركز.",
     whyRecommend: "لمحبي التاريخ: قصة القرن العشرين بالمدينة بمكان واحد.",
@@ -259,6 +273,8 @@ export const BUDAPEST_GUIDE_ATTRACTIONS: Attraction[] = [
 export const BUDAPEST_GUIDE_EXPERIENCES: Experience[] = [
   {
     id: "rudas-baths",
+    image: "/images-budapest/guide/exp-rudas.jpg",
+    ...commons("Rudas Fürdő.jpg", "Elekes Andor", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"),
     name: "Rudas Baths (Rudas Gyógyfürdő)",
     categoryId: "baths",
     tags: ["thermal", "historic"],
@@ -277,6 +293,8 @@ export const BUDAPEST_GUIDE_EXPERIENCES: Experience[] = [
   },
   {
     id: "mupa-budapest",
+    image: "/images-budapest/guide/exp-mupa.jpg",
+    ...commons("Budapest Palace of Arts R01.jpg", "Marc Ryckaert (MJJR)", "CC BY 3.0", "https://creativecommons.org/licenses/by/3.0"),
     name: "Müpa Budapest",
     categoryId: "shows",
     tags: ["concerts", "classical"],
@@ -292,6 +310,8 @@ export const BUDAPEST_GUIDE_EXPERIENCES: Experience[] = [
   },
   {
     id: "zugliget-chairlift",
+    image: "/images-budapest/guide/exp-zugliget.jpg",
+    ...commons("Budapest Chairlift 1.jpg", "kallerna", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"),
     name: "Zugliget Chairlift (Libegő)",
     categoryId: "outdoors",
     tags: ["views", "nature"],
@@ -308,6 +328,8 @@ export const BUDAPEST_GUIDE_EXPERIENCES: Experience[] = [
   },
   {
     id: "advent-bazilika",
+    image: "/images-budapest/guide/exp-advent-bazilika.jpg",
+    ...commons("Basilica Christmas Fair 2025.jpg", "Elekes Andor", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0"),
     name: "Advent Bazilika",
     categoryId: "seasonal",
     tags: ["christmas", "evening"],
@@ -324,6 +346,8 @@ export const BUDAPEST_GUIDE_EXPERIENCES: Experience[] = [
   },
   {
     id: "vorosmarty-classic-xmas",
+    image: "/images-budapest/guide/exp-vorosmarty.jpg",
+    ...commons("Budapest, Vörösmarty tér (2009 karácsonyi vásár) - panoramio (2)-crop.jpg", "ucsendre", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0"),
     name: "Vörösmarty Classic Xmas",
     categoryId: "seasonal",
     tags: ["christmas"],
@@ -348,8 +372,8 @@ function guideFood(p: GuideFoodInput): FoodPlace {
 }
 export const BUDAPEST_GUIDE_FOOD_PLACES: FoodPlace[] = [
   guideFood({ id: "rosenstein", name: "Rosenstein", categoryId: "local", area: "Józsefváros (جنب محطة Keleti)", address: "Mosonyi u. 3, 1087 Budapest", why: "مطبخ مجري ويهودي محلي بوجبة جلوس. إرسال طلب الحجز مش تأكيد لحد ما المطعم يرد. المطبخ اليهودي مش إثبات كوشير أو حلال.", officialUrl: "https://rosenstein.hu/en/", dietaryTags: ["meat"], hours: fixedHours(week([MON_SAT, "12:00", "23:00"]), "https://rosenstein.hu/en/", "rosenstein.hu (official)"), mapsQuery: "Rosenstein Mosonyi utca 3" }),
-  guideFood({ id: "retro-langos", name: "Retro Lángos (Bajcsy-Zsilinszky út)", categoryId: "local", area: "Terézváros (جنب الكاتدرائية)", address: "Bajcsy-Zsilinszky út 25, 1065 Budapest", why: "Lángos (عجينة مقلية) أكلة شارع محلية سريعة. فرع تاني: Vécsey u. 3 جنب البرلمان، بنفس الساعات. مسكّر 24–26 ديسمبر. الحشوات والمكونات بتختلف، فاسأل.", officialUrl: "https://retrolangos.hu/en/", dietaryTags: ["pork-maybe", "vegetarian"], hours: statedHours("يوميًا 11:00–22:00 · مسكّر 24–26 ديسمبر", "https://retrolangos.hu/en/faq/", "retrolangos.hu (official contact + FAQ)", CHECKED_30), mapsQuery: "Retro Lángos Bajcsy-Zsilinszky út 25" }),
-  guideFood({ id: "mazel-tov", name: "Mazel Tov", categoryId: "restaurants", area: "Erzsébetváros (Akácfa utca)", address: "Akácfa u. 47, 1073 Budapest", why: "مطعم بطابع شرقي (حمص ومزّة) بالحي السابع، مش أكل مجري تقليدي. الحمص 3,200 HUF، وبيتضاف 15% خدمة. المطبخ لحد 22:00 (الجمعة والسبت 22:30). الطعم الشرقي مش إثبات حلال أو كوشير.", officialUrl: "https://mazeltov.hu/en/", dietaryTags: ["meat", "vegetarian"], hours: fixedHours(week([MON_THU, "12:00", "23:00"], [FRI_SUN, "12:00", "24:00"]), "https://mazeltov.hu/en/etlap", "mazeltov.hu (official)"), mapsQuery: "Mazel Tov Akácfa utca 47" }),
+  guideFood({ id: "retro-langos", image: "/images-budapest/guide/food-retro-langos.jpg", ...commons("Retró Lángos - 2015.05.13.JPG", "Derzsi Elekes Andor", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"), name: "Retro Lángos (Bajcsy-Zsilinszky út)", categoryId: "local", area: "Terézváros (جنب الكاتدرائية)", address: "Bajcsy-Zsilinszky út 25, 1065 Budapest", why: "Lángos (عجينة مقلية) أكلة شارع محلية سريعة. فرع تاني: Vécsey u. 3 جنب البرلمان، بنفس الساعات. مسكّر 24–26 ديسمبر. الحشوات والمكونات بتختلف، فاسأل.", officialUrl: "https://retrolangos.hu/en/", dietaryTags: ["pork-maybe", "vegetarian"], hours: statedHours("يوميًا 11:00–22:00 · مسكّر 24–26 ديسمبر", "https://retrolangos.hu/en/faq/", "retrolangos.hu (official contact + FAQ)", CHECKED_30), mapsQuery: "Retro Lángos Bajcsy-Zsilinszky út 25" }),
+  guideFood({ id: "mazel-tov", image: "/images-budapest/guide/food-mazel-tov.jpg", ...commons("MazelTovFotoThalerTamas.jpg", "Thaler Tamas", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"), name: "Mazel Tov", categoryId: "restaurants", area: "Erzsébetváros (Akácfa utca)", address: "Akácfa u. 47, 1073 Budapest", why: "مطعم بطابع شرقي (حمص ومزّة) بالحي السابع، مش أكل مجري تقليدي. الحمص 3,200 HUF، وبيتضاف 15% خدمة. المطبخ لحد 22:00 (الجمعة والسبت 22:30). الطعم الشرقي مش إثبات حلال أو كوشير.", officialUrl: "https://mazeltov.hu/en/", dietaryTags: ["meat", "vegetarian"], hours: fixedHours(week([MON_THU, "12:00", "23:00"], [FRI_SUN, "12:00", "24:00"]), "https://mazeltov.hu/en/etlap", "mazeltov.hu (official)"), mapsQuery: "Mazel Tov Akácfa utca 47" }),
   guideFood({ id: "espresso-embassy", name: "Espresso Embassy", categoryId: "cafes", area: "Lipótváros (Arany János utca)", address: "Arany János u. 15, 1051 Budapest", why: "قهوة مختصة قريب من الكاتدرائية. بدون حجوزات.", officialUrl: "https://espressoembassy.hu/", dietaryTags: ["coffee"], hours: fixedHours(week([MON_FRI, "07:30", "17:00"], [SAT_SUN, "08:30", "17:00"]), "https://espressoembassy.hu/", "espressoembassy.hu (official)"), mapsQuery: "Espresso Embassy Arany János utca 15" }),
   guideFood({ id: "madal-cafe-alkotmany", name: "Madal Cafe (Alkotmány utca)", categoryId: "cafes", area: "Lipótváros (جنب البرلمان)", address: "Alkotmány u. 4, 1054 Budapest", why: "قهوة مختصة قريب من البرلمان. فروع تانية: Ferenciek tere 3 وHollán Ernő u. 3 بنفس الساعات.", officialUrl: "https://madalcafe.hu/", dietaryTags: ["coffee"], hours: fixedHours(week([MON_FRI, "07:30", "19:30"], [SAT_SUN, "08:30", "19:30"]), "https://madalcafe.hu/contact/", "madalcafe.hu (official, per the owner's research of 30 Nov)"), mapsQuery: "Madal Cafe Alkotmány utca 4" }),
 ];
@@ -358,7 +382,8 @@ export const BUDAPEST_GUIDE_FOOD_PLACES: FoodPlace[] = [
 const ECSERI: ShoppingArea = {
   id: "ecseri-flea-market",
   name: "Ecseri Flea Market (Nagykőrösi út)",
-  image: "",
+  image: "/images-budapest/guide/shop-ecseri.jpg",
+  ...commons("Ecseri Használtcikk Piac - 2013.08.01 (1).JPG", "Derzsi Elekes Andor", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0"),
   bestFor: "تحف وأغراض مستعملة",
   description: "سوق التحف والمستعمل الأشهر ببودابست، برّا المركز. الدخول مجاني ومسكّر بالأعياد الرسمية. لمحبي التحف بس، مش محطة لازمة لأول زيارة.",
   address: "Nagykőrösi út 156, 1194 Budapest",
@@ -408,7 +433,8 @@ export const BUDAPEST_GUIDE_HOTELS: Hotel[] = [
   {
     id: "hotel-moments-budapest",
     name: "Hotel Moments Budapest",
-    image: "",
+    image: "/images-budapest/guide/hotel-moments.jpg",
+    ...commons("Andrássy út 8. bérpalota sarok1.jpg", "12akd", "CC0", "https://creativecommons.org/publicdomain/zero/1.0/"),
     address: "Andrássy út 8, 1061 Budapest",
     area: "Terézváros (Andrássy út)",
     coordinates: { lat: 47.5010548, lng: 19.056747 },
@@ -425,7 +451,8 @@ export const BUDAPEST_GUIDE_HOTELS: Hotel[] = [
   {
     id: "ibis-styles-budapest-city",
     name: "ibis Styles Budapest City",
-    image: "",
+    image: "/images-budapest/guide/hotel-ibis.jpg",
+    ...commons("Accor Hotel Ibis Styles Budapest City, 2010-03-30. - panoramio.jpg", "Vasi Manó", "CC BY-SA 3.0", "https://creativecommons.org/licenses/by-sa/3.0"),
     address: "Soroksári út 12, 1095 Budapest",
     area: "Ferencváros",
     coordinates: { lat: 47.4791429, lng: 19.068545 },
@@ -508,6 +535,22 @@ const PHOTO_SPOTS: PhotoSpot[] = [
   spot("st-stephens-basilica", "St. Stephen's Basilica", "🌇 آخر النهار", "واجهة الكاتدرائية من الساحة قدّامها.", "التراس فوق القبة بتذكرة، وبيعطيك إطلالة على كل Pest."),
 ];
 
+/**
+ * Area tiles (owner 2026-11-30: every place shown with a photo): each area uses the photo of its key landmark, the same file and credit
+ * as that landmark's own card (no new file).
+ */
+const AREA_PHOTO_FROM: Record<string, string> = {
+  lipotvaros: "parliament-exterior",
+  "castle-hill": "fishermans-bastion",
+  "gellert-hill": "citadella",
+  terezvaros: "opera-house-tour",
+  erzsebetvaros: "dohany-street-synagogue",
+  palotanegyed: "hungarian-national-museum",
+  "city-park": "heroes-square",
+  "margaret-island": "margaret-island",
+  "budafok-teteny": "memento-park",
+};
+
 /** A guide-only area for Memento Park (district XXII), which lies outside every planner area. */
 const GUIDE_ONLY_AREAS: Area[] = [
   { id: "budafok-teteny", name: "Budafok-Tétény (الحي 22)", description: "جنوب غرب المدينة، برّا المركز.", image: "", attractionIds: [], ...maps("Budafok-Tétény") },
@@ -528,13 +571,15 @@ function guideAreas(): Area[] {
   return all
     .map((area) => {
       const extra = BUDAPEST_GUIDE_ATTRACTIONS.filter((a) => a.areaId === area.id).map((a) => a.id);
-      if (extra.length === 0) return area;
+      const landmark = allAttractions.find((a) => a.id === AREA_PHOTO_FROM[area.id]);
+      const photo = landmark?.image ? { image: landmark.image, imageSource: landmark.imageSource, imageAuthor: landmark.imageAuthor, imageSourceUrl: landmark.imageSourceUrl, imageLicense: landmark.imageLicense, imageLicenseUrl: landmark.imageLicenseUrl } : {};
+      if (extra.length === 0) return { ...area, ...photo };
       const attractionIds = [...area.attractionIds, ...extra];
       const own = attractionIds.map((id) => allAttractions.find((a) => a.id === id)).filter((a): a is Attraction => Boolean(a));
       const anchor = centroidOf(own.map((a) => a.coordinates).filter((c): c is NonNullable<typeof c> => Boolean(c))) ?? area.coordinates;
       const computed = getNearbyPlaces({ id: area.id, coordinates: anchor }, allAttractions.map((a) => ({ id: a.id, name: a.name, coordinates: a.coordinates, image: a.image, href: a.officialUrl ?? a.mapsUrl })), { radiusKm: 2, limit: 5 }).map((n) => n.id);
       const nearbyOverrides = [...new Set([...extra, ...computed])].slice(0, 5);
-      return { ...area, attractionIds, nearbyOverrides };
+      return { ...area, ...photo, attractionIds, nearbyOverrides };
     })
     .filter((area) => area.attractionIds.length > 0);
 }

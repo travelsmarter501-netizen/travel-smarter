@@ -39,7 +39,7 @@ const GUIDES_WITH_OWN_PHOTOS: Record<string, DestinationGuideContent> = { prague
 function guideOnlyCredited(cityId: string): Credited[] {
   const g = GUIDES_WITH_OWN_PHOTOS[cityId];
   if (!g) return [];
-  return [...g.hotels, ...g.casinos, ...g.stayAreas, ...g.shoppingAreas, ...g.nightlifeVenues, ...g.mustTryDishes.map((d) => ({ ...d, id: `dish-${d.name}` }))] as unknown as Credited[];
+  return [...g.attractions, ...g.foodPlaces, ...g.experiences, ...g.hotels, ...g.casinos, ...g.stayAreas, ...g.shoppingAreas, ...g.nightlifeVenues, ...g.mustTryDishes.map((d) => ({ ...d, id: `dish-${d.name}` }))] as unknown as Credited[];
 }
 
 function creditedPlaces(cityId: string): Credited[] {

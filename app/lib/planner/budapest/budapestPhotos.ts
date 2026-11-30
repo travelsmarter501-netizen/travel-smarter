@@ -9,7 +9,7 @@ import type { ImageCredit } from "../../guideTypes";
  * (the photographer's credit line «Andrew Shiva / Wikipedia / CC-BY-SA-4.0»; the Parliament file is MathKnight's derivative of his photo).
  * Each photo was matched to its place through the place's Wikidata item near the place's own point (or a Commons file named after the
  * place and its address) and then looked at, so it shows that place. Full record: docs/budapest/photo-rights.md.
- * No photo (not found, or the only photos do not show the place): danube-legend-cruise, hungarikum-bisztro, menza, frici-papa,
+ * No photo (not found, or the only photos do not show the place): danube-legend-cruise, hungarikum-bisztro, frici-papa (re-checked 2026-11-30: only menu / plate photos),
  * varosliget-cafe. Those places keep `image: ""`.
  */
 export type PlacePhoto = ImageCredit & { image: string };
@@ -38,6 +38,8 @@ export const BUDAPEST_PHOTOS: Record<string, PlacePhoto> = {
   "new-york-cafe": {"image":"/images-budapest/new-york-cafe.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:New-york-kavehaz-budapest-2.jpg","imageAuthor":"Andreas Poeschek, fotografikus.hu","imageLicense":"CC BY-SA 2.0 at","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/2.0/at/deed.en"},
   "gundel": {"image":"/images-budapest/gundel.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Gundel_restaurant.JPG","imageAuthor":"Gvarady","imageLicense":"CC BY-SA 3.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},
   "gerbeaud": {"image":"/images-budapest/gerbeaud.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Gerbeaud_Budapest_2005_078.jpg","imageAuthor":"Norbert Aepli, Switzerland (User:Noebu)","imageLicense":"CC BY 2.5","imageLicenseUrl":"https://creativecommons.org/licenses/by/2.5"},
+  // Added 2026-11-30 (owner: every guide place gets a photo): the building at Liszt Ferenc tér 2 with Menza's awning ("Menza" on it).
+  "menza": {"image":"/images-budapest/menza.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Art_Nouveau_building_(1906)%2C_2_Liszt_square%2C_2016_Terezvaros.jpg","imageAuthor":"Globetrotter19","imageLicense":"CC BY-SA 3.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},
   "great-market-hall": {"image":"/images-budapest/great-market-hall.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Budapest_-_K%C3%B6zponti_V%C3%A1s%C3%A1rcsarnok_(2).jpg","imageAuthor":"Fred Romero from Paris, France","imageLicense":"CC BY 2.0","imageLicenseUrl":"https://creativecommons.org/licenses/by/2.0"},
   "vaci-utca": {"image":"/images-budapest/vaci-utca.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Budapest_Vaci_utca.jpg","imageAuthor":"Csörföly D","imageLicense":"CC BY-SA 3.0","imageLicenseUrl":"http://creativecommons.org/licenses/by-sa/3.0/"},
   "andrassy-avenue": {"image":"/images-budapest/andrassy-avenue.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Budapest,_Andr%C3%A1ssy_%C3%BAt,_2.jpg","imageAuthor":"Christo","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},
