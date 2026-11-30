@@ -447,7 +447,7 @@ function food(input: FoodInput): FoodPlace {
 
 export const BUDAPEST_FOOD_PLACES: FoodPlace[] = [
   food({ id: "hungarikum-bisztro", name: "Hungarikum Bisztró", categoryId: "local", area: "Lipótváros (near Parliament)", address: "Steindl Imre u. 13, 1051 Budapest", why: "مطبخ هنغاري بيتي قرب البرلمان، بحجز من موقعه.", officialUrl: "https://hungarikumbisztro.hu", dietaryTags: ["meat", "pork-maybe"], hoursSchedule: everyDay(["12:00", "14:30"], ["18:00", "22:00"]), sourceUrl: "https://hungarikumbisztro.hu/", hoursSource: "hungarikumbisztro.hu (official)" }),
-  food({ id: "menza", name: "Menza", categoryId: "restaurants", area: "Terézváros (Liszt Ferenc tér)", address: "Liszt Ferenc tér 2, 1061 Budapest", why: "مطعم هنغاري وعالمي بساحة Liszt Ferenc، وقائمة غدا يومية.", officialUrl: "https://menzaetterem.hu", dietaryTags: ["meat", "pork-maybe"], hoursSchedule: everyDay(["11:30", "22:30"]), sourceUrl: "https://menzaetterem.hu/", hoursSource: "menzaetterem.hu (official; kitchen 11:30-22:30)" }),
+  food({ id: "menza", name: "Menza", categoryId: "restaurants", area: "Terézváros (Liszt Ferenc tér)", address: "Liszt Ferenc tér 2, 1061 Budapest", why: "مطعم هنغاري وعالمي بساحة Liszt Ferenc، وقائمة غدا يومية. المطعم مفتوح 11:00–23:30، والساعات المعروضة هي ساعات المطبخ.", officialUrl: "https://menzaetterem.hu", dietaryTags: ["meat", "pork-maybe"], hoursSchedule: everyDay(["11:30", "22:30"]), sourceUrl: "https://menzaetterem.hu/", hoursSource: "menzaetterem.hu (official; kitchen 11:30-22:30)" }),
   food({ id: "frici-papa", name: "Frici Papa", categoryId: "local", area: "Erzsébetváros (Király utca)", address: "Király u. 55, 1077 Budapest", why: "أكل هنغاري بيتي بسيط.", officialUrl: "https://www.fricipapa.hu", dietaryTags: ["meat", "pork-maybe"], hoursSchedule: days(["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"], ["11:00", "22:00"]), sourceUrl: "https://www.fricipapa.hu/", hoursSource: "fricipapa.hu (official; Sunday not listed)" }),
   food({ id: "21-restaurant", name: "21 Restaurant", categoryId: "local", area: "Budavár (Fortuna utca)", address: "Fortuna u. 21, 1014 Budapest", why: "مطبخ هنغاري معاصر بتلة القلعة.", officialUrl: "https://zsidai.com/hu/21-restaurant/", dietaryTags: ["meat", "pork-maybe"], hoursSchedule: everyDay(["11:30", "23:00"]), sourceUrl: "https://zsidai.com/hu/21-restaurant/", hoursSource: "zsidai.com (official group site)" }),
   food({ id: "pierrot", name: "Pierrot", categoryId: "local", area: "Budavár (Fortuna utca)", address: "Fortuna u. 14, 1014 Budapest", why: "مطعم هنغاري عائلي بتلة القلعة.", officialUrl: "https://zsidai.com/hu/pierrot/", dietaryTags: ["meat", "pork-maybe"], hoursSchedule: days(["wednesday", "thursday", "friday", "saturday", "sunday"], ["11:30", "23:00"]), sourceUrl: "https://zsidai.com/hu/pierrot/", hoursSource: "zsidai.com (official group site)" }),
@@ -463,8 +463,33 @@ export const BUDAPEST_FOOD_PLACES: FoodPlace[] = [
 ];
 
 // ── Shopping ─────────────────────────────────────────────────────────────────────────────────────────
+/**
+ * Hungarian public holidays (munkaszüneti napok), as the Labour Code lists them (2012. évi I. törvény, 102. § (1), read on net.jogtar.hu
+ * 2026-11-30): 1 Jan, 15 Mar, Good Friday, Easter Monday, 1 May, Whit Monday, 20 Aug, 23 Oct, 1 Nov, 24-26 Dec. The moveable ones are
+ * computed from the Gregorian Easter date. Used for places whose operator says they are closed on public holidays.
+ */
+function hungarianPublicHolidaysClosed(fromYear: number, toYear: number, note: string): HoursDateException[] {
+  const iso = (d: Date) => d.toISOString().slice(0, 10);
+  const out: HoursDateException[] = [];
+  for (let y = fromYear; y <= toYear; y++) {
+    // Anonymous Gregorian algorithm (Meeus / Jones / Butcher): Easter Sunday.
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+    const easter = Date.UTC(y, month - 1, day);
+    const shift = (n: number) => iso(new Date(easter + n * 86400000));
+    const dates = [`${y}-01-01`, `${y}-03-15`, shift(-2), shift(1), `${y}-05-01`, shift(50), `${y}-08-20`, `${y}-10-23`, `${y}-11-01`, `${y}-12-24`, `${y}-12-25`, `${y}-12-26`];
+    for (const date of dates) out.push({ from: date, to: date, closed: true, note });
+  }
+  return out;
+}
+
 export const BUDAPEST_SHOPPING_AREAS: ShoppingArea[] = [
-  { id: "great-market-hall", name: "Great Market Hall (Központi Vásárcsarnok)", image: "", bestFor: "منتجات مجرية: فلفل أحمر وحلويات وتذكارات", description: "السوق المركزي الكبير: طابق أرضي للمنتجات وطابق علوي للتذكارات.", ...maps("Great Market Hall"), officialUrl: "https://piaconline.hu/en/", address: "Vámház krt. 1-3, 1093 Budapest", hours: fixed({ monday: [{ open: "06:00", close: "17:00" }], ...days(["tuesday", "wednesday", "thursday", "friday"], ["06:00", "18:00"]), saturday: [{ open: "06:00", close: "15:00" }] }, "https://piaconline.hu/en/opening-hours", "piaconline.hu (official, Budapest Market Halls)") },
+  // Hours corrected 2026-11-30 (owner review): the operator's Central Market Hall page (piaconline.hu/en/central-market-hall/, read 2026-11-30)
+  // says Mon-Fri 6:00-18:00, Sat 6:00-16:00, Sun 10:00-16:00, closed on public holidays, free entry (the old data had Sunday closed, Monday
+  // to 17:00, Saturday to 15:00). The card shows the hours as text (a weekly table would call the hall "open" on a holiday); the planner
+  // plans against the same weekly hours with every public holiday closed.
+  { id: "great-market-hall", name: "Great Market Hall (Központi Vásárcsarnok)", image: "", bestFor: "منتجات مجرية: فلفل أحمر وحلويات وتذكارات", description: "السوق المركزي الكبير: طابق أرضي للمنتجات وطابق علوي للتذكارات.", ...maps("Great Market Hall"), officialUrl: "https://piaconline.hu/en/central-market-hall/", address: "Vámház krt. 1-3, 1093 Budapest", hours: { type: "variable", display: "الإثنين–الجمعة 6:00–18:00 · السبت 6:00–16:00 · الأحد 10:00–16:00 · مسكّر بالأعياد الرسمية", seasonalSchedules: [{ from: "01-01", to: "12-31", schedule: { ...days(["monday", "tuesday", "wednesday", "thursday", "friday"], ["06:00", "18:00"]), saturday: [{ open: "06:00", close: "16:00" }], sunday: [{ open: "10:00", close: "16:00" }] } }], dateExceptions: hungarianPublicHolidaysClosed(2026, 2040, "closed on public holidays (operator; dates per the Labour Code 102. §)"), source: "piaconline.hu (official, Central Market Hall page)", sourceUrl: "https://piaconline.hu/en/central-market-hall/", lastVerified: "2026-11-30" } },
   { id: "vaci-utca", name: "Váci utca", image: "", bestFor: "شارع مشاة ومحلات", description: "أشهر شارع مشاة للتسوق بوسط Pest.", ...maps("Váci utca"), address: "Váci utca, 1052 Budapest", locationLabel: "نقطة مقترحة للبدء" },
   { id: "andrassy-avenue", name: "Andrássy út", image: "", bestFor: "ماركات عالمية", description: "الجادة الكبيرة من وسط المدينة لساحة الأبطال، فيها محلات ماركات بأولها.", ...maps("Andrássy út"), address: "Andrássy út, 1061 Budapest", locationLabel: "نقطة مقترحة للبدء" },
   { id: "gozsdu-udvar", name: "Gozsdu Udvar", image: "", bestFor: "ممر محلات ومقاهي", description: "ممر بين Király utca وDob utca بالحي اليهودي.", ...maps("Gozsdu udvar"), officialUrl: "https://www.gozsduudvar.hu", address: "Király u. 13 – Dob u. 16, 1075 Budapest" },

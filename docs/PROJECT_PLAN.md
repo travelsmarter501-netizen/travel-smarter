@@ -197,6 +197,8 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   - Migration `20261130120000_budapest_guide_product.sql`: needs the Prague guide migration first, and its guard stops it otherwise.
   - Checks: tsc, eslint and `next build --webpack` pass; the data check finds 0 problems; the PGlite access test passes 93/93.
   - Review package: `docs/budapest/guide-2026-11-29/`.
+  - 2026-11-30 (owner research document + review 2): guide-only Ethnography, Dohány, Memento Park, chairlift, Christmas markets, 5 food places, Ecseri, Ötkert; guide areas derived from all attractions; holiday closures shown as text; data checker exits 1 on duplicates. Planner data fix: Great Market Hall hours (Sun 10-16, public holidays closed; 222-plan targeted sample). Package: `docs/budapest/guide-2026-11-29/` (worktree).
+  - Migration verified in production project `glxdwkcsngpvlmdkiklr` on 2026-11-30 (product NULL price + active, function, grants table).
   - Done: owner review (Rudas text corrected), migration applied by the owner, deploy. Remaining for the owner:
     1. Run `select public.backfill_budapest_guide();`.
     2. Run the read-only check (expected 0).

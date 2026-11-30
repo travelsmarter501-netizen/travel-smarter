@@ -1,6 +1,8 @@
-import type { Attraction, Casino, DestinationGuideContent, Experience, Hotel, MustTryDish, NightlifeVenue, PhotoSpot, StayArea } from "./guideTypes";
-import type { HoursInfo } from "./hours";
+import type { Area, Attraction, Casino, DestinationGuideContent, Experience, FoodPlace, Hotel, MustTryDish, NightlifeVenue, PhotoSpot, ShoppingArea, StayArea } from "./guideTypes";
+import type { HoursInfo, Weekday, WeeklySchedule } from "./hours";
 import { BUDAPEST_PLACES } from "./planner/budapest/budapestPlaces";
+import { centroidOf } from "./geo";
+import { getNearbyPlaces } from "./nearby";
 
 /**
  * The Budapest guide (owner, 2026-11-29): the same design, interaction and sections as the Barcelona and Prague guides, without beaches.
@@ -18,6 +20,8 @@ import { BUDAPEST_PLACES } from "./planner/budapest/budapestPlaces";
  */
 
 const CHECKED = "2026-11-29";
+/** Guide-only additions from the owner's research document (30 Nov 2026); each page re-read on 2026-11-30 unless SOURCES.md says otherwise. */
+const CHECKED_30 = "2026-11-30";
 const COMMONS = "Wikimedia Commons";
 
 function maps(query: string) {
@@ -26,8 +30,23 @@ function maps(query: string) {
 }
 
 /** Hours as the source states them (shown as text; the guide never plans with them). */
-function statedHours(display: string, sourceUrl: string, source: string): HoursInfo {
-  return { type: "variable", display, source, sourceUrl, lastVerified: CHECKED };
+function statedHours(display: string, sourceUrl: string, source: string, verified: string = CHECKED): HoursInfo {
+  return { type: "variable", display, source, sourceUrl, lastVerified: verified };
+}
+
+const MON_THU: Weekday[] = ["monday", "tuesday", "wednesday", "thursday"];
+const MON_FRI: Weekday[] = ["monday", "tuesday", "wednesday", "thursday", "friday"];
+const MON_SAT: Weekday[] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+const FRI_SUN: Weekday[] = ["friday", "saturday", "sunday"];
+const SAT_SUN: Weekday[] = ["saturday", "sunday"];
+/** A weekly schedule from [days, open, close] rows (the place's own published hours). */
+function week(...rows: [Weekday[], string, string][]): WeeklySchedule {
+  const s: Partial<WeeklySchedule> = {};
+  for (const [days, open, close] of rows) for (const d of days) s[d] = [{ open, close }];
+  return s as WeeklySchedule;
+}
+function fixedHours(schedule: WeeklySchedule, sourceUrl: string, source: string): HoursInfo {
+  return { type: "fixed", schedule, source, sourceUrl, lastVerified: CHECKED_30 };
 }
 
 function commons(file: string, author: string, license: string, licenseUrl: string) {
@@ -48,10 +67,10 @@ function attractionPhoto(id: string): Pick<Attraction, "image" | "imageSource" |
 }
 
 // ── Guide-only: evening venues (each venue's own site where it publishes hours, otherwise Google Maps; read 2026-11-29) ─────────────
-type VenueInput = Omit<NightlifeVenue, "mapsUrl" | "appleMapsUrl" | "lastVerified" | "hours"> & { hoursText?: string; sourceUrl: string; hoursSource: string };
+type VenueInput = Omit<NightlifeVenue, "mapsUrl" | "appleMapsUrl" | "lastVerified" | "hours"> & { hoursText?: string; sourceUrl: string; hoursSource: string; verified?: string };
 function venue(v: VenueInput): NightlifeVenue {
-  const { hoursText, sourceUrl, hoursSource, ...rest } = v;
-  return { ...rest, ...maps(v.name), lastVerified: CHECKED, ...(hoursText ? { hours: statedHours(hoursText, sourceUrl, hoursSource) } : {}) };
+  const { hoursText, sourceUrl, hoursSource, verified = CHECKED, ...rest } = v;
+  return { ...rest, ...maps(v.name), lastVerified: verified, ...(hoursText ? { hours: statedHours(hoursText, sourceUrl, hoursSource, verified) } : {}) };
 }
 
 export const BUDAPEST_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
@@ -66,9 +85,9 @@ export const BUDAPEST_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
     ...commons("Budapest, Szimpla Kert, 2.jpg", "Random photos 1989", "CC0", CC0),
     officialUrl: "https://szimpla.hu",
     tags: ["ruin-bar", "live-music"],
-    hoursText: "الإثنين–الجمعة 15:00–04:00 · السبت 12:00–04:00 · الأحد 9:00–04:00",
-    sourceUrl: "https://maps.google.com/maps?cid=2771757573889662372",
-    hoursSource: "Google Maps",
+    // No hours: the operator publishes none we could read, and Google Maps hours are not used (owner research 2026-11-30). No age rule published.
+    sourceUrl: "https://szimpla.hu",
+    hoursSource: "szimpla.hu (official)",
   }),
   venue({
     id: "instant-fogas",
@@ -78,10 +97,12 @@ export const BUDAPEST_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
     address: "Akácfa u. 49–51, 1073 Budapest",
     description: "مجمّع ruin bars كبير بالحي السابع، فيه بارات وقاعات رقص بموسيقى مختلفة كل ليلة.",
     officialUrl: "https://www.instant-fogas.com",
-    entryPriceText: "الدخول مجاني (حسب الموقع الرسمي)",
+    entryPriceText: "الدخول مجاني، إلا الحفلات والفعاليات الخاصة",
+    ageRequirement: "بعد 22:00 للبالغين 18+ بس (مع إثبات عمر)",
     tags: ["ruin-bar", "club"],
-    hoursText: "يوميًا 18:00–06:00",
-    sourceUrl: "https://www.instant-fogas.com",
+    hoursText: "يوميًا 18:00–06:00 (لصبح اليوم التالي)",
+    sourceUrl: "https://instant-fogas.com/policy-of-instant-fogas-complex/",
+    verified: CHECKED_30,
     hoursSource: "instant-fogas.com (official)",
   }),
   venue({
@@ -148,6 +169,90 @@ export const BUDAPEST_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
     sourceUrl: "https://maps.google.com/maps?cid=1231243245169375730",
     hoursSource: "Google Maps",
   }),
+  venue({
+    id: "otkert",
+    name: "Ötkert",
+    categoryId: "clubs",
+    area: "Lipótváros",
+    address: "Zrínyi u. 4/A, 1051 Budapest",
+    description: "نادي ليلي بوسط المدينة، مفتوح آخر الأسبوع بس. الفعاليات إلها تذاكرها، والعمر حسب سياسة كل فعالية.",
+    officialUrl: "https://otkert.hu",
+    tags: ["club"],
+    hoursText: "الخميس–السبت 23:00–05:00 (لصبح اليوم التالي)",
+    sourceUrl: "https://otkert.hu/contact/",
+    hoursSource: "otkert.hu (official)",
+    verified: CHECKED_30,
+  }),
+];
+
+// ── Guide-only: attractions (owner research 2026-11-30; each page re-read 2026-11-30) ─────────────────────────────────────────
+// Ethnography and Memento Park are also among the places PROPOSED for the planner (docs/budapest/long-trips-8-10.md, not approved). If the
+// planner adds them, it must use these ids and these entries are removed (the data check fails while both exist), so nothing is duplicated.
+type GuideAttractionInput = Omit<Attraction, "mapsUrl" | "appleMapsUrl" | "lastVerified" | "image"> & { mapsQuery: string };
+function guideAttraction(a: GuideAttractionInput): Attraction {
+  const { mapsQuery, ...rest } = a;
+  return { ...rest, image: "", ...maps(mapsQuery), lastVerified: CHECKED_30 };
+}
+export const BUDAPEST_GUIDE_ATTRACTIONS: Attraction[] = [
+  guideAttraction({
+    id: "museum-of-ethnography",
+    name: "Museum of Ethnography (Néprajzi Múzeum)",
+    description: "متحف الإثنوغرافيا بمبناه الجديد بحديقة المدينة، عن ثقافات الشعوب وحياتها اليومية.",
+    whyRecommend: "تجربة ثقافية مختلفة عن المتاحف الكلاسيكية، جنب ساحة الأبطال.",
+    areaId: "city-park",
+    duration: "1.5–2 ساعة (تقدير)",
+    priceType: "paid",
+    priceText: "ZOOM لحاله 1,700 HUF · المجموعة + ZOOM 4,900 · All-in 5,500 (بالغ)",
+    bookingStatus: "بدون حجز",
+    bestTime: "أي يوم من الثلاثاء للأحد",
+    tip: "مسكّر الإثنين، وشباك التذاكر لحد 17:30. مسكّر 24–26 ديسمبر 2026 و31 ديسمبر و1 يناير 2027. ساعات السطح الأخضر مش نفس ساعات المعارض.",
+    mustSee: false,
+    address: "Dózsa György út 35, 1146 Budapest",
+    coordinates: { lat: 47.5115051, lng: 19.081371 }, // Google Maps place, 2026-11-30
+    officialUrl: "https://www.neprajz.hu/en/",
+    // Shown as text, not a weekly table: the card's live "open now" badge reads the weekly table only and would call the museum open on
+    // 24-26 Dec, 31 Dec and 1 Jan (checked 2026-11-30, see access/holiday-badge-test.txt).
+    hours: statedHours("الثلاثاء–الأحد 10:00–18:00 (شباك التذاكر لحد 17:30) · الإثنين مسكّر · مسكّر 24–26 ديسمبر 2026 و31 ديسمبر و1 يناير 2027", "https://www.neprajz.hu/en/latogatasok/nyitvatartas.html", "neprajz.hu (official)", CHECKED_30),
+    mapsQuery: "Néprajzi Múzeum Dózsa György út 35",
+  }),
+  guideAttraction({
+    id: "dohany-street-synagogue",
+    name: "Dohány Street Synagogue",
+    description: "الكنيس الكبير بشارع Dohány، مع المتحف اليهودي جنبه، بالحي السابع.",
+    whyRecommend: "معلم تاريخي وديني أساسي بالحي اليهودي القديم.",
+    areaId: "erzsebetvaros",
+    duration: "1 ساعة تقريبًا (تقدير)",
+    priceType: "paid",
+    priceText: "السعر حسب التذكرة — شوف الموقع الرسمي",
+    bookingStatus: "يفضل مسبقًا",
+    bestTime: "الصبح، ومش يوم السبت",
+    tip: "السبت مسكّر دايمًا، ومسكّر 24–25 ديسمبر. من 27 ديسمبر لـ6 يناير في تمديد للساعات لسا ما انعلنت تفاصيله.",
+    mustSee: false,
+    address: "Dohány utca 2, 1074 Budapest",
+    coordinates: { lat: 47.4959071, lng: 19.0606139 }, // Google Maps place, 2026-11-30
+    officialUrl: "https://jewishtourhungary.com/en/opening",
+    hours: statedHours("2 نوفمبر–31 ديسمبر 2026: الأحد–الخميس 10:00–16:00 (آخر دخول 15:00) · الجمعة 10:00–14:00 (آخر دخول 13:00) · السبت مسكّر", "https://jewishtourhungary.com/en/opening", "jewishtourhungary.com (official)", CHECKED_30),
+    mapsQuery: "Dohány Street Synagogue",
+  }),
+  guideAttraction({
+    id: "memento-park",
+    name: "Memento Park",
+    description: "حديقة فيها تماثيل الحقبة الشيوعية اللي انشالت من شوارع المدينة، برّا المركز.",
+    whyRecommend: "لمحبي التاريخ: قصة القرن العشرين بالمدينة بمكان واحد.",
+    areaId: "budafok-teteny",
+    duration: "60–90 دقيقة جوّا (تقدير، بدون المواصلات)",
+    priceType: "paid",
+    priceText: "3,000 HUF (بالغ) · طالب 1,800 · تحت 14 سنة 1,200 · تحت 6 ببلاش",
+    bookingStatus: "بدون حجز",
+    bestTime: "النهار، بالطقس الناشف",
+    tip: "بعيد عن المركز (الحي 22). الأرض مش مستوية والمكان مش مجهّز لكراسي العجلات. التذكرة لزيارة وحدة بيوم الشراء.",
+    mustSee: false,
+    address: "Balatoni út – Szabadkai utca, 1223 Budapest",
+    coordinates: { lat: 47.4263652, lng: 18.9989299 }, // Google Maps place, 2026-11-30
+    officialUrl: "https://www.mementopark.hu/en/",
+    hours: statedHours("نوفمبر–أبريل يوميًا 10:00–16:00 · مايو–أكتوبر يوميًا 10:00–18:00", "https://www.mementopark.hu/en/tickets/", "mementopark.hu (official)", CHECKED_30),
+    mapsQuery: "Memento Park Budapest",
+  }),
 ];
 
 // ── Guide-only: experiences (official sites, read 2026-11-29) ─────────────────────────────────────────────────────────────────────
@@ -157,7 +262,7 @@ export const BUDAPEST_GUIDE_EXPERIENCES: Experience[] = [
     name: "Rudas Baths (Rudas Gyógyfürdő)",
     categoryId: "baths",
     tags: ["thermal", "historic"],
-    description: "حمّام حراري تاريخي على ضفة Buda، فيه حمّام تركي ومسابح حرارية. الحمّام ممنوع تحت 14 سنة. الحمّام التركي: الإثنين والخميس والجمعة للرجال بس لحد 10:45 وبعدين مختلط من 11:00؛ الثلاثاء للنساء بس؛ الأربعاء للرجال بس؛ السبت والأحد مختلط (المختلط بلبس سباحة).",
+    description: "حمّام حراري تاريخي على ضفة Buda، فيه حمّام تركي ومسابح حرارية. الحمّام ممنوع تحت 14 سنة. الشباك بيسكّر قبل الإغلاق بساعة، والطلوع من الأحواض قبله بـ20 دقيقة، ويوم 8 ديسمبر 2026 بيسكّر 16:00. الحمّام التركي: الإثنين والخميس والجمعة للرجال بس لحد 10:45 وبعدين مختلط من 11:00؛ الثلاثاء للنساء بس؛ الأربعاء للرجال بس؛ السبت والأحد مختلط (المختلط بلبس سباحة).",
     ageRequirement: "14 سنة وفوق",
     area: "Tabán (جنب جسر Erzsébet)",
     address: "Döbrentei tér 9, 1013 Budapest",
@@ -185,7 +290,82 @@ export const BUDAPEST_GUIDE_EXPERIENCES: Experience[] = [
     lastVerified: CHECKED,
     ...maps("Müpa Budapest"),
   },
+  {
+    id: "zugliget-chairlift",
+    name: "Zugliget Chairlift (Libegő)",
+    categoryId: "outdoors",
+    tags: ["views", "nature"],
+    description: "تلفريك بمقاعد مكشوفة لتلال Buda (جنب Normafa). بيوقف بسبب الطقس أو الأعطال، فمش رحلة مضمونة، والدخول لبرج Elizabeth مش ضمنه.",
+    area: "تلال Buda (Zugliget)",
+    priceText: "اتجاه واحد 3,000 HUF · ذهاب وإياب 4,000 (بالغ) · طفل 3–14: 1,000 / 1,500 · طالب 15–25: 1,500 / 2,500",
+    priceVaries: false,
+    ageRequirement: "تحت 10 سنين مع بالغ",
+    bookingRequired: false,
+    hours: statedHours("نوفمبر وديسمبر ويناير 10:00–15:30 · صيانة يوم الإثنين بالأسابيع الزوجية · مسكّر 24 ديسمبر 2026 · كله حسب الطقس", "https://www.bkv.hu/en/content/chairlift_information", "bkv.hu (official)", CHECKED_30),
+    officialUrl: "https://www.bkv.hu/en/content/chairlift_information",
+    lastVerified: CHECKED_30,
+    ...maps("Zugligeti Libegő"),
+  },
+  {
+    id: "advent-bazilika",
+    name: "Advent Bazilika",
+    categoryId: "seasonal",
+    tags: ["christmas", "evening"],
+    description: "سوق الكريسماس بساحة الكاتدرائية، من 13 نوفمبر 2026 لـ1 يناير 2027. فيه عرض ضوئي على الواجهة كل نص ساعة من 17:30 بالمسا. برّا هالتواريخ ما في سوق.",
+    area: "Lipótváros (Szent István tér)",
+    address: "Szent István tér, 1051 Budapest",
+    priceText: "الدخول مجاني",
+    priceVaries: false,
+    bookingRequired: false,
+    hours: statedHours("الإثنين–الخميس والأحد 11:00–22:00 · الجمعة–السبت 11:00–23:00 · 24 ديسمبر 11:00–15:00 · 25–26 ديسمبر 11:00–20:00 · 31 ديسمبر 11:00–03:00 (صبح 1 يناير) · 1 يناير 11:00–18:00", "https://adventbazilika.hu/en/contact", "adventbazilika.hu (official)", CHECKED_30),
+    officialUrl: "https://adventbazilika.hu/en/",
+    lastVerified: CHECKED_30,
+    ...maps("Advent Bazilika Szent István tér"),
+  },
+  {
+    id: "vorosmarty-classic-xmas",
+    name: "Vörösmarty Classic Xmas",
+    categoryId: "seasonal",
+    tags: ["christmas"],
+    description: "سوق الكريسماس بساحة Vörösmarty من 13 نوفمبر 2026، ونشاط رأس السنة لفجر 1 يناير. أكشاك الحرف والقطار الصغير آخر يوم إلها 28 ديسمبر، فمش نفس السوق الكامل 29–31 ديسمبر.",
+    area: "Belváros (Vörösmarty tér)",
+    address: "Vörösmarty tér, 1051 Budapest",
+    priceText: "الدخول مجاني",
+    priceVaries: false,
+    bookingRequired: false,
+    hours: statedHours("الإثنين–الخميس والأحد 11:00–21:00 · الجمعة–السبت 11:00–22:00 · 24 ديسمبر 10:00–14:00 · 25–26 ديسمبر 11:00–18:00 · 27 ديسمبر 11:00–20:00 · 28–30 ديسمبر 11:00–21:00 · 31 ديسمبر 11:00–03:00 (صبح 1 يناير)", "https://vorosmartyclassicxmas.hu/en/opening-hours", "vorosmartyclassicxmas.hu (official)", CHECKED_30),
+    officialUrl: "https://vorosmartyclassicxmas.hu/en/",
+    lastVerified: CHECKED_30,
+    ...maps("Vörösmarty tér"),
+  },
 ];
+
+// ── Guide-only: food and coffee (owner research 2026-11-30) ───────────────────────────────────────────────────────────────────
+type GuideFoodInput = Omit<FoodPlace, "mapsUrl" | "appleMapsUrl" | "lastVerified"> & { mapsQuery: string };
+function guideFood(p: GuideFoodInput): FoodPlace {
+  const { mapsQuery, ...rest } = p;
+  return { ...rest, ...maps(mapsQuery), lastVerified: CHECKED_30 };
+}
+export const BUDAPEST_GUIDE_FOOD_PLACES: FoodPlace[] = [
+  guideFood({ id: "rosenstein", name: "Rosenstein", categoryId: "local", area: "Józsefváros (جنب محطة Keleti)", address: "Mosonyi u. 3, 1087 Budapest", why: "مطبخ مجري ويهودي محلي بوجبة جلوس. إرسال طلب الحجز مش تأكيد لحد ما المطعم يرد. المطبخ اليهودي مش إثبات كوشير أو حلال.", officialUrl: "https://rosenstein.hu/en/", dietaryTags: ["meat"], hours: fixedHours(week([MON_SAT, "12:00", "23:00"]), "https://rosenstein.hu/en/", "rosenstein.hu (official)"), mapsQuery: "Rosenstein Mosonyi utca 3" }),
+  guideFood({ id: "retro-langos", name: "Retro Lángos (Bajcsy-Zsilinszky út)", categoryId: "local", area: "Terézváros (جنب الكاتدرائية)", address: "Bajcsy-Zsilinszky út 25, 1065 Budapest", why: "Lángos (عجينة مقلية) أكلة شارع محلية سريعة. فرع تاني: Vécsey u. 3 جنب البرلمان، بنفس الساعات. مسكّر 24–26 ديسمبر. الحشوات والمكونات بتختلف، فاسأل.", officialUrl: "https://retrolangos.hu/en/", dietaryTags: ["pork-maybe", "vegetarian"], hours: statedHours("يوميًا 11:00–22:00 · مسكّر 24–26 ديسمبر", "https://retrolangos.hu/en/faq/", "retrolangos.hu (official contact + FAQ)", CHECKED_30), mapsQuery: "Retro Lángos Bajcsy-Zsilinszky út 25" }),
+  guideFood({ id: "mazel-tov", name: "Mazel Tov", categoryId: "restaurants", area: "Erzsébetváros (Akácfa utca)", address: "Akácfa u. 47, 1073 Budapest", why: "مطعم بطابع شرقي (حمص ومزّة) بالحي السابع، مش أكل مجري تقليدي. الحمص 3,200 HUF، وبيتضاف 15% خدمة. المطبخ لحد 22:00 (الجمعة والسبت 22:30). الطعم الشرقي مش إثبات حلال أو كوشير.", officialUrl: "https://mazeltov.hu/en/", dietaryTags: ["meat", "vegetarian"], hours: fixedHours(week([MON_THU, "12:00", "23:00"], [FRI_SUN, "12:00", "24:00"]), "https://mazeltov.hu/en/etlap", "mazeltov.hu (official)"), mapsQuery: "Mazel Tov Akácfa utca 47" }),
+  guideFood({ id: "espresso-embassy", name: "Espresso Embassy", categoryId: "cafes", area: "Lipótváros (Arany János utca)", address: "Arany János u. 15, 1051 Budapest", why: "قهوة مختصة قريب من الكاتدرائية. بدون حجوزات.", officialUrl: "https://espressoembassy.hu/", dietaryTags: ["coffee"], hours: fixedHours(week([MON_FRI, "07:30", "17:00"], [SAT_SUN, "08:30", "17:00"]), "https://espressoembassy.hu/", "espressoembassy.hu (official)"), mapsQuery: "Espresso Embassy Arany János utca 15" }),
+  guideFood({ id: "madal-cafe-alkotmany", name: "Madal Cafe (Alkotmány utca)", categoryId: "cafes", area: "Lipótváros (جنب البرلمان)", address: "Alkotmány u. 4, 1054 Budapest", why: "قهوة مختصة قريب من البرلمان. فروع تانية: Ferenciek tere 3 وHollán Ernő u. 3 بنفس الساعات.", officialUrl: "https://madalcafe.hu/", dietaryTags: ["coffee"], hours: fixedHours(week([MON_FRI, "07:30", "19:30"], [SAT_SUN, "08:30", "19:30"]), "https://madalcafe.hu/contact/", "madalcafe.hu (official, per the owner's research of 30 Nov)"), mapsQuery: "Madal Cafe Alkotmány utca 4" }),
+];
+
+// ── Guide-only: shopping ──────────────────────────────────────────────────────────────────────────────────────────────────────
+const ECSERI: ShoppingArea = {
+  id: "ecseri-flea-market",
+  name: "Ecseri Flea Market (Nagykőrösi út)",
+  image: "",
+  bestFor: "تحف وأغراض مستعملة",
+  description: "سوق التحف والمستعمل الأشهر ببودابست، برّا المركز. الدخول مجاني ومسكّر بالأعياد الرسمية. لمحبي التحف بس، مش محطة لازمة لأول زيارة.",
+  address: "Nagykőrösi út 156, 1194 Budapest",
+  hours: statedHours("الإثنين–الجمعة 8:00–16:00 · السبت 5:00–15:00 · الأحد 8:00–13:00 · مسكّر بالأعياد الرسمية", "https://piaconline.hu/en/nagykorosi-street-flea-market/", "piaconline.hu (official)", CHECKED_30),
+  officialUrl: "https://piaconline.hu/en/nagykorosi-street-flea-market/",
+  ...maps("Ecseri Flea Market Nagykőrösi út 156"),
+};
 
 // ── Guide-only: hotels (Google rating through Google Maps, read 2026-11-29), from luxury to budget ────────────────────────────────
 export const BUDAPEST_GUIDE_HOTELS: Hotel[] = [
@@ -328,6 +508,37 @@ const PHOTO_SPOTS: PhotoSpot[] = [
   spot("st-stephens-basilica", "St. Stephen's Basilica", "🌇 آخر النهار", "واجهة الكاتدرائية من الساحة قدّامها.", "التراس فوق القبة بتذكرة، وبيعطيك إطلالة على كل Pest."),
 ];
 
+/** A guide-only area for Memento Park (district XXII), which lies outside every planner area. */
+const GUIDE_ONLY_AREAS: Area[] = [
+  { id: "budafok-teteny", name: "Budafok-Tétény (الحي 22)", description: "جنوب غرب المدينة، برّا المركز.", image: "", attractionIds: [], ...maps("Budafok-Tétény") },
+];
+
+/**
+ * The areas the guide shows: COPIES of the planner's areas (the planner's own objects are never changed) whose attractionIds also list the
+ * guide-only attractions in that area, then the guide-only areas. Nothing here reaches the planner, so a guide-only place is never put in
+ * a trip.
+ *
+ * The area page (AreaDetail) shows the area's must-see place and a "nearby" list computed from the attractions' coordinates around the
+ * area's centre, which leaves out a place standing AT the centre (an area's only place). So an area that gains guide-only places gets
+ * `nearbyOverrides`: its guide-only places first, then the same nearby list the page would compute (same function, radius 2 km, limit 5).
+ */
+function guideAreas(): Area[] {
+  const allAttractions = [...BUDAPEST_PLACES.attractions, ...BUDAPEST_GUIDE_ATTRACTIONS];
+  const all = [...BUDAPEST_PLACES.areas, ...GUIDE_ONLY_AREAS];
+  return all
+    .map((area) => {
+      const extra = BUDAPEST_GUIDE_ATTRACTIONS.filter((a) => a.areaId === area.id).map((a) => a.id);
+      if (extra.length === 0) return area;
+      const attractionIds = [...area.attractionIds, ...extra];
+      const own = attractionIds.map((id) => allAttractions.find((a) => a.id === id)).filter((a): a is Attraction => Boolean(a));
+      const anchor = centroidOf(own.map((a) => a.coordinates).filter((c): c is NonNullable<typeof c> => Boolean(c))) ?? area.coordinates;
+      const computed = getNearbyPlaces({ id: area.id, coordinates: anchor }, allAttractions.map((a) => ({ id: a.id, name: a.name, coordinates: a.coordinates, image: a.image, href: a.officialUrl ?? a.mapsUrl })), { radiusKm: 2, limit: 5 }).map((n) => n.id);
+      const nearbyOverrides = [...new Set([...extra, ...computed])].slice(0, 5);
+      return { ...area, attractionIds, nearbyOverrides };
+    })
+    .filter((area) => area.attractionIds.length > 0);
+}
+
 export const budapestGuide: DestinationGuideContent = {
   slug: "budapest",
   // Not sold separately: included with a Budapest plan purchase (the hero never shows a price: showPurchaseCta is false).
@@ -365,13 +576,14 @@ export const budapestGuide: DestinationGuideContent = {
   ],
 
   // Planner places (read from the planner's data, same ids).
-  attractions: BUDAPEST_PLACES.attractions,
-  // The planner's own area objects; an area with no planner attraction (Belváros, Erzsébetváros today) would open an empty page, so it is
-  // left out of "حسب المنطقة" until the planner maps a place there (the restaurants and shops there still appear in their own sections).
-  areas: BUDAPEST_PLACES.areas.filter((area) => area.attractionIds.length > 0),
+  // The planner's attractions (same objects, same ids), then the guide-only ones.
+  attractions: [...BUDAPEST_PLACES.attractions, ...BUDAPEST_GUIDE_ATTRACTIONS],
+  // The guide's display areas (guideAreas below): the planner's areas with the guide-only attractions added to them, plus Memento Park's
+  // own area; an area with no attraction at all (Belváros today) is left out so it never opens an empty page.
+  areas: guideAreas(),
   foodCategories: BUDAPEST_PLACES.foodCategories,
-  foodPlaces: BUDAPEST_PLACES.foodPlaces,
-  shoppingAreas: BUDAPEST_PLACES.shoppingAreas,
+  foodPlaces: [...BUDAPEST_PLACES.foodPlaces, ...BUDAPEST_GUIDE_FOOD_PLACES],
+  shoppingAreas: [...BUDAPEST_PLACES.shoppingAreas, ECSERI],
   beaches: [],
 
   mustTryDishes: DISHES,
@@ -393,13 +605,15 @@ export const budapestGuide: DestinationGuideContent = {
     { id: "ruin-bars", icon: "🏚️", title: "Ruin bars", description: "بارات ببيوت ومحلات قديمة بالحي السابع — أشهر شي بليل بودابست." },
     { id: "live-music", icon: "🎷", title: "جاز وموسيقى حية", description: "نوادي جاز وقاعات حفلات، منها سفينة على الدانوب." },
     { id: "views", icon: "🌇", title: "إطلالات", description: "بارات على الأسطح بإطلالة على المدينة." },
+    { id: "clubs", icon: "🪩", title: "نوادي ليلية", description: "نوادي للبالغين بآخر الأسبوع؛ الدخول والعمر حسب كل فعالية." },
   ],
   nightlifeVenues: BUDAPEST_GUIDE_NIGHTLIFE_VENUES,
 
   photoSpots: PHOTO_SPOTS,
   freeExperiences: [
     { id: "chain-bridge-free", name: "جسر السلاسل", description: "المشي على الجسر من Pest لـBuda مجاني، وبيوصلك لتحت تلة القلعة." },
-    { id: "fishermans-bastion-free", name: "تراسات حصن الصيادين", description: "التراسات مفتوحة كل السنة؛ الأبراج والتراسات العليا بتندفع بس من 9:00 لـ19:00 (من 1 يونيو لـ30 سبتمبر لـ21:00)، وببلاش برّا هالساعات." },
+    { id: "fishermans-bastion-free", name: "تراسات حصن الصيادين", description: "التراسات مفتوحة كل السنة. المستوى العلوي بس مدفوع (1,700 HUF) بفترة الدفع: من أكتوبر لـ23 ديسمبر 2026 من 9:00 لـ19:00، ومن يونيو لسبتمبر من 9:00 لـ21:00؛ برّا هالساعات ببلاش. جدول الدفع بعد 23 ديسمبر لسا ما انشر." },
+    { id: "citadella-park-free", name: "حديقة Citadella وإطلالات تلة Gellért", description: "الحديقة والإطلالات العامة فوق التلة مفتوحة ببلاش: نوفمبر–مارس 8:00–22:00، أبريل–أكتوبر 6:00–24:00. المعرض وبعض التراسات المرتبطة فيه (منها Tetőkert360) بتذكرة 4,900 HUF." },
     { id: "shoes-on-the-danube-free", name: "الأحذية على ضفة الدانوب", description: "النصب التذكاري على الرصيف النهري جنب البرلمان، مفتوح دايمًا وببلاش." },
     { id: "heroes-square-free", name: "ساحة الأبطال", description: "ساحة عامة واسعة على آخر شارع Andrássy، وجنبها حديقة المدينة (Városliget)." },
     { id: "margaret-island-free", name: "جزيرة Margaret", description: "حديقة كبيرة بنص الدانوب، مناسبة للمشي أو الركض، والدخول مجاني." },
@@ -409,6 +623,8 @@ export const budapestGuide: DestinationGuideContent = {
     { id: "baths", icon: "♨️", label: "حمّامات حرارية" },
     { id: "shows", icon: "🎭", label: "حفلات وعروض" },
     { id: "river", icon: "🛶", label: "نهر" },
+    { id: "outdoors", icon: "🌲", label: "طبيعة وتلال" },
+    { id: "seasonal", icon: "🎄", label: "أسواق الكريسماس (موسمية)" },
   ],
   // The planner's experience (the Danube cruise), then the guide-only ones. Széchenyi Baths is a planner place under "أهم الأماكن".
   experiences: [...BUDAPEST_PLACES.experiences, ...BUDAPEST_GUIDE_EXPERIENCES],
@@ -421,6 +637,7 @@ export const budapestGuide: DestinationGuideContent = {
     { id: "over-65-free", icon: "👵", title: "فوق 65 سنة؟ الباص 100E ببلاش", tip: "حسب BKK، أي شخص فوق 65 من أي دولة بيركب Airport Express ببلاش (مع هوية).", sourceUrl: "https://bkk.hu/en/travel-information/airport-express/" },
     { id: "bath-weekday", icon: "♨️", title: "الحمّامات أرخص بنص الأسبوع", tip: "Széchenyi: 13,200 فورنت الإثنين–الخميس مقابل 14,800 الجمعة والويكند. Rudas: 12,000 مقابل 15,000.", sourceUrl: "https://www.szechenyifurdo.hu/arak-2026" },
     { id: "bath-morning", icon: "🌅", title: "Széchenyi الصبح بدري", tip: "تذكرة «Good morning» للدخول قبل 9:00: 10,500 فورنت بنص الأسبوع و11,800 بالويكند.", sourceUrl: "https://www.szechenyifurdo.hu/arak-2026" },
+    { id: "service-charge", icon: "🧾", title: "انتبه لرسوم الخدمة", tip: "بمطاعم ومقاهي كثير بتنضاف رسوم خدمة على الفاتورة، مثلًا 15% بـMazel Tov وGerbeaud. اقرأ الفاتورة قبل ما تضيف بقشيش.", sourceUrl: "https://mazeltov.hu/en/etlap" },
     { id: "pay-in-huf", icon: "💳", title: "ادفع بالفورنت", tip: "إذا مكنة البطاقة أو الصراف عرض عليك تدفع بعملة بلدك، اختار الفورنت (HUF) — التحويل بعملتك غالبًا أغلى." },
   ],
 
@@ -431,7 +648,10 @@ export const budapestGuide: DestinationGuideContent = {
     { id: "airport-ticket", title: "تفكر التذكرة العادية بتمشي على 100E", explanation: "باص المطار 100E إله تذكرة خاصة (2,500 فورنت)؛ التذكرة العادية مش صالحة عليه." },
     { id: "no-change", title: "تشتري تذكرة من السواق بورقة كبيرة", explanation: "سواق الباص ما معه فراطة: جهّز 700 فورنت بالمبلغ الدقيق، أو اشترِ قبل من المكنة أو التطبيق." },
     { id: "street-taxi", title: "تركب تاكسي مش مرخّص", explanation: "التاكسي المرخّص أصفر بلوحة صفرا وعليه جدول الأسعار الرسمي؛ اطلبه بتطبيق أو تلفون." },
-    { id: "gellert-closed", title: "تخطط لحمّام Gellért", explanation: "حمّام Gellért مسكّر من 1 أكتوبر 2025، والافتتاح المتوقع سنة 2028. بدائله: Széchenyi أو Rudas." },
+    { id: "gellert-closed", title: "تخطط لحمّام Gellért", explanation: "حمّام Gellért مسكّر من 1 أكتوبر 2025. إعادة الفتح مخطط إلها سنة 2028، بس هاد مش موعد مؤكد. بدائله: Széchenyi أو Rudas." },
+    { id: "baths-dec-8", title: "تروح على الحمّامات يوم 8 ديسمبر بعد الظهر", explanation: "يوم 8 ديسمبر 2026 حمّامات Széchenyi وRudas بتسكّر 16:00. وبالعادة الشباك بيسكّر قبل الإغلاق بساعة، والطلوع من الأحواض قبله بـ20 دقيقة. وما حدا تحت 14 سنة بيدخل." },
+    { id: "szechenyi-holidays", title: "تتوقع Széchenyi يفتح 7:00 بالأعياد", explanation: "من 21 ديسمبر لـ3 يناير بيفتح 8:00، و25–26 ديسمبر و1 يناير من 10:00 (ويسكّر 20:00 يوم 25 ديسمبر و1 يناير). شيك تقويمه الرسمي قبل ما تروح." },
+    { id: "monday-museums", title: "تخطط للمتاحف يوم الإثنين", explanation: "المتحف الوطني ومتحف الفنون الجميلة ومتحف الإثنوغرافيا والمعرض الوطني مسكّرين الإثنين، وكمان بيت الموسيقى. وتنتبه: إغلاق شباك التذاكر غير آخر دخول." },
     { id: "rudas-days", title: "تروح على الحمّام التركي بـRudas بوقت مش مناسب", explanation: "الحمّام التركي مش دايمًا مختلط: الإثنين والخميس والجمعة للرجال بس لحد 10:45 وبعدين مختلط من 11:00؛ الثلاثاء للنساء بس؛ الأربعاء للرجال بس؛ السبت والأحد مختلط. والحمّام كله ممنوع تحت 14 سنة. الجدول الرسمي: rudasfurdo.hu/en/opening-hours" },
   ],
 
