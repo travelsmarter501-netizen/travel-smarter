@@ -28,14 +28,19 @@ export default function HotelsGrid({ guideSlug, hotels }: { guideSlug: string; h
           return (
             <div key={hotel.id} className="flex gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition-shadow hover:shadow-md">
               <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-slate-100">
-                <Image
-                  src={hotel.image}
-                  alt={hotel.name}
-                  fill
-                  sizes="80px"
-                  style={hotel.imagePosition ? { objectPosition: hotel.imagePosition } : undefined}
-                  className="object-cover"
-                />
+                {/* A hotel without a licensed photo keeps the plain tile (same as an area without a photo, AreaExplorer). */}
+                {hotel.image ? (
+                  <Image
+                    src={hotel.image}
+                    alt={hotel.name}
+                    fill
+                    sizes="80px"
+                    style={hotel.imagePosition ? { objectPosition: hotel.imagePosition } : undefined}
+                    className="object-cover"
+                  />
+                ) : (
+                  <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-teal-700 to-slate-800" />
+                )}
                 <button
                   type="button"
                   onClick={() => toggleFavorite("hotel", hotel.id)}

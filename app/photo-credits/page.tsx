@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { getCityPlannerModule } from "../lib/planner/cityPlannerRegistry";
-import type { ImageCredit } from "../lib/guideTypes";
+import type { DestinationGuideContent, ImageCredit } from "../lib/guideTypes";
 import { isServedPlannerDestinationId } from "../lib/planner/plannerDestinations";
+import { pragueGuide } from "../lib/prague-guide";
+import { budapestGuide } from "../lib/budapest-guide";
 
 /**
  * Photo credits for the place photos shown in the plans (Wikimedia Commons, free licences). CC BY, CC BY-SA and the Free Art
@@ -29,11 +31,22 @@ const CITIES: { id: string; titleAr: string; titleEn: string; onlyWhenSelectable
   },
 ];
 
+/**
+ * Photos shown only in a city's guide (not in its plans): the guide hotels, casino, neighbourhoods, dishes, evening venues and the outlet
+ * of the Prague (2026-11-29) and Budapest (2026-11-29) guides. Planner places are listed from the planner data above.
+ */
+const GUIDES_WITH_OWN_PHOTOS: Record<string, DestinationGuideContent> = { prague: pragueGuide, budapest: budapestGuide };
+function guideOnlyCredited(cityId: string): Credited[] {
+  const g = GUIDES_WITH_OWN_PHOTOS[cityId];
+  if (!g) return [];
+  return [...g.attractions, ...g.foodPlaces, ...g.experiences, ...g.hotels, ...g.casinos, ...g.stayAreas, ...g.shoppingAreas, ...g.nightlifeVenues, ...g.mustTryDishes.map((d) => ({ ...d, id: `dish-${d.name}` }))] as unknown as Credited[];
+}
+
 function creditedPlaces(cityId: string): Credited[] {
   const city = getCityPlannerModule(cityId);
   if (!city) return [];
   const p = city.places;
-  const all = [...p.attractions, ...p.experiences, ...p.foodPlaces, ...p.nightlifeVenues, ...p.shoppingAreas, ...(p.beaches ?? [])] as unknown as Credited[];
+  const all = [...p.attractions, ...p.experiences, ...p.foodPlaces, ...p.nightlifeVenues, ...p.shoppingAreas, ...(p.beaches ?? []), ...guideOnlyCredited(cityId)] as unknown as Credited[];
   const seen = new Set<string>();
   return all
     .filter((x) => x.image && x.imageAuthor && !seen.has(x.image) && seen.add(x.image))

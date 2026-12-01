@@ -63,6 +63,17 @@ export function formatMinutes(lang: PlanLanguage, rawMinutes: number): string {
   return minutes === 1 ? "1 minute" : `${minutes} minutes`;
 }
 
+/** A short duration for chips (Rhyme-style day screen): "45 د", "1 س 15 د" / "45m", "1h 15m" / "45 ד׳", "1 ש׳ 15 ד׳". */
+export function formatMinutesShort(lang: PlanLanguage, rawMinutes: number): string {
+  const minutes = Math.max(0, Math.round(rawMinutes));
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  const [uh, um] = lang === "ar" ? ["س", "د"] : lang === "he" ? ["ש׳", "ד׳"] : ["h", "m"];
+  const sep = lang === "en" ? "" : " ";
+  if (h === 0) return `${m}${sep}${um}`;
+  return m === 0 ? `${h}${sep}${uh}` : `${h}${sep}${uh} ${m}${sep}${um}`;
+}
+
 /** A range of whole minutes ("14–17 دقيقة"); display-only rounding as in formatMinutes. */
 export function formatMinutesRange(lang: PlanLanguage, rawMin: number, rawMax: number): string {
   const min = Math.round(rawMin);
@@ -142,6 +153,7 @@ export const PLAN_TEXT = {
     saving: "عم نحفظ…",
     saveFailed: "ما انحفظ التعديل. جرّب كمان مرة.",
     addUnavailable: "ما بنقدر نضيف هالمكان لهاليوم. جرّب مكان تاني.",
+    editInfeasible: "ما حفظنا هالتغيير: بيخلّي مكان بهاليوم يفوت مواعيد فتحه. رجّعنا اليوم زي ما كان، جرّب ترتيب أو مدة تانية.",
     edited: "معدّلة",
     freeTime: "🕒 وقت حر",
     freeTimeNote: "استراحة",
@@ -224,6 +236,7 @@ export const PLAN_TEXT = {
     saving: "Saving…",
     saveFailed: "The change wasn't saved. Try again.",
     addUnavailable: "This place can’t be added to this day. Try another place.",
+    editInfeasible: "We didn’t save this change: it would make a place in this day miss its opening hours. The day is back as it was; try another order or length.",
     edited: "Edited",
     freeTime: "🕒 Free time",
     freeTimeNote: "Break",
@@ -306,6 +319,7 @@ export const PLAN_TEXT = {
     saving: "שומר…",
     saveFailed: "השינוי לא נשמר. נסו שוב.",
     addUnavailable: "אי אפשר להוסיף את המקום הזה ליום הזה. נסו מקום אחר.",
+    editInfeasible: "השינוי לא נשמר: הוא היה גורם למקום ביום הזה לפספס את שעות הפתיחה שלו. היום חזר למצבו הקודם; נסו סדר או משך אחרים.",
     edited: "נערך",
     freeTime: "🕒 זמן חופשי",
     freeTimeNote: "הפסקה",
@@ -432,6 +446,8 @@ export const PLACE_CARD_TEXT = {
       todayBadge: "اليوم",
       sessionsTitle: "🕒 مواعيد الجولات: ",
       sessionsBooking: "الدخول بجولة فقط، حسب المواعيد وتوفّر التذاكر.",
+      unconfirmed: "الساعات مش مؤكدة",
+      sessionsUnconfirmedToday: "🕒 مواعيد الجولات اليوم مش مؤكدة",
     },
   },
   en: {
@@ -493,6 +509,8 @@ export const PLACE_CARD_TEXT = {
       todayBadge: "Today",
       sessionsTitle: "🕒 Tour times: ",
       sessionsBooking: "Entry by guided tour only, subject to tour times and ticket availability.",
+      unconfirmed: "Hours not confirmed",
+      sessionsUnconfirmedToday: "🕒 Today's tour times are not confirmed",
     },
   },
   he: {
@@ -554,6 +572,8 @@ export const PLACE_CARD_TEXT = {
       todayBadge: "היום",
       sessionsTitle: "🕒 שעות הסיורים: ",
       sessionsBooking: "כניסה בסיור מודרך בלבד, בהתאם לשעות הסיורים ולזמינות הכרטיסים.",
+      unconfirmed: "השעות לא מאושרות",
+      sessionsUnconfirmedToday: "🕒 שעות הסיורים היום לא מאושרות",
     },
   },
 } as const;

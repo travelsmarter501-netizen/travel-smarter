@@ -31,8 +31,11 @@ export default function ProductAccessDenied({
             {signedOut ? `${productName} — للمشترين فقط` : "هذا المنتج مش موجود ضمن مشترياتك"}
           </h1>
           <p className="mt-2 text-sm leading-6 text-slate-600">
+            {/* A product that is not sold on its own (no productSlug, e.g. the Prague guide that comes with a plan) never says "buy it". */}
             {signedOut
-              ? "تقدر تشتريه بدون حساب، وبعد الدفع بتفعّل مشترياتك بتسجيل الدخول. اشتريته من قبل؟ سجّل دخولك."
+              ? productSlug
+                ? "تقدر تشتريه بدون حساب، وبعد الدفع بتفعّل مشترياتك بتسجيل الدخول. اشتريته من قبل؟ سجّل دخولك."
+                : "اشتريته من قبل؟ سجّل دخولك."
               : `${productName} متاح للحسابات اللي اشترته.`}
           </p>
 
@@ -48,7 +51,7 @@ export default function ProductAccessDenied({
               </Button>
             )}
             <Button href={`mailto:travelsmarter501@gmail.com?subject=${encodeURIComponent(mailSubject)}`} variant="secondary">
-              تواصل معنا للشراء
+              {productSlug ? "تواصل معنا للشراء" : "تواصل معنا"}
             </Button>
           </div>
         </div>

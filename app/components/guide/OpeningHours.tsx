@@ -7,6 +7,8 @@ import { PLACE_CARD_TEXT, weekdayLabel, type PlanLanguage } from "../../lib/i18n
 import type { TimeRange } from "../../lib/hours";
 import type { HoursInfo, Weekday } from "../../lib/hours";
 import { TimesText } from "../smart-planner/planDisplay";
+import { guideHoursNow, hasDatedHours, localNow, placeHoursOnDate } from "../../lib/guideOpeningToday";
+import { useGuideTimeZone } from "./GuideTimeZone";
 
 /**
  * Reusable opening-hours block for any real physical place, in any destination guide:
@@ -23,8 +25,11 @@ import { TimesText } from "../smart-planner/planDisplay";
  * old saved plan with no `weekday` field): behavior is 100% identical to before this prop
  * existed -- real "right now" hours/status, exactly as a Guide visitor browsing today expects.
  */
-export default function OpeningHours({ hours, timeZone = "Europe/Madrid", plannedWeekday, lang = "ar" }: { hours?: HoursInfo; timeZone?: string; plannedWeekday?: Weekday; lang?: PlanLanguage }) {
+export default function OpeningHours({ hours, timeZone: timeZoneProp, plannedWeekday, lang = "ar" }: { hours?: HoursInfo; timeZone?: string; plannedWeekday?: Weekday; lang?: PlanLanguage }) {
   const [expanded, setExpanded] = useState(false);
+  // The city's zone inside a guide (GuideTimeZone); Barcelona's zone elsewhere, as before.
+  const guideTimeZone = useGuideTimeZone();
+  const timeZone = timeZoneProp ?? guideTimeZone ?? "Europe/Madrid";
   const ui = PLACE_CARD_TEXT[lang].hours;
   /** Same format as hours.ts formatIntervals (Arabic output identical). */
   const formatIntervals = (intervals: TimeRange[] | undefined): string =>
@@ -102,36 +107,47 @@ export default function OpeningHours({ hours, timeZone = "Europe/Madrid", planne
   if (hours.sessionStarts && hours.sessionStarts.length > 0) {
     const day = plannedWeekday ?? getNowInTimeZone(timeZone).weekday;
     const openThatDay = (hours.schedule[day]?.length ?? 0) > 0;
+    // Live view only: on a date whose hours are unconfirmed (a planning exclusion), the session times are not listed as today's.
+    const unconfirmedToday = !isPlanned && hasDatedHours(hours) && placeHoursOnDate(hours, localNow(timeZone).date).unconfirmed;
     return (
       <div className="rounded-lg bg-slate-50 px-2.5 py-2 text-sm">
-        <p className="text-slate-700">
-          <span className="text-slate-500">{ui.sessionsTitle}</span>
-          {isPlanned && !openThatDay ? (
-            <span className="font-semibold text-slate-900">{ui.closedThisDay}</span>
-          ) : (
-            <span className="font-semibold text-slate-900">
-              {hours.sessionStarts.map((t, i) => (
-                <span key={t}>
-                  {i > 0 && " · "}
-                  <bdi dir="ltr">{t}</bdi>
-                </span>
-              ))}
-            </span>
-          )}
-        </p>
+        {unconfirmedToday ? (
+          <p className="font-semibold text-slate-900">{ui.sessionsUnconfirmedToday}</p>
+        ) : (
+          <p className="text-slate-700">
+            <span className="text-slate-500">{ui.sessionsTitle}</span>
+            {isPlanned && !openThatDay ? (
+              <span className="font-semibold text-slate-900">{ui.closedThisDay}</span>
+            ) : (
+              <span className="font-semibold text-slate-900">
+                {hours.sessionStarts.map((t, i) => (
+                  <span key={t}>
+                    {i > 0 && " · "}
+                    <bdi dir="ltr">{t}</bdi>
+                  </span>
+                ))}
+              </span>
+            )}
+          </p>
+        )}
         <p className="mt-0.5 text-xs font-semibold text-amber-800">{ui.sessionsBooking}</p>
       </div>
     );
   }
-  const displayDay = plannedWeekday ?? getNowInTimeZone(timeZone).weekday;
-  const displayText = formatIntervals(hours.schedule[displayDay]);
+  // Live view of a place whose hours change on some dates: today's REAL hours from its own dated exceptions (the night after a closed
+  // or changed date included), never the planner's narrowed planning hours. Unconfirmed hours today: no hours and no live status.
+  // A place without dated hours, and the trip-day view: exactly as before.
+  const live = !isPlanned && hasDatedHours(hours) ? guideHoursNow(hours, timeZone) : null;
+  const displayDay = plannedWeekday ?? live?.weekday ?? getNowInTimeZone(timeZone).weekday;
+  const displayText = live ? (live.today.unconfirmed ? ui.unconfirmed : formatIntervals(live.today.intervals)) : formatIntervals(hours.schedule[displayDay]);
   // For a planned itinerary day, "open/closed" is a fact about that day's own schedule (does it
   // have any interval at all) -- never a live "right now" status, which has no honest meaning
   // for a date that may not be today. `isOpenNow` (real-time) is only computed/used when there is
   // no planned day at all.
   const openOnPlannedDay = (hours.schedule[displayDay]?.length ?? 0) > 0;
-  const openNow = !isPlanned && isOpenNow(hours.schedule, timeZone);
-  const isOpenForDisplay = isPlanned ? openOnPlannedDay : openNow;
+  const openNow = isPlanned ? false : live ? live.openNow : isOpenNow(hours.schedule, timeZone);
+  const showStatus = isPlanned || openNow !== null;
+  const isOpenForDisplay = isPlanned ? openOnPlannedDay : openNow === true;
   const statusLabel = isPlanned ? (openOnPlannedDay ? ui.openThisDay : ui.closedThisDay) : openNow ? ui.openNow : ui.closedNow;
 
   return (
@@ -148,10 +164,12 @@ export default function OpeningHours({ hours, timeZone = "Europe/Madrid", planne
             <span className="text-slate-500">{isPlanned ? ui.plannedDay(weekdayLabel(lang, displayDay)) : ui.today}</span>
             <span className="font-semibold text-slate-900">{displayText}</span>
           </span>
-          <span className={`inline-flex items-center gap-1 text-xs font-semibold ${isOpenForDisplay ? "text-teal-700" : "text-slate-400"}`}>
-            <span className={`h-1.5 w-1.5 rounded-full ${isOpenForDisplay ? "bg-teal-500" : "bg-slate-400"}`} />
-            {statusLabel}
-          </span>
+          {showStatus && (
+            <span className={`inline-flex items-center gap-1 text-xs font-semibold ${isOpenForDisplay ? "text-teal-700" : "text-slate-400"}`}>
+              <span className={`h-1.5 w-1.5 rounded-full ${isOpenForDisplay ? "bg-teal-500" : "bg-slate-400"}`} />
+              {statusLabel}
+            </span>
+          )}
         </span>
         <IconChevronDown className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${expanded ? "rotate-180" : ""}`} />
       </button>
@@ -166,7 +184,7 @@ export default function OpeningHours({ hours, timeZone = "Europe/Madrid", planne
                   <span className="rounded-full bg-teal-100 px-1.5 py-0.5 text-[10px] text-teal-700">{isPlanned ? ui.yourTripDay : ui.todayBadge}</span>
                 )}
               </span>
-              <span className={day === displayDay ? "font-semibold text-teal-800" : "text-slate-700"}>{formatIntervals(hours.schedule[day])}</span>
+              <span className={day === displayDay ? "font-semibold text-teal-800" : "text-slate-700"}>{live && day === displayDay ? displayText : formatIntervals(hours.schedule[day])}</span>
             </div>
           ))}
         </div>

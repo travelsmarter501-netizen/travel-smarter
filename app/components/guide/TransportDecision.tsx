@@ -9,13 +9,13 @@ const decisions = [
   { situation: "من/إلى المطار", choice: "Aerobús أو R2 Nord ✈️" },
 ];
 
-export default function TransportDecision({ modes }: { modes: TransportMode[] }) {
+export default function TransportDecision({ modes, choices = decisions }: { modes: TransportMode[]; choices?: { situation: string; choice: string }[] }) {
   return (
     <div>
       <div className="rounded-2xl border border-teal-100 bg-teal-50/60 p-5">
         <p className="text-sm font-bold text-teal-800">شو أختار؟</p>
         <div className="mt-3 space-y-2">
-          {decisions.map((decision) => (
+          {choices.map((decision) => (
             <div key={decision.situation} dir="auto" className="flex items-center justify-between gap-3 rounded-xl bg-white px-4 py-2.5 text-sm">
               <span className="text-slate-600">{decision.situation}</span>
               <span className="font-semibold text-slate-900">← {decision.choice}</span>

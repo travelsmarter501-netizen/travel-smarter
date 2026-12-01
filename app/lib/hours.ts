@@ -176,7 +176,7 @@ export function getNowInTimeZone(timeZone: string = "Europe/Madrid"): { weekday:
   return { weekday: shortToWeekday[weekdayShort] ?? "monday", minutes: hour * 60 + minute };
 }
 
-function intervalCoversNow(interval: TimeRange, nowMinutes: number, belongsToToday: boolean): boolean {
+export function intervalCoversNow(interval: TimeRange, nowMinutes: number, belongsToToday: boolean): boolean {
   const open = timeToMinutes(interval.open);
   const close = timeToMinutes(interval.close);
   if (close > open) {

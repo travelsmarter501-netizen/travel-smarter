@@ -410,4 +410,6 @@ export type DestinationGuideContent = {
   checklist: ChecklistItem[];
   hotels: Hotel[];
   casinos: Casino[];
+  /** Optional: the "شو أختار؟" quick choices on the transport screen. Omitted: the original Barcelona choices. */
+  transportDecisions?: { situation: string; choice: string }[];
 };

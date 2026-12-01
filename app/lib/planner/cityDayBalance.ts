@@ -20,6 +20,9 @@ import type { PlannerRouteLeg } from "./plannerTransportTypes";
  * that leaves a day because a place cannot fit its hours is the place that does not fit, and its reason is kept
  * (`optionalReasons`: "closing"); a stop that leaves because the day runs too long keeps the reason "full".
  */
+/** The owner's minimum (2026-11-22): 4 visits a day, 3 when the day holds a visit of 2 hours or more; added places within 25 minutes of the day's stops. */
+export const OWNER_MIN_VISITS = { count: 4, longCount: 3, longVisitMinutes: 120, maxAddMinutes: 25, thinDayMaxAddMinutes: 45, maxStops: 6 } as const;
+
 export type DayFit = { ok: true } | { ok: false; reason: "closing" | "late"; placeId?: string };
 export type DayBalanceOptions = {
   compatibility: ClusterCompatibilityMap;
@@ -28,6 +31,12 @@ export type DayBalanceOptions = {
   travelMinutes: (fromPlaceId: string, toPlaceId: string) => number | null;
   protectedPlaceIds: ReadonlySet<string>;
   gatedPlaceIds: ReadonlySet<string>;
+  /**
+   * Optional (Prague, 2026-11-24): groups of places that are one kind of visit (two gardens of the same hillside). A place of a group is
+   * never ADDED by this balance (light days, minimum visits) while another member is already in the trip, as a stop or an optional
+   * place. The day builder already keeps one per trip (its similarity groups); without this, the balance could add the second one.
+   */
+  exclusiveGroups?: readonly (readonly string[])[];
   /** Minutes of the outside-only visit of a place, or undefined when the place has no useful free outside. */
   outsideMinutes?: (placeId: string) => number | undefined;
   heavyMinutes: number;
@@ -40,6 +49,15 @@ export type DayBalanceOptions = {
   minPriorityToAdd: number;
   /** Optional: a place this strongly matching the request's interests (placeRelevance >= this) is never cut to an outside stop. */
   keepInsideRelevance?: number;
+  /**
+   * Optional (Prague, 2026-11-25): in step 6b, an outside-only stop matching the request at least this much (placeRelevance) that can
+   * neither become a full visit on its day nor move as one, becomes a full visit by making room: ONE weaker stop of its day (lower
+   * relevance, not protected) moves to another open, linked day that has room for it, when the day then holds the full visit on its
+   * real schedule and keeps the owner's minimum visits. It runs after the light days were filled (steps 4-5), so it never takes a
+   * light day's slot from a place it would otherwise get. (10-day diagnosis: the culture trip's National Museum stayed 15 minutes
+   * outside while Wenceslas Square could go to a linked day with room.)
+   */
+  makeRoomRelevance?: number;
   /**
    * Optional: regroup the trip after balancing (see step 6 for the cost and the limits).
    */
@@ -54,6 +72,11 @@ export type DayBalanceOptions = {
    * nearest candidate as a SUGGESTION of the day it is closest to, when it is within `maxMinutes` of one of that day's stops (see step 8).
    */
   unmetGoalSuggestions?: { maxMinutes: number };
+  /**
+   * Optional (owner, 2026-11-22): every day has at least `count` visits, `longCount` when it holds a visit of `longVisitMinutes` or
+   * more; added places lie within `maxAddMinutes` of a stop of the day; a day never goes above `maxStops` (see step 6f).
+   */
+  minVisits?: { count: number; longCount: number; longVisitMinutes: number; maxAddMinutes: number; /** A day of 1-2 visits may reach this far (a second area one ride away) and take a lesser-known place (priority 4+). */ thinDayMaxAddMinutes?: number; maxStops: number; /** Without tryInDay: the day's visits + travel (+ meals) may not exceed this. */ maxDayMinutes?: number };
   /** Optional: ideas for a light day's free time (see step 7), with the lowest interest match they need. */
   freeTimeIdeas?: { minRelevance: number; /** Also a free, short place (walkByStop.isFreeShort) matching at least `nearFree.minRelevance` within `nearFree.maxMinutes` of a stop of the day, whatever its area. */ nearFree?: { minRelevance: number; maxMinutes: number } };
 };
@@ -174,6 +197,7 @@ export function balanceCityDays(context: DayGeographyRepairContext, options: Day
   //    (cities with walkByStop) one short free place of an area the day already visits.
   const addNearbyToLightDays = () => {
     const used = new Set(days.flatMap((d) => [...d.ids, ...d.optional]));
+    const siblingInTrip = (id: string) => !!options.exclusiveGroups?.some((group) => group.includes(id) && group.some((other) => other !== id && used.has(other)));
     for (const day of plan.days.length > 1 ? days : []) {
       if (day.ids.length === 0 || dayLoad(day) >= options.lightMinutes) continue;
       const dayAreas = new Set(day.ids.flatMap((x) => [...areasOf(x)]));
@@ -181,7 +205,7 @@ export function balanceCityDays(context: DayGeographyRepairContext, options: Day
       const walkBy = (id: string) => !!options.walkByStop && options.walkByStop.isFreeShort(id) && nextDoor(clusterOf(id)) && (relevance?.(id) ?? 0) >= options.walkByStop.minRelevance;
       const strongMatch = (id: string) => (relevance?.(id) ?? 0) >= 7;
       const candidates = config.plannerMetadata
-        .filter((m) => !used.has(m.placeId) && !options.gatedPlaceIds.has(m.placeId) && eligible(m.placeId, day.dayNumber) && day.ids.some((x) => linked(x, m.placeId)))
+        .filter((m) => !used.has(m.placeId) && !options.gatedPlaceIds.has(m.placeId) && !siblingInTrip(m.placeId) && eligible(m.placeId, day.dayNumber) && day.ids.some((x) => linked(x, m.placeId)))
         .filter((m) => ((m.priority >= options.minPriorityToAdd || strongMatch(m.placeId)) && (!relevant || relevant(m.placeId))) || walkBy(m.placeId))
         .sort((a, b) => Number(!!relevant?.(b.placeId)) - Number(!!relevant?.(a.placeId)) || b.priority - a.priority || a.placeId.localeCompare(b.placeId));
       for (const c of candidates) {
@@ -359,6 +383,39 @@ export function balanceCityDays(context: DayGeographyRepairContext, options: Day
       changed = true;
     }
 
+    // 6b+ (makeRoomRelevance): one weaker stop of the day moves to another open, linked day with room, so that `id` becomes a full visit.
+    const makeRoom = (di: number, id: string, inside: Set<string>) => {
+      const day = days[di];
+      const own = relevance?.(id) ?? 0;
+      const minimum = (ids: readonly string[], outside: ReadonlySet<string>) => {
+        const mv = options.minVisits;
+        if (!mv) return 0;
+        return ids.some((x) => !outside.has(x) && visit(x, outside) >= mv.longVisitMinutes) ? mv.longCount : mv.count;
+      };
+      let best: { x: string; ti: number; ids: string[]; rel: number; added: number } | null = null;
+      for (const x of day.ids) {
+        if (x === id || options.protectedPlaceIds.has(x) || day.outside.has(x) || (relevance?.(x) ?? 0) >= own) continue;
+        const rest = day.ids.filter((y) => y !== x);
+        if (rest.length < minimum(rest, inside) || !fits(rest, inside, day.dayNumber)) continue;
+        for (let ti = 0; ti < days.length; ti++) {
+          const d = days[ti];
+          if (ti === di || d.ids.length === 0 || !eligible(x, d.dayNumber) || !canJoin(d, x)) continue;
+          const ids = insertCheapest(d.ids, x);
+          if (ids.length > rg.maxStops || areaCount(ids) > Math.max(3, areaCount(d.ids)) || !fits(ids, d.outside, d.dayNumber)) continue;
+          const rel = relevance?.(x) ?? 0, added = travel(ids) - travel(d.ids);
+          if (!best || rel < best.rel || (rel === best.rel && added < best.added)) best = { x, ti, ids, rel, added };
+        }
+      }
+      if (!best) return false;
+      const b = best;
+      const target = days[b.ti];
+      days[b.ti] = { ...target, ids: b.ids, scores: new Map([...target.scores, [b.x, day.scores.get(b.x) ?? 0] as [string, number]]) };
+      days[di] = { ...day, ids: day.ids.filter((y) => y !== b.x), outside: inside };
+      touched.add(day.dayNumber);
+      touched.add(target.dayNumber);
+      changed = true;
+      return true;
+    };
     // 6b. An outside-only stop becomes a full visit again when its day has room for it (meals counted); a strong match
     //     (relevance 7+) may instead move, as a full visit, to another open, linked day that has room.
     for (let di = 0; di < days.length; di++) {
@@ -376,7 +433,10 @@ export function balanceCityDays(context: DayGeographyRepairContext, options: Day
           .map((d, i) => ({ d, i, ids: insertCheapest(d.ids, id) }))
           .filter(({ d, i, ids }) => i !== di && eligible(id, d.dayNumber) && canJoin(d, id) && ids.length <= rg.maxStops && fits(ids, d.outside, d.dayNumber) && areaCount(ids) <= Math.max(3, areaCount(d.ids)))
           .sort((x, y) => dayLoad(x.d) - dayLoad(y.d))[0];
-        if (!target) continue;
+        if (!target) {
+          if (options.makeRoomRelevance !== undefined && (relevance?.(id) ?? 0) >= options.makeRoomRelevance) makeRoom(di, id, inside);
+          continue;
+        }
         days[target.i] = { ...target.d, ids: target.ids, scores: new Map([...target.d.scores, [id, day.scores.get(id) ?? 0] as [string, number]]) };
         days[di] = { ...day, ids: day.ids.filter((x) => x !== id), outside: inside };
         touched.add(day.dayNumber);
@@ -432,6 +492,80 @@ export function balanceCityDays(context: DayGeographyRepairContext, options: Day
         changed = true;
         break;
       }
+    }
+  }
+
+  // 6f. Minimum visits per day (owner, 2026-11-22; cities that give `minVisits`): a day has at least `count` visits, or `longCount`
+  //     when it holds a long visit (a full visit of `longVisitMinutes` or more, e.g. the zoo, a museum of two hours, a guided cave).
+  //     A day that is short first takes unused places near its stops (within `maxAddMinutes` of one of them, so the day keeps its
+  //     area), open that day and fitting the day's real schedule (tryInDay), best match first: a place matching the request, then
+  //     one matching it a little (relevance 2+), then a well-known place (priority 6+); none gated behind an interest. When nothing
+  //     can be added, it takes a stop from another day that stays at or above its own minimum, when that stop is as near and fits.
+  //     The day is never taken above `maxStops`. What cannot be reached is left as it is (never an unrelated far place, never a
+  //     day that does not fit its hours).
+  const mv = options.minVisits;
+  if (mv) {
+    const isLong = (d: WorkDay) => d.ids.some((id) => !d.outside.has(id) && visit(id, d.outside) >= mv.longVisitMinutes);
+    const target = (d: WorkDay) => (isLong(d) ? mv.longCount : mv.count);
+    // The real schedule when the city gives one; otherwise the minimum's own day budget (never the heavyMinutes of the other steps).
+    const fitsDay = (ids: readonly string[], d: WorkDay) => (options.tryInDay ? fits(ids, d.outside, d.dayNumber) : heavyLoad(ids, d.outside) <= (mv.maxDayMinutes ?? options.heavyMinutes));
+    const nearest = (ids: readonly string[], id: string) => Math.min(...ids.map((x) => options.travelMinutes(x, id) ?? 999));
+    const added = (ids: readonly string[], id: string) => travel(insertCheapest(ids, id)) - travel(ids);
+    const thin = (d: WorkDay) => d.ids.length <= 2;
+    const reachOf = (d: WorkDay) => (thin(d) && mv.thinDayMaxAddMinutes ? mv.thinDayMaxAddMinutes : mv.maxAddMinutes);
+    const tierOf = (id: string): number | null => {
+      if (!relevance || !relevant) return priority(id) >= options.minPriorityToAdd ? 0 : priority(id) >= 6 ? 2 : null;
+      if (relevant(id)) return 0;
+      if (relevance(id) >= 2) return 1;
+      return priority(id) >= 6 ? 2 : null;
+    };
+    for (let guard = 0; guard < days.length * mv.count; guard++) {
+      const short = [...days].filter((d) => d.ids.length > 0 && d.ids.length < target(d) && d.ids.length < mv.maxStops).sort((a, b) => a.ids.length - b.ids.length || a.dayNumber - b.dayNumber);
+      let progressed = false;
+      for (const day of short) {
+        const used = new Set(days.flatMap((d) => [...d.ids, ...d.optional]));
+        // Its own optional places first (they belong to this day), then unused places of the city.
+        const pool = [...day.optional, ...config.plannerMetadata.map((m) => m.placeId).filter((id) => !used.has(id))];
+        const candidates = pool
+          .filter((id) => !options.gatedPlaceIds.has(id) && !(options.exclusiveGroups?.some((group) => group.includes(id) && group.some((other) => other !== id && used.has(other))) ?? false) && eligible(id, day.dayNumber) && nearest(day.ids, id) <= reachOf(day))
+          .map((id) => ({ id, tier: tierOf(id) ?? (thin(day) && priority(id) >= 4 ? 3 : null) }))
+          .filter((c): c is { id: string; tier: number } => c.tier !== null)
+          .sort((a, b) => a.tier - b.tier || added(day.ids, a.id) - added(day.ids, b.id) || priority(b.id) - priority(a.id) || a.id.localeCompare(b.id));
+        const pick = candidates.find((c) => fitsDay(insertCheapest(day.ids, c.id), day));
+        if (pick) {
+          day.ids = insertCheapest(day.ids, pick.id);
+          day.scores.set(pick.id, day.scores.get(pick.id) ?? 0);
+          if (day.optional.includes(pick.id)) {
+            day.optional = day.optional.filter((x) => x !== pick.id);
+            if (day.reasons) delete day.reasons[pick.id];
+          }
+          changed = progressed = true;
+          break;
+        }
+        // Nothing new fits: a stop of another day that keeps its own minimum.
+        let move: { from: WorkDay; id: string; cost: number } | null = null;
+        for (const from of days) {
+          if (from === day || from.ids.length <= 1) continue;
+          for (const id of from.ids) {
+            if (options.protectedPlaceIds.has(id) || from.outside.has(id) || !eligible(id, day.dayNumber) || nearest(day.ids, id) > reachOf(day)) continue;
+            const rest: WorkDay = { ...from, ids: from.ids.filter((x) => x !== id) };
+            if (rest.ids.length < target(rest)) continue;
+            const next = insertCheapest(day.ids, id);
+            if (!fitsDay(next, day)) continue;
+            const cost = added(day.ids, id);
+            if (!move || cost < move.cost) move = { from, id, cost };
+          }
+        }
+        if (move) {
+          const m = move;
+          day.ids = insertCheapest(day.ids, m.id);
+          day.scores.set(m.id, m.from.scores.get(m.id) ?? 0);
+          m.from.ids = m.from.ids.filter((x) => x !== m.id);
+          changed = progressed = true;
+          break;
+        }
+      }
+      if (!progressed) break;
     }
   }
 
