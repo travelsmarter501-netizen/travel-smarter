@@ -3,6 +3,7 @@ import Container from "../Container";
 import BackLink from "../detail/BackLink";
 import BackToGuide from "./BackToGuide";
 import CategoryGrid from "./CategoryGrid";
+import { GuideTimeZone } from "./GuideTimeZone";
 import GuideHero from "./GuideHero";
 import QuickFacts from "./QuickFacts";
 import MobileBottomNav from "./MobileBottomNav";
@@ -229,7 +230,9 @@ export default async function DestinationGuidePage({ config, searchParams }: { c
         <Container className="space-y-5 pt-4">
           <BackToGuide basePath={basePath} />
           <h1 className="text-xl font-bold text-slate-900">{sectionTitles(cityName)[section] ?? "الدليل"}</h1>
-          <CategoryContent guide={guide} basePath={basePath} cityName={cityName} section={section} areaId={areaId} foodCategoryId={foodCategoryId} nightlifeCategoryId={nightlifeCategoryId} />
+          <GuideTimeZone guideSlug={guide.slug}>
+            <CategoryContent guide={guide} basePath={basePath} cityName={cityName} section={section} areaId={areaId} foodCategoryId={foodCategoryId} nightlifeCategoryId={nightlifeCategoryId} />
+          </GuideTimeZone>
         </Container>
       </main>
       <MobileBottomNav basePath={basePath} />
