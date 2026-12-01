@@ -52,6 +52,18 @@ export const BUDAPEST_DAYLIGHT: Record<string, { class: DaylightClass; evidence:
   "andrassy-avenue": { class: "evening", evidence: "A street walk; no daylight-only content." },
   "vaci-utca": { class: "evening", evidence: "A shopping street; shops follow their own hours." },
   "gozsdu-udvar": { class: "evening", evidence: "A passage of bars and restaurants, busiest in the evening." },
+  // Added 2026-11-21.
+  "buda-castle-terraces": {
+    class: "prefers",
+    evidence: "A panoramic terrace (place data: best time «قبل الغروب», before sunset); public palace grounds, open after dark: a preference, not a closure.",
+  },
+  "varkert-bazar": { class: "evening", evidence: "A lit garden and stairs, open every day 6:00-24:00 (varkertbazar.hu); place data «أي وقت» (any time)." },
+  "liberty-square": { class: "evening", evidence: "An open square with memorials; place data «أي وقت» (any time)." },
+  "danube-promenade": { class: "evening", evidence: "A riverside walk facing the lit Castle Hill; place data «أي وقت» (any time)." },
+  "liberty-bridge": { class: "evening", evidence: "A bridge walk; place data «أي وقت» (any time)." },
+  "normafa-loop": { class: "needs", evidence: "A forest walk of about 2 hours with no opening hours: its planning window ends at the monthly sunset ESTIMATE (budapestPlaces.ts PLANNING_HOURS), so it is planned in daylight only." },
+  "szemlo-hegyi-cave": { class: "evening", evidence: "Underground, guided tour; nothing depends on daylight (its official tour times apply)." },
+  fuveszkert: { class: "needs", evidence: "A garden with official hours (fuveszkert.org): it closes at 16:00 in winter and 17:00 in summer, so the hours keep it in daylight. No rule beyond the hours." },
 };
 
 /** The monthly sunset estimate (minutes after midnight) or null without a date. */

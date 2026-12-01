@@ -101,7 +101,8 @@ export default function PlannerPageView({
               <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{copy.page.title}</h1>
               <p className="mt-2 text-sm leading-6 text-slate-600 sm:text-base">{copy.page.subtitle}</p>
             </div>
-            <p className="mt-4 text-center text-sm font-semibold text-teal-700">{owner ? copy.page.ownerTagline : copy.page.tagline}</p>
+            {/* Owners: no tagline line (owner, 2026-11-21: «الخطط الجديدة بدون دفع إضافي» removed). Visitors keep theirs. */}
+            {!owner && <p className="mt-4 text-center text-sm font-semibold text-teal-700">{copy.page.tagline}</p>}
 
             <div className="mt-6">
               <WizardSlot

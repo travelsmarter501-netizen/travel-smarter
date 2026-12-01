@@ -21,18 +21,20 @@ const check = (name: string, ok: boolean, detail = "") => {
 
 // ── 1. The shared rule ───────────────────────────────────────────────────────────────────────────────
 const N = ["natureViews", "beachRelax"];
+// 2026-11-21 (fix/budapest-experience): Budapest has NO interest limit any more; one destination limit of 7 days for every interest set
+// (8-10 days await the owner's decision, tripLengthLimits.ts). Prague and Barcelona: none.
 const limitCases: [string, string[], boolean, number | null][] = [
-  ["budapest", [], true, 4], // surprise me
-  ["budapest", ["popular", "cultureHistory"], false, 4],
-  ["budapest", ["cultureHistory"], false, 3],
-  ["budapest", ["popular"], false, 3],
-  ["budapest", N, false, 1],
-  ["budapest", ["natureViews"], false, 1],
-  ["budapest", ["beachRelax"], false, 1],
-  ["budapest", [...N, "food"], false, 4],
-  ["budapest", ["food"], false, 4],
-  ["budapest", ["shopping"], false, 4],
-  ["budapest", ["footballExperiences", "nightlife"], false, 4],
+  ["budapest", [], true, 7], // surprise me
+  ["budapest", ["popular", "cultureHistory"], false, 7],
+  ["budapest", ["cultureHistory"], false, 7],
+  ["budapest", ["popular"], false, 7],
+  ["budapest", N, false, 7],
+  ["budapest", ["natureViews"], false, 7],
+  ["budapest", ["beachRelax"], false, 7],
+  ["budapest", [...N, "food"], false, 7],
+  ["budapest", ["food"], false, 7],
+  ["budapest", ["shopping"], false, 7],
+  ["budapest", ["footballExperiences", "nightlife"], false, 7],
   ["prague", ["cultureHistory"], false, null],
   ["prague", N, false, null],
   ["barcelona", ["popular"], false, null],
@@ -47,25 +49,22 @@ for (const [city, interests, surprise, max] of limitCases) {
 const answers = (o: any) => ({ accommodation: { booked: false }, surpriseMe: false, ...o });
 const flex = (days: number, interests: string[], surpriseMe = false) => answers({ dateMode: "flexible", durationDays: days, interests, surpriseMe });
 const dated = (from: string, to: string, interests: string[]) => answers({ dateMode: "specific", arrivalDate: from, departureDate: to, interests });
+// 2026-11-21: Budapest accepts 1-7 days for every interest set (flexible and dated) and refuses 8+; the general limit still refuses 11.
 const serverCases: [string, string, any, boolean][] = [
   ["budapest flexible 4 days, mixed", "budapest", flex(4, ["popular", "cultureHistory"]), true],
-  ["budapest flexible 5 days, mixed", "budapest", flex(5, ["popular", "cultureHistory"]), false],
+  ["budapest flexible 7 days, mixed", "budapest", flex(7, ["popular", "cultureHistory"]), true],
+  ["budapest flexible 8 days, mixed", "budapest", flex(8, ["popular", "cultureHistory"]), false],
   ["budapest flexible 10 days, food", "budapest", flex(10, ["food"]), false],
-  ["budapest surprise 4", "budapest", flex(4, [], true), true],
-  ["budapest surprise 5", "budapest", flex(5, [], true), false],
-  ["budapest culture only 3", "budapest", flex(3, ["cultureHistory"]), true],
-  ["budapest culture only 4", "budapest", flex(4, ["cultureHistory"]), false],
-  ["budapest popular only 3", "budapest", flex(3, ["popular"]), true],
-  ["budapest popular only 4", "budapest", flex(4, ["popular"]), false],
+  ["budapest surprise 7", "budapest", flex(7, [], true), true],
+  ["budapest culture only 7", "budapest", flex(7, ["cultureHistory"]), true],
+  ["budapest popular only 7", "budapest", flex(7, ["popular"]), true],
   ["budapest nature only 1", "budapest", flex(1, N), true],
-  ["budapest nature only 2", "budapest", flex(2, N), false],
-  ["budapest nature + food 4", "budapest", flex(4, [...N, "food"]), true],
-  ["budapest dated 4 days (1-4 Dec)", "budapest", dated("2026-12-01", "2026-12-04", ["food"]), true],
-  ["budapest dated 5 days (1-5 Dec)", "budapest", dated("2026-12-01", "2026-12-05", ["food"]), false],
-  ["budapest dated culture only 3 days", "budapest", dated("2026-12-01", "2026-12-03", ["cultureHistory"]), true],
-  ["budapest dated culture only 4 days", "budapest", dated("2026-12-01", "2026-12-04", ["cultureHistory"]), false],
-  ["budapest dated nature only 1 day", "budapest", dated("2026-12-01", "2026-12-01", N), true],
-  ["budapest dated nature only 2 days", "budapest", dated("2026-12-01", "2026-12-02", N), false],
+  ["budapest nature only 7", "budapest", flex(7, N), true],
+  ["budapest flexible 11 (general limit)", "budapest", flex(11, ["popular"]), false],
+  ["budapest dated 5 days (1-5 Dec)", "budapest", dated("2026-12-01", "2026-12-05", ["food"]), true],
+  ["budapest dated culture only 7 days", "budapest", dated("2026-12-01", "2026-12-07", ["cultureHistory"]), true],
+  ["budapest dated nature only 7 days", "budapest", dated("2026-12-01", "2026-12-07", N), true],
+  ["budapest dated 8 days", "budapest", dated("2026-12-01", "2026-12-08", ["food"]), false],
   ["prague flexible 10, culture only", "prague", flex(10, ["cultureHistory"]), true],
   ["prague dated 10 days, nature only", "prague", dated("2026-12-01", "2026-12-10", N), true],
   ["barcelona flexible 10, popular only", "barcelona", flex(10, ["popular"]), true],

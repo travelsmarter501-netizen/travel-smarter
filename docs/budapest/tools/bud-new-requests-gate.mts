@@ -38,8 +38,9 @@ try {
   check("closed: Budapest still served", D.isServedPlannerDestinationId("budapest"));
   check("closed: new request refused (server check)", !ok(flex(3, ["food"]), "budapest"));
   check("closed: serving an existing plan accepted", ok(flex(3, ["food"]), "budapest", true));
-  check("closed + serving: over 4 days still refused", !ok(flex(5, ["food"]), "budapest", true));
-  check("closed + serving: culture only 4 days still refused", !ok(flex(4, ["cultureHistory"]), "budapest", true));
+  // 2026-11-21: Budapest has no interest limit any more; its 7-day limit is still enforced when serving.
+  check("closed + serving: 8 days still refused", !ok(flex(8, ["food"]), "budapest", true));
+  check("closed + serving: culture only 7 days accepted", ok(flex(7, ["cultureHistory"]), "budapest", true));
   check("closed + serving: 21-24 Dec 2026 still refused", !ok(dated("2026-12-21", "2026-12-24", ["food"]), "budapest", true));
   check("closed + serving: 27-30 Dec 2026 accepted", ok(dated("2026-12-27", "2026-12-30", ["food"]), "budapest", true));
   check("closed + serving: an unknown city still refused", !ok(flex(3, ["food"]), "atlantis", true));

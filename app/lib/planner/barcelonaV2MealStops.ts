@@ -401,6 +401,14 @@ export function lunchIndexByClock(visitMinutes: readonly number[], hasBreakfast 
   return index;
 }
 
+/** The dinner suggestions of one plan (flexibleMeals.optionalDinnersApart), kept apart from its used places; keyed by that plan's used set. */
+const DINNER_SUGGESTIONS = new WeakMap<Set<string>, Set<string>>();
+function dinnerSuggestionsOf(usedPlaceIds: Set<string>): Set<string> {
+  let set = DINNER_SUGGESTIONS.get(usedPlaceIds);
+  if (!set) DINNER_SUGGESTIONS.set(usedPlaceIds, (set = new Set()));
+  return set;
+}
+
 /** The city-independent meal-stop builder (see buildBarcelonaMealStopsForDay above for the full behaviour description). */
 export function buildMealStopsForDay(
   city: MealStopCityContext,
@@ -425,6 +433,8 @@ export function buildMealStopsForDay(
     lunchFor?: (breakfast: { placeId: string; hours?: HoursInfo } | null) => { afterIndex: number; estimatedStart: number } | null;
     /** The day's stop ids in order, to judge each restaurant's real detour (with MealStopCityContext.travelMinutes). */
     stopIds?: readonly string[];
+    /** Restaurants an optional dinner suggestion (flexibleMeals.optionalDinnersApart) must not be: every scheduled lunch of the plan. */
+    dinnerAvoid?: ReadonlySet<string>;
   }
 ): V2MealStop[] {
   const rules = city.rules;
@@ -451,11 +461,11 @@ export function buildMealStopsForDay(
   const foodIds = new Set(city.foodPlaces.map((place) => place.id));
   const stopIds = slotHints?.stopIds;
   let around: { beforeId: string | null; afterId: string | null } | undefined;
-  const pick = (categories: readonly string[], before: string | null, after: string | null, mealType: MealType, expectedStart?: number): { place: FoodPlace; reused: boolean } | null => {
-    const fresh = pickBestForSlot(city, categories, before, after, usedPlaceIds, usedFoodCategoryIds, weekday, mealType, false, expectedStart, around);
+  const pick = (categories: readonly string[], before: string | null, after: string | null, mealType: MealType, expectedStart?: number, used: ReadonlySet<string> = usedPlaceIds, blocked: readonly string[] = [], allowReuse = true): { place: FoodPlace; reused: boolean } | null => {
+    const fresh = pickBestForSlot(city, categories, before, after, blocked.length ? new Set([...used, ...blocked]) : used, usedFoodCategoryIds, weekday, mealType, false, expectedStart, around);
     if (fresh) return { place: fresh, reused: false };
-    if (!slotHints?.reuseWhenNoneLeft) return null;
-    const relaxed = new Set([...usedPlaceIds].filter((id) => !foodIds.has(id) || todaysMealIds.has(id)));
+    if (!slotHints?.reuseWhenNoneLeft || !allowReuse) return null;
+    const relaxed = new Set([...[...used].filter((id) => !foodIds.has(id) || todaysMealIds.has(id)), ...blocked]);
     const reused = pickBestForSlot(city, categories, before, after, relaxed, usedFoodCategoryIds, weekday, mealType, false, expectedStart, around);
     return reused ? { place: reused, reused: true } : null;
   };
@@ -486,7 +496,10 @@ export function buildMealStopsForDay(
     const lunchPrevCluster = stopClusters[lunchAfterIndex] ?? null; // -1: lunch before a late one-stop day
     const lunchNextCluster = stopClusters[lunchAfterIndex + 1] ?? null;
     around = stopIds ? { beforeId: stopIds[lunchAfterIndex] ?? null, afterId: stopIds[lunchAfterIndex + 1] ?? null } : undefined;
-    let lunchPick = pick(rules.lunchCategories, lunchPrevCluster, lunchNextCluster, "lunch", slotHints?.lunchStart);
+    // Opt-in (rules.onlyAfterStop): a restaurant inside a place with its own short hours is not the lunch of a day that visits that place
+    // AFTER lunch (lunch there would push the visit past the place's closing); lunch right after the visit is fine.
+    const notBeforeVisit = rules.onlyAfterStop && stopIds ? Object.entries(rules.onlyAfterStop).filter(([, stopId]) => stopIds.indexOf(stopId) > lunchAfterIndex).map(([foodId]) => foodId) : [];
+    let lunchPick = pick(rules.lunchCategories, lunchPrevCluster, lunchNextCluster, "lunch", slotHints?.lunchStart, usedPlaceIds, notBeforeVisit);
     let lightLunch = false;
     if (!lunchPick && rules.lunchFallbackCategories?.length) {
       const fallback = pickBestForSlot(city, rules.lunchFallbackCategories, lunchPrevCluster, lunchNextCluster, usedPlaceIds, usedFoodCategoryIds, weekday, "lunch", false, slotHints?.lunchStart, around);
@@ -508,7 +521,9 @@ export function buildMealStopsForDay(
   // never a dropped meal and never a far restaurant.
   if (flexibleMeals && !mealStops.some((meal) => meal.mealType === "lunch") && mainStopCount >= 1) {
     const lunchAfterIndex = slotHints?.lunchAfterIndex ?? Math.floor((mainStopCount - 1) / 2);
-    mealStops.push({ id: "lunch-break", name: "استراحة غدا بالمنطقة", categoryLabel: "", kind: "meal", mealType: "lunch", afterStopIndex: lunchAfterIndex, reason: "ما لقينا مطعم مناسب قريب ومفتوح بهالوقت؛ خذ ساعة غدا بأي مكان قريب من مسارك", categoryIcon: "🍽️", priceLevel: undefined, flexible: true } as V2MealStop);
+    // flexibleMeals.optionalLunchBreakAfterProgram: a break after the LAST visit is optional, after the program (never one between visits).
+    const afterProgram = !!flexibleMeals.optionalLunchBreakAfterProgram && lunchAfterIndex === mainStopCount - 1;
+    mealStops.push({ id: "lunch-break", name: "استراحة غدا بالمنطقة", categoryLabel: "", kind: "meal", mealType: "lunch", afterStopIndex: lunchAfterIndex, reason: afterProgram ? "اقتراح غداء اختياري بعد انتهاء برنامج اليوم" :"ما لقينا مطعم مناسب قريب ومفتوح بهالوقت؛ خذ ساعة غدا بأي مكان قريب من مسارك", categoryIcon: "🍽️", priceLevel: undefined, flexible: true, ...(afterProgram ? { optional: true } : {}) } as V2MealStop);
   }
 
   if (flexibleMeals && !foodChosen) return mealStops;
@@ -520,7 +535,13 @@ export function buildMealStopsForDay(
   const special = rules.eveningSpecialCategory;
   const tapasPlace = special ? pickBestForSlot(city, [special], eveningPrevCluster, null, usedPlaceIds, usedFoodCategoryIds, weekday, "tapas", false) : null;
   around = stopIds ? { beforeId: stopIds[mainStopCount - 1] ?? null, afterId: null } : undefined;
-  const dinnerPick = tapasPlace ? null : pick(rules.dinnerCategories, eveningPrevCluster, null, "dinner", slotHints?.dinnerStart);
+  // Cities with flexibleMeals.optionalDinnersApart: the optional dinner avoids the trip's used places AND the earlier dinner suggestions,
+  // but is not itself marked as used for the scheduled meals of later days (it is a suggestion, not a meal the customer chose).
+  const dinnersApart = !!flexibleMeals?.optionalDinnersApart;
+  const suggestedDinners = dinnersApart ? dinnerSuggestionsOf(usedPlaceIds) : null;
+  // An optional dinner (dinnersApart) is never a repeat: when no fresh place fits, there is no suggestion, rather than one that repeats a
+  // restaurant suggested or used on another day (local fix 2026-11-22). Its suggestions still never block a later day's scheduled lunch.
+  const dinnerPick = tapasPlace ? null : pick(rules.dinnerCategories, eveningPrevCluster, null, "dinner", slotHints?.dinnerStart, suggestedDinners ? new Set([...usedPlaceIds, ...suggestedDinners, ...(slotHints?.dinnerAvoid ?? [])]) : usedPlaceIds, [], !dinnersApart);
   const eveningPlace = tapasPlace ?? dinnerPick?.place ?? null;
   if (eveningPlace) {
     const mealType: V2MealStop["mealType"] = special !== null && eveningPlace.categoryId === special ? "tapas" : "dinner";
@@ -529,8 +550,12 @@ export function buildMealStopsForDay(
     const stop = made && flexibleMeals ? { ...made, optional: true, earliestStart: flexibleMeals.dinnerEarliest } : made;
     if (stop) {
       mealStops.push(stop);
-      usedPlaceIds.add(eveningPlace.id);
-      usedFoodCategoryIds.add(eveningPlace.categoryId);
+      if (suggestedDinners) {
+        suggestedDinners.add(eveningPlace.id);
+      } else {
+        usedPlaceIds.add(eveningPlace.id);
+        usedFoodCategoryIds.add(eveningPlace.categoryId);
+      }
     }
   }
 

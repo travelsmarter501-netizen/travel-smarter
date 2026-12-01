@@ -9,8 +9,10 @@ import type { ImageCredit } from "../../guideTypes";
  * (the photographer's credit line «Andrew Shiva / Wikipedia / CC-BY-SA-4.0»; the Parliament file is MathKnight's derivative of his photo).
  * Each photo was matched to its place through the place's Wikidata item near the place's own point (or a Commons file named after the
  * place and its address) and then looked at, so it shows that place. Full record: docs/budapest/photo-rights.md.
- * No photo (not found, or the only photos do not show the place): danube-legend-cruise, hungarikum-bisztro, menza, frici-papa,
- * varosliget-cafe. Those places keep `image: ""`.
+ * 2026-11-21: menza (the bar with its «Menza» sign, Commons «Menza Restaurant, Budapest 04») and fakanal (its sign and terrace on the Great
+ * Market Hall gallery, Commons «Fakanál étterem (2)», 2017) added with the same checks (file page licence and author; looked at).
+ * No photo (not found, or the only photos do not show the place): danube-legend-cruise, hungarikum-bisztro, frici-papa (only its
+ * menu cover and two dishes), varosliget-cafe. Those places keep `image: ""`.
  */
 export type PlacePhoto = ImageCredit & { image: string };
 
@@ -38,6 +40,8 @@ export const BUDAPEST_PHOTOS: Record<string, PlacePhoto> = {
   "new-york-cafe": {"image":"/images-budapest/new-york-cafe.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:New-york-kavehaz-budapest-2.jpg","imageAuthor":"Andreas Poeschek, fotografikus.hu","imageLicense":"CC BY-SA 2.0 at","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/2.0/at/deed.en"},
   "gundel": {"image":"/images-budapest/gundel.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Gundel_restaurant.JPG","imageAuthor":"Gvarady","imageLicense":"CC BY-SA 3.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},
   "gerbeaud": {"image":"/images-budapest/gerbeaud.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Gerbeaud_Budapest_2005_078.jpg","imageAuthor":"Norbert Aepli, Switzerland (User:Noebu)","imageLicense":"CC BY 2.5","imageLicenseUrl":"https://creativecommons.org/licenses/by/2.5"},
+  "menza": {"image":"/images-budapest/menza.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Menza_Restaurant,_Budapest_04.jpg","imageAuthor":"Daniel Edwins from St. Paul, MN","imageLicense":"CC BY-SA 2.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/2.0"},
+  "fakanal": {"image":"/images-budapest/fakanal.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Fakan%C3%A1l_%C3%A9tterem_(2).jpg","imageAuthor":"Elekes Andor","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},
   "great-market-hall": {"image":"/images-budapest/great-market-hall.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Budapest_-_K%C3%B6zponti_V%C3%A1s%C3%A1rcsarnok_(2).jpg","imageAuthor":"Fred Romero from Paris, France","imageLicense":"CC BY 2.0","imageLicenseUrl":"https://creativecommons.org/licenses/by/2.0"},
   "vaci-utca": {"image":"/images-budapest/vaci-utca.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Budapest_Vaci_utca.jpg","imageAuthor":"Csörföly D","imageLicense":"CC BY-SA 3.0","imageLicenseUrl":"http://creativecommons.org/licenses/by-sa/3.0/"},
   "andrassy-avenue": {"image":"/images-budapest/andrassy-avenue.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Budapest,_Andr%C3%A1ssy_%C3%BAt,_2.jpg","imageAuthor":"Christo","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},

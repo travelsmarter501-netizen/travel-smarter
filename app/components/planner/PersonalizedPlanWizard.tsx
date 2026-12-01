@@ -18,7 +18,6 @@ import type { V2PlannerInterest } from "../../lib/planner/v2PlannerTypes";
 import { PLANNER_DESTINATIONS, DEFAULT_PLANNER_DESTINATION_ID, interestGroupLabelForDestination, isAvailablePlannerDestinationId, isPreviewPlannerDestinationId, isServedPlannerDestinationId, plannerDestinationName } from "../../lib/planner/plannerDestinations";
 import { MAX_ACCOMMODATION_TEXT_LENGTH, MAX_PERSONALIZED_PLAN_DAYS } from "../../lib/planner/personalizedPlanAnswers";
 import { tripDateMessages, tripLengthLimit, unavailableTripDates } from "../../lib/planner/tripLengthLimits";
-import { PlanDisplayProvider, TimesText } from "../smart-planner/planDisplay";
 
 type DateMode = "flexible" | "specific";
 
@@ -324,14 +323,8 @@ export default function PersonalizedPlanWizard({
               </div>
               {lengthLimit && !overLimit && <p className="mt-2 text-xs text-slate-500">{lengthLimitText}</p>}
               {lengthLimitBlock}
-              {dateMessages && (
-                <p className="mt-2 text-xs leading-5 text-slate-500">
-                  {/* The destination's plan display options: the date range «24–26» keeps its left-to-right order, as in its plans. */}
-                  <PlanDisplayProvider destination={destinationId}>
-                    <TimesText text={dateMessages.undatedNote} />
-                  </PlanDisplayProvider>
-                </p>
-              )}
+              {/* 2026-11-21: no holiday note here any more (owner: no repeated list of dates in the questionnaire). The plan without
+                  dates carries one short line; the date scope is explained only when chosen dates touch it (datesUnavailableBlock). */}
             </div>
           ) : (
             <div className="mt-3 space-y-2.5">

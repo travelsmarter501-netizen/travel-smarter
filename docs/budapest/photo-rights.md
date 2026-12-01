@@ -9,7 +9,7 @@ and then looked at.
 `app/lib/planner/budapest/budapestPhotos.ts`; each place's details show the credit under the photo, linked to its entry on `/photo-credits` (Budapest is listed there only
 while the city can be chosen: public, or the local / Preview switch).
 
-**Coverage:** 28 of the 33 places a plan can show (the 9 area entries have no photo in any city).
+**Coverage:** 28 of the 33 places a plan can show (the 9 area entries have no photo in any city). 2026-11-21 (branch `fix/budapest-experience`): + Menza and Fakanál (below); the places added that day have no photo yet.
 
 | Place | File (source) | Author (as credited) | License | Terms | Matched by |
 |---|---|---|---|---|---|
@@ -58,14 +58,22 @@ entry on `/photo-credits` (anchor `#photo-<place id>`); and the full list on `/p
 - Váci utca: the Artist field is empty; the file page says it is the uploader's own work ({{GFDL-self|migration=relicense}}, now CC BY-SA 3.0); the uploader «Csörföly D» is credited.
 - St Stephen's Basilica: licence template "Attribution" with the requirement to credit Andrew Shiva; credited with the file's own credit line (CC BY-SA 4.0).
 
+## Added 2026-11-21 (same checks: file page licence and author, the photo looked at)
+
+| Place | File (source) | Author (as credited) | License | Matched by |
+|---|---|---|---|---|
+| menza | [Menza Restaurant, Budapest 04](https://commons.wikimedia.org/wiki/File:Menza_Restaurant,_Budapest_04.jpg) (taken 24 June 2010) | Daniel Edwins from St. Paul, MN | CC BY-SA 2.0 | the bar with the restaurant's «Menza» sign; file 19 m from the stored point. Guests are visible. |
+| fakanal | [Fakanál étterem (2)](https://commons.wikimedia.org/wiki/File:Fakan%C3%A1l_%C3%A9tterem_(2).jpg) (26 April 2017) | Elekes Andor | CC BY-SA 4.0 | the restaurant's «FAKANÁL ÉTTEREM Restaurant» sign and terrace on the Great Market Hall gallery. (The 2014 files named «Fakanál étterem» were taken at Corvinus University, another place, and are not used.) |
+
+Each is Commons' own 960px thumbnail, unedited, in `public/images-budapest/`; the credit is in `budapestPhotos.ts` (shown under the photo and on /photo-credits).
+
 ## Places without a photo (recorded as missing, no substitute)
 
 | Place | Why |
 |---|---|
 | danube-legend-cruise | No Commons file of a Legenda boat or cruise was found (a generic Danube boat would not be this cruise). |
-| hungarikum-bisztro | No Commons file found. |
-| menza | The only file (Menza Restaurant, Budapest 02) shows a coffee cup on a table, not the restaurant. |
-| frici-papa | The only file shows the menu cover, not the restaurant. |
+| hungarikum-bisztro | No Commons file found (re-searched 2026-11-21: name, address, files within 70 m). |
+| frici-papa | Re-searched 2026-11-21: only the menu cover and two dish photos (one with ham), not the restaurant. |
 | varosliget-cafe | No file of the café itself; the building it is in could not be confirmed, so a nearby building's photo was not used. |
 
 These cards show no photo (every card handles `image: ""`). A photo can be added later only with the same checks.

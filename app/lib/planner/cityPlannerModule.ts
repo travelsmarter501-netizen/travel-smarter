@@ -1,5 +1,5 @@
 import type { DestinationConfig } from "./destinationConfig";
-import type { FlagshipCoverageGoal, GeneratedPlannerPlan, PlannerDay, SecondaryCoverageGoal } from "./plannerDayBuilder";
+import type { FlagshipCoverageGoal, GeneratedPlannerPlan, PlannerDay, SecondaryCoverageGoal, SimilarityGroup } from "./plannerDayBuilder";
 import type { PlannerPlaceMetadata } from "./plannerTypes";
 import type { PlannerRouteLeg } from "./plannerTransportTypes";
 import type { PlannerOperationalWarning } from "./barcelonaPlannerOperationalWarnings";
@@ -56,9 +56,28 @@ export type CityMealStopRules = {
    * Optional: lunch for every customer (a restaurant, or a lunch break in the area when none fits), breakfast as a suggestion
    * only (not on the clock), dinner optional from `dinnerEarliest` right after the day's program. Unset = unchanged.
    */
-  flexibleMeals?: { dinnerEarliest: number };
+  flexibleMeals?: {
+    dinnerEarliest: number;
+    /**
+     * Optional (2026-11-21, Budapest): the optional dinner is a SUGGESTION the customer has not chosen, so it does not mark its
+     * restaurant as used for the scheduled meals of later days (a later lunch there is not "the same restaurant as a previous day").
+     * Dinner suggestions still avoid each other and the scheduled lunches. Unset (Prague) = the dinner counts as used, as before.
+     */
+    optionalDinnersApart?: true;
+    /**
+     * Optional (local test 2026-11-22, Budapest): a lunch BREAK (no restaurant fits) that comes after the day's LAST visit is optional,
+     * after the program, like the optional dinner: same time on the timeline, not counted in the program's end, so the day is not shown
+     * as "wait until 12:30 for a break". A restaurant lunch, and any lunch between two visits, are unchanged. Unset (Prague) = unchanged.
+     */
+    optionalLunchBreakAfterProgram?: true;
+  };
   /** Optional: food places that sit inside a ticketed or enclosed place (food place id -> that place's id): offered only on a day that visits it. */
   insideStop?: Readonly<Record<string, string>>;
+  /**
+   * Optional (2026-11-21, Budapest): food place id -> place id. The food place is not the LUNCH of a day that visits that place after
+   * lunch (a restaurant inside a market hall: lunch there first would push the hall's visit past its closing). Other days: unchanged.
+   */
+  onlyAfterStop?: Readonly<Record<string, string>>;
 };
 
 export type CityAccommodationRules = {
@@ -182,6 +201,19 @@ export type CityPlannerModule = {
    * that is longer than its strongly matching places can fill, instead of leaving days nearly empty.
    */
   relevanceThresholdFor?: (context: { days: number; relevance: (placeId: string) => number }) => number;
+  /**
+   * Optional (2026-11-21, Budapest): places that a NEW plan of `days` days is not built with (still offered by the "add" button). Lets a
+   * city add places for longer trips without changing the plans of the lengths it already sells. Unset = every place.
+   */
+  placesNotForTrip?: (days: number) => ReadonlySet<string>;
+  /**
+   * Optional (2026-11-21, Budapest): a previous, valid planning variant of this city, tried only when the plan shows the quality signal
+   * `when` (e.g. a long wait). The plan with the lower `cost` is returned; the variant must beat this plan by `minGain`. The variant itself
+   * has no fallback (no recursion). Unset = one plan, as before.
+   */
+  fallbackVariant?: { module: () => CityPlannerModule; when: (data: V2Plan) => boolean; cost: (data: V2Plan) => number; minGain: number };
+  /** Optional (2026-11-21, Budapest): the trip-wide similarity caps for a trip of `days` days. Unset = the city's fixed caps. */
+  similarityGroupsFor?: (days: number) => SimilarityGroup[];
   /** One day's legs, used by the reclaim / cross-day / trip-composition passes when they test a changed day. Omit to use
    * Barcelona's checked route table (Barcelona omits it, so those passes behave exactly as before). */
   buildDayRouteLegs?: (day: PlannerDay) => PlannerRouteLeg[];

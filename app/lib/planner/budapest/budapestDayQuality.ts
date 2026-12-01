@@ -46,14 +46,27 @@ export type FinalDayQuality = {
   stops: number;
   order: string;
   cost: number;
+  /** The day shows an optional lunch break after its program (a suggestion; not the program's lunch). */
+  optionalLunchBreak: boolean;
+  /** The earlier measure (optional suggestions included), kept for comparison. */
+  legacy: { lunch: string; foodAccessUnknown: boolean; travel: number; stopTravel: number; mealTravel: number; waits: number; idle: number; longestWait: number; lateLunchMinutes: number; cost: number };
 };
 
-export function finalDayQuality(day: V2Day): FinalDayQuality {
+/**
+ * "program" (default since the local fix of 2026-11-22): transfers, waits and late lunch are measured on the SCHEDULED program only --
+ * visits and scheduled meals. Optional suggestions (the optional dinner, an optional lunch break after the program) are left out: the
+ * walk to an optional dinner is not part of the day's program, and neither is the free time before an optional lunch.
+ * "legacy": the earlier measure (every timeline item, optional ones included; waits skipped only before a dinner), kept for comparison.
+ */
+export type DayQualityMeasure = "program" | "legacy";
+
+type TransferStats = { travel: number; stopTravel: number; waits: number; longestWait: number };
+function transferStats(day: V2Day, includeOptional: boolean): TransferStats {
   const timeline = day.timeline;
   type Item = { kind: string; index: number; id: string; start: number; end: number };
   const items: Item[] = [
     ...(timeline?.stops ?? []).map((s, i) => ({ kind: "stop", index: i, id: s.placeId, start: s.startMinutes, end: s.endMinutes })),
-    ...(timeline?.meals ?? []).map((m) => ({ kind: m.mealType, index: -1, id: m.placeId, start: m.startMinutes, end: m.endMinutes })),
+    ...(timeline?.meals ?? []).filter((m) => includeOptional || !m.optional).map((m) => ({ kind: m.mealType, index: -1, id: m.placeId, start: m.startMinutes, end: m.endMinutes })),
   ].sort((a, b) => a.start - b.start);
   let waits = 0;
   let travel = 0;
@@ -74,34 +87,74 @@ export function finalDayQuality(day: V2Day): FinalDayQuality {
     waits += wait;
     longestWait = Math.max(longestWait, wait);
   }
+  return { travel, stopTravel, waits, longestWait };
+}
+
+export function finalDayQuality(day: V2Day, measure: DayQualityMeasure = "program"): FinalDayQuality {
+  const timeline = day.timeline;
+  const program = transferStats(day, false);
+  const all = transferStats(day, true);
   const first = timeline?.stops[0]?.startMinutes ?? DAY_REFERENCE_START;
   const morningGap = Math.max(0, first - DAY_REFERENCE_START);
   const lunch = timeline?.meals.find((m) => m.mealType === "lunch");
+  // The program's lunch: a scheduled one only. An optional lunch break after the program is a suggestion: no lunch of the program.
+  const scheduledLunch = lunch && !lunch.optional ? lunch : undefined;
+  const lunchKind = (m: typeof lunch) => (m ? (m.placeId === "lunch-break" ? "break" : m.placeId) : "none");
   const dinner = timeline?.meals.find((m) => m.mealType === "dinner");
-  const lateLunchMinutes = lunch ? Math.max(0, lunch.startMinutes - (13 * 60 + 30)) : 0;
+  const lateLunchAll = lunch ? Math.max(0, lunch.startMinutes - (13 * 60 + 30)) : 0;
+  const lateLunchProgram = scheduledLunch ? lateLunchAll : 0;
   const month = day.actualDate ? Number(day.actualDate.slice(5, 7)) : null;
   const sunset = month ? SUNSET_ESTIMATE_BY_MONTH[month] : null;
   const afterDarkEstimate = sunset === null ? 0 : (timeline?.stops ?? []).reduce((sum, w) => sum + (DAYLIGHT_PLACES.has(w.placeId) ? Math.max(0, w.endMinutes - sunset) : 0), 0);
   const visitsEnd = Math.max(0, ...(timeline?.stops ?? []).map((s) => s.endMinutes));
+  const legacy = {
+    lunch: lunchKind(lunch),
+    foodAccessUnknown: !!lunch && lunch.placeId === "lunch-break",
+    travel: all.travel,
+    stopTravel: all.stopTravel,
+    mealTravel: all.travel - all.stopTravel,
+    waits: all.waits,
+    idle: morningGap + all.waits,
+    longestWait: all.longestWait,
+    lateLunchMinutes: lateLunchAll,
+    cost: morningGap + all.waits + 2 * lateLunchAll + afterDarkEstimate + all.travel / 2,
+  };
+  const chosen =
+    measure === "legacy"
+      ? legacy
+      : {
+          lunch: lunchKind(scheduledLunch),
+          foodAccessUnknown: !!scheduledLunch && scheduledLunch.placeId === "lunch-break",
+          travel: program.travel,
+          stopTravel: program.stopTravel,
+          mealTravel: program.travel - program.stopTravel,
+          waits: program.waits,
+          idle: morningGap + program.waits,
+          longestWait: program.longestWait,
+          lateLunchMinutes: lateLunchProgram,
+          cost: morningGap + program.waits + 2 * lateLunchProgram + afterDarkEstimate + program.travel / 2,
+        };
   return {
     morningGap,
-    waits,
-    idle: morningGap + waits,
+    waits: chosen.waits,
+    idle: chosen.idle,
     visits: day.stops.reduce((sum, s) => sum + s.visitDurationMinutes, 0),
-    travel,
-    stopTravel,
-    mealTravel: travel - stopTravel,
-    foodAccessUnknown: !!lunch && lunch.placeId === "lunch-break",
-    longestWait,
-    lunch: lunch ? (lunch.placeId === "lunch-break" ? "break" : lunch.placeId) : "none",
-    lunchStart: lunch?.startMinutes ?? null,
-    lunchEnd: lunch?.endMinutes ?? null,
-    lateLunchMinutes,
+    travel: chosen.travel,
+    stopTravel: chosen.stopTravel,
+    mealTravel: chosen.mealTravel,
+    foodAccessUnknown: chosen.foodAccessUnknown,
+    longestWait: chosen.longestWait,
+    lunch: chosen.lunch,
+    optionalLunchBreak: !!lunch && !!lunch.optional,
+    lunchStart: (measure === "legacy" ? lunch : scheduledLunch)?.startMinutes ?? null,
+    lunchEnd: (measure === "legacy" ? lunch : scheduledLunch)?.endMinutes ?? null,
+    lateLunchMinutes: chosen.lateLunchMinutes,
     visitsEnd,
     dinnerStart: dinner?.startMinutes ?? null,
     afterDarkEstimate,
     stops: day.stops.length,
     order: day.stops.map((s) => s.id).join(">"),
-    cost: morningGap + waits + 2 * lateLunchMinutes + afterDarkEstimate + travel / 2,
+    cost: chosen.cost,
+    legacy,
   };
 }

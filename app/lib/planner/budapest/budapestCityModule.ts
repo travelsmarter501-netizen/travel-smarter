@@ -9,7 +9,8 @@ import { repairCityDayGeography } from "../cityGeographyRepair";
 import { balanceCityDays, type DayFit } from "../cityDayBalance";
 import { buildBarcelonaDayTimeline, lunchPlacementFromTimeline, LUNCH_BREAK_ID, type TimelineMealInput, type TimelineStopInput } from "../barcelonaV2Timeline";
 import { checkWindow, scheduleProblems } from "../plannerTimingGuard";
-import { DAY_REFERENCE_START, DAYLIGHT_PLACES, finalDayQuality, SUNSET_ESTIMATE_BY_MONTH, type FinalDayQuality } from "./budapestDayQuality";
+import { DAY_REFERENCE_START, DAYLIGHT_PLACES, finalDayQuality, SUNSET_ESTIMATE_BY_MONTH, type DayQualityMeasure, type FinalDayQuality } from "./budapestDayQuality";
+import { budapestReviewExperimentsEnabled } from "./reviewExperiments";
 import { budapestDaylightLateMinutes, budapestDaylightNoteAr } from "./budapestDaylight";
 import type { V2Day, V2Plan } from "../barcelonaV2Resolve";
 import type { DayGeographyRepairContext } from "../cityPlannerModule";
@@ -42,6 +43,7 @@ const FOOD_PLACE_CLUSTER: Record<string, string> = {
   menza: "terezvaros",
   "frici-papa": "erzsebetvaros",
   "21-restaurant": "castle-hill",
+  fakanal: "belvaros",
   pierrot: "castle-hill",
   "new-york-cafe": "erzsebetvaros",
   gerbeaud: "belvaros",
@@ -71,7 +73,16 @@ function withTransitCheck(leg: PlannerRouteLeg): PlannerRouteLeg {
   return { ...leg, options, recommendedMode };
 }
 
+// A leg depends only on its two ids and this module's fixed data, so it is built once per pair (2026-11-21: generation spent about a
+// third of its time rebuilding the same legs). Callers never change a leg object in place.
+const LEG_CACHE = new Map<string, PlannerRouteLeg>();
 export function budapestLeg(fromPlaceId: string, toPlaceId: string): PlannerRouteLeg {
+  const key = `${fromPlaceId}>${toPlaceId}`;
+  let leg = LEG_CACHE.get(key);
+  if (!leg) LEG_CACHE.set(key, (leg = budapestLegUncached(fromPlaceId, toPlaceId)));
+  return leg;
+}
+function budapestLegUncached(fromPlaceId: string, toPlaceId: string): PlannerRouteLeg {
   const leg = withTransitCheck(budapestLegBase(fromPlaceId, toPlaceId));
   // The points the leg was computed between: the directions links (Google / Apple Maps, any mode) use them, not a text address.
   const from = BUDAPEST_PLACE_COORDINATES[fromPlaceId];
@@ -125,6 +136,14 @@ const LINKS: [string, string, "strong" | "medium" | "weak"][] = [
   ["erzsebetvaros", "kerepes", "medium"],
   ["city-park", "kerepes", "weak"],
   ["belvaros", "castle-hill", "weak"],
+  // Added 2026-11-21: Ferencváros-Józsefváros (Holocaust Memorial Center, Botanical Garden), 1-1.5 km south-east of the National Museum.
+  ["ferencvaros", "palotanegyed", "strong"],
+  ["ferencvaros", "belvaros", "medium"],
+  // Nature inside the city (round 3): the Buda Hills (Normafa) and Szemlőhegy are bus rides from the centre; weak links only.
+  ["buda-hills", "castle-hill", "weak"],
+  ["szemlohegy", "margaret-island", "weak"],
+  ["szemlohegy", "castle-hill", "weak"],
+  ["buda-hills", "szemlohegy", "weak"],
 ];
 
 function symmetric(links: typeof LINKS): ClusterCompatibilityMap {
@@ -144,10 +163,39 @@ export const BUDAPEST_CONNECTORS: Record<string, readonly string[]> = { "chain-b
 const TIER_A = ["parliament-exterior", "st-stephens-basilica", "fishermans-bastion", "chain-bridge"];
 const TIER_B = ["heroes-square", "danube-legend-cruise", "citadella", "matthias-church-exterior", "great-market-hall"];
 
+/**
+ * TEMPORARY PROTECTION (2026-11-21, owner), NOT the final place-selection rule: the places added for longer trips plan only trips of
+ * LONG_TRIP_FROM_DAYS+ days, so the published 1-4-day plans are built from the published set exactly as before (these places can still be
+ * added by hand). A real rule should let a short trip use a new place when it makes that trip better; to be designed and measured.
+ */
+export const LONG_TRIP_FROM_DAYS = 5;
+export const LONG_TRIP_PLACE_IDS: ReadonlySet<string> = new Set(["house-of-terror", "holocaust-memorial-center", "castle-museum", "buda-castle-terraces", "varkert-bazar", "liberty-square", "danube-promenade", "liberty-bridge", "fuveszkert", "normafa-loop", "szemlo-hegyi-cave"]);
+const NO_PLACES: ReadonlySet<string> = new Set();
+function budapestPlacesNotForTrip(days: number): ReadonlySet<string> {
+  return days < LONG_TRIP_FROM_DAYS ? LONG_TRIP_PLACE_IDS : NO_PLACES;
+}
+
+const BIG_MUSEUMS = ["hungarian-national-gallery", "hungarian-national-museum", "museum-of-fine-arts", "castle-museum", "house-of-terror", "holocaust-memorial-center"];
+const SHOPPING_PLACES = ["vaci-utca", "andrassy-avenue", "arena-mall", "gozsdu-udvar"];
 const SIMILARITY_GROUPS: SimilarityGroup[] = [
-  { id: "big-museums", placeIds: ["hungarian-national-gallery", "hungarian-national-museum", "museum-of-fine-arts"], maxByDefault: 1, unlockedByInterest: "cultureLocal", maxWithInterest: 3 },
-  { id: "shopping", placeIds: ["vaci-utca", "andrassy-avenue", "arena-mall", "gozsdu-udvar"], maxByDefault: 1, unlockedByInterest: "foodShoppingNightlife", maxWithInterest: 4 },
+  { id: "big-museums", placeIds: BIG_MUSEUMS, maxByDefault: 1, unlockedByInterest: "cultureLocal", maxWithInterest: 3 },
+  { id: "shopping", placeIds: SHOPPING_PLACES, maxByDefault: 1, unlockedByInterest: "foodShoppingNightlife", maxWithInterest: 4 },
 ];
+
+/**
+ * The same groups for a trip of `days` days (2026-11-21): a cap on the WHOLE trip that suits 3 days starves a long one (a 10-day trip
+ * without the culture interest could hold one big museum in all). The default cap grows by one per 3 days; with the interest, every
+ * place of the group may be used. Trips of 1-3 days keep exactly the caps above.
+ */
+function similarityGroupsFor(days: number): SimilarityGroup[] {
+  // Trips of 1-4 days keep the caps they are sold with today (2026-11-21: the published lengths must not change).
+  const extra = days < LONG_TRIP_FROM_DAYS ? 0 : Math.floor((days - 1) / 3);
+  if (extra === 0) return SIMILARITY_GROUPS;
+  return [
+    { id: "big-museums", placeIds: BIG_MUSEUMS, maxByDefault: 1 + extra, unlockedByInterest: "cultureLocal", maxWithInterest: BIG_MUSEUMS.length },
+    { id: "shopping", placeIds: SHOPPING_PLACES, maxByDefault: 1 + extra, unlockedByInterest: "foodShoppingNightlife", maxWithInterest: SHOPPING_PLACES.length },
+  ];
+}
 
 const COVERAGE_GOALS: CoverageGoal[] = [
   { interest: "popular", placeIds: TIER_A, minimumCoverage: 3, boost: 6 },
@@ -212,10 +260,39 @@ export type BudapestQualityOptions = {
   travelRule?: TravelRuleName;
   mealCheck?: "tolerance" | "explicit";
   datedAreas?: boolean;
+  /** 2026-11-21: a day whose lunch is a break tries an order of the SAME places that puts lunch next to a free restaurant (reviewLunchBreaks). */
+  lunchRestaurants?: boolean;
+  /** 2026-11-21: a day with one wait of 90 min or more takes a place from (or swaps with) another day of a linked area (reviewLongWaits). */
+  longWaits?: boolean;
+  /** Default on (omitted = on): the optional dinner is a suggestion, not a used restaurant (flexibleMeals.optionalDinnersApart). false = off (tests). */
+  dinnersApart?: boolean;
+  /**
+   * Default on (omitted = on), local test 2026-11-22: when a day's baseline lunch was a break (its walk to food never counted),
+   * reviewLunchBreaks does not charge the travel rule with the new lunch restaurant's own detour (up to LUNCH_DETOUR_ALLOWANCE_MINUTES);
+   * every other leg still counts. false = off (tests: the 2026-11-21 behaviour).
+   */
+  lunchBreakDetourAllowance?: boolean;
+  /**
+   * Default on (omitted = on), local test 2026-11-22: a lunch break after the day's last visit is optional, after the program
+   * (flexibleMeals.optionalLunchBreakAfterProgram). false = off (tests).
+   */
+  lunchBreakAfterProgram?: boolean;
+  /**
+   * Local fix 2026-11-22: the day measure the review and the plan choice use. "program" (default) = scheduled visits and meals only;
+   * "legacy" = the earlier measure with optional suggestions included (tests: to measure what the change does to the chosen plans).
+   */
+  qualityMeasure?: DayQualityMeasure;
+  /**
+   * Local test 2026-11-22, NOT approved for release: off unless budapestReviewExperimentsEnabled() (reviewExperiments.ts; never on Vercel Production). A long-wait move refused only by the per-day travel rule of its
+   * two days is judged on the whole trip within explicit limits (tripLevelLongWaitRefusals). false = off (tests).
+   */
+  tripLevelLongWaits?: boolean;
+  /** Local test 2026-11-22, NOT approved for release: off unless budapestReviewExperimentsEnabled() (reviewExperiments.ts). See reviewDayOrders (lostTimeQ). */
+  lostTimeFromBaseline?: boolean;
   report?: (entry: ReviewReportEntry) => void;
 };
 /** Defaults (owner decision 2026-11-15): travel rule B1 with the explicit meal check. Rule A + tolerance = the 8e8a309 behaviour. */
-export const BUDAPEST_QUALITY_DEFAULTS: BudapestQualityOptions = { cafeLunch: false, lunchAfterLastStop: true, clockOrder: true, crossDay: true, travelRule: "B1", mealCheck: "explicit" };
+export const BUDAPEST_QUALITY_DEFAULTS: BudapestQualityOptions = { cafeLunch: false, lunchAfterLastStop: true, clockOrder: true, crossDay: true, travelRule: "B1", mealCheck: "explicit", lunchRestaurants: true, longWaits: true };
 
 export function budapestDayOnClock(context: DayGeographyRepairContext, lunchAfterLastStop = BUDAPEST_QUALITY_DEFAULTS.lunchAfterLastStop): (ids: readonly string[], dayNumber: number, outside: ReadonlySet<string>) => DayOnClock {
   const legCache = new Map<string, PlannerRouteLeg>();
@@ -356,10 +433,11 @@ const DAY_BUILDER_CONFIG: DayBuilderConfig = {
 const ROUTE_CONFIG: RouteConfig = {
   clusterAdjacency: BUDAPEST_CLUSTER_COMPATIBILITY,
   // Buda first (Castle Hill, Gellért Hill), across the river, then Pest from the river eastwards; the evening cruise ends a day.
-  clusterDirectionalOrder: ["castle-hill", "gellert-hill", "margaret-island", "lipotvaros", "belvaros", "terezvaros", "erzsebetvaros", "palotanegyed", "kerepes", "city-park"],
+  clusterDirectionalOrder: ["buda-hills", "szemlohegy", "castle-hill", "gellert-hill", "margaret-island", "lipotvaros", "belvaros", "terezvaros", "erzsebetvaros", "palotanegyed", "ferencvaros", "kerepes", "city-park"],
   sameClusterOrderHints: {
-    "castle-hill": ["fishermans-bastion", "matthias-church-exterior", "hungarian-national-gallery"],
-    lipotvaros: ["st-stephens-basilica", "parliament-exterior", "shoes-on-the-danube", "chain-bridge"],
+    // North to south along the hill, then down the Castle Garden Bazaar stairs to the river.
+    "castle-hill": ["fishermans-bastion", "matthias-church-exterior", "buda-castle-terraces", "castle-museum", "hungarian-national-gallery", "varkert-bazar"],
+    lipotvaros: ["st-stephens-basilica", "liberty-square", "parliament-exterior", "shoes-on-the-danube", "chain-bridge"],
     "city-park": ["budapest-zoo", "heroes-square", "museum-of-fine-arts", "vajdahunyad-castle", "house-of-music"],
   },
   verifiedMinutesLookup: travelMinutes,
@@ -377,6 +455,9 @@ const CLUSTER_LABEL_AR: Record<string, string> = {
   "city-park": "حديقة المدينة",
   "margaret-island": "جزيرة Margaret",
   kerepes: "Keleti",
+  ferencvaros: "Ferencváros",
+  "buda-hills": "تلال Buda",
+  szemlohegy: "Szemlőhegy",
 };
 
 /** Conditional activities (no planner metadata): shown as suggestions on a day that visits their area, with their condition. */
@@ -730,8 +811,10 @@ const reorder = (day: PlannerDay, ids: readonly string[]) => {
 
 type Reviewed = { plan: GeneratedPlannerPlan; legsByDay: PlannerRouteLeg[][]; data: V2Plan };
 type Judged = { q: FinalDayQuality; problems: number; day: V2Day };
+/** The day measure the review judges with (set for the duration of one review; "program" unless a test module asks for "legacy"). */
+let reviewMeasure: DayQualityMeasure = "program";
 function judgeAll(data: V2Plan): Map<number, Judged> {
-  return new Map(data.days.map((d) => [d.dayNumber, { q: finalDayQuality(d), problems: scheduleProblems(d).size, day: d }]));
+  return new Map(data.days.map((d) => [d.dayNumber, { q: finalDayQuality(d, reviewMeasure), problems: scheduleProblems(d).size, day: d }]));
 }
 
 /**
@@ -765,8 +848,8 @@ const LOST_TIME_MINUTES = 60;
 const MEAL_WALK_MORE_AT_MOST = 10;
 const NEW_WAIT_AT_MOST = 30;
 const UNCHANGED_DAY_IDLE_MORE_AT_MOST = 10;
-export type ReviewReportEntry = { stage: "order" | "move" | "areas"; decision: "accepted" | "rejected" | "kept" | "skipped"; day?: number; reasons: string[]; detail?: Record<string, unknown> };
-type ReviewRules = { travel: TravelRuleName; meals: "tolerance" | "explicit"; report?: (entry: ReviewReportEntry) => void; baseline?: ReadonlyMap<number, Judged> };
+export type ReviewReportEntry = { stage: "order" | "move" | "areas" | "lunch" | "long-wait"; decision: "accepted" | "rejected" | "kept" | "skipped"; day?: number; reasons: string[]; detail?: Record<string, unknown> };
+type ReviewRules = { travel: TravelRuleName; meals: "tolerance" | "explicit"; report?: (entry: ReviewReportEntry) => void; baseline?: ReadonlyMap<number, Judged>; tripLevelLongWaits?: boolean; lostTimeFromBaseline?: boolean };
 const DEFAULT_RULES: ReviewRules = { travel: "A", meals: "tolerance" };
 
 const hadLostTime = (q: FinalDayQuality) => q.morningGap >= LOST_TIME_MINUTES || q.longestWait >= LOST_TIME_MINUTES;
@@ -839,6 +922,8 @@ function mealRefusals(base: Judged, trial: Judged, servedElsewhere: (placeId: st
     const before = base.day.timeline?.meals.find((m) => m.mealType === type);
     const after = trial.day.timeline?.meals.find((m) => m.mealType === type);
     if (!before || before.placeId === after?.placeId) continue;
+    // An optional dinner is a suggestion (2026-11-21, owner): another suggestion in its place does not make a day weaker.
+    if (type === "dinner" && before.optional) continue;
     if (!after) { reasons.push(`${type} lost (${before.placeId})`); continue; }
     if (after.placeId === "lunch-break" || before.placeId === "lunch-break") continue;
     const a = FOOD_BY_ID.get(before.placeId);
@@ -857,7 +942,8 @@ function mealRefusals(base: Judged, trial: Judged, servedElsewhere: (placeId: st
   return reasons;
 }
 function servedElsewhereIn(judged: ReadonlyMap<number, Judged>) {
-  return (placeId: string, dayNumber: number) => [...judged.values()].some((j) => j.day.dayNumber !== dayNumber && !!j.day.timeline?.meals.some((m) => m.placeId === placeId));
+  // An optional dinner is a suggestion, not a meal the customer chose (2026-11-21): it does not make a restaurant "served" on its day.
+  return (placeId: string, dayNumber: number) => [...judged.values()].some((j) => j.day.dayNumber !== dayNumber && !!j.day.timeline?.meals.some((m) => m.placeId === placeId && !m.optional));
 }
 /** Why a day whose PLACES did not change got worse through a change elsewhere (e.g. its restaurant taken by another day). */
 function unchangedDayRefusals(rules: ReviewRules, base: Judged, trial: Judged, judged: ReadonlyMap<number, Judged>, tolerance: number): string[] {
@@ -866,7 +952,10 @@ function unchangedDayRefusals(rules: ReviewRules, base: Judged, trial: Judged, j
   if (losesRestaurant(base, trial)) reasons.push(`restaurant lunch lost (${base.q.lunch})`);
   // Cumulative rules: against the day's fixed baseline (a day whose places did not change never uses the larger allowance).
   const ref = TRAVEL_RULES[rules.travel].cumulative ? (rules.baseline?.get(trial.day.dayNumber)?.q ?? base.q) : base.q;
-  if (trial.q.travel > ref.travel + ORDER_MAX_TRAVEL_INCREASE) reasons.push(`travel +${trial.q.travel - ref.travel}${ref === base.q ? "" : " since the baseline"} (more than 15)`);
+  // A day whose places did not change refuses only travel it GAINS here: travel it already had at the start of this stage (an
+  // allowance accepted earlier, e.g. a lost-time day of the extension pass) is not this change's doing (local fix 2026-11-22: such a day
+  // blocked every later lunch stage of the trip with "travel +16 since the baseline" while its own travel did not move).
+  if (trial.q.travel > ref.travel + ORDER_MAX_TRAVEL_INCREASE && trial.q.travel > base.q.travel) reasons.push(`travel +${trial.q.travel - ref.travel}${ref === base.q ? "" : " since the baseline"} (more than 15)`);
   if (rules.meals === "tolerance") {
     if (trial.q.cost > base.q.cost + tolerance) reasons.push(`cost +${trial.q.cost - base.q.cost} (tolerance ${tolerance})`);
   } else {
@@ -896,8 +985,12 @@ function reviewDayOrders(input: Reviewed, context: DayGeographyRepairContext, bu
   const proposals = new Map<number, string[][]>();
   for (const day of input.plan.days) {
     if (lockedDays.has(day.dayNumber)) continue;
-    if (onlyLostTime && !hadLostTime(base.get(day.dayNumber)!.q)) continue;
-    const list = clockOrderProposals(day, context, onClock, day.stops.map((s) => s.placeId), ORDER_MIN_GAIN / 2, ORDER_PROPOSALS_PER_DAY, proposalTravelLimit(rules, base.get(day.dayNumber)?.q));
+    // Under a cumulative rule the larger allowance belongs to a day that had lost time at the BASELINE (travelRefusal judges it there);
+    // local test 2026-11-22 (rules.lostTimeFromBaseline): the second pass looks at the same days, not only at days that still have a
+    // single 60+ min wait after pass 1 (found: a day whose 60-min morning became two waits of 54 + 47 was never looked at again).
+    const lostTimeQ = rules.lostTimeFromBaseline && TRAVEL_RULES[rules.travel].cumulative ? (rules.baseline?.get(day.dayNumber)?.q ?? base.get(day.dayNumber)!.q) : base.get(day.dayNumber)!.q;
+    if (onlyLostTime && !hadLostTime(lostTimeQ)) continue;
+    const list = clockOrderProposals(day, context, onClock, day.stops.map((s) => s.placeId), ORDER_MIN_GAIN / 2, ORDER_PROPOSALS_PER_DAY, proposalTravelLimit(rules, lostTimeQ));
     if (list.length) proposals.set(day.dayNumber, list);
   }
   if (proposals.size === 0) return input;
@@ -973,8 +1066,6 @@ function openingOnDay(context: DayGeographyRepairContext, placeId: string, dayNu
 function reviewDayMoves(input: Reviewed, context: DayGeographyRepairContext, build: (plan: GeneratedPlannerPlan, legs: PlannerRouteLeg[][]) => V2Plan, lunchAfterLastStop: boolean, lockedDays: ReadonlySet<number>, rules: ReviewRules = DEFAULT_RULES): Reviewed {
   if (context.weekdayForDayNumber?.(1) == null) return input;
   const onClock = budapestDayOnClock(context, lunchAfterLastStop);
-  let current = input;
-  let builds = 0;
   const candidates: { placeId: string; from: number; to: number; delta: number }[] = [];
   for (const day of input.plan.days) {
     if (lockedDays.has(day.dayNumber)) continue;
@@ -991,7 +1082,87 @@ function reviewDayMoves(input: Reviewed, context: DayGeographyRepairContext, bui
     }
   }
   candidates.sort((a, b) => b.delta - a.delta || a.from - b.from || a.to - b.to);
-  for (const cand of candidates.slice(0, 4)) {
+  return applyMoveCandidates(input, context, build, onClock, rules, candidates.slice(0, 4), MOVE_MAX_BUILDS);
+}
+
+/**
+ * Long waits (2026-11-21): a day with one wait of LONG_WAIT_MINUTES or more (dated or not; e.g. one 20-minute square in the morning and
+ * nothing until lunch) gets a place from another day of a linked area, or a swap with it; the same acceptance as the moves above (both
+ * changed days judged on the final schedule, no other day weaker, a clear gain for the trip). Bounded: LONG_WAIT_MAX_BUILDS rebuilds.
+ */
+const LONG_WAIT_MINUTES = 90;
+const LONG_WAIT_CANDIDATES = 6;
+const LONG_WAIT_MAX_BUILDS = 8;
+function reviewLongWaits(input: Reviewed, context: DayGeographyRepairContext, build: (plan: GeneratedPlannerPlan, legs: PlannerRouteLeg[][]) => V2Plan, lunchAfterLastStop: boolean, lockedDays: ReadonlySet<number>, rules: ReviewRules): Reviewed {
+  const base = judgeAll(input.data);
+  const longDays = [...base.values()].filter((j) => j.q.longestWait >= LONG_WAIT_MINUTES && !lockedDays.has(j.day.dayNumber)).sort((a, b) => b.q.longestWait - a.q.longestWait);
+  if (longDays.length === 0) return input;
+  const clusterOf = (id: string) => getBudapestPlannerMetadataById(id)?.cluster ?? null;
+  const linked = (a: string | null, b: string | null) => !!a && !!b && (a === b || ["strong", "medium"].includes(BUDAPEST_CLUSTER_COMPATIBILITY[a]?.[b] ?? ""));
+  const candidates: { placeId: string; from: number; to: number; near: number; wait: number; fills: number }[] = [];
+  for (const target of longDays) {
+    const to = input.plan.days.find((d) => d.dayNumber === target.day.dayNumber)!;
+    const toClusters = to.stops.map((s) => clusterOf(s.placeId));
+    for (const other of input.plan.days) {
+      if (other.dayNumber === to.dayNumber || lockedDays.has(other.dayNumber) || other.stops.length < 3) continue;
+      for (const stop of other.stops) {
+        if (isEveningPlace(stop.placeId)) continue;
+        if (context.isPlaceEligibleForDay && !context.isPlaceEligibleForDay(stop.placeId, to.dayNumber)) continue;
+        if (!toClusters.some((c) => linked(c, clusterOf(stop.placeId)))) continue;
+        const near = Math.min(...to.stops.map((s) => legMidMinutes(s.placeId, stop.placeId)));
+        // How much of the wait the place can fill (its visit, at most the wait): a 15-minute bridge does not fill a 3-hour hole.
+        const fills = Math.min(getBudapestPlannerMetadataById(stop.placeId)?.visitDurationMinutes ?? 0, target.q.longestWait);
+        candidates.push({ placeId: stop.placeId, from: other.dayNumber, to: to.dayNumber, near, wait: target.q.longestWait, fills });
+      }
+    }
+  }
+  candidates.sort((a, b) => b.wait - a.wait || b.fills - a.fills || a.near - b.near || a.placeId.localeCompare(b.placeId));
+  return applyMoveCandidates(input, context, build, budapestDayOnClock(context, lunchAfterLastStop), rules, candidates.slice(0, LONG_WAIT_CANDIDATES), LONG_WAIT_MAX_BUILDS, "long-wait");
+}
+
+/** A refusal that comes only from the per-day travel rule (not the 90-min day ceiling) of one of the given days. */
+function isTravelRuleRefusalOf(reason: string, days: readonly number[]): boolean {
+  return days.some((n) => reason.startsWith(`day ${n}: travel +`));
+}
+/**
+ * The whole-trip limits for a long-wait move refused only by the per-day travel rule (local test 2026-11-22). Empty = accepted. The move
+ * must remove the long wait (the target day's longest wait under LONG_WAIT_MINUTES), create no new wait of LOST_TIME_MINUTES or more, keep
+ * every visit, every restaurant lunch and the schedule clean; each moved day stays within the larger travel allowance (+maxIncrease) and
+ * the day ceiling; the trip's travel share follows the travel rule (B1: reported only); the waiting removed (whole trip) is at least
+ * twice the travel added (whole trip).
+ */
+function tripLevelLongWaitRefusals(rules: ReviewRules, base: ReadonlyMap<number, Judged>, judged: ReadonlyMap<number, Judged>, from: number, to: number): string[] {
+  const reasons: string[] = [];
+  const r = TRAVEL_RULES[rules.travel];
+  const target = judged.get(to)!;
+  if (target.q.longestWait >= LONG_WAIT_MINUTES) reasons.push(`day ${to}: still a wait of ${target.q.longestWait} min`);
+  let visitsBefore = 0, visitsAfter = 0, waitsBefore = 0, waitsAfter = 0, travelBefore = 0, travelAfter = 0;
+  for (const [n, j] of judged) {
+    const b = base.get(n)!;
+    visitsBefore += b.q.visits; visitsAfter += j.q.visits; waitsBefore += b.q.morningGap + b.q.waits; waitsAfter += j.q.morningGap + j.q.waits; travelBefore += b.q.travel; travelAfter += j.q.travel;
+    if (j.problems > b.problems) reasons.push(`day ${n}: new schedule problem`);
+    if (losesRestaurant(b, j)) reasons.push(`day ${n}: restaurant lunch lost`);
+    if (j.q.longestWait >= LOST_TIME_MINUTES && j.q.longestWait > b.q.longestWait) reasons.push(`day ${n}: new wait of ${j.q.longestWait} min`);
+    if (n === from || n === to) {
+      const ref = r.cumulative ? (rules.baseline?.get(n)?.q ?? b.q) : b.q;
+      if (j.q.travel - ref.travel > r.maxIncrease) reasons.push(`day ${n}: travel +${j.q.travel - ref.travel} (more than ${r.maxIncrease})`);
+      if (j.q.travel > r.dayCeiling) reasons.push(`day ${n}: day travel ${j.q.travel} (above ${r.dayCeiling})`);
+    }
+  }
+  if (visitsAfter < visitsBefore) reasons.push(`trip visits ${visitsBefore} -> ${visitsAfter}`);
+  // The trip's travel share follows the travel rule in force (B / C: at most +2 points; B1: reported only, as everywhere else in B1).
+  const shareBefore = tripShare(base), shareAfter = tripShare(judged);
+  if (shareAfter - shareBefore > r.tripSharePoints) reasons.push(`trip travel share ${shareBefore.toFixed(1)}% -> ${shareAfter.toFixed(1)}% (more than +${r.tripSharePoints} points)`);
+  const recovered = waitsBefore - waitsAfter, added = travelAfter - travelBefore;
+  if (recovered < 2 * Math.max(0, added)) reasons.push(`waiting removed ${recovered} < 2 x travel added ${added}`);
+  return reasons;
+}
+
+/** Tries each candidate move (alone, or swapped with a nearby place of the target day) on the final schedule; keeps the best accepted one. */
+function applyMoveCandidates(input: Reviewed, context: DayGeographyRepairContext, build: (plan: GeneratedPlannerPlan, legs: PlannerRouteLeg[][]) => V2Plan, onClock: ReturnType<typeof budapestDayOnClock>, rules: ReviewRules, candidates: readonly { placeId: string; from: number; to: number }[], maxBuilds: number, stage: "move" | "long-wait" = "move"): Reviewed {
+  let current = input;
+  let builds = 0;
+  for (const cand of candidates) {
     const plan = current.plan;
     const from = plan.days.find((d) => d.dayNumber === cand.from)!;
     const to = plan.days.find((d) => d.dayNumber === cand.to)!;
@@ -1009,7 +1180,7 @@ function reviewDayMoves(input: Reviewed, context: DayGeographyRepairContext, bui
       .map((p) => p.s);
     let best: { reviewed: Reviewed; total: number } | null = null;
     for (const partner of [null, ...partners]) {
-      if (builds >= MOVE_MAX_BUILDS) break;
+      if (builds >= maxBuilds) break;
       const newFrom = [...fromRest, ...(partner ? [partner] : [])];
       const newTo = [...to.stops.filter((s) => s !== partner), moving];
       if (newFrom.length < 2 || newTo.length < 2) continue;
@@ -1030,11 +1201,19 @@ function reviewDayMoves(input: Reviewed, context: DayGeographyRepairContext, bui
       const share = tripShareRefusal(rules, base, judged);
       if (share) refusals.push(share);
       if (baseTotal - total < ORDER_MIN_GAIN) refusals.push(`trip gain ${baseTotal - total} (less than ${ORDER_MIN_GAIN})`);
-      rules.report?.({ stage: "move", decision: refusals.length ? "rejected" : "accepted", reasons: refusals, detail: { place: cand.placeId, from: cand.from, to: cand.to, partner: partner?.placeId ?? null, days: Object.fromEntries([...judged].map(([n, j]) => [n, { before: brief(base.get(n)!), after: brief(j) }])) } });
+      // Local test 2026-11-22 (rules.tripLevelLongWaits): a long-wait move refused ONLY by the per-day travel rule of the two days it
+      // touches is judged on the whole trip instead, within explicit limits (tripLevelLongWaitRefusals). Any other refusal stands.
+      if (stage === "long-wait" && rules.tripLevelLongWaits && refusals.length > 0 && refusals.every((r) => isTravelRuleRefusalOf(r, [cand.from, cand.to]))) {
+        const limits = tripLevelLongWaitRefusals(rules, base, judged, cand.from, cand.to);
+        const tripNumbers = { shareBefore: +tripShare(base).toFixed(1), shareAfter: +tripShare(judged).toFixed(1), travelBefore: [...base.values()].reduce((s, j) => s + j.q.travel, 0), travelAfter: [...judged.values()].reduce((s, j) => s + j.q.travel, 0), waitsBefore: [...base.values()].reduce((s, j) => s + j.q.morningGap + j.q.waits, 0), waitsAfter: [...judged.values()].reduce((s, j) => s + j.q.morningGap + j.q.waits, 0) };
+        rules.report?.({ stage, decision: limits.length ? "rejected" : "accepted", reasons: limits.length ? limits : [`trip level over the per-day rule: ${refusals.join("; ")}`], detail: { place: cand.placeId, from: cand.from, to: cand.to, partner: partner?.placeId ?? null, tripLevel: true, trip: tripNumbers } });
+        if (limits.length === 0) refusals.length = 0;
+      }
+      rules.report?.({ stage, decision: refusals.length ? "rejected" : "accepted", reasons: refusals, detail: { place: cand.placeId, from: cand.from, to: cand.to, partner: partner?.placeId ?? null, days: Object.fromEntries([...judged].map(([n, j]) => [n, { before: brief(base.get(n)!), after: brief(j) }])) } });
       if (refusals.length === 0 && (!best || total < best.total)) best = { reviewed: { ...trial, data }, total };
     }
     if (best) current = best.reviewed;
-    if (builds >= MOVE_MAX_BUILDS) break;
+    if (builds >= maxBuilds) break;
   }
   return current;
 }
@@ -1216,6 +1395,15 @@ function reviewDatedAreas(currentFinal: Reviewed, input: ReviewInput, rules: Rev
 type ReviewInput = Parameters<NonNullable<CityPlannerModule["reviewResolvedPlan"]>>[0];
 /** Budapest's review on the final schedule (CityPlannerModule.reviewResolvedPlan): stage 1 orders, then stage 2 moves between days. */
 export function budapestReviewResolvedPlan(input: ReviewInput, options: BudapestQualityOptions = BUDAPEST_QUALITY_DEFAULTS): Reviewed {
+  const previous = reviewMeasure;
+  reviewMeasure = options.qualityMeasure ?? "program";
+  try {
+    return reviewWithMeasure(input, options);
+  } finally {
+    reviewMeasure = previous;
+  }
+}
+function reviewWithMeasure(input: ReviewInput, options: BudapestQualityOptions): Reviewed {
   const travel = options.travelRule ?? "A";
   const meals = options.mealCheck ?? "tolerance";
   // Pass 1 is always rule A (+15). B / C only EXTEND it: a second pass on the days that still have lost time, with the larger allowance
@@ -1223,7 +1411,7 @@ export function budapestReviewResolvedPlan(input: ReviewInput, options: Budapest
   // Under a cumulative rule (B1), pass 1 is A counted against the same fixed baseline (A1).
   const baseline = judgeAll(input.data);
   const rulesA: ReviewRules = TRAVEL_RULES[travel].cumulative ? { travel: "A1", meals, report: options.report, baseline } : { travel: "A", meals, report: options.report };
-  const rulesX: ReviewRules = { travel, meals, report: options.report && ((e) => options.report!({ ...e, reasons: e.reasons, detail: { ...e.detail, pass: `extension ${travel}` } })), baseline };
+  const rulesX: ReviewRules = { travel, meals, report: options.report && ((e) => options.report!({ ...e, reasons: e.reasons, detail: { ...e.detail, pass: `extension ${travel}` } })), baseline, tripLevelLongWaits: options.tripLevelLongWaits ?? budapestReviewExperimentsEnabled(), lostTimeFromBaseline: options.lostTimeFromBaseline ?? budapestReviewExperimentsEnabled() };
   const locked = new Set<number>(input.accommodationAnchored ? [1] : []);
   let reviewed: Reviewed = { plan: input.plan, legsByDay: input.legsByDay, data: input.data };
   if (options.clockOrder) reviewed = reviewDayOrders(reviewed, input.context, input.build, options.lunchAfterLastStop, locked, rulesA);
@@ -1236,7 +1424,121 @@ export function budapestReviewResolvedPlan(input: ReviewInput, options: Budapest
   }
   const rules = rulesX;
   if (options.datedAreas) reviewed = reviewDatedAreas(reviewed, input, rules, options.lunchAfterLastStop);
+  if (options.longWaits) reviewed = reviewLongWaits(reviewed, input.context, input.build, options.lunchAfterLastStop, locked, rules);
+  if (options.lunchRestaurants) reviewed = reviewLunchBreaks(reviewed, input.context, input.build, options.lunchAfterLastStop, locked, rules, options.lunchBreakDetourAllowance !== false);
   return reviewed;
+}
+
+// ── Lunch at a restaurant instead of a break (2026-11-21) ───────────────────────────────────────────────
+// Why: the day cost has no term for the lunch itself, and a lunch break has no walk to a restaurant, so the order review never prefers
+// a restaurant lunch on its own (measured: 4-day mixed trips, 9 of 12 lunches were breaks after the 2026-11-21 places). This stage
+// looks ONLY at days whose lunch is a break, tries orders of the same places (no place added, removed or moved to another day) whose
+// clock lunch comes right after a stop close to a restaurant not used elsewhere in the trip, and keeps one only when the FINAL
+// schedule really has a restaurant lunch, no new schedule problem, the travel rule holds, the day's cost grows by at most
+// LUNCH_COST_ALLOWANCE, and no other day gets weaker. Bounded: LUNCH_MAX_BUILDS rebuilds per plan.
+const LUNCH_MAX_BUILDS = 6;
+const LUNCH_PROPOSALS_PER_DAY = 2;
+const LUNCH_COST_ALLOWANCE = 25;
+const LUNCH_RESTAURANT_IDS = BUDAPEST_PLACES.foodPlaces.filter((p) => p.categoryId === "local" || p.categoryId === "restaurants").map((p) => p.id);
+function reviewLunchBreaks(input: Reviewed, context: DayGeographyRepairContext, build: (plan: GeneratedPlannerPlan, legs: PlannerRouteLeg[][]) => V2Plan, lunchAfterLastStop: boolean, lockedDays: ReadonlySet<number>, rules: ReviewRules, detourAllowance = true): Reviewed {
+  // A lunch break has no place, so the base day's walk to food was never counted (foodAccessUnknown). Judging the trial's total travel
+  // against it charges the restaurant's own detour to the travel rule and refuses a restaurant lunch even when the stops move no further
+  // apart (measured 2026-11-22, Castle Hill day of the 7-day reference: stops 16 -> 17 min, refused as "+23"). So, when the BASELINE
+  // lunch of a day was a break, the travel rule is judged on the trial's travel minus its lunch restaurant's detour (walk to it + walk
+  // from it - the direct leg it replaces), counted up to LUNCH_DETOUR_ALLOWANCE_MINUTES. Every other leg, including the one from the
+  // restaurant to the next stop, still counts (a first version that compared stop-to-stop legs only let a long transfer through a
+  // restaurant pass unseen: day 4 of the same plan, 59 -> 97 min).
+  const lunchDetour = (j: Judged): number => {
+    const meal = j.day.timeline?.meals.find((m) => m.mealType === "lunch" && m.placeId !== LUNCH_BREAK_ID);
+    if (!meal) return 0;
+    const ids = j.day.stops.map((s) => s.id);
+    const prev = ids[meal.afterStopIndex];
+    const next = ids[meal.afterStopIndex + 1];
+    if (!prev) return 0;
+    const detour = legMidMinutes(prev, meal.placeId) + (next ? legMidMinutes(meal.placeId, next) - legMidMinutes(prev, next) : 0);
+    return Math.min(LUNCH_DETOUR_ALLOWANCE_MINUTES, Math.max(0, detour));
+  };
+  const lunchFoundSince = (day: number, base: Judged) => {
+    const origin = rules.baseline?.get(day)?.q ?? base.q;
+    return detourAllowance && (origin.foodAccessUnknown || origin.optionalLunchBreak);
+  };
+  const withoutDetour = (j: Judged): Judged => ({ ...j, q: { ...j.q, travel: j.q.travel - lunchDetour(j) } });
+  const travelRefusalFor = (day: number, base: Judged, trial: Judged) => travelRefusal(rules, base.q, lunchFoundSince(day, base) ? withoutDetour(trial).q : trial.q, day);
+  // The same allowance for the OTHER days of a trial: a day whose baseline lunch was a break and whose restaurant lunch was accepted earlier
+  // in this stage would otherwise read as "+21 since the baseline" and block every later day's fix.
+  const otherDayRefusals = (day: number, base: Judged, trial: Judged, judged: ReadonlyMap<number, Judged>): string[] =>
+    unchangedDayRefusals(rules, base, lunchFoundSince(day, base) ? withoutDetour(trial) : trial, judged, NO_WEAKER_TOLERANCE);
+  const onClock = budapestDayOnClock(context, lunchAfterLastStop);
+  let current = input;
+  let base = judgeAll(input.data);
+  let builds = 0;
+  for (const day of input.plan.days) {
+    if (builds >= LUNCH_MAX_BUILDS) break;
+    const n = day.dayNumber;
+    const before = base.get(n);
+    // A day without a restaurant lunch: a scheduled lunch break, or (program measure) an optional lunch break after its program.
+    if (!before || lockedDays.has(n) || (before.q.lunch !== "break" && !(before.q.lunch === "none" && before.q.optionalLunchBreak))) continue;
+    // Restaurants already serving LUNCH on another day are taken; a restaurant suggested for an optional dinner is not (the final build
+    // then picks another dinner, which the other-day check below judges like any meal change).
+    const usedForLunch = new Set([...base.values()].filter((j) => j.day.dayNumber !== n).flatMap((j) => (j.day.timeline?.meals ?? []).filter((m) => m.mealType === "lunch").map((m) => m.placeId)));
+    const free = LUNCH_RESTAURANT_IDS.filter((id) => !usedForLunch.has(id));
+    if (free.length === 0) continue;
+    const currentDay = current.plan.days.find((d) => d.dayNumber === n)!;
+    const ids = currentDay.stops.map((s) => s.placeId);
+    const rest = ids.filter((id) => !isEveningPlace(id));
+    const evening = ids.filter((id) => isEveningPlace(id));
+    if (rest.length < 2 || rest.length > 6) continue;
+    const outside = new Set(currentDay.stops.filter((s) => s.visitMode === "outside").map((s) => s.placeId));
+    const month = context.monthForDayNumber?.(n) ?? null;
+    const baseClock = dayClockQuality(onClock(ids, n, outside), month);
+    const baseTravel = routeTravel(ids);
+    const proposals = permutations(rest)
+      .map((order) => [...order, ...evening])
+      .filter((order) => order.some((id, i) => id !== ids[i]))
+      .map((order) => ({ order, travel: routeTravel(order) }))
+      .filter((c) => c.travel <= baseTravel + ORDER_MAX_TRAVEL_INCREASE)
+      .sort((a, b) => a.travel - b.travel)
+      .slice(0, ORDER_MAX_CANDIDATES)
+      .flatMap((c) => {
+        const clock = onClock(c.order, n, outside);
+        if (clock.failing.length > 0) return [];
+        const lunch = clock.timeline.meals.find((m) => m.mealType === "lunch");
+        const prev = lunch ? c.order[lunch.afterStopIndex] : undefined;
+        if (!lunch || !prev) return [];
+        const next = c.order[lunch.afterStopIndex + 1];
+        const detour = Math.min(...free.map((r) => legMidMinutes(prev, r) + (next ? legMidMinutes(r, next) - legMidMinutes(prev, next) : 0)));
+        const q = dayClockQuality(clock, month);
+        return detour <= LUNCH_DETOUR_ALLOWANCE_MINUTES && q.cost <= baseClock.cost + LUNCH_COST_ALLOWANCE ? [{ order: c.order, detour, cost: q.cost }] : [];
+      })
+      .sort((a, b) => a.detour - b.detour || a.cost - b.cost)
+      .slice(0, LUNCH_PROPOSALS_PER_DAY);
+    for (const proposal of proposals) {
+      if (builds >= LUNCH_MAX_BUILDS) break;
+      const trial = withDayStops(current.plan, new Map([[n, reorder(currentDay, proposal.order)]]));
+      const data = build(trial.plan, trial.legsByDay);
+      builds++;
+      const judged = judgeAll(data);
+      const after = judged.get(n)!;
+      const reasons: string[] = [];
+      if (after.q.lunch === "break" || after.q.lunch === "none") reasons.push("still no restaurant lunch");
+      if (after.problems > before.problems) reasons.push("new schedule problem");
+      // The day cost carries travel / 2: the same restaurant-detour allowance as the travel rule (local fix 2026-11-22; without it the
+      // program measure, which no longer counts the walk to the optional dinner, refused 21 Restaurant on Castle Hill as "cost +28.5").
+      const afterCost = lunchFoundSince(n, before) ? after.q.cost - lunchDetour(after) / 2 : after.q.cost;
+      if (afterCost > before.q.cost + LUNCH_COST_ALLOWANCE) reasons.push(`cost +${afterCost - before.q.cost} (more than ${LUNCH_COST_ALLOWANCE})`);
+      const travel = travelRefusalFor(n, before, after);
+      if (travel) reasons.push(travel);
+      const others = [...judged].flatMap(([m, j]) => (m === n ? [] : otherDayRefusals(m, base.get(m)!, j, judged).map((r) => `day ${m}: ${r}`)));
+      reasons.push(...others);
+      rules.report?.({ stage: "lunch", day: n, decision: reasons.length ? "rejected" : "accepted", reasons, detail: { base: brief(before), trial: brief(after) } });
+      if (reasons.length === 0) {
+        current = { ...trial, data };
+        base = judged;
+        break;
+      }
+    }
+  }
+  return current;
 }
 
 /** Budapest's geography repair, day balance, evening order and cruise suggestion (day order and moves: budapestReviewResolvedPlan). */
@@ -1277,7 +1579,15 @@ function budapestMealRules(options: BudapestQualityOptions): CityPlannerModule["
     ...(options.cafeLunch ? { lunchFallbackCategories: ["cafes"] } : {}),
     ...(options.lunchAfterLastStop ? { lunchAfterLastStop: true } : {}),
     coffeeBreakCategories: ["cafes"],
-    flexibleMeals: { dinnerEarliest: 18 * 60 },
+    // optionalDinnersApart (2026-11-21, owner): an optional dinner suggestion does not take a restaurant from a later day's lunch.
+    flexibleMeals: {
+      dinnerEarliest: 18 * 60,
+      ...(options.dinnersApart === false ? {} : { optionalDinnersApart: true as const }),
+      ...(options.lunchBreakAfterProgram === false ? {} : { optionalLunchBreakAfterProgram: true as const }),
+    },
+    // Fakanál is on the Great Market Hall's gallery: not the lunch of a day that visits the hall AFTER lunch (measured 2026-11-21: lunch
+    // there first pushed the hall's visit past its Saturday 15:00 closing and the timing guard dropped the visit).
+    onlyAfterStop: { fakanal: "great-market-hall" },
     eveningSpecialCategory: null,
     dinnerCategories: ["local", "restaurants"],
   };
@@ -1352,13 +1662,38 @@ export const BUDAPEST_CITY_MODULE: CityPlannerModule = {
   editedDayText: budapestDayText,
   relevanceThreshold: 5,
   relevanceThresholdFor: ({ days, relevance }) => {
-    const minutesAt = (level: number) => BUDAPEST_PLANNER_METADATA.filter((m) => m.placeId !== "danube-legend-cruise" && relevance(m.placeId) >= level).reduce((sum, m) => sum + m.visitDurationMinutes, 0);
+    // Counted over the places this trip length plans with (1-4 days: the published set), so the 1-4-day thresholds stay as sold.
+    const notForTrip = budapestPlacesNotForTrip(days);
+    const minutesAt = (level: number) => BUDAPEST_PLANNER_METADATA.filter((m) => m.placeId !== "danube-legend-cruise" && !notForTrip.has(m.placeId) && relevance(m.placeId) >= level).reduce((sum, m) => sum + m.visitDurationMinutes, 0);
     for (const level of [5, 4]) if (minutesAt(level) >= days * 210) return level;
     return 3;
+  },
+  similarityGroupsFor,
+  placesNotForTrip: (days) => budapestPlacesNotForTrip(days),
+  // 2026-11-21 (owner: a fix must not leave a worse plan): when a plan still has a wait of LONG_WAIT_MINUTES+, the same request is also planned
+  // with the previous meal policy (an optional dinner counted as used, as before this round), and the better plan is kept by plan quality.
+  fallbackVariant: {
+    module: () => budapestModuleWith({ ...BUDAPEST_QUALITY_DEFAULTS, dinnersApart: false }),
+    when: (data) => data.days.some((day) => finalDayQuality(day).longestWait >= LONG_WAIT_MINUTES),
+    cost: budapestPlanCost,
+    minGain: ORDER_MIN_GAIN,
   },
   outsideVisit: (placeId) => (OUTSIDE_STOP_MINUTES[placeId] ? { visitDurationMinutes: OUTSIDE_STOP_MINUTES[placeId] } : undefined),
   capacityWarning: (daysGenerated) => `قدرنا نبني خطة قوية لـ ${daysGenerated} أيام من البيانات المتاحة حاليًا لبودابست.`,
 };
+
+/**
+ * Plan quality for choosing between two whole plans (fallbackVariant): the sum of the day costs the review uses (morning gap, waits, late
+ * lunch, after-dark minutes, half the travel), plus PLAN_LUNCH_BREAK_COST per lunch break and PLAN_PROBLEM_COST per schedule problem.
+ */
+const PLAN_LUNCH_BREAK_COST = 30;
+const PLAN_PROBLEM_COST = 1000;
+function budapestPlanCost(data: V2Plan, measure: DayQualityMeasure = "program"): number {
+  return data.days.reduce((sum, day) => {
+    const q = finalDayQuality(day, measure);
+    return sum + q.cost + (q.lunch === "break" ? PLAN_LUNCH_BREAK_COST : 0) + scheduleProblems(day).size * PLAN_PROBLEM_COST;
+  }, 0);
+}
 
 /** TEST-ONLY: the Budapest module with some round-1 switches off, to measure each change alone (review tools; never registered). */
 export function budapestModuleWith(options: BudapestQualityOptions): CityPlannerModule {
@@ -1368,5 +1703,16 @@ export function budapestModuleWith(options: BudapestQualityOptions): CityPlanner
     repairDayGeography: (context) => budapestRepairDayGeography(context, options),
     reviewResolvedPlan: (input) => budapestReviewResolvedPlan(input, options),
     ...(options.datedAreas ? { undatedCandidates: true } : {}),
+    // A test module on the legacy measure judges its fallback plan the same way (the product module uses "program").
+    ...(options.qualityMeasure === "legacy"
+      ? {
+          fallbackVariant: {
+            module: () => budapestModuleWith({ ...options, dinnersApart: false }),
+            when: (data: V2Plan) => data.days.some((day) => finalDayQuality(day, "legacy").longestWait >= LONG_WAIT_MINUTES),
+            cost: (data: V2Plan) => budapestPlanCost(data, "legacy"),
+            minGain: ORDER_MIN_GAIN,
+          },
+        }
+      : {}),
   };
 }

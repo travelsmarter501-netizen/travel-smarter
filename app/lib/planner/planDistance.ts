@@ -21,11 +21,41 @@ export function optionDistanceKm(option: Pick<TransportOption, "mode" | "distanc
   return option.distanceKm ?? null;
 }
 
+type DistanceMeal = { id: string; afterStopIndex: number; optional?: boolean; flexible?: boolean };
+
 /**
- * Total distance between the day's places in order: shown only when EVERY leg has a distance (a partial sum would read as the
- * whole day). `estimated` = at least one leg is an estimate, shown as "≈".
+ * Total distance of the day's PROGRAM along its real route: the places in order, through every scheduled meal at a named place (the
+ * direct leg between the two places around it is replaced by the walk to the meal and the walk from it; a meal after the last place adds
+ * the walk to it, one before the first adds the walk from it). Optional suggestions (an optional dinner, an optional lunch break) and a
+ * lunch break with no place are not part of the route. Shown only when EVERY leg of that route has a distance (a partial sum would read
+ * as the whole day). `estimated` = at least one leg is an estimate, shown as "≈". (Before 2026-11-22: direct legs between places only.)
  */
-export function dayDistanceKm(day: { stops: Point[]; legs: PlannerRouteLeg[] }): { km: number; estimated: boolean } | null {
+export function dayDistanceKm(day: { stops: (Point & { id?: string })[]; legs: PlannerRouteLeg[]; mealStops?: DistanceMeal[]; mealLegs?: Record<string, PlannerRouteLeg> }): { km: number; estimated: boolean } | null {
+  const scheduledMeals = (day.mealStops ?? []).filter((m) => !m.optional && !m.flexible);
+  type Node = { kind: "stop"; index: number; id?: string } | { kind: "meal"; id: string };
+  const route: Node[] = [];
+  for (const meal of scheduledMeals.filter((m) => m.afterStopIndex < 0)) route.push({ kind: "meal", id: meal.id });
+  day.stops.forEach((stop, index) => {
+    route.push({ kind: "stop", index, id: stop?.id });
+    for (const meal of scheduledMeals.filter((m) => m.afterStopIndex === index)) route.push({ kind: "meal", id: meal.id });
+  });
+  if (route.length < 2) return null;
+  let total = 0;
+  let estimated = false;
+  for (let i = 0; i + 1 < route.length; i++) {
+    const a = route[i];
+    const b = route[i + 1];
+    const leg = a.kind === "stop" && b.kind === "stop" ? day.legs[a.index] : a.id && b.id ? day.mealLegs?.[`${a.id}::${b.id}`] : undefined;
+    const km = legDistanceKm(leg);
+    if (km === null) return null;
+    total += km;
+    if (leg?.sourceStatus !== "verified" && leg?.sourceStatus !== "existing-project-data") estimated = true;
+  }
+  return { km: total, estimated };
+}
+
+/** The earlier day distance (direct legs between places only), kept for comparison by the review tools. */
+export function dayDistanceKmDirect(day: { stops: Point[]; legs: PlannerRouteLeg[] }): { km: number; estimated: boolean } | null {
   if (day.stops.length < 2) return null;
   let total = 0;
   let estimated = false;

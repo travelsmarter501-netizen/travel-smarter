@@ -6,11 +6,13 @@ import type { V2PlannerInterest } from "./v2PlannerTypes";
  *
  * A destination with no entry here keeps the general limit (MAX_PERSONALIZED_PLAN_DAYS). Prague and Barcelona have none.
  *
- * Budapest (owner decision 2026-11-16, from the 108-plan launch table docs/budapest/data/quality-r5/launch/table-B1.csv; 5+ days were
- * never measured):
- *   - at most 4 days;
- *   - culture only, or popular only: at most 3 days (4 days missed the thresholds: thin days / weak interest match);
- *   - nature and relaxation only (the "nature" group): 1 day (2-4 days: thin days, few places).
+ * Budapest: at launch (owner decision 2026-11-16) at most 4 days, culture only / popular only 3, nature only 1. On 2026-11-21
+ * (fix/budapest-experience; owner request: the Barcelona experience, the interest guiding the plan instead of shortening the trip)
+ * the causes were fixed (9 more places and a lunch restaurant, trip caps that grow with the trip, core sights with a visible note
+ * when the chosen interests cannot fill a trip, restaurant lunches tried before lunch breaks) and the INTEREST rules were removed.
+ * Measured on 216 plans (docs/budapest/long-trips.md): 1-7 days meet the quality bar for every interest set; 8 days is borderline and
+ * 9-10 days are thin (half of the days end their visits before 15:00). So Budapest stays at 7 days for every interest until the owner
+ * decides on 8-10 days (more places, or lighter days with free time); changing `maxDays` here is the whole switch.
  * An interest rule applies only when EVERY chosen interest is inside its list. "Surprise me" has no interest rule.
  */
 export type TripLengthLimit =
@@ -21,12 +23,7 @@ export type TripLengthLimit =
 type TripLengthRule = { maxDays: number; onlyInterests?: readonly V2PlannerInterest[]; groupIds?: string[] };
 
 const TRIP_LENGTH_RULES: Record<string, TripLengthRule[]> = {
-  budapest: [
-    { maxDays: 4 },
-    { maxDays: 3, onlyInterests: ["cultureHistory"], groupIds: ["cultureHistory"] },
-    { maxDays: 3, onlyInterests: ["popular"], groupIds: ["popular"] },
-    { maxDays: 1, onlyInterests: ["natureViews", "beachRelax"], groupIds: ["natureBeaches"] },
-  ],
+  budapest: [{ maxDays: 7 }],
 };
 
 type Lang = "ar" | "en" | "he";
@@ -45,11 +42,12 @@ const UNAVAILABLE_DATES: Record<string, { dates: readonly string[]; unavailable:
       en: "Budapest plans aren’t available for these dates right now, because places change their opening hours over the holidays. Choose other dates or another city.",
       he: "תוכניות לבודפשט לא זמינות כרגע לתאריכים האלה, כי שעות הפתיחה של המקומות משתנות בחגים. בחרו תאריכים אחרים או עיר אחרת.",
     },
-    // Not reviewed.
+    // Shortened 2026-11-21 (owner: no long list of dates in the questionnaire and the plan; details where they are needed, i.e. when
+    // the chosen dates touch them). Shown on the plan only. Not reviewed.
     undatedNote: {
-      ar: "الخطة بدون تواريخ ما بتفحص إغلاقات الأعياد. خطط بودابست حاليًا مش متاحة لـ24–26 ديسمبر 2026 و31 ديسمبر 2026 و1 يناير 2027.",
-      en: "A plan without dates does not check holiday closures. Budapest plans are not available for 24–26 December 2026, 31 December 2026 or 1 January 2027 at the moment.",
-      he: "תוכנית בלי תאריכים לא בודקת סגירות בחגים. כרגע אין תוכניות לבודפשט ל־24–26 בדצמבר 2026, ל־31 בדצמבר 2026 ול־1 בינואר 2027.",
+      ar: "الخطة بدون تواريخ ما بتفحص مواعيد الأعياد.",
+      en: "A plan without dates does not check holiday opening hours.",
+      he: "תוכנית בלי תאריכים לא בודקת שעות פתיחה בחגים.",
     },
   },
 };

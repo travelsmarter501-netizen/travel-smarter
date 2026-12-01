@@ -12,7 +12,8 @@ import { mapV2InterestsToLegacy, SURPRISE_ME_LEGACY_INTERESTS } from "../v2Inter
  * Conditional activities (thermal baths, Hospital in the Rock, Matthias interior, Parliament interior, Dohány) have NO metadata on
  * purpose: they are never scheduled and never offered by the "add" button (see budapestPlaces.ts).
  *
- * Clusters: lipotvaros, belvaros, castle-hill, gellert-hill, terezvaros, erzsebetvaros, palotanegyed, city-park, margaret-island, kerepes.
+ * Clusters: lipotvaros, belvaros, castle-hill, gellert-hill, terezvaros, erzsebetvaros, palotanegyed, city-park, margaret-island, kerepes,
+ * ferencvaros (added 2026-11-21: Holocaust Memorial Center, ELTE Botanical Garden).
  */
 
 type W = [popular: number, cultureLocal: number, viewsNature: number, relax: number, experiences: number, shopping: number];
@@ -56,6 +57,22 @@ export const BUDAPEST_PLANNER_METADATA: PlannerPlaceMetadata[] = [
   { ...place("house-of-music", "city-park", [5, 7, 0, 0, 7, 0], 6, "daytime", 120), showWindow: { everyMinutes: 30, offsetMinutes: 15, minutes: 1, maxWaitMinutes: 29, missNoteAr: "مواعيد الدخول كل نص ساعة، عند الدقيقة 15 و45. احجز الموعد اللي بناسب خطتك." } },
   // Margaret Island
   place("margaret-island", "margaret-island", [6, 2, 9, 8, 1, 0], 6, "afternoon", 90),
+
+  // ── Added 2026-11-21 (fix/budapest-experience). Visit lengths: the museums' own exhibition sizes as described on their sites (no
+  // published suggestion), the outdoor places as the walk through them; planning judgements, like every length above.
+  place("house-of-terror", "terezvaros", [7, 9, 0, 0, 2, 0], 7, "daytime", 90),
+  place("castle-museum", "castle-hill", [5, 8, 2, 0, 1, 0], 6, "daytime", 90),
+  place("buda-castle-terraces", "castle-hill", [8, 6, 9, 3, 0, 0], 8, "afternoon", 40),
+  place("varkert-bazar", "castle-hill", [5, 4, 6, 4, 0, 0], 5, "anytime", 30),
+  place("liberty-square", "lipotvaros", [6, 7, 2, 1, 0, 0], 6, "anytime", 20),
+  place("danube-promenade", "belvaros", [7, 3, 8, 6, 1, 0], 7, "anytime", 30),
+  place("liberty-bridge", "belvaros", [6, 3, 7, 2, 0, 0], 6, "anytime", 15),
+  place("holocaust-memorial-center", "ferencvaros", [4, 9, 0, 0, 0, 0], 6, "daytime", 75),
+  place("fuveszkert", "ferencvaros", [3, 3, 8, 7, 1, 0], 5, "daytime", 60),
+  // Nature inside the city (round 3). Normafa: the official route's own time (6.6 km, 2.0 h). The cave: the official tour length (about 1 h),
+  // started on the hour (10:00-16:00), like the Opera tour slots.
+  place("normafa-loop", "buda-hills", [5, 1, 10, 7, 1, 0], 6, "morning", 120),
+  { ...place("szemlo-hegyi-cave", "szemlohegy", [4, 2, 8, 3, 6, 0], 5, "daytime", 60), showWindow: { everyMinutes: 60, minutes: 1, maxWaitMinutes: 59, missNoteAr: "الجولات كل ساعة من 10:00 لـ16:00.", listSessions: true } },
 ];
 
 const BY_ID = new Map(BUDAPEST_PLANNER_METADATA.map((entry) => [entry.placeId, entry]));

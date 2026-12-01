@@ -57,7 +57,19 @@ function isV2PlannerInterest(value: unknown): value is V2PlannerInterest {
 export const MAX_SUPPORTED_DAYS = 10;
 const MIN_SUPPORTED_DAYS = 1;
 
+/**
+ * Opt-in (city.fallbackVariant, Budapest 2026-11-21): when the plan shows the city's quality signal, the same request is also planned with
+ * the city's previous valid variant, and the plan with the lower cost is returned (the variant must win by its minGain). Unset: one plan.
+ */
 export async function generateCityPlanV2(baseCity: CityPlannerModule, input: GenerateCityPlanV2Input): Promise<GenerateCityPlanV2Result> {
+  const first = await generateCityPlanV2Once(baseCity, input);
+  const fallback = baseCity.fallbackVariant;
+  if (!fallback || !first.ok || !fallback.when(first.data)) return first;
+  const alternative = await generateCityPlanV2Once({ ...fallback.module(), fallbackVariant: undefined }, input);
+  return alternative.ok && fallback.cost(alternative.data) + fallback.minGain <= fallback.cost(first.data) ? alternative : first;
+}
+
+async function generateCityPlanV2Once(baseCity: CityPlannerModule, input: GenerateCityPlanV2Input): Promise<GenerateCityPlanV2Result> {
   try {
     if (!input || typeof input !== "object") {
       return { ok: false, error: "طلب غير صالح." };
@@ -227,7 +239,10 @@ export async function generateCityPlanV2(baseCity: CityPlannerModule, input: Gen
     // Opt-in (city.datedOnlyPlaceIds): a timetabled place stays in this request's list only when at least one day of the trip has a known
     // departure (dated plans, open that day). Without dates, or with no departure on any trip day, no pass ever sees it. Unset: same list.
     const hasKnownDeparture = (placeId: string) => !!datesOfTrip && !!eligibilityFn && Array.from({ length: days }, (_, i) => i + 1).some((dayNumber) => eligibilityFn!(placeId, dayNumber));
-    const plannerMetadata = city.datedOnlyPlaceIds?.length ? metadataForRequest.filter((meta) => !city.datedOnlyPlaceIds!.includes(meta.placeId) || hasKnownDeparture(meta.placeId)) : metadataForRequest;
+    // Opt-in (city.placesNotForTrip, Budapest 2026-11-21): places a trip of this length does not plan with (they can still be added by hand).
+    const notForTrip = city.placesNotForTrip?.(days);
+    const metadataForLength = notForTrip?.size ? metadataForRequest.filter((meta) => !notForTrip.has(meta.placeId)) : metadataForRequest;
+    const plannerMetadata = city.datedOnlyPlaceIds?.length ? metadataForLength.filter((meta) => !city.datedOnlyPlaceIds!.includes(meta.placeId) || hasKnownDeparture(meta.placeId)) : metadataForLength;
     const relevance = city.placeRelevance ? city.placeRelevance(v2Interests, surpriseMe) : null;
     const relevanceThreshold = relevance && city.relevanceThresholdFor ? city.relevanceThresholdFor({ days, relevance }) : (city.relevanceThreshold ?? 5);
     const configForRequest: DestinationConfig = {
@@ -237,6 +252,7 @@ export async function generateCityPlanV2(baseCity: CityPlannerModule, input: Gen
         ...city.destinationConfig.dayBuilderConfig,
         isPlaceEligibleForDay,
         ...(relevance ? { isPlaceRelevant: (placeId: string) => relevance(placeId) >= relevanceThreshold, placeRelevance: relevance } : {}),
+        ...(city.similarityGroupsFor ? { similarityGroups: city.similarityGroupsFor(days) } : {}),
         ...(city.mealLegsInTimeline && (city.mealStops.flexibleMeals || surpriseMe || v2Interests.includes("food")) ? { mealMinutesPerDay: 75 } : {}),
         flagshipCoverageGoals,
         placeSelectionBonus,
@@ -342,7 +358,13 @@ let { plan: optimizedPlan, legsByDay: optimizedLegsByDay } = applyCrossDayOptimi
     let repairContext: DayGeographyRepairContext | null = null;
     if (city.repairDayGeography) {
       const arrival = arrivalDateForResolution;
-      const isoOf = (dayNumber: number) => (arrival ? addDaysToIsoDate(arrival, dayNumber - 1) : null);
+      // Memoised (same value per day number; the review passes ask for it many thousands of times).
+      const isoByDay = new Map<number, string | null>();
+      const isoOf = (dayNumber: number): string | null => {
+        if (!arrival) return null;
+        if (!isoByDay.has(dayNumber)) isoByDay.set(dayNumber, addDaysToIsoDate(arrival, dayNumber - 1));
+        return isoByDay.get(dayNumber)!;
+      };
       repairContext = {
         plan: optimizedPlan,
         legsByDay: optimizedLegsByDay,
@@ -482,7 +504,7 @@ let { plan: optimizedPlan, legsByDay: optimizedLegsByDay } = applyCrossDayOptimi
       let undatedPlan: typeof optimizedPlan | undefined;
       if (baseCity.undatedCandidates && arrivalDateForResolution && days <= 4) {
         const inner: CityPlannerModule = { ...baseCity, undatedCandidates: false, reviewResolvedPlan: (inp) => { undatedPlan = inp.plan; return { plan: inp.plan, legsByDay: inp.legsByDay, data: inp.data }; } };
-        await generateCityPlanV2(inner, { ...input, dateMode: "flexible", durationDays: days, arrivalDate: undefined, departureDate: undefined });
+        await generateCityPlanV2Once(inner, { ...input, dateMode: "flexible", durationDays: days, arrivalDate: undefined, departureDate: undefined });
       }
       const relevance = city.placeRelevance?.(v2Interests, surpriseMe);
       const reviewed = city.reviewResolvedPlan({ context: repairContext, plan: optimizedPlan, legsByDay: optimizedLegsByDay, data: finalize(optimizedPlan, optimizedLegsByDay, data), build: (plan, legsByDay) => finalize(plan, legsByDay, build(plan, legsByDay)), accommodationAnchored: !!accommodation?.coordinates, ...(undatedPlan ? { undatedPlan } : {}), ...(relevance ? { relevance } : {}) });

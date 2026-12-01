@@ -199,6 +199,226 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
 ### Remaining
 - **Prague review item (opened 2026-11-14, owner; review only, no change yet):** two patterns found in the Prague module while auditing Budapest. (1) Place selection receives estimated minutes: `DAY_BUILDER_CONFIG.getVerifiedTravelMinutes` and `ROUTE_CONFIG.verifiedMinutesLookup` both use `travelMinutes`, which returns the distance estimate for pairs without a routed walk or checked transit (the Prague entry of 2026-11-13 says selection uses checked or routed minutes only: the code does not match that sentence). (2) Every leg that recommends public transport carries a walking-route link (`routeUrl` with `fossgis_osrm_foot`). The same code pattern does not prove the published plans are bad and does not justify changing Prague's place selection automatically: first measure the effect on the published sample, then decide.
 - **Budapest (public since 2026-11-16, `main` a48592b, limited scope; work on `feature/budapest`):** review prototype and staged fix plan; see `docs/budapest/`. 2026-11-14: stage 1 follow-up (National Gallery holiday dates as read by the reviewer; House of Music monthly rule) and stage 2 (exact published cruise departures, bound to 2026) done and waiting for the owner's review (`docs/budapest/budapest-research.md` section 13). Shared changes are opt-in fields (`override`, `recurringClosures`, `startsAtOpening`, `tripHoursForAddedPlaces`); Prague and Barcelona samples byte-identical to `925512d`. Found on the way, not changed: Prague's add path also uses a seasonal place's stored hours instead of the trip's hours. Second review (same day, research section 14): the cruise is never scheduled without a known departure (plans without dates, 2027) and is only a suggestion (owner-approved text); boarding point evidenced as Dock 7; still open: hours per day (design waiting for approval, acceptance test `bud-mixed-dates.mts`: 7 KNOWN failures), the National Gallery card text (not approved), compact stored hours (design only), and the day-quality items (waits, Gerbeaud lunches, late first visits). Third round (same day, research section 15): hours per day built (opt-in `resolveHoursPerDay`), add requests the day cannot take rejected before any write (`add_unavailable`); acceptance test `bud-mixed-dates.mts` 294/294. Still before launch: the gallery card text (proposal only), Budapest month names (12 lines use كانون/تشرين, the site uses ديسمبر/يناير), all Budapest English / Hebrew translations, compact stored hours (deferred), and the day-quality work (next). Fourth round (research section 16): server-action test with in-memory Supabase doubles, details opened from a day carry that day's hours (also on the saved-plan path), a short message after a refused add (Arabic and English approved, Hebrew proposed), the gallery text applied as approved (English in the catalog, Hebrew proposed). Day quality round 1 (commit 79b067c, research section 17): no café lunch without evidence, lunch may follow the last visit, each day ordered on the real clock (same places and lengths, +15 min travel cap, clear gain only); idle (09:00 -> first visit + waits) -39% on the 53-plan sample and -43% on the 108-plan launch sample at +1-3% travel; cruise days unchanged (later start is only a rest choice, not applied). Next (owner): cross-day move for weekday-limited places (measured), launch range per interest (nature alone not ready at 2-4 days). Day quality round 2 (commit 8e8a309, research section 18): every change is accepted on the final schedule the customer gets (restaurant, meal length, every transfer, after the timing guard) with one metric definition; a place that opens 2 h+ later on its day may move to another trip day, judged on the whole trip with no day weaker. Sum of morning gap + waits vs ddb1b98: -38% (53-plan sample), -44% (108-plan launch sample) at +1.4-1.5% travel; no day above +15 travel per stage; generation time unchanged within noise. Open for the owner: whether walking to a named restaurant that replaces a lunch break counts inside the +15 cap (it blocks the food Sunday case), choosing which area goes on which date before places are picked (culture trip on Sun-Tue loses two museums closed on Monday), the launch range per interest (still open: nature alone, culture 4 days, popular 4 days miss thresholds). Day quality round 3 (experiments only, code dfe4453, research section 19; Budapest defaults unchanged = 8e8a309): travel rules B/C (more travel after lost time, day ceiling, trip travel share), explicit meal check, areas by date; all valid (0 problems), measured 3x on both samples. B/C gain little (launch idle -1.6% / -2.1%) because the 2-point trip share decides and depends on trip length; the explicit meal check changes no plan (recommended default with the next approved change); areas by date return a strong place in 6 of 108 launch trips but cost about 2x time and weaken one day (the round-3 count of 2 was a log-reading error, corrected in section 20); the culture museums stayed out because the City Park date lost its restaurant lunch. Nothing adopted. Round 4 (code c73ae93, research section 20): City Park lunch restaurants added on the branch (Gundel, Városliget Café; official hours; Robinson left out, no published days; Arabic texts await review); test-only travel candidate B1 (B allowance counted against the fixed baseline, trip share reported only) with the explicit meal check (no dietary claims, at most +10 idle on a day whose places did not change): idle -6.5% / -2.6% against A on the new data, known travel +1.2% / +0.4%, time +4-7%, 0 problems; recommended as the next default candidate (owner decision). Culture 22-24 Nov: the engine keeps the current plan; a limited swap experiment (script only) finds 12-place plans with a restaurant every day, not adopted. Round 5 (research section 21; code e248511 / 4ba9904 / 19c33e0): B1 with the explicit meal check is the Budapest default on the branch (owner decision 2026-11-15); allowance proven cumulative against the fixed baseline on both samples (0 violations); Gundel shows its own hours, plans meals to the kitchen close; approved restaurant texts; areas by date gets a bounded single-swap search on the clock (finds the owner-preferred culture grouping) but stays a switch (time x1.7-3). UI check (create, edit, save, reopen; Arabic and English) passed locally. Remaining launch blockers: Budapest content translations, daylight for "before sunset" places and added places, the edit/reopen leg-mode difference, Hebrew gallery text and month names, the added-place hours policy, the launch range (supported by results: 1-4 days for A, C, shopping, experiences, food, surprise; 1-3 culture and popular; 1 nature alone), a Vercel Preview with a test Supabase and real phones. Two fixes on top of B1 (research section 22): df53b31 one transport decision for schedule, connector and links (connector kept the previous leg's mode after an edit; the OSM walking route was offered with transit; links used text addresses or a "..., Barcelona, Spain" fallback after a lunch break; no schedule changed); 943b6df daylight policy (explicit needs / prefers / evening classes with evidence, monthly sunset estimate named as such, same rule in creation, edits, adds and start changes; only shopping 22-24 Nov changed in the samples). Launch blockers re-listed in section 22.4, including Budapest photos and their rights (0 of 42 places have a photo). Round 7 (research section 23, 2026-11-15): corrections c6e4867 (an earlier add position never moves a fixed session: tour / admission slot or timetabled departure), ad57678 (approved sunset note; the ±20 min claim withdrawn), the full shopping 22-24 Nov comparison (idle 124 -> 179, travel 231 -> 221; not an overall improvement); content 0bf0c5b (day title and summary describe the day's current places at creation and after edits; «و» before a Latin name), 57387a5 (English and Hebrew for every Budapest plan text, AI-written and listed for native review in docs/budapest/texts-review.md; site month names), cdcc399 (28 Wikimedia Commons photos with checked licences, rights record docs/budapest/photo-rights.md, 5 places recorded as missing; credits page). Prague / Barcelona generation, edits and translation byte-identical to 925512d. Before a Preview: the saved-plan policy for added places' hours (behaviour documented in 23.7), a native text review, whether the Preview offers Hebrew, a test Supabase. Round 8 (research section 24, 2026-11-16, code 709278c): the Opera card lists its tour times from the existing slot data instead of the planning window as hours; times and number ranges inside Budapest texts shown as isolated LTR runs (display only, opt-in per destination); price-not-available counter by number and the Must See badge per language (shared texts); photo credit under each Budapest place photo linked to its entry on /photo-credits, two credits corrected per the file pages (Andrew Shiva / Wikipedia); Hebrew switch for Preview builds only (NEXT_PUBLIC_PREVIEW_LANGUAGES, fails closed on Production). Budapest schedules identical to round 7; Prague / Barcelona generation, edits and translation byte-identical to 925512d. Designed, not built: snapshot of added places in saved plans (docs/budapest/added-place-snapshot-design.md). Preview steps: docs/budapest/preview-setup.md (needs the owner: push approval or Vercel team access, a test Supabase project, Preview-only env vars). Fix 4c39288: a Production build no longer lists a preview city in the browser either (the server already refused it); gating test bud-preview-gates.mts passes on 4c39288 and fails on 709278c. Checks of 709278c and of 4c39288 kept apart in docs/budapest/data/quality-r8/. The Preview is not pushed: isolate the Preview environment first (preview-env-vars.md). Preview (2026-11-16, docs/budapest/preview-setup.md section 7): `feature/budapest` pushed (no merge, Production unchanged at 925512d), Preview deployment of `ece9b36` on the test Supabase project only, Allpay `disabled`; two-account isolation passed (B could not read, change, delete or insert A's plans by page, REST, RPC or server action; A's plans unchanged); Prague and Barcelona plans render without the Budapest-only display; the owner created, edited, saved and reopened a plan on Safari on an iPhone once, successfully (one case). Launch list (range per interest, holiday hours, added places, texts, photos): docs/budapest/launch-checklist.md. Budapest stays unavailable in Production. Close-out round (2026-11-16, research section 25): Budapest trip length limited in the questionnaire and on the server (4 days; culture only / popular only 3; nature only 1; reason and options shown, never applied silently; Prague / Barcelona unchanged); National Museum holiday hours from its official 2026 table, and year-end dates without published hours (from Dec 2027, both national museums) are a conditional suggestion, never on the clock; House of Music text and two English titles as the owner wrote them; "Depends on booking" kept (booking not a documented requirement). Before the Preview push (research 25.5): one-day texts, Budapest "nature" label «طبيعة وإطلالات», no booking condition in Budapest texts (Opera line as the owner wrote it), and the National Gallery, Opera tour and House of Music year-end dates unconfirmed (no kept official source): a conditional suggestion on those dates, never on the clock. Temporary launch scope (research 25.6): Budapest dated trips touching 24-26 Dec 2026, 31 Dec 2026 or 1 Jan 2027 are refused (questionnaire and server, before any order or plan; one function), plans without dates carry a note that they do not check holiday closures; saved plans keep opening; only these dates. Launch commit (2026-11-16; deployed, see below): Budapest `available: true` with that scope; site copy names Barcelona, Prague and Budapest (Arabic, English; Hebrew stays off in Production); PRODUCT_SPEC 2.6c. Simulated Production: Budapest available, limits applied, Hebrew off, Prague and Barcelona available. Remaining: the owner's decision to merge into main (deploys Production); rollback: close Budapest to new requests (`closedToNewRequests: true`, research 25.9): buyers keep building paid requests and editing / regenerating their plans; never `available: false` once anyone has bought (research 25.8). **Launched 2026-11-16 (owner approval):** `feature/budapest` pushed to a48592b, Preview dpl_4apHMdVW3Z2Jam7kqmcGqZvfyRtx READY and checked (three cities, day and date limits, core pages); `main` fast-forwarded 925512d -> a48592b without force; Production dpl_HKdN8suXo3ZaDPijnQ7gbv4EgXMt READY on travelsmarters.com. No environment variable, payment, price or database change; Hebrew off in Production. Production checks, no purchase: core pages 200 (home, questionnaire, photo credits, login, Barcelona guide, legal pages, checkout); the site's JS carries the production database host only; Barcelona, Prague and Budapest selectable with no preview label, Arabic and English working, no Hebrew anywhere; Budapest days 5-10 disabled, culture only 4 days and nature only refused with the reason, nature + food accepted, 30-31 Dec 2026 refused with the message while 27-30 Dec and 2-5 Jan accepted, the undated note shown; the server refused a direct Budapest 5-day request and a 21-24 Dec request before any order (invalid_planner_answers); Prague and Barcelona without Budapest limits (10 days, 24-26 Dec accepted); photo credits list Prague, Barcelona and Budapest; no runtime errors in the first 30 minutes. Limits of these checks: no real Budapest purchase, no real Allpay / webhook run, no real phone beyond the owner's one iPhone test on the Preview, the closure path checked locally only. CLAUDE.md and this entry updated after the launch in a local docs commit (not pushed with the launch).
+- **Budapest, the Barcelona experience (branch `fix/budapest-experience`, 2026-11-21; not committed, not merged; under the owner's review):**
+  interest limits removed (1-7 days for every interest, 8-10 not opened); 11 places + 1 lunch restaurant from official sources, planning only
+  trips of 5+ days (TEMPORARY protection; 1-4-day plans keep the published places: visits unchanged, lunch breaks 44 -> 11 of 270 days,
+  5 days "worse" = long-wait fixes of production days, no real regression after the quality-based fallback to the previous meal policy);
+  branch accepts nature only up to 7 days although nature 5-7 is not ready; caps that grow from 5 days; long-wait moves; restaurant lunches before
+  breaks; optional dinner kept apart from scheduled meals (Budapest only); tickets summary on separate lines (Budapest only); one-line
+  undated note. Removed after review: core-sights fill, later start. Prague / Barcelona plans identical (162/162 each). Blocking longer
+  lengths: nature-only content inside the city, verified lunch restaurants for longer trips, 8-10 days. Details: `docs/budapest/long-trips.md`.
+  **8-10 days (2026-11-29, owner request «عادي 10 ايام»; step 1 done, step 2 proposed, waiting for approval):** 300 plans each on production
+  (2ba5792), the branch, and a scratch trial merge (main + branch; planner files merge cleanly, 3 day-screen UI files conflict). The block is
+  the catalog size: from 8 days every broad plan uses 32 of 33 places, and 10 days x 4 visits needs ~40 (+10 % room) => ~12 more places.
+  Trial merge 10 days: 3.0-3.2 places a day, 9-21 of 30 days under the 4-visit minimum (production 2.0-2.1, 24-30). Proposed 9 places
+  read on official sites (+4 whose sites failed today). Nothing added or opened. Details: `docs/budapest/long-trips-8-10.md`.
+  2026-11-22 review rounds (local, not committed): fixes B and C (`docs/budapest/data/long-trips/fixes-2026-11-22b/`, `fixes-2026-11-22c/`):
+  plan choice measures the scheduled program only (optional cards change nothing: 0 of 697 variants), optional dinners never repeat a dinner
+  or any scheduled lunch, route distance through scheduled meals (no partial sums), whole-trip long-wait moves and baseline lost time (the two
+  experiments are OFF unless `PLANNER_REVIEW_EXPERIMENTS=on`, never on Vercel Production: `app/lib/planner/budapest/reviewExperiments.ts`;
+  without them surprise-6-flex keeps its 213-min wait). Owner decisions after review C: fixes C is the local baseline; LUNCH_COST_ALLOWANCE stays
+  25 and the three Pierrot days (surprise-5-feb, all-5-feb, all-6-feb day 4) are accepted trade-offs; open: mixed-5-flex (+9 cost), repeated
+  scheduled lunches (7 in 210 plans), Barcelona days without a distance total (truthful unknown; its UI to review before release).
+  Day screen (same day, UI only, all cities): sticky day tabs, visible "edit day" button, explicit end of the scheduled program, optional
+  suggestions apart and unnumbered with "suggested from" times, compact cards, photo placeholder; plan data byte-identical (Budapest 210,
+  Prague 135, Barcelona 135). Details and screenshots: `docs/budapest/data/long-trips/day-screen-2026-11-22/`.
+  Day screen round 2 (same day, UI only): complete keyboard tabs (roving focus, RTL-aware arrows, tab panel), a failed-photo tile (no
+  retry, never another place's photo), long names clamped in their own direction; data identical again. Recorded: with the experiments
+  off (Production default) fse-4-flex day 1 waits 119 min instead of 59; gate-on results do not prove gate-off quality. Details:
+  `docs/budapest/data/long-trips/day-screen-2026-11-22b/`.
+  **Day screen LIVE (2026-11-22, owner approval):** the UI alone was separated onto the production base a48592b (worktree
+  `C:/Users/user/travel-planner-ui-split`; plans identical before / after: Budapest 210, Prague 162, Barcelona 162), committed as
+  `405760a` (7 UI files) and fast-forwarded to `main` (no force); Production `dpl_74guyGsBbcFY9xVH9oS42Mw8FECq` READY on
+  travelsmarters.com. Planner, meals, distances, day limits, payments and access unchanged; no environment change (no experiments, no
+  Hebrew, no fake database). Checked: deployment READY and aliased, homepage / planner / signed-out saved-plan redirect served by the new
+  deployment, the new texts in the served code, no local values in it, no runtime errors. Not checked: a signed-in plan screen on
+  Production (no authorised test account), a real purchase. Note: Vercel's default firewall answered this machine's repeated curl
+  requests with its Security Checkpoint (403 challenge; no attack mode, no custom rule). Rollback: promote dpl_HKdN8suXo3ZaDPijnQ7gbv4EgXMt
+  (a48592b) or revert 405760a. This branch still carries its own uncommitted versions of the same 7 files: reconcile before any merge.
+  **Minimum 4 visits a day + Rhyme-style day screen LIVE (2026-11-22, owner approval «انشر»):** `12d72ac` on `main` (fast-forward
+  from 405760a, no force), Production `dpl_FEgVptgnoFGgfaAfXWjrTGzqjJ39` READY on travelsmarters.com. Rule (all cities): 4 visits a
+  day, 3 with a visit of 2 h+ (`OWNER_MIN_VISITS`, cityDayBalance step 6f; Barcelona runs only that step). The rule is best effort,
+  not a guarantee. Barcelona's day budget is 420 minutes of visits + travel between stops; lunch is NOT counted (Barcelona has no
+  meal legs), although the 12d72ac commit message and code comment said "+ lunch". In the 1-6-day sample inside production limits:
+  - days below the minimum went from 14 / 78 / 4 to 0 / 0 / 0 (Budapest / Prague / Barcelona);
+  - no new timing warnings; independent check 0 problems.
+  - **Correction (2026-11-23, independent review):** "no later day ends" was wrong. Only the number of days ending after 19:00 was
+    unchanged.
+    - Day end times changed on 14 / 63 / 4 days: later on 14 / 53 / 4, earlier on 0 / 10 / 0.
+    - The latest moved 120 / 210 / 120 minutes later.
+  - The sample covered Prague and Barcelona only up to 6 days. At 7-10 days, Prague still had 22 short days (see the min-visits
+    follow-up below).
+
+  Budapest 5-7 days (not offered in Production) still has 136 short days: the catalog is too small.
+  Screen: time pill per stop, photo with number, short chips, grey transport pill + navigate button, no end banner, place notes in
+  the details sheet, header without tickets / density / undated notes. Rollback: promote dpl_74guyGsBbcFY9xVH9oS42Mw8FECq
+  (405760a) or revert 12d72ac. Details: `docs/budapest/data/long-trips/rhyme-min4-2026-11-22/`. This branch must take these
+  changes in before any merge (same files).
+
+  **Min-visits follow-up (2026-11-23, LOCAL in `C:\Users\user\travel-planner-ui-split` on top of 12d72ac; not committed, not
+  deployed).** It answers the independent review of 12d72ac. Six planner files changed.
+  - **Placement:** step 6f now chooses the added place AND its position in the day by what the day costs on the real clock (Prague,
+    Budapest: `orderOnClock`) or by travel (Barcelona).
+  - **Cost limits:** the step adds at most 45 travel minutes and 60 minutes of waiting to a day in total, measured against the day
+    before the step. Nothing beyond that is added, and the day stays short.
+    - The limits were measured, not guessed. Prague days below the minimum at 30 / 35 / 40 / 45 min: 61 / 35 / 23 / 15, under the
+      sort order that was current when they were measured (12d72ac: 22). The idle limit did not bind.
+  - **Order of preference:**
+    1. a place matching the request (relevance 2+);
+    2. one that brings the day to its minimum;
+    3. one within the gentle limits (20 travel / 30 waiting);
+    4. the closer match;
+    5. the cheapest.
+  - **Waiting before lunch:** it counts only once the day reaches its minimum. One stop then lunch waits for lunch until the next
+    stop fills the morning.
+  - **Final quality check:** `CityPlannerModule.minimumVisits` + `daysBelowMinimum` log the final days below the minimum
+    (`[min-visits]`: city, trip length, day numbers and counts only). It is monitoring only: no refill, no blocking of a
+    timing-guard removal.
+  - **The 240-minute idea is NOT applied:** the 3-visit exception stays "one full visit of 120+ min".
+  - **Results, 1-10 days, 9 interest sets, flexible / Feb / Jul (Prague and Barcelona 270 plans each; Budapest 1-4 days, production
+    scope 105 plans).** Before = 12d72ac.
+    - **Prague:**
+      - days below the minimum 22 → 9;
+      - days with a wait of 60+ min 17 → 3;
+      - travel 55,906 → 54,740 min; waits 66,339 → 63,095 min;
+      - changed days: 307. Visits up on 8, down on 21 (those days now meet the 3-visit minimum with a long visit); travel +15 on 7;
+        waits +30 on 0; ends later on 51 (max +105), earlier on 230.
+    - **Barcelona:** 0 → 0 short; 2 days changed.
+    - **Budapest:** 0 → 0 short; 5 days changed; no limit change.
+    - Independent schedule checker: 0 problems before and after in all three cities.
+    - Review examples:
+      - `nature-6-flex` day 2: travel 90 → 56 with 4 visits;
+      - `food-6-jul` day 5: waits 88 → 18, program 10:00-18:45 → 09:00-17:15.
+  - **Still open (best effort, NOT a guarantee):**
+    - 9 Prague days in all:
+      - 7 were short before too, for lack of nearby places: 6 days of long nature trips, and culture-10-feb day 8;
+      - 1 is new: nature-9-flex day 3. Its place went to another day.
+      - 1 is `shopping-9-jul` day 9, where the timing guard drops Strahov.
+  - Package: `docs/budapest/data/long-trips/min-visits-fix-2026-11-23/`.
+  - **Round 2 (same day, after the second independent review; still local).** The review found `nature-9-flex` worse as a whole trip:
+    same visits, travel 357 → 371, waits 238 → 299.
+    - **Cause:** step 6f gave each place to whichever short day it looked at first.
+    - **Fix:** the step now fills the short days two ways on copies of the trip, fewest visits first and best place across days, and
+      keeps the second only when the whole trip is better: fewer short days, or net time (visit minutes − travel − waiting) more than
+      10 minutes better.
+    - **Results:**
+      - Prague short days 9 → 7.
+      - `nature-9-flex`: 30 visits, 1865 min, travel 316, waits 264. Net +45 against 12d72ac.
+      - Against the reviewed package: 16 trips better, 1 worse (`culture-10-jul`, −15).
+      - `nature-6-flex` and `food-6-jul` unchanged; Barcelona and Budapest unchanged.
+      - Against 12d72ac, 30 Prague trips are still worse on net time (largest `experiences-6-feb` −100): open for review.
+    - Package: `docs/budapest/data/long-trips/min-visits-fix-2026-11-23b/`.
+  - **Round 3 (same day, after the third independent review; still local).** Round 2 had changed the ranking cost for both ways of
+    filling, so way A no longer matched the reviewed package.
+    - **Fix:** A ranks by the day's total added cost (as reviewed); B ranks by the cost of the addition itself, chosen by an explicit
+      key per way.
+    - **Proof:** A alone reproduces the reviewed package's plans exactly (270 / 270 / 120).
+    - **Against round 2:** only `culture-10-jul` changed, back to the reviewed plan. Against the reviewed package: 16 trips better,
+      0 worse.
+    - **Unchanged from round 2:** Prague still has 7 short days.
+    - **The A/B choice is an intermediate estimate** (lunch as a break, before restaurants, the review and the timing guard). It is
+      not a guarantee that the final plan is better.
+    - The 30 trips worse than 12d72ac on net time are not worked on yet (owner decision).
+    - Package: `docs/budapest/data/long-trips/min-visits-fix-2026-11-23c/`.
+    - **Publication refused by the owner (2026-11-24).** Round 3 stays local in `C:\Users\user\travel-planner-ui-split`, with a
+      copy in `C:\Users\user\travel-planner-backups\2026-11-24-round3-ui-split\`.
+- **Prague places round (2026-11-24; local, not committed; worktree `C:\Users\user\travel-planner-prague-places` on 12d72ac,
+  without round 3).**
+  - **Added:** 7 places with sources and check dates:
+    - Lobkowicz Palace Museum, Nový Svět, Vojan Gardens, Parukářka, Museum of Communism, the Heydrich memorial;
+    - Hvězda game reserve, as a 4.5 km loop from the tram stop, in a new `hvezda` cluster.
+  - **Deferred:** Divoká Šárka and Prokopské údolí. No official route could be read (praha-priroda.cz unreachable).
+  - **No engine rule changed.** After the first run, Lobkowicz was re-weighted like its peers: in that run it entered 171 of 300
+    trips and pushed out the Lennon Wall.
+  - **Sample:** 300 plans per city, 1–10 days (Budapest 1–4).
+    - Barcelona and Budapest are identical.
+    - Prague days below the minimum: 22 → 3 (none in a trip that had none). The nature 9–10-day trips are all better.
+    - Travel +1.0%, waits +0.9%; 0 checker problems.
+    - Net time: 101 trips better, 75 worse. The worse ones mostly swap a long visit (zoo, galleries) for shorter new places. Lennon
+      Wall lost in 21 trips.
+  - **Open (owner):**
+    - whether those trade-offs are acceptable;
+    - photos: candidates found, not downloaded;
+    - daylight for parks without hours (existing).
+  - Package: `docs/prague/places-2026-11-24/`.
+- **Prague final quality pass (2026-11-24; local, not committed; same worktree).**
+  - **Fixes:** added places go to their best position on the full rebuilt day; a daylight rule for dated plans; the edited day's
+    title follows its places; an undated note; no lost mornings on Vítkov days; one garden per same-experience pair (`exclusiveGroups`).
+  - **Data:** 3 gardens and 5 food places added. Unverified cafés, the reserves and day trips stay out.
+  - **300-plan sample:** Barcelona and Budapest identical.
+    - Prague short days 22 → 1, travel −3.7%, waits +2.7%.
+    - Daylight minutes after sunset 1,490 → 80; late starts 20 → 0.
+    - 190 trips better, 67 worse.
+  - **Checks:** acceptance A–F and the gates on all 300 plans pass; checker 0 problems; tsc, lint and build pass.
+  - **Open:**
+    - the add list is not interest-ranked;
+    - 32 trips lose a Tier B place;
+    - photos for 10 new places;
+    - unreviewed texts.
+  - Package: `docs/prague/quality-pass-2026-11-24/`.
+  - **Closure pass (same day):**
+    - **Add list:** ranked by the saved interests (`preferences_json`); nothing below relevance 3 is offered.
+    - **Edits:** a move, drag or duration change that breaks a place's hours is refused with a message (`edit_infeasible`, Prague).
+    - **Photos:** all 10 new places have a verified Commons photo, credited.
+    - **Weights:** Nový Svět, Chotek and Lobkowicz calibrated against their peers.
+    - **The 32 trips:** 5 restored, 4 lose fewer, 23 unchanged (mostly preference-justified). 9 regressions remain (St Nicholas on February
+      castle days), caused by area-first day building.
+    - **Sample:** 197 trips better / 44 worse; Barcelona and Budapest identical.
+    - **Checks:** acceptance and gates pass; tsc, lint and build pass; Arabic and English flows checked locally.
+  - **v9 is the final Prague baseline (owner, 2026-11-24).** Local only: not committed, pushed or deployed; Production still 12d72ac.
+    - **9 remaining substitutions reviewed:** 8 justified or mild trade-offs, 1 minor regression (`shopping-7-jul`, net −15); no change.
+    - **Translation notes for a native speaker:** 6 wordings plus the 2 new customer texts.
+    - **Photos:** 10 credits listed; working files clean.
+    - **Record:** `docs/prague/quality-pass-2026-11-24/README.md`, section "FINAL PRAGUE BASELINE".
+  - **Deployed (owner approval, 2026-11-24):**
+    - Commit a467122: the exact v9 files on 12d72ac, fast-forwarded to `main` without force.
+    - Production deployment dpl_E3uBV97aETSxfg2i497XLSTLtEFY, same Vercel project and domain.
+    - Rollback: promote dpl_FEgVptgnoFGgfaAfXWjrTGzqjJ39 (12d72ac), or revert a467122.
+    - No database or environment change.
+    - Plans generated or edited in between keep their saved data; only new plans and edits use the old code after a rollback.
+- **Prague 10-day diagnosis (2026-11-25; owner approved publishing; commit fec73ae on `main`, a fast-forward from a467122).** Package: `docs/prague/ten-day-diagnosis-2026-11-25/` (+ `.zip`).
+  - **Deployment:** dpl_BQnSeFFX8ZDEighGLxqmfnjjAyd5. Rollback: promote dpl_E3uBV97aETSxfg2i497XLSTLtEFY (a467122), or revert fec73ae. No database or environment change.
+  - **Case:** the customer test's 10-day culture + nature + food plan.
+  - **Confirmed defect:** the National Museum, a strong match (8), stayed outside because no rule makes room for a strong match.
+  - **Proposed rule:** optional `makeRoomRelevance` in the day balance's step 6b, set to 7 for Prague only: one weaker stop moves to a linked day with room. The diff is `r1b.diff`, in the worktree on a467122.
+  - **Sample:** 9 of 300 Prague trips change, with no place lost or gained. Strong-match outside stops 48 → 39. Barcelona and Budapest identical. Hours check 0 problems.
+  - **Not fixed:** the Hvězda day (tram 45 to Dancing House). Two general rules made it worse (rejected, recorded). It needs an owner decision (README 1b).
+
+- **Prague Christmas season 2026/27 (owner approved publishing 2026-11-29; commit 9600bcd on `main`, fast-forward from fec73ae;
+  rollback: promote the fec73ae deployment dpl_BQnSeFFX8ZDEighGLxqmfnjjAyd5, or revert 9600bcd).** The 2026-11-29 `seasonDayOf` fix is
+  included. Package:
+  `docs/prague/christmas-season-2026-11-25/` (+ `.zip`).
+  - **Scope:** dated plans only.
+    - On the Old Town / Wenceslas Square stops, a market note, or "hours not published" on 24–26 and 31 Dec and 1 Jan.
+    - At most 2 optional evening market ideas per trip. Each idea is within 20 minutes of the last stop and reachable 45 minutes before
+      closing, using each market's official 2026/27 dates and hours.
+    - A 31 December note: no official show announced as of 25 Nov 2026; fireworks banned in most of the city.
+  - **Checks:** season cases and edits, 0 problems; the 300-trip samples of all three cities identical to fec73ae; tsc and eslint
+    clean; Arabic, English and Hebrew checked on the local site.
+  - **Before December:** re-check prague.eu (an official New Year event, the markets' holiday hours).
+
+- **Prague guide included with a Prague plan: LIVE 2026-11-29.** The owner applied the migration first. main f07e4e2 is deployment dpl_C5o87F1PwWYGbpKvzTQMahJWxKsT; 2ba5792 is the access-screen wording, deployment dpl_8oFUUvLh8eUKsyFztUZGoGUkYFeH. After the deploy the owner ran `select public.backfill_prague_guide();` and the read-only check returned 0 (2026-11-29). Rollback: promote dpl_25hYWTpVVYhn2isYDxku8m2WXSAf (9600bcd) or revert the commits; the migration stays, and is harmless without the code. Package:
+  `docs/prague/guide-2026-11-29/` (+ `.zip`).
+  - **Guide:** `/guides/prague`, the same design and sections as Barcelona's, without beaches.
+    - Planner places are read from `PRAGUE_PLACES`.
+    - Guide-only content: 4 hotels, 1 licensed casino, 11 evening venues, an outlet, 3 theatres, the practical sections and 16 Commons
+      photos, every source in `SOURCES.md`.
+  - **Shared page:** `DestinationGuidePage`. Barcelona's markup is identical in 21/22 views; the 22nd differs only in a live "open now"
+    badge.
+  - **Access** (a separate session):
+    - `prague-guide` is granted for a paid Prague plan purchase and refused for sale on its own on the server.
+    - Migration `20261129120000_prague_guide_product.sql`: the product plus a one-time backfill.
+    - Local PGlite test: 69/69.
+  - **Checks:** tsc, eslint and `next build --webpack` clean.
+  - **Owner review fixes (2026-11-29, `fixes-2026-11-29/`):**
+    - A grant record (`included_guide_grants`) and a re-runnable `backfill_prague_guide()` close the gap between migration and code.
+    - Guest recovery retries the guide.
+    - The webhook test was redone with the product present.
+    - The airport text was corrected.
+    - Test 110/110; tsc, eslint and build clean.
+  - **Before publishing, in this order:** apply the migration; deploy the code; run `select public.backfill_prague_guide();`; run the
+    read-only check (expected 0). `PRODUCT_SPEC.md` and `CLAUDE.md` change with the release.
+
 - Phases 2 to 6 above.
 - **Barcelona transfers shown with "≈" (later improvement):** check the most frequent estimated pairs on a route source (lines, changes, waiting) and the 15 visitor points that rest on project addresses; give the remaining no-point places (day trips, match tickets, some experiences) a meeting point.
 - **Prague preview environment (owner, Vercel + Supabase):** a separate test Supabase project with every migration in `supabase/migrations/` applied; its URL, publishable key and service-role key set for the Vercel **Preview** environment only (ideally scoped to the branch `release/prague-preview`), plus `ALLPAY_MODE=disabled` and `NEXT_PUBLIC_PLANNER_PREVIEW_DESTINATIONS=prague`; the test project's Auth redirect URLs allow the preview domain; a test buyer gets the planner entitlement by SQL in the test project only. Never production keys or customer data.

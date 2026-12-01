@@ -10,6 +10,7 @@ Budapest stays `available: false`. The preview variable works only locally (and 
 
 | Script | What it does | Example |
 |---|---|---|
+| `bud-long-depth.mts` | 8-10 days (2026-11-29): places per day and days under the 4-visit minimum per interest set x length, distinct places per plan, visit minutes, last visit end, warned plans (+ CSV). Input: a `bud-long.mts` file. | `npx tsx docs/budapest/tools/bud-long-depth.mts out/l.json label --csv out/d.csv` |
 | `bud-boundary.mts` | Boundary tests (exit 1 on failure): National Gallery holiday dates and 17:30 hall closing, the House of Music first-Tuesday rule for every month 2026–2075 (computed independently), the 2026 cruise timetable typed literally from the operator table, exact departures on the clock, rejection of a time that is not a departure, the same rule in create / edit / add, and checked transit used in its own direction only. | `npx tsx docs/budapest/tools/bud-boundary.mts` |
 | `bud-sample.mts` | The 53-plan check sample (8 interest sets × 5 dated windows + flexible; 1–4 days). | `npx tsx docs/budapest/tools/bud-sample.mts out/s.json` |
 | `bud-proto.mts` | The 12 review prototypes. | `npx tsx docs/budapest/tools/bud-proto.mts out/p.json` |

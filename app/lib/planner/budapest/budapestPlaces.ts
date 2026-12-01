@@ -3,6 +3,7 @@ import type { HoursDateException, HoursInfo, RecurringMonthlyClosure, SeasonalSc
 import type { CityPlaceData } from "../cityPlannerModule";
 import { withBudapestPhoto } from "./budapestPhotos";
 import { BUDAPEST_PLANNER_METADATA } from "./budapestMetadata";
+import { SUNSET_ESTIMATE_BY_MONTH } from "./budapestDaylight";
 
 /**
  * Budapest -- PLANNER place data (local review prototype, 2026-11-13). NOT public: plannerDestinations.ts keeps Budapest
@@ -49,11 +50,14 @@ function maps(query: string) {
 
 // ── Areas ──────────────────────────────────────────────────────────────────────────────────────────
 export const BUDAPEST_AREAS: Area[] = [
-  { id: "lipotvaros", name: "Lipótváros", description: "حي البرلمان والكاتدرائية على ضفة Pest.", image: "", ...maps("Lipótváros"), attractionIds: ["parliament-exterior", "shoes-on-the-danube", "st-stephens-basilica", "chain-bridge"] },
-  { id: "belvaros", name: "Belváros", description: "وسط Pest القديم: Váci utca والسوق المركزي.", image: "", ...maps("Belváros"), attractionIds: [] },
-  { id: "castle-hill", name: "Budavár", description: "تلة القلعة على ضفة Buda.", image: "", ...maps("Budavár"), attractionIds: ["fishermans-bastion", "matthias-church-exterior", "hungarian-national-gallery"] },
+  { id: "lipotvaros", name: "Lipótváros", description: "حي البرلمان والكاتدرائية على ضفة Pest.", image: "", ...maps("Lipótváros"), attractionIds: ["parliament-exterior", "shoes-on-the-danube", "st-stephens-basilica", "chain-bridge", "liberty-square"] },
+  { id: "belvaros", name: "Belváros", description: "وسط Pest القديم: Váci utca والسوق المركزي.", image: "", ...maps("Belváros"), attractionIds: ["danube-promenade", "liberty-bridge"] },
+  { id: "castle-hill", name: "Budavár", description: "تلة القلعة على ضفة Buda.", image: "", ...maps("Budavár"), attractionIds: ["fishermans-bastion", "matthias-church-exterior", "hungarian-national-gallery", "castle-museum", "buda-castle-terraces", "varkert-bazar"] },
   { id: "gellert-hill", name: "Gellért-hegy", description: "تلة Gellért وCitadella فوق النهر.", image: "", ...maps("Gellért Hill"), attractionIds: ["citadella"] },
-  { id: "terezvaros", name: "Terézváros", description: "شارع Andrássy ودار الأوبرا.", image: "", ...maps("Terézváros"), attractionIds: ["opera-house-tour"] },
+  { id: "terezvaros", name: "Terézváros", description: "شارع Andrássy ودار الأوبرا.", image: "", ...maps("Terézváros"), attractionIds: ["opera-house-tour", "house-of-terror"] },
+  { id: "buda-hills", name: "Budai-hegység (Normafa)", description: "تلال Buda الحرجية: Normafa وتلة János.", image: "", ...maps("Normafa"), attractionIds: ["normafa-loop"] },
+  { id: "szemlohegy", name: "Szemlőhegy", description: "تلة Szemlő بضفة Buda: مغارة Szemlő-hegyi.", image: "", ...maps("Szemlőhegy"), attractionIds: ["szemlo-hegyi-cave"] },
+  { id: "ferencvaros", name: "Ferencváros – Józsefváros", description: "جنوب شرق وسط Pest: مركز ذكرى الهولوكوست والحديقة النباتية.", image: "", ...maps("Ferencváros"), attractionIds: ["holocaust-memorial-center", "fuveszkert"] },
   { id: "erzsebetvaros", name: "Erzsébetváros", description: "الحي اليهودي التاريخي.", image: "", ...maps("Erzsébetváros"), attractionIds: [] },
   { id: "palotanegyed", name: "Palotanegyed", description: "حي المتحف الوطني.", image: "", ...maps("Palotanegyed"), attractionIds: ["hungarian-national-museum"] },
   { id: "city-park", name: "Városliget", description: "حديقة المدينة وساحة الأبطال.", image: "", ...maps("Városliget"), attractionIds: ["heroes-square", "vajdahunyad-castle", "budapest-zoo", "house-of-music", "museum-of-fine-arts"] },
@@ -402,6 +406,208 @@ export const BUDAPEST_ATTRACTIONS: Attraction[] = [
     priceText: "30 EUR (بالغ، بالإنجليزي، بيندفع بالفورنت)",
     coordinates: { lat: 47.500722, lng: 19.031529 }, // OSM node/5124313362 entrance=main
   }),
+
+  // ── Added 2026-11-21 (fix/budapest-experience): longer trips and single-interest trips. Hours and prices read on the official site
+  // that day (each source on its entry); coordinates from OpenStreetMap (Nominatim, same day). Holiday hours not published there are
+  // planning exclusions on the year-end dates (PLANNING_HOURS), never called closed.
+  attraction({
+    id: "house-of-terror",
+    name: "House of Terror (Terror Háza)",
+    mapsQuery: "House of Terror Museum",
+    description: "متحف عن الحكم النازي والشيوعي بهنغاريا، بالمبنى اللي كان مقر الشرطة السياسية على شارع Andrássy.",
+    whyRecommend: "من أقوى متاحف التاريخ الحديث بالمدينة.",
+    areaId: "terezvaros",
+    duration: "ساعة ونص تقريبًا",
+    priceType: "paid",
+    bookingStatus: "بدون حجز",
+    bestTime: "أي وقت بالنهار",
+    tip: "الشباك بيسكّر 17:30. التذاكر من المتحف بس، ما في شراء أونلاين. ممكن يكون في دور على المدخل.",
+    officialUrl: "https://www.terrorhaza.hu/en",
+    mustSee: false,
+    address: "Andrássy út 60, 1062 Budapest",
+    priceText: "4,000 HUF (بالغ، كامل)",
+    hours: variable("الثلاثاء–الأحد 10:00–18:00، الشباك بيسكّر 17:30 · الإثنين مسكّر · مواعيد عطلة آخر السنة مش منشورة", "https://www.terrorhaza.hu/en/visitor-information", "terrorhaza.hu (official)", ["monday"]),
+    coordinates: { lat: 47.5068969, lng: 19.0650193 }, // OSM relation/2203495 tourism=museum, Andrássy út 60
+  }),
+  attraction({
+    id: "holocaust-memorial-center",
+    name: "Holocaust Memorial Center (Holokauszt Emlékközpont)",
+    mapsQuery: "Holocaust Memorial Center Budapest",
+    description: "معرض دائم عن الهولوكوست بهنغاريا، حوالين كنيس Páva utca المرمَّم.",
+    whyRecommend: "معرض موثّق ومؤثّر، وبعيد عن زحمة الوسط.",
+    areaId: "ferencvaros",
+    duration: "ساعة وربع تقريبًا",
+    priceType: "paid",
+    bookingStatus: "بدون حجز",
+    bestTime: "أي وقت بالنهار",
+    tip: "الشباك بيسكّر 17:00. الدخول ببلاش بأيام وطنية بيعلن عنها المتحف (مثلًا 20 أغسطس و23 أكتوبر).",
+    officialUrl: "https://hdke.hu/en",
+    mustSee: false,
+    address: "Páva u. 39, 1094 Budapest",
+    priceText: "3,600 HUF (بالغ، كامل)",
+    hours: variable("الثلاثاء–الأحد 10:00–18:00، الشباك بيسكّر 17:00 · الإثنين مسكّر · مواعيد عطلة آخر السنة مش منشورة", "https://hdke.hu/en/about-us/visitors/opening-hours/", "hdke.hu (official)", ["monday"]),
+    coordinates: { lat: 47.4836634, lng: 19.0738402 }, // OSM way/106079286 tourism=museum, Páva utca 39
+  }),
+  attraction({
+    id: "castle-museum",
+    name: "Budapest History Museum – Castle Museum (Vármúzeum)",
+    mapsQuery: "Budapest History Museum Castle Museum",
+    description: "تاريخ بودابست من البدايات لليوم، مع قاعات القصر الملكي القديم، بمبنى E بقصر Buda.",
+    whyRecommend: "بيكمّل زيارة تلة القلعة بقصة المدينة نفسها.",
+    areaId: "castle-hill",
+    duration: "ساعة ونص تقريبًا",
+    priceType: "paid",
+    bookingStatus: "بدون حجز",
+    bestTime: "أي وقت بالنهار",
+    tip: "آخر دخول 17:30. المدخل من ساحة الأسود (Oroszlános udvar) بقصر Buda.",
+    officialUrl: "https://varmuzeum.hu/en/",
+    mustSee: false,
+    address: "Szent György tér 2, Buda Castle Building E, 1014 Budapest",
+    priceText: "3,800 HUF (بالغ)",
+    hours: variable("كل يوم 10:00–18:00 · آخر دخول 17:30 · مواعيد عطلة آخر السنة: ما قدرنا نتأكد منها", "https://varmuzeum.hu/en/ticket-informations/", "varmuzeum.hu (official, BHM)"),
+    coordinates: { lat: 47.4954582, lng: 19.0404987 }, // OSM node/735191228 tourism=museum, Szent György tér 2
+  }),
+  attraction({
+    id: "buda-castle-terraces",
+    name: "Buda Castle Palace terraces (Savoy Terrace)",
+    mapsQuery: "Savoy Terrace Buda Castle",
+    description: "ساحات وتراسات قصر Buda الملكي من برا، مع تمثال الأمير Eugene of Savoy وإطلالة على الدانوب وPest.",
+    whyRecommend: "من أوسع الإطلالات على النهر، ومجانية.",
+    areaId: "castle-hill",
+    duration: "40 دقيقة تقريبًا",
+    priceType: "free",
+    bookingStatus: "بدون حجز",
+    bestTime: "قبل الغروب",
+    tip: "ساحات مفتوحة؛ الدخول لجوا المتاحف بتذكرة.",
+    mustSee: false,
+    address: "Savoyai terasz, 1013 Budapest",
+    coordinates: { lat: 47.4961937, lng: 19.040256 }, // OSM way/420323794 Savoyai terasz (pedestrian terrace)
+  }),
+  attraction({
+    id: "varkert-bazar",
+    name: "Castle Garden Bazaar (Várkert Bazár)",
+    mapsQuery: "Várkert Bazár",
+    description: "حديقة ودرج نيو-رينيسانس على سفح تلة القلعة جنب النهر، مع مصاعد وأدراج لفوق.",
+    whyRecommend: "طريق جميل ومريح بين ضفة النهر وقصر Buda.",
+    areaId: "castle-hill",
+    duration: "30 دقيقة تقريبًا",
+    priceType: "free",
+    bookingStatus: "بدون حجز",
+    bestTime: "أي وقت",
+    tip: "الحديقة مفتوحة كل يوم 6:00–24:00.",
+    officialUrl: "https://varkertbazar.hu/en",
+    mustSee: false,
+    address: "Ybl Miklós tér 6, 1013 Budapest",
+    hours: fixed(everyDay(["06:00", "23:59"]), "https://varkertbazar.hu/en", "varkertbazar.hu (official: Neo-renaissance Garden every day 6:00-24:00)"),
+    coordinates: { lat: 47.4943043, lng: 19.0425436 }, // OSM way/429676482 leisure=park "Neoreneszánsz kert"
+  }),
+  attraction({
+    id: "liberty-square",
+    name: "Liberty Square (Szabadság tér)",
+    mapsQuery: "Szabadság tér Budapest",
+    description: "ساحة كبيرة بين البنوك والسفارات، فيها نصب الجيش السوفيتي ونصب ضحايا الاحتلال الألماني.",
+    whyRecommend: "محطة قصيرة على طريق البرلمان، فيها تاريخ القرن العشرين.",
+    areaId: "lipotvaros",
+    duration: "20 دقيقة",
+    priceType: "free",
+    bookingStatus: "بدون حجز",
+    bestTime: "أي وقت",
+    tip: "",
+    mustSee: false,
+    address: "Szabadság tér, 1054 Budapest",
+    coordinates: { lat: 47.503786, lng: 19.0497472 }, // OSM way/24000762 Szabadság tér (a point on the square)
+  }),
+  attraction({
+    id: "danube-promenade",
+    name: "Danube Promenade (Dunakorzó)",
+    mapsQuery: "Dunakorzó Budapest",
+    description: "ممشى على ضفة Pest بين ساحة Vigadó وجسر Elisabeth، مقابل تلة القلعة.",
+    whyRecommend: "أحلى مشي على النهر، وبالليل القلعة مضوية.",
+    areaId: "belvaros",
+    duration: "30 دقيقة تقريبًا",
+    priceType: "free",
+    bookingStatus: "بدون حجز",
+    bestTime: "أي وقت",
+    tip: "",
+    mustSee: false,
+    address: "Dunakorzó, 1052 Budapest",
+    coordinates: { lat: 47.4940715, lng: 19.0494647 }, // OSM way/473576972 Dunakorzó (pedestrian, Vigadó tér stretch)
+  }),
+  attraction({
+    id: "liberty-bridge",
+    name: "Liberty Bridge (Szabadság híd)",
+    mapsQuery: "Liberty Bridge Budapest",
+    description: "الجسر الأخضر بين السوق المركزي وتلة Gellért.",
+    whyRecommend: "عبور قصير بإطلالة على النهر وتلة Gellért.",
+    areaId: "belvaros",
+    duration: "15 دقيقة",
+    priceType: "free",
+    bookingStatus: "بدون حجز",
+    bestTime: "أي وقت",
+    tip: "",
+    mustSee: false,
+    address: "Szabadság híd, 1093 Budapest",
+    coordinates: { lat: 47.4857237, lng: 19.0549035 }, // OSM way/197315957 man_made=bridge (the bridge's point)
+  }),
+  attraction({
+    id: "fuveszkert",
+    name: "ELTE Botanical Garden (Füvészkert)",
+    mapsQuery: "ELTE Füvészkert",
+    description: "أقدم حديقة نباتية بهنغاريا، فيها دفيئات وبحيرة صغيرة بوسط Józsefváros.",
+    whyRecommend: "استراحة خضرا وهادية بنص المدينة.",
+    areaId: "ferencvaros",
+    duration: "ساعة تقريبًا",
+    priceType: "paid",
+    bookingStatus: "بدون حجز",
+    bestTime: "أي وقت بالنهار",
+    tip: "الحديقة بتستقبل مناسبات وتصوير، وممكن تسكّر للزوار بأيام معيّنة: شوف الموقع قبل ما تروح.",
+    officialUrl: "https://www.fuveszkert.org",
+    mustSee: false,
+    address: "Illés u. 25, 1083 Budapest",
+    priceText: "2,200 HUF (بالغ)",
+    hours: variable("كل يوم: من 1 أبريل لـ31 أكتوبر 9:00–17:00 (آخر دخول 16:30) · من 1 نوفمبر لـ31 مارس 9:00–16:00 (آخر دخول 15:30) · مسكّرة 21 ديسمبر 2026–3 يناير 2027", "https://www.fuveszkert.org/nyitvatartas/", "fuveszkert.org (official)"),
+    coordinates: { lat: 47.4845424, lng: 19.0841915 }, // OSM relation/18561789 leisure=garden, Illés utca 25
+  }),
+
+  // ── Nature inside the city (2026-11-21, round 3; owner: real nature places, no padding, no trips outside the city) ──
+  attraction({
+    id: "normafa-loop",
+    name: "Normafa forest loop (János Hill)",
+    mapsQuery: "Normafa",
+    description: "حلقة مشي رسمية بغابات تلة János، من Normafa باتجاه برج Elizabeth: 6.6 كم بساعتين تقريبًا، وصعود 234 متر.",
+    whyRecommend: "غابة وإطلالات على أعلى تلة ببودابست، جوا المدينة.",
+    areaId: "buda-hills",
+    duration: "ساعتين تقريبًا",
+    priceType: "free",
+    bookingStatus: "بدون حجز",
+    bestTime: "الصبح أو قبل الظهر",
+    tip: "المسار متوسط الصعوبة (صعود متواصل، وقطعة أشد قبل البرج). الحلقة بتوصل لبرج Elizabeth وبتكمّل من الساحة اللي تحته، وما بتحتاج دخوله. البرج نفسه مسكّر من فبراير 2026 حسب مصادر محلية، والقمة والمسارات حواليه مفتوحة. لبس مريح للمشي.",
+    officialUrl: "https://normafapark.hu/turautvonalak/korut-normafanal",
+    mustSee: false,
+    address: "Normafa, 1121 Budapest",
+    // Open-air forest, no opening hours: planned in daylight only (PLANNING_HOURS: a window up to the monthly sunset estimate).
+    hours: variable("غابة مفتوحة؛ بالخطة بضوّ النهار بس", "https://normafapark.hu/turautvonalak/korut-normafanal", "normafapark.hu (official park site of the district): route «Körút a Normafánál», 6.6 km, 2.0 h, +234 m"),
+    coordinates: { lat: 47.5027982, lng: 18.9664716 }, // OSM way/304437438 "Normafa Síház" (the route's start, per the official route page)
+  }),
+  attraction({
+    id: "szemlo-hegyi-cave",
+    name: "Szemlő-hegyi Cave (guided tour)",
+    mapsQuery: "Szemlő-hegyi-barlang",
+    description: "مغارة كلسية تحت تلال Buda، بتنزار بجولة مرشدة ساعة تقريبًا.",
+    whyRecommend: "طبيعة تحت الأرض جوا المدينة، وأسهل من مغاور بودابست التانية.",
+    areaId: "szemlohegy",
+    duration: "ساعة",
+    priceType: "paid",
+    bookingStatus: "بدون حجز",
+    bestTime: "أي وقت بالنهار",
+    tip: "جولة كل ساعة من 10:00 لـ16:00، والجولة بالهنغاري. الحرارة جوا 12°م: خذ جاكيت حتى بالصيف. مسكّرة الثلاثاء (إلا بالأعياد الرسمية).",
+    officialUrl: "https://www.dunaipoly.hu/en/places/interpretation-sites/szemlo-hegyi-cave",
+    mustSee: false,
+    address: "Pusztaszeri út 35, 1025 Budapest",
+    priceText: "3,900 HUF (بالغ)",
+    hours: fixed(days(["monday", "wednesday", "thursday", "friday", "saturday", "sunday"], ["10:00", "17:00"]), "https://www.dunaipoly.hu/en/places/interpretation-sites/szemlo-hegyi-cave", "dunaipoly.hu (official, Duna-Ipoly National Park): every day except Tuesday; tours on the hour 10:00-16:00, about 1 hour"),
+    coordinates: { lat: 47.5284842, lng: 19.0257467 }, // OSM node/871138885 natural=cave_entrance, Pusztaszeri út 35
+  }),
 ];
 
 // ── Experiences ────────────────────────────────────────────────────────────────────────────────────
@@ -459,6 +665,10 @@ export const BUDAPEST_FOOD_PLACES: FoodPlace[] = [
   // Robinson (official site: lunch 12:00-16:00, dinner 18:00-23:00) is NOT added: its page publishes no days, and days are not assumed.
   food({ id: "gundel", name: "Gundel", categoryId: "local", area: "Városliget (City Park, next to the Zoo)", address: "Gundel Károly út 4, 1146 Budapest", why: "مطعم للمأكولات الهنغارية قرب حديقة الحيوانات في حديقة المدينة، يقدّم قائمة غداء يومية.", officialUrl: "https://gundel.hu/en/", dietaryTags: ["meat", "pork-maybe"], hoursSchedule: everyDay(["11:30", "22:00"]), planningSchedule: everyDay(["11:30", "21:00"]), sourceUrl: "https://gundel.hu/en/", hoursSource: "gundel.hu (official): open every day 11:30-22:00; lunch menu 11:30-18:00, dinner menu 18:00-22:00; kitchen closes 21:00", verified: "2026-11-15" }),
   food({ id: "varosliget-cafe", name: "Városliget Café", categoryId: "restaurants", area: "Városliget (City Park, by the lake)", address: "Olof Palme sétány 5, 1146 Budapest", why: "مطعم ومقهى قرب البحيرة وقلعة فاجداهونياد في حديقة المدينة، يقدّم شوربات وأطباقًا رئيسية.", officialUrl: "https://varosligetcafe.hu/", dietaryTags: ["meat", "pork-maybe"], hoursSchedule: everyDay(["12:00", "22:00"]), sourceUrl: "https://varosligetcafe.hu/etlap/", hoursSource: "varosligetcafe.hu (official): Monday to Sunday 12:00-22:00; menu autumn / winter 2026 with soups and main courses (a meal, not only a cafe)", verified: "2026-11-15" }),
+  // Belváros had no lunch restaurant at all (its days took a lunch break). Added 2026-11-21: official site read that day (traditional
+  // Hungarian restaurant on the gallery of the Great Market Hall; Mon 9:00-16:30, Tue-Fri 9:00-17:30, Sat 9:00-14:30, Sun closed).
+  // Arabic "why" NOT yet reviewed by the owner.
+  food({ id: "fakanal", name: "Fakanál", categoryId: "local", area: "Belváros (Great Market Hall, gallery)", address: "Vámház krt. 1-3, 1093 Budapest", why: "مطعم هنغاري تقليدي بطابق المعرض فوق السوق المركزي، بأكل بيتي وموسيقى حيّة.", officialUrl: "https://fakanaletterem.hu", dietaryTags: ["meat", "pork-maybe"], hoursSchedule: { monday: [{ open: "09:00", close: "16:30" }], ...days(["tuesday", "wednesday", "thursday", "friday"], ["09:00", "17:30"]), saturday: [{ open: "09:00", close: "14:30" }] }, sourceUrl: "https://fakanaletterem.hu/", hoursSource: "fakanaletterem.hu (official): Hétfő 9:00-16:30, Kedd-Péntek 9:00-17:30, Szombat 9:00-14:30, Vasárnap zárva", verified: "2026-11-21" }),
   food({ id: "gerbeaud", name: "Gerbeaud", categoryId: "cafes", area: "Belváros (Vörösmarty tér)", address: "Vörösmarty tér 7-8, 1051 Budapest", why: "مقهى وحلويات تاريخي من القرن 19.", officialUrl: "https://gerbeaud.hu/en/", dietaryTags: ["coffee", "dessert"], hoursSchedule: { ...days(["monday", "tuesday", "wednesday", "thursday", "sunday"], ["09:00", "20:00"]), ...days(["friday", "saturday"], ["09:00", "21:00"]) }, sourceUrl: "https://gerbeaud.hu/en/", hoursSource: "gerbeaud.hu (official)" }),
 ];
 
@@ -578,6 +788,58 @@ const PLANNING_HOURS: Record<string, PlanningHours> = {
   citadella: {
     seasonalSchedules: [season("11-01", "03-31", everyDay(["08:00", "22:00"])), season("04-01", "10-31", everyDay(["06:00", "23:59"]))],
   },
+  // ── Added 2026-11-21 (see the attraction entries) ──
+  // Normafa sources (read 2026-11-21): the route = normafapark.hu/turautvonalak/korut-normafanal (official park site of District XII):
+  // from Normafa Síház along the ridge to the Elizabeth Lookout, then on "from the gravel area below the lookout" (the route does not need
+  // the tower); 6.6 km, 2.0 h, +234 m. The TOWER is closed since February 2026 per local sources, not an official page: welovebudapest.com
+  // (2026-03-19) and hungaryunlocked.com (updated 2026-11-18), which also say the summit area and paths are open; the tower's own site
+  // (janoshegyikilato.hu) did not answer. Open: the forest paths and the summit area. Closed: the tower. The planned visit is the walk only.
+  // Normafa: a forest walk has no opening hours; it is PLANNED in daylight only, from 09:00 to the monthly sunset estimate (a planning
+  // window, never shown as opening hours: the card says "open forest; planned in daylight only").
+  "normafa-loop": {
+    seasonalSchedules: SUNSET_ESTIMATE_BY_MONTH.slice(1).map((sunset, i) => {
+      const month = String(i + 1).padStart(2, "0");
+      const last = new Date(Date.UTC(2027, i + 1, 0)).getUTCDate();
+      const close = Math.floor(sunset / 15) * 15;
+      return season(`${month}-01`, `${month}-${String(last).padStart(2, "0")}`, everyDay(["09:00", `${String(Math.floor(close / 60)).padStart(2, "0")}:${String(close % 60).padStart(2, "0")}`]));
+    }),
+  },
+  // Szemlő-hegyi Cave (dunaipoly.hu, read 2026-11-21): closed every year on 24-26 December, 31 December and 1 January (official, stated
+  // without a year); tours on the hour 10:00-16:00 (the planner holds the start to a tour: metadata showWindow).
+  "szemlo-hegyi-cave": {
+    dateExceptions: Array.from({ length: 15 }, (_, k) => 2026 + k).flatMap((year): HoursDateException[] => [
+      { from: `${year}-12-24`, to: `${year}-12-26`, closed: true, note: "official: closed 24-26 December" },
+      { from: `${year}-12-31`, to: `${year + 1}-01-01`, closed: true, note: "official: closed 31 December and 1 January" },
+    ]),
+    conflict: "Tours in Hungarian. Closed on Tuesdays except on public holidays (holiday Tuesdays not modelled: the cave is simply not planned on a Tuesday).",
+  },
+  "house-of-terror": {
+    // terrorhaza.hu/en/visitor-information (read 2026-11-21): every day except Monday 10:00-18:00, cash desk closes 17:30.
+    seasonalSchedules: [season("01-01", "12-31", days(TUE_TO_SUN, ["10:00", "18:00"]), "17:30")],
+    dateExceptions: [...yearEndHolidaysUnconfirmed(2026, "terrorhaza.hu publishes no holiday hours, checked 2026-11-21")],
+    conflict: "The home page also carries an older notice (temporary closure for technical reasons, reopening 22 September, fees again from Tuesday 29 September = 2026). Read as reopened; the visitor page lists regular hours.",
+  },
+  "holocaust-memorial-center": {
+    // hdke.hu (read 2026-11-21): Monday closed; Tuesday-Sunday 10:00-18:00, ticket office closes 17:00.
+    seasonalSchedules: [season("01-01", "12-31", days(TUE_TO_SUN, ["10:00", "18:00"]), "17:00")],
+    dateExceptions: [...yearEndHolidaysUnconfirmed(2026, "hdke.hu publishes no year-end holiday hours, checked 2026-11-21")],
+  },
+  "castle-museum": {
+    // varmuzeum.hu/en/ticket-informations (read 2026-11-21): Monday-Sunday 10:00-18:00, closing time and last entry 17:30. Its "special /
+    // festive opening days" list was not readable: the year-end dates are unconfirmed.
+    seasonalSchedules: [season("01-01", "12-31", everyDay(["10:00", "18:00"]), "17:30")],
+    dateExceptions: [...yearEndHolidaysUnconfirmed(2026, "varmuzeum.hu festive-days list not readable, checked 2026-11-21")],
+  },
+  fuveszkert: {
+    // fuveszkert.org/nyitvatartas (read 2026-11-21): every day, holidays included: 1 Apr-31 Oct 9:00-17:00 (entry until 16:30); 1 Nov-31 Mar
+    // 9:00-16:00 (entry until 15:30). Winter closure 21 Dec 2026 - 3 Jan 2027 (reopens Monday 4 Jan). Later winter closures: not published.
+    seasonalSchedules: [season("04-01", "10-31", everyDay(["09:00", "17:00"]), "16:30"), season("11-01", "03-31", everyDay(["09:00", "16:00"]), "15:30")],
+    dateExceptions: [
+      { from: "2026-12-21", to: "2027-01-03", closed: true, note: "official: téli zárás 2026-12-21 - 2027-01-03" },
+      ...yearEndHolidaysUnconfirmed(2027, "fuveszkert.org has not published a winter closure after 2026/27, checked 2026-11-21"),
+    ],
+    conflict: "The garden is also an event and filming venue and may be closed to visitors on some days (official notice); those days are not published in advance.",
+  },
   "szechenyi-bath": { conflict: "Suggestion only (age 14+). Pools vacated 20 min before closing." },
   // STAGE 2 -- legenda.hu/en/timetable, Danube Legend evening cruise, timetable for the year 2026 (read 2026-11-13/14). Every published
   // departure is stored as it is (including :20 / :40 and the irregular summer list); each departure is one interval [departure, +60 min]
@@ -684,6 +946,7 @@ export const BUDAPEST_PLACE_COORDINATES: Record<string, { lat: number; lng: numb
   menza: { lat: 47.5039614, lng: 19.0627699 }, // OSM node/419017260
   "frici-papa": { lat: 47.5024568, lng: 19.0639715 }, // OSM address node Király u. 55
   "21-restaurant": { lat: 47.5041419, lng: 19.0312808 }, // OSM building Fortuna u. 21
+  fakanal: { lat: 47.487118, lng: 19.058369 }, // OSM node/813172019 "Fakanál", Vámház körút 3 (Great Market Hall) (Overpass 2026-11-21)
   pierrot: { lat: 47.503897, lng: 19.0309623 }, // OSM node/2330643555 Restaurant Pierrot
   "new-york-cafe": { lat: 47.4986468, lng: 19.0707893 }, // OSM way/1267688599 (New York Palace)
   gerbeaud: { lat: 47.4972059, lng: 19.0505484 }, // OSM address node Vörösmarty tér 7

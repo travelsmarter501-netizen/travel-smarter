@@ -380,7 +380,9 @@ export function resolveV2Plan(
    * Optional (cities with resolveHoursPerDay): the city with THIS day's date's hours. Each day's stops, meals and suggestions are
    * resolved with it, and each stop's details show its own day's hours. Omitted: the plan-level city (unchanged).
    */
-  cityForDay?: (dayNumber: number) => CityPlannerModule
+  cityForDay?: (dayNumber: number) => CityPlannerModule,
+  /** Internal (optionalDinnersApart reconciliation): restaurants an optional dinner suggestion must not be (every scheduled lunch). */
+  dinnerAvoid?: ReadonlySet<string>
 ): V2Plan {
   const planCity = city;
   const daysGenerated = plan.days.length;
@@ -451,11 +453,15 @@ export function resolveV2Plan(
           month
         )
       : undefined;
-    const mealStopsAll = buildMealStopsForDay(mealStopCity, stopClusters, weekday ?? null, v2Interests, usedPlaceIds, usedFoodCategoryIds, surpriseMe, stopVisitMinutes, slotHints);
+    const mealStopsAll = buildMealStopsForDay(mealStopCity, stopClusters, weekday ?? null, v2Interests, usedPlaceIds, usedFoodCategoryIds, surpriseMe, stopVisitMinutes, dinnerAvoid ? { ...(slotHints ?? {}), dinnerAvoid } : slotHints);
     // Cities with flexibleMeals: breakfast is a suggestion, not a timed stop (the day starts at the first visit).
     const breakfastSuggestion = city.mealStops.flexibleMeals ? mealStopsAll.find((meal) => meal.mealType === "breakfast") : undefined;
     const mealStops = breakfastSuggestion ? mealStopsAll.filter((meal) => meal !== breakfastSuggestion) : mealStopsAll;
     for (const id of excludedToday) if (!mealStops.some((meal) => meal.id === id)) usedPlaceIds.delete(id);
+    // flexibleMeals.optionalDinnersApart: today's dinner suggestion is not "used" for later days, but it must still not be offered again
+    // TODAY as another suggestion (nearby chip, coffee break, food strip): held as used for the rest of this day only.
+    const dinnerSuggestionToday = city.mealStops.flexibleMeals?.optionalDinnersApart ? mealStops.filter((meal) => meal.mealType === "dinner" && !usedPlaceIds.has(meal.id)).map((meal) => meal.id) : [];
+    for (const id of dinnerSuggestionToday) usedPlaceIds.add(id);
     for (const meal of mealStops) {
       const resolved = resolvePlace(meal.id, "food", city.places);
       if (resolved) placeDetails[meal.id] = resolved;
@@ -507,6 +513,7 @@ export function resolveV2Plan(
     // candidate that was never going to be shown.
     const supplementaryInterests = mealStops.length > 0 ? v2Interests.filter((interest) => interest !== "food") : v2Interests;
     const supplementary = buildSupplementaryForDay(city.places, weekday ?? null, supplementaryInterests, usedPlaceIds);
+    for (const id of dinnerSuggestionToday) usedPlaceIds.delete(id);
     // Supplementary items already resolved once inside buildBarcelonaSupplementaryForDay to
     // build their summaries -- re-resolving here (same pure, side-effect-free `resolvePlace`
     // call) only to also capture the full record is cheaper and less invasive than changing
@@ -603,6 +610,23 @@ export function resolveV2Plan(
         const own = record ? withDayHours(record, hoursOfPlaceIn(dayCity.places, id)) : null;
         if (own) ((dayPlaceDetails ??= {})[String(day.dayNumber)] ??= {})[id] = own;
       }
+    }
+  }
+
+  // flexibleMeals.optionalDinnersApart (local fix 2026-11-22): the days are resolved in order, so a day's optional dinner cannot see the
+  // lunches chosen on LATER days. Scheduled lunches come first: when a dinner suggestion is also some day's scheduled lunch, the whole plan
+  // is resolved once more with every scheduled lunch kept off the dinner suggestions. Lunches never depend on the optional dinners
+  // (suggestions are not marked as used), so the second pass keeps them; it updates the dinner cards, the timeline and the meal legs together.
+  if (planCity.mealStops.flexibleMeals?.optionalDinnersApart && !dinnerAvoid) {
+    const lunchIds = new Set(days.flatMap((day) => (day.mealStops ?? []).filter((m) => m.mealType === "lunch" && !m.flexible).map((m) => m.id)));
+    const collides = days.some((day) => (day.mealStops ?? []).some((m) => m.mealType === "dinner" && m.optional && lunchIds.has(m.id)));
+    if (collides) {
+      const second = resolveV2Plan(city, daysRequested, plan, legsByDay, presentedPlan, arrivalDate, v2Interests, accommodationOrderedTrip, surpriseMe, accommodationResolutionFailed, mealExclusionsByDay, cityForDay, lunchIds);
+      // Lunch keeps priority: the second pass is used only when every day keeps the same scheduled lunch (never a lunch given up for a
+      // dinner suggestion). Otherwise the first pass stays as it was.
+      const lunchesOf = (list: readonly { mealStops?: readonly { mealType: string; id: string; flexible?: boolean }[] }[]) =>
+        list.map((day) => (day.mealStops ?? []).filter((m) => m.mealType === "lunch" && !m.flexible).map((m) => m.id).join(",")).join("|");
+      if (lunchesOf(second.days) === lunchesOf(days)) return second;
     }
   }
 
