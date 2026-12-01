@@ -88,6 +88,8 @@ const FREE_NO_ENTRANCE: ReadonlySet<string> = new Set([
 for (const entry of BUDAPEST_PLANNER_METADATA) if (FREE_NO_ENTRANCE.has(entry.placeId)) entry.approachMarginMinutes = FREE_APPROACH_MINUTES;
 // 2026-12-01 (owner review): Fakanál is on the Great Market Hall's gallery: lunch right after the hall, not after leaving it.
 for (const entry of BUDAPEST_PLANNER_METADATA) if (entry.placeId === "great-market-hall") entry.lunchInside = true;
+// 2026-12-01, round 4 (owner approved the test): a day that waits for the evening cruise starts later (trips of 5+ days, budapestCityModule).
+for (const entry of BUDAPEST_PLANNER_METADATA) if (entry.placeId === "danube-legend-cruise") entry.lateStartForDeparture = true;
 const BY_ID = new Map(BUDAPEST_PLANNER_METADATA.map((entry) => [entry.placeId, entry]));
 
 // Per request (same rule as Prague): the shared legacy key foodShoppingNightlife carries only what the customer chose.

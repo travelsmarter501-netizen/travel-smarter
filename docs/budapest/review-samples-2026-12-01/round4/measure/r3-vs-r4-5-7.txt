@@ -1,0 +1,29 @@
+5-7 day plans changed r3 -> r4: 21
+  travel: 5983 -> 5871
+  waits: 3793 -> 3725
+  morning: 1140 -> 660
+  early: 23 -> 13
+  longW: 34 -> 20
+  museum: 4 -> 3
+  breaks: 13 -> 11
+mixed-6-flex: travel 272->191 waits 159->76 morning 80->80 short days 1->1 waits30+ days 2->0 two-museum days 0->0 lunch breaks 1->1
+mixed-7-flex: travel 320->239 waits 173->90 morning 60->60 short days 1->1 waits30+ days 2->0 two-museum days 0->0 lunch breaks 1->1
+popular-6-flex: travel 293->295 waits 160->149 morning 0->0 short days 1->0 waits30+ days 1->0 two-museum days 0->0 lunch breaks 0->0
+popular-6-feb: travel 295->297 waits 141->130 morning 0->0 short days 1->0 waits30+ days 1->0 two-museum days 0->0 lunch breaks 1->1
+popular-7-flex: travel 267->269 waits 236->225 morning 60->60 short days 2->1 waits30+ days 2->1 two-museum days 0->0 lunch breaks 0->0
+popular-7-feb: travel 259->261 waits 208->197 morning 60->60 short days 3->2 waits30+ days 2->1 two-museum days 0->0 lunch breaks 0->0
+popular-7-jul: travel 321->323 waits 110->99 morning 60->60 short days 1->0 waits30+ days 1->0 two-museum days 0->0 lunch breaks 0->0
+food-6-flex: travel 293->281 waits 211->228 morning 0->0 short days 2->1 waits30+ days 2->2 two-museum days 0->0 lunch breaks 0->0
+food-6-feb: travel 297->285 waits 191->208 morning 0->0 short days 2->1 waits30+ days 2->2 two-museum days 0->0 lunch breaks 1->1
+food-7-flex: travel 260->262 waits 268->257 morning 0->0 short days 2->1 waits30+ days 3->2 two-museum days 0->0 lunch breaks 0->0
+food-7-feb: travel 262->280 waits 173->277 morning 360->0 short days 2->1 waits30+ days 2->1 two-museum days 0->0 lunch breaks 2->1
+food-7-jul: travel 317->305 waits 161->178 morning 60->60 short days 2->1 waits30+ days 2->2 two-museum days 0->0 lunch breaks 0->0
+shopping-6-jul: travel 306->325 waits 184->158 morning 0->0 short days 1->1 waits30+ days 2->1 two-museum days 0->0 lunch breaks 1->1
+shopping-7-jul: travel 302->303 waits 205->202 morning 20->20 short days 0->1 waits30+ days 1->1 two-museum days 1->1 lunch breaks 2->1
+experiences-5-jul: travel 266->266 waits 147->123 morning 60->0 short days 0->0 waits30+ days 1->0 two-museum days 0->0 lunch breaks 1->1
+surprise-6-jul: travel 265->265 waits 183->130 morning 60->120 short days 0->0 waits30+ days 1->0 two-museum days 0->0 lunch breaks 1->1
+surprise-7-flex: travel 274->295 waits 226->282 morning 0->0 short days 0->0 waits30+ days 2->3 two-museum days 1->0 lunch breaks 0->0
+surprise-7-jul: travel 257->238 waits 158->162 morning 20->20 short days 1->1 waits30+ days 1->1 two-museum days 0->0 lunch breaks 1->1
+all-6-flex: travel 239->261 waits 177->209 morning 20->20 short days 0->0 waits30+ days 1->1 two-museum days 1->1 lunch breaks 0->1
+all-7-flex: travel 291->298 waits 152->214 morning 140->80 short days 0->0 waits30+ days 2->2 two-museum days 0->0 lunch breaks 1->0
+all-7-jul: travel 327->332 waits 170->131 morning 80->20 short days 1->0 waits30+ days 1->0 two-museum days 1->1 lunch breaks 0->0

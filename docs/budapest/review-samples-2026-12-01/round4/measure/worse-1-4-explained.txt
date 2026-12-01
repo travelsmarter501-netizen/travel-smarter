@@ -1,0 +1,12 @@
+popular-1-feb day 1: lunch break -> hungarikum-bisztro; travel 53 -> 71; waits 52 -> 19; morning 0 -> 0; visits 225 -> 225; trip visits 225 -> 225; trip lunches B -> R
+popular-1-jul day 1: lunch break -> hungarikum-bisztro; travel 53 -> 71; waits 52 -> 19; morning 0 -> 0; visits 225 -> 225; trip visits 225 -> 225; trip lunches B -> R
+food-1-feb day 1: lunch break -> hungarikum-bisztro; travel 53 -> 71; waits 52 -> 19; morning 0 -> 0; visits 225 -> 225; trip visits 225 -> 225; trip lunches B -> R
+food-1-jul day 1: lunch break -> hungarikum-bisztro; travel 53 -> 71; waits 52 -> 19; morning 0 -> 0; visits 225 -> 225; trip visits 225 -> 225; trip lunches B -> R
+popular-2-jul day 1: lunch break -> fakanal; travel 71 -> 59; waits 19 -> 36; morning 0 -> 0; visits 235 -> 180; trip visits 445 -> 445; trip lunches BR -> RR
+popular-3-jul day 1: lunch break -> fakanal; travel 71 -> 59; waits 19 -> 36; morning 0 -> 0; visits 235 -> 180; trip visits 695 -> 695; trip lunches BRR -> RRR
+popular-4-feb day 2: lunch 21-restaurant -> 21-restaurant; travel 53 -> 51; waits 42 -> 29; morning 0 -> 0; visits 265 -> 190; trip visits 995 -> 995; trip lunches BRRR -> RRRR
+shopping-2-jul day 2: lunch break -> new-york-cafe; travel 54 -> 72; waits 6 -> 18; morning 60 -> 0; visits 225 -> 225; trip visits 480 -> 480; trip lunches RB -> RR
+surprise-3-jul day 1: lunch 21-restaurant -> 21-restaurant; travel 56 -> 73; waits 39 -> 27; morning 0 -> 0; visits 220 -> 280; trip visits 670 -> 670; trip lunches RRB -> RRB
+surprise-4-jul day 1: lunch 21-restaurant -> 21-restaurant; travel 56 -> 73; waits 39 -> 27; morning 0 -> 0; visits 220 -> 280; trip visits 930 -> 930; trip lunches RRBR -> RRBR
+surprise-3-jul day 2: lunch menza -> menza; travel 47 -> 54; waits 73 -> 21; morning 0 -> 0; visits 270 -> 210; trip visits 670 -> 670; trip lunches RRB -> RRB
+surprise-4-jul day 2: lunch menza -> menza; travel 47 -> 54; waits 73 -> 21; morning 0 -> 0; visits 270 -> 210; trip visits 930 -> 930; trip lunches RRBR -> RRBR

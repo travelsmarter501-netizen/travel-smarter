@@ -80,6 +80,8 @@ export type TimelineStopInput = {
   showWindow?: { everyMinutes: number; minutes: number; maxWaitMinutes: number; offsetMinutes?: number };
   /** Optional (PlannerPlaceMetadata.approachMarginMinutes): this place's own margin on the way in, and a 5-minute grid for its start. */
   approachMarginMinutes?: number;
+  /** Optional (PlannerPlaceMetadata.lateStartForDeparture): a timetabled departure the day may start later for. */
+  lateStartForDeparture?: true;
   /** Optional (PlannerPlaceMetadata.lunchInside): lunch right after this place when that slot is no worse (lunchPlacementFromTimeline). */
   lunchInside?: true;
 };
@@ -93,6 +95,11 @@ const APPROACH_ROUNDING_MINUTES = 5;
 const ALIGN_MIN_WAIT_MINUTES = 15;
 const ALIGN_LATEST_OPENING = 11 * 60;
 const ALIGN_MAX_SHIFT_MINUTES = 60;
+const LATE_START_MIN_WAIT = 45;
+const LATE_START_MAX_MINUTES = 90;
+const LATE_START_STEP_MINUTES = 15;
+/** The lunch may start up to this many minutes after the latest start that ends it by its target latest (13:15 + 15 = 13:30). */
+const LATE_START_LUNCH_SLACK = 15;
 
 /** A lunch break with no set restaurant (cities with flexibleMeals): taken in the area of the stop before it. */
 export const LUNCH_BREAK_ID = "lunch-break";
@@ -629,6 +636,31 @@ export function buildBarcelonaDayTimeline(
       if (shift > 0 && fits) {
         moved.forEach((w, i) => (stopWindows[i] = w));
         dayStartMinutes = stopWindows[0].startMinutes;
+      }
+    }
+  }
+
+  // Opt-in (places with lateStartForDeparture; Budapest 2026-12-01, round 4, owner approved the test): a day that WAITS LATE_START_MIN_WAIT+
+  // min for a timetabled departure (the evening cruise) starts later instead, by LATE_START_STEP_MINUTES steps up to LATE_START_MAX_MINUTES:
+  // the latest start that keeps the departure, every place inside its hours and the lunch by its target latest. Never with a start the
+  // customer chose (startMinutesOverride) or a breakfast. It does not add content: the wait becomes a later start.
+  // Decided on the day WITH its lunch only (a timeline without meals, used to place the lunch, is left at the default start).
+  if (startMinutesOverride === null && !breakfast && meals.some((m) => m.mealType === "lunch" && !m.optional)) {
+    const d = stops.findIndex((s) => s.lateStartForDeparture);
+    if (d > 0 && stopWindows[d].startMinutes - arrivals[d] >= LATE_START_MIN_WAIT) {
+      const base = deriveDayStartMinutes(stops.map((s) => s.preferredTime));
+      for (let shift = LATE_START_MAX_MINUTES; shift >= LATE_START_STEP_MINUTES; shift -= LATE_START_STEP_MINUTES) {
+        const later = buildBarcelonaDayTimeline(stops, legs, meals, weekday, month, base + shift, legBetween);
+        if (later.stops[d].startMinutes !== stopWindows[d].startMinutes) continue;
+        const lunch = later.meals.find((m) => m.mealType === "lunch" && !m.optional);
+        if (lunch && lunch.startMinutes > MEAL_TARGET_WINDOW.lunch.latest - MEAL_ASSUMED_DURATION_MINUTES.lunch + LATE_START_LUNCH_SLACK) continue;
+        const fits = later.stops.every((w, i) => {
+          const hours = planningHoursOf(stops[i].hours);
+          if (!hours || hours.type !== "fixed" || resolveEffectiveWeekday(hours, weekday) === null) return true;
+          const covering = findCoveringInterval(hours, weekday, w.startMinutes);
+          return !!covering && w.endMinutes <= covering.close;
+        });
+        if (fits && later.stops[0].startMinutes > stopWindows[0].startMinutes) return later;
       }
     }
   }

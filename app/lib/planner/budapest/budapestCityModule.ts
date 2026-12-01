@@ -173,13 +173,14 @@ export const LONG_TRIP_FROM_DAYS = 5;
 /**
  * The free outdoor places' own approach margin (budapestMetadata.ts, owner review 2026-12-01) is used on trips of LONG_TRIP_FROM_DAYS+
  * days only: on the published 1-4-day lengths it moved places between days (38 of 300 days worse by the fixed test against production,
- * 12 without it), so those trips keep the shared 15-minute buffer.
+ * 12 without it), so those trips keep the shared 15-minute buffer. The later start before a departure (lateStartForDeparture, round 4)
+ * is scoped the same way.
  */
 const withoutApproachCache = new Map<string, PlannerPlaceMetadata | undefined>();
 function metadataWithoutApproach(placeId: string): PlannerPlaceMetadata | undefined {
   if (!withoutApproachCache.has(placeId)) {
     const meta = getBudapestPlannerMetadataById(placeId);
-    withoutApproachCache.set(placeId, meta && meta.approachMarginMinutes !== undefined ? { ...meta, approachMarginMinutes: undefined } : meta);
+    withoutApproachCache.set(placeId, meta && (meta.approachMarginMinutes !== undefined || meta.lateStartForDeparture) ? { ...meta, approachMarginMinutes: undefined, lateStartForDeparture: undefined } : meta);
   }
   return withoutApproachCache.get(placeId);
 }
@@ -370,6 +371,9 @@ export function budapestDayOnClock(context: DayGeographyRepairContext, lunchAfte
         preferredTime: meta?.preferredTime ?? "anytime",
         arrivalBufferMinutes: outsideMinutes ? undefined : meta?.arrivalBufferMinutes,
         approachMarginMinutes: approachMarginFor(meta, context.plan.days.length),
+        // No lateStartForDeparture here: the engine and the review choose orders on a 09:00 clock; only the final schedule (resolve,
+        // timing guard, edits) starts later before the departure (round 4: on this clock the later start read as a morning gap and
+        // changed the culture cruise day's order, losing its restaurant lunch).
         lunchInside: meta?.lunchInside,
         showWindow: outsideMinutes ? undefined : meta?.showWindow,
       };
@@ -1198,10 +1202,15 @@ const COHESION_EARLY_VISITS = 180;
 const COHESION_EARLY_MAX_STOPS = 2;
 const COHESION_EARLY_TRAVEL_MORE = 75;
 const COHESION_ISOLATED_MINUTES = 30;
-const COHESION_MAX_BUILDS = 24;
+const COHESION_MAX_BUILDS = 60;
 const COHESION_PER_ROUND = 6;
 const COHESION_SPLIT_MAX_VISIT_MINUTES = 300;
 const COHESION_JOIN_FROM_STOPS = 5;
+const COHESION_RELIEVE_TRAVEL_MORE = 30;
+const COHESION_FROM_ORDERS = 3;
+const COHESION_FROM_WAIT_RETRY = 30;
+/** A giving day may start this much later than 09:00 (a place opening by 11:00, e.g. the House of Music at 10:15), not more unless it already did. */
+const ALIGN_GIVING_MORNING_MINUTES = 120;
 const COHESION_ISOLATED_TRAVEL_MORE = 15;
 function reviewCohesion(input: Reviewed, context: DayGeographyRepairContext, build: (plan: GeneratedPlannerPlan, legs: PlannerRouteLeg[][]) => V2Plan, lunchAfterLastStop: boolean, lockedDays: ReadonlySet<number>, rules: ReviewRules): Reviewed {
   if (input.plan.days.length < LONG_TRIP_FROM_DAYS) return input;
@@ -1248,13 +1257,15 @@ function reviewCohesion(input: Reviewed, context: DayGeographyRepairContext, bui
   const thinFar = (plan: GeneratedPlannerPlan, day: PlannerDay) => day.stops.length > 0 && day.stops.length <= COHESION_EARLY_MAX_STOPS && day.stops.some((x) => plan.days.every((d) => d === day || d.stops.every((s) => legMidMinutes(s.placeId, x.placeId) >= COHESION_ISOLATED_MINUTES)));
   let current = input;
   let builds = 0;
+  // Candidates already judged on the current plan; cleared when a move is accepted (the plan changed). A round that judged
+  // COHESION_PER_ROUND candidates without accepting one goes on with the next ones (round 4: a refused move no longer ends the stage).
+  let tried = new Set<string>();
   while (builds < COHESION_MAX_BUILDS) {
     const plan = current.plan;
     const base = judgeAll(current.data);
     const baseIsolated = isolatedCount(plan), baseEarly = earlyCount(base), baseTravel = travelOf(base), baseSplit = splitCount(plan);
     // Candidates are tried again after every accepted move (the plan changed); the build cap bounds the stage.
-    const tried = new Set<string>();
-    type Cand = { placeId: string; from: number; to: number; kind: "isolated" | "early" | "split" | "join"; rank: number; group?: readonly string[] };
+    type Cand = { placeId: string; from: number; to: number; kind: "isolated" | "early" | "split" | "join" | "relieve"; rank: number; group?: readonly string[] };
     const cands: Cand[] = [];
     for (const from of plan.days) {
       if (lockedDays.has(from.dayNumber)) continue;
@@ -1300,6 +1311,20 @@ function reviewCohesion(input: Reviewed, context: DayGeographyRepairContext, bui
         }
       }
     }
+    // Relieve (owner review 2026-12-01, round 4): a day with two big museums gives one of them to a half day (less than
+    // COHESION_EARLY_VISITS of visits, ending by COHESION_EARLY_END, no big museum), after its lunch. Judged on both days below.
+    for (const from of plan.days) {
+      if (lockedDays.has(from.dayNumber) || from.stops.filter((s) => BIG_MUSEUMS.includes(s.placeId)).length < 2) continue;
+      for (const stop of from.stops) {
+        if (!movable(stop) || !BIG_MUSEUMS.includes(stop.placeId)) continue;
+        for (const to of plan.days) {
+          if (to === from || lockedDays.has(to.dayNumber) || to.stops.length === 0 || to.stops.length >= OWNER_MIN_VISITS.maxStops || !eligibleOn(stop.placeId, to.dayNumber)) continue;
+          const q = base.get(to.dayNumber)!.q;
+          if (q.visits >= COHESION_EARLY_VISITS || q.visitsEnd > COHESION_EARLY_END || to.stops.some((s) => BIG_MUSEUMS.includes(s.placeId))) continue;
+          cands.push({ placeId: stop.placeId, from: from.dayNumber, to: to.dayNumber, kind: "relieve", rank: 7000 + nearestOn([...to.stops, stop], stop.placeId) });
+        }
+      }
+    }
     // Only the EARLIEST-ending early day in a round: it is filled first, then the next round looks again.
     const earlyDays = plan.days.filter((d) => !lockedDays.has(d.dayNumber) && d.stops.length > 0 && isEarly(base.get(d.dayNumber)!)).sort((a, b) => base.get(a.dayNumber)!.q.visitsEnd - base.get(b.dayNumber)!.q.visitsEnd).slice(0, 1);
     for (const to of earlyDays) {
@@ -1326,7 +1351,7 @@ function reviewCohesion(input: Reviewed, context: DayGeographyRepairContext, bui
     let best: { reviewed: Reviewed; key: number[] } | null = null;
     let evaluated = 0;
     for (const cand of cands) {
-      const id = `${cand.placeId}:${cand.from}>${cand.to}`;
+      const id = `${cand.kind}:${cand.placeId}:${cand.from}>${cand.to}`;
       if (tried.has(id)) continue;
       if (builds >= COHESION_MAX_BUILDS || evaluated >= COHESION_PER_ROUND) break;
       tried.add(id);
@@ -1344,6 +1369,10 @@ function reviewCohesion(input: Reviewed, context: DayGeographyRepairContext, bui
       let toRoom = OWNER_MIN_VISITS.maxStops - to.stops.length - movingAll.length;
       if (toRoom < 0) continue;
       for (const c of from.stops.filter(servesOnly)) {
+        // First choice: a day that visits BOTH banks (the bridge is its crossing, e.g. the Parliament and the Castle Museum after lunch).
+        const banks = BUDAPEST_CONNECTORS[c.placeId]!;
+        const both = plan.days.filter((d) => d !== from && !lockedDays.has(d.dayNumber) && eligibleOn(c.placeId, d.dayNumber) && banks.every((b) => (d === to ? [...d.stops, ...movingAll] : d.stops).some((o) => areaOf(o.placeId) === b)) && (d === to ? toRoom > 0 : d.stops.length + (companionTo.get(d.dayNumber)?.length ?? 0) < OWNER_MIN_VISITS.maxStops))[0];
+        if (both) { if (both === to) toRoom--; companionTo.set(both.dayNumber, [...(companionTo.get(both.dayNumber) ?? []), c]); continue; }
         if (toRoom > 0) { toRoom--; companionTo.set(cand.to, [...(companionTo.get(cand.to) ?? []), c]); continue; }
         const other = plan.days.filter((d) => d !== from && d !== to && !lockedDays.has(d.dayNumber) && d.stops.length + (companionTo.get(d.dayNumber)?.length ?? 0) < OWNER_MIN_VISITS.maxStops && eligibleOn(c.placeId, d.dayNumber) && onBank(d, c))
           .sort((a, b) => nearestOn([...a.stops, c], c.placeId) - nearestOn([...b.stops, c], c.placeId) || a.dayNumber - b.dayNumber)[0];
@@ -1366,75 +1395,121 @@ function reviewCohesion(input: Reviewed, context: DayGeographyRepairContext, bui
       };
       if (fromDay.stops.length === 0) continue;
       const orderFrom = bestOrder(fromDay);
-      // A join keeps the thin day as it is and adds the place after it (Várkert after the Castle Museum) when that order holds on the clock.
+      // A join or a relief keeps the taking day as it is and adds the place after it (Várkert after the Castle Museum; a museum after a
+      // half day's lunch) when that order holds on the clock.
       const appended = toDay.stops.map((s) => s.placeId);
-      const orderTo = cand.kind === "join" && onClock(appended, toDay.dayNumber, new Set(toDay.stops.filter((s) => s.visitMode === "outside").map((s) => s.placeId))).failing.length === 0 ? appended : bestOrder(toDay);
+      const orderTo = (cand.kind === "join" || cand.kind === "relieve") && onClock(appended, toDay.dayNumber, new Set(toDay.stops.filter((s) => s.visitMode === "outside").map((s) => s.placeId))).failing.length === 0 ? appended : bestOrder(toDay);
       const orderThird = thirdDays.map((d) => bestOrder(d));
       if (!orderFrom || !orderTo || orderThird.some((o) => !o)) continue;
-      const trial = withDayStops(plan, new Map([[cand.from, reorder(fromDay, orderFrom)], [cand.to, reorder(toDay, orderTo)], ...thirdDays.map((d, k) => [d.dayNumber, reorder(d, orderThird[k]!)] as [number, PlannerDay["stops"]])]));
-      const data = build(trial.plan, trial.legsByDay);
-      builds++;
+      // The day that gives the place is tried in its best orders on the clock (COHESION_FROM_ORDERS at most, round 4: the House of
+      // Terror at its 10:00 opening before Andrássy, instead of a wait before the 15:00 OperaTour). Of the orders that pass, the one with
+      // the shortest longest wait on that day is used. A candidate counts once in the round however many orders it tries.
+      const fromOrders = [orderFrom, ...clockOrderProposals(fromDay, context, onClock, fromDay.stops.map((s) => s.placeId), -Infinity, COHESION_FROM_ORDERS)]
+        .filter((o, i, all) => all.findIndex((x) => x.join() === o.join()) === i).slice(0, COHESION_FROM_ORDERS);
+      let outcome: { trial: ReturnType<typeof withDayStops>; data: V2Plan; reasons: string[]; isolated: number; split: number; early: number; travel: number; fromWait: number } | null = null;
+      for (const orderFromTry of fromOrders) {
+        if (builds >= COHESION_MAX_BUILDS) break;
+        const trial = withDayStops(plan, new Map([[cand.from, reorder(fromDay, orderFromTry)], [cand.to, reorder(toDay, orderTo)], ...thirdDays.map((d, k) => [d.dayNumber, reorder(d, orderThird[k]!)] as [number, PlannerDay["stops"]])]));
+        const data = build(trial.plan, trial.legsByDay);
+        builds++;
+        const judged = judgeAll(data);
+        const reasons: string[] = [];
+        for (const [n, j] of judged) {
+          const b = base.get(n)!;
+          if (j.problems > b.problems) reasons.push(`day ${n}: new schedule problem`);
+          if (losesRestaurant(b, j)) reasons.push(`day ${n}: restaurant lunch lost`);
+          if (j.q.longestWait >= LOST_TIME_MINUTES && j.q.longestWait > b.q.longestWait) reasons.push(`day ${n}: new wait of ${j.q.longestWait} min`);
+          if (j.q.travel > TRAVEL_RULES.B1.dayCeiling && j.q.travel > b.q.travel) reasons.push(`day ${n}: travel ${j.q.travel} above ${TRAVEL_RULES.B1.dayCeiling}`);
+        }
+        if (!judged.get(cand.to)!.day.stops.some((s) => s.id === cand.placeId)) reasons.push("the place did not stay on the new day");
+        // The shortage is not moved (owner review, round 4): the day that gives a place may not become a short day (under
+        // COHESION_EARLY_VISITS of visits) when it was not one, nor start later than before by more than an opening wait.
+        {
+          const gb = base.get(cand.from)!, gj = judged.get(cand.from)!;
+          if (gj.q.visits < COHESION_EARLY_VISITS && gb.q.visits >= COHESION_EARLY_VISITS) reasons.push(`day ${cand.from}: left with ${gj.q.visits} visit min`);
+          if (gj.q.morningGap > Math.max(gb.q.morningGap, ALIGN_GIVING_MORNING_MINUTES)) reasons.push(`day ${cand.from}: starts ${gj.q.morningGap} min later`);
+        }
+        const isolated = isolatedCount(trial.plan), early = earlyCount(judged), travel = travelOf(judged), split = splitCount(trial.plan);
+        // The trip must get better as a whole. Isolated move: fewer isolated places, no new early day (travel +COHESION_ISOLATED_TRAVEL_MORE
+        // at most). Early day: fewer early days and no new isolated place on the OTHER days; the early day's own ride to a far area (e.g.
+        // Normafa, 36-60 min from every other place) is the cost of filling it (travel +COHESION_EARLY_TRAVEL_MORE at most).
+        // Filling a ONE-place day in a far area (Normafa) may split one area (e.g. the Castle Museum after the Normafa loop).
+        const loneTarget = cand.kind === "early" && farLone(plan, plan.days.find((d) => d.dayNumber === cand.to)!);
+        if (cand.kind !== "isolated" && split > baseSplit + (loneTarget || cand.kind === "relieve" ? 1 : 0)) reasons.push(`split areas ${baseSplit} -> ${split}`);
+        if (cand.kind === "isolated") {
+          if (!(isolated < baseIsolated)) reasons.push(`no trip gain (isolated ${baseIsolated} -> ${isolated})`);
+          if (early > baseEarly) reasons.push(`early days ${baseEarly} -> ${early}`);
+          if (travel - baseTravel > COHESION_ISOLATED_TRAVEL_MORE) reasons.push(`trip travel +${travel - baseTravel}`);
+        } else if (cand.kind === "relieve") {
+          // Both days are judged: one two-museum day fewer; the day that gives keeps COHESION_EARLY_VISITS+ of visits (the shortage is not
+          // moved to it); the day that takes stays at COHESION_SPLIT_MAX_VISIT_MINUTES at most, with no new after-dark time; no new isolated
+          // place or early day; travel +COHESION_RELIEVE_TRAVEL_MORE at most (the museum is often across the river).
+          const tb = base.get(cand.to)!, tj = judged.get(cand.to)!, fj = judged.get(cand.from)!;
+          if (!(museumDays(trial.plan) < museumDays(plan))) reasons.push("no two-museum day fewer");
+          if (fj.q.visits < COHESION_EARLY_VISITS) reasons.push(`day ${cand.from}: left with ${fj.q.visits} visit min`);
+          if (tj.q.visits > COHESION_SPLIT_MAX_VISIT_MINUTES) reasons.push(`day ${cand.to}: ${tj.q.visits} visit min above ${COHESION_SPLIT_MAX_VISIT_MINUTES}`);
+          if (tj.q.afterDarkEstimate > tb.q.afterDarkEstimate) reasons.push(`day ${cand.to}: after dark ${tb.q.afterDarkEstimate} -> ${tj.q.afterDarkEstimate} min`);
+          if (isolated > baseIsolated) reasons.push(`isolated ${baseIsolated} -> ${isolated}`);
+          if (early > baseEarly) reasons.push(`early days ${baseEarly} -> ${early}`);
+          if (travel - baseTravel > COHESION_RELIEVE_TRAVEL_MORE) reasons.push(`trip travel +${travel - baseTravel}`);
+        } else if (cand.kind === "join") {
+          // The thin far day gets a short place of its own area; nothing else may get worse: no more split areas, isolated places or early days,
+          // no new after-dark time on that day, travel +COHESION_ISOLATED_TRAVEL_MORE at most.
+          const tb = base.get(cand.to)!, tj = judged.get(cand.to)!;
+          if (isolated > baseIsolated) reasons.push(`isolated ${baseIsolated} -> ${isolated}`);
+          if (early > baseEarly) reasons.push(`early days ${baseEarly} -> ${early}`);
+          if (tj.q.afterDarkEstimate > tb.q.afterDarkEstimate) reasons.push(`day ${cand.to}: after dark ${tb.q.afterDarkEstimate} -> ${tj.q.afterDarkEstimate} min`);
+          if (travel - baseTravel > COHESION_ISOLATED_TRAVEL_MORE) reasons.push(`trip travel +${travel - baseTravel}`);
+        } else if (cand.kind === "split") {
+          // An area comes together: fewer split areas, no new isolated place, no new early day, travel +COHESION_ISOLATED_TRAVEL_MORE at most.
+          if (!(split < baseSplit)) reasons.push(`no trip gain (split areas ${baseSplit} -> ${split})`);
+          if (isolated > baseIsolated) reasons.push(`isolated ${baseIsolated} -> ${isolated}`);
+          if (early > baseEarly) reasons.push(`early days ${baseEarly} -> ${early}`);
+          if (travel - baseTravel > COHESION_ISOLATED_TRAVEL_MORE) reasons.push(`trip travel +${travel - baseTravel}`);
+          // The day that takes the area must stay a sound day (owner review 2026-12-01, round 3: Várkert to a castle day that already holds
+          // two big museums made it 6 visits / 335 min, ending after dark at the Fisherman's Bastion): visits at most
+          // COHESION_SPLIT_MAX_VISIT_MINUTES, and no more daylight place time after sunset. The cap gives way only when the trip has a far
+          // one-place early day (the Normafa loop) that can take one of that day's big museums in a next round (the all-interests trip: Várkert
+          // joins the castle day, then the Castle Museum goes after the Normafa loop).
+          const tb = base.get(cand.to)!, tj = judged.get(cand.to)!;
+          const relief = plan.days.some((d) => d !== to && farLone(plan, d) && isEarly(base.get(d.dayNumber)!) && to.stops.some((s) => BIG_MUSEUMS.includes(s.placeId) && eligibleOn(s.placeId, d.dayNumber)));
+          if (!relief && tj.q.visits > COHESION_SPLIT_MAX_VISIT_MINUTES && tj.q.visits > tb.q.visits) reasons.push(`day ${cand.to}: ${tj.q.visits} visit min above ${COHESION_SPLIT_MAX_VISIT_MINUTES}`);
+          if (tj.q.afterDarkEstimate > tb.q.afterDarkEstimate) reasons.push(`day ${cand.to}: after dark ${tb.q.afterDarkEstimate} -> ${tj.q.afterDarkEstimate} min`);
+        } else {
+          // The early day's own isolation is left out only when it held ONE place (a lone far area such as Normafa); otherwise every day counts.
+          const lone = plan.days.find((d) => d.dayNumber === cand.to)!.stops.length === 1 ? cand.to : undefined;
+          const otherBefore = isolatedCount(plan, lone), otherAfter = isolatedCount(trial.plan, lone);
+          if (!(early < baseEarly)) reasons.push(`early days ${baseEarly} -> ${early}`);
+          if (otherAfter > otherBefore) reasons.push(`isolated on other days ${otherBefore} -> ${otherAfter}`);
+          if (travel - baseTravel > COHESION_EARLY_TRAVEL_MORE) reasons.push(`trip travel +${travel - baseTravel}`);
+        }
+        const fromWait = judged.get(cand.from)!.q.longestWait;
+        if (!outcome || (reasons.length === 0 && (outcome.reasons.length > 0 || fromWait < outcome.fromWait))) outcome = { trial, data, reasons, isolated, split, early, travel, fromWait };
+        // Another order is tried only when this one fails or leaves the giving day a wait of COHESION_FROM_WAIT_RETRY+ min.
+        if (outcome.reasons.length === 0 && outcome.fromWait < COHESION_FROM_WAIT_RETRY) break;
+      }
       evaluated++;
-      const judged = judgeAll(data);
-      const reasons: string[] = [];
-      for (const [n, j] of judged) {
-        const b = base.get(n)!;
-        if (j.problems > b.problems) reasons.push(`day ${n}: new schedule problem`);
-        if (losesRestaurant(b, j)) reasons.push(`day ${n}: restaurant lunch lost`);
-        if (j.q.longestWait >= LOST_TIME_MINUTES && j.q.longestWait > b.q.longestWait) reasons.push(`day ${n}: new wait of ${j.q.longestWait} min`);
-        if (j.q.travel > TRAVEL_RULES.B1.dayCeiling && j.q.travel > b.q.travel) reasons.push(`day ${n}: travel ${j.q.travel} above ${TRAVEL_RULES.B1.dayCeiling}`);
+      if (!outcome) continue;
+      {
+        const { reasons, isolated, early, travel } = outcome;
+        rules.report?.({ stage: "cohesion", decision: reasons.length ? "rejected" : "accepted", reasons, detail: { kind: cand.kind, place: cand.placeId, from: cand.from, to: cand.to, isolated: [baseIsolated, isolated], early: [baseEarly, early], travel: [baseTravel, travel] } });
       }
-      if (!judged.get(cand.to)!.day.stops.some((s) => s.id === cand.placeId)) reasons.push("the place did not stay on the new day");
-      const isolated = isolatedCount(trial.plan), early = earlyCount(judged), travel = travelOf(judged), split = splitCount(trial.plan);
-      // The trip must get better as a whole. Isolated move: fewer isolated places, no new early day (travel +COHESION_ISOLATED_TRAVEL_MORE
-      // at most). Early day: fewer early days and no new isolated place on the OTHER days; the early day's own ride to a far area (e.g.
-      // Normafa, 36-60 min from every other place) is the cost of filling it (travel +COHESION_EARLY_TRAVEL_MORE at most).
-      // Filling a ONE-place day in a far area (Normafa) may split one area (e.g. the Castle Museum after the Normafa loop).
-      const loneTarget = cand.kind === "early" && farLone(plan, plan.days.find((d) => d.dayNumber === cand.to)!);
-      if (cand.kind !== "isolated" && split > baseSplit + (loneTarget ? 1 : 0)) reasons.push(`split areas ${baseSplit} -> ${split}`);
-      if (cand.kind === "isolated") {
-        if (!(isolated < baseIsolated)) reasons.push(`no trip gain (isolated ${baseIsolated} -> ${isolated})`);
-        if (early > baseEarly) reasons.push(`early days ${baseEarly} -> ${early}`);
-        if (travel - baseTravel > COHESION_ISOLATED_TRAVEL_MORE) reasons.push(`trip travel +${travel - baseTravel}`);
-      } else if (cand.kind === "join") {
-        // The thin far day gets a short place of its own area; nothing else may get worse: no more split areas, isolated places or early days,
-        // no new after-dark time on that day, travel +COHESION_ISOLATED_TRAVEL_MORE at most.
-        const tb = base.get(cand.to)!, tj = judged.get(cand.to)!;
-        if (isolated > baseIsolated) reasons.push(`isolated ${baseIsolated} -> ${isolated}`);
-        if (early > baseEarly) reasons.push(`early days ${baseEarly} -> ${early}`);
-        if (tj.q.afterDarkEstimate > tb.q.afterDarkEstimate) reasons.push(`day ${cand.to}: after dark ${tb.q.afterDarkEstimate} -> ${tj.q.afterDarkEstimate} min`);
-        if (travel - baseTravel > COHESION_ISOLATED_TRAVEL_MORE) reasons.push(`trip travel +${travel - baseTravel}`);
-      } else if (cand.kind === "split") {
-        // An area comes together: fewer split areas, no new isolated place, no new early day, travel +COHESION_ISOLATED_TRAVEL_MORE at most.
-        if (!(split < baseSplit)) reasons.push(`no trip gain (split areas ${baseSplit} -> ${split})`);
-        if (isolated > baseIsolated) reasons.push(`isolated ${baseIsolated} -> ${isolated}`);
-        if (early > baseEarly) reasons.push(`early days ${baseEarly} -> ${early}`);
-        if (travel - baseTravel > COHESION_ISOLATED_TRAVEL_MORE) reasons.push(`trip travel +${travel - baseTravel}`);
-        // The day that takes the area must stay a sound day (owner review 2026-12-01, round 3: Várkert to a castle day that already holds
-        // two big museums made it 6 visits / 335 min, ending after dark at the Fisherman's Bastion): visits at most
-        // COHESION_SPLIT_MAX_VISIT_MINUTES, and no more daylight place time after sunset. The cap gives way only when the trip has a far
-        // one-place early day (the Normafa loop) that can take one of that day's big museums in a next round (the all-interests trip: Várkert
-        // joins the castle day, then the Castle Museum goes after the Normafa loop).
-        const tb = base.get(cand.to)!, tj = judged.get(cand.to)!;
-        const relief = plan.days.some((d) => d !== to && farLone(plan, d) && isEarly(base.get(d.dayNumber)!) && to.stops.some((s) => BIG_MUSEUMS.includes(s.placeId) && eligibleOn(s.placeId, d.dayNumber)));
-        if (!relief && tj.q.visits > COHESION_SPLIT_MAX_VISIT_MINUTES && tj.q.visits > tb.q.visits) reasons.push(`day ${cand.to}: ${tj.q.visits} visit min above ${COHESION_SPLIT_MAX_VISIT_MINUTES}`);
-        if (tj.q.afterDarkEstimate > tb.q.afterDarkEstimate) reasons.push(`day ${cand.to}: after dark ${tb.q.afterDarkEstimate} -> ${tj.q.afterDarkEstimate} min`);
-      } else {
-        // The early day's own isolation is left out only when it held ONE place (a lone far area such as Normafa); otherwise every day counts.
-        const lone = plan.days.find((d) => d.dayNumber === cand.to)!.stops.length === 1 ? cand.to : undefined;
-        const otherBefore = isolatedCount(plan, lone), otherAfter = isolatedCount(trial.plan, lone);
-        if (!(early < baseEarly)) reasons.push(`early days ${baseEarly} -> ${early}`);
-        if (otherAfter > otherBefore) reasons.push(`isolated on other days ${otherBefore} -> ${otherAfter}`);
-        if (travel - baseTravel > COHESION_EARLY_TRAVEL_MORE) reasons.push(`trip travel +${travel - baseTravel}`);
-      }
-      rules.report?.({ stage: "cohesion", decision: reasons.length ? "rejected" : "accepted", reasons, detail: { kind: cand.kind, place: cand.placeId, from: cand.from, to: cand.to, isolated: [baseIsolated, isolated], early: [baseEarly, early], travel: [baseTravel, travel] } });
-      if (reasons.length) continue;
-      const key = [isolated, split, early, museumDays(trial.plan), travel];
+      if (outcome.reasons.length) continue;
+      const { trial, data, split, early, travel } = outcome;
+      // The choice between accepted moves leaves out the days anchored by a far place (the Normafa loop is 30+ min from every other
+      // place by nature), as the early-day check does; otherwise filling such a day could never win (round 4).
+      const farAnchored = (p: GeneratedPlannerPlan, day: PlannerDay) => day.stops.some((x) => p.days.every((d) => d === day || d.stops.every((s) => legMidMinutes(s.placeId, x.placeId) >= COHESION_ISOLATED_MINUTES)));
+      const isolatedNear = trial.plan.days.reduce((n, d) => (farAnchored(trial.plan, d) ? n : n + d.stops.filter((s) => movable(s) && isolatedIn(d.stops, s.placeId)).length), 0);
+      const key = [isolatedNear, split, early, museumDays(trial.plan), travel];
       const better = (a: number[], b: number[]) => { for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) return a[k] < b[k]; return false; };
       if (!best || better(key, best.key)) best = { reviewed: { ...trial, data }, key };
     }
-    if (!best) break;
+    if (!best) {
+      if (evaluated < COHESION_PER_ROUND) break;
+      continue;
+    }
     current = best.reviewed;
+    tried = new Set<string>();
   }
   return current;
 }

@@ -520,6 +520,7 @@ function buildDay(city: CityPlannerModule, baseDay: V2Day, edit: DayCustomizatio
     preferredTime: city.metadataById(stop.id)?.preferredTime ?? "anytime",
     arrivalBufferMinutes: stop.visitMode === "outside" ? undefined : city.metadataById(stop.id)?.arrivalBufferMinutes,
     approachMarginMinutes: city.metadataById(stop.id)?.approachMarginMinutes,
+    lateStartForDeparture: city.metadataById(stop.id)?.lateStartForDeparture,
     lunchInside: city.metadataById(stop.id)?.lunchInside,
     showWindow: city.metadataById(stop.id)?.showWindow,
   }));

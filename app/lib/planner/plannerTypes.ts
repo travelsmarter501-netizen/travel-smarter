@@ -52,6 +52,8 @@ export type PlannerPlaceMetadata = {
    * from outside): the walk is still counted in full, only the entry margin and the rounding are smaller. Omitted = unchanged.
    */
   approachMarginMinutes?: number;
+  /** Opt-in (Budapest 2026-12-01, round 4): a timetabled departure the day may start later for (see barcelonaV2Timeline.ts). */
+  lateStartForDeparture?: true;
   /** Optional (Budapest 2026-12-01): a lunch restaurant is inside this place (Fakanál in the Great Market Hall): lunch right after it when no worse. */
   lunchInside?: true;
   /**

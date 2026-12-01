@@ -1,0 +1,25 @@
+lengths 1-4: per day, before -> after
+set | days | visits | travel | waits | morning gap | lunch breaks | days worse
+mixed | 30 | 233 -> 233 | 54 -> 54 | 41 -> 42 | 10 -> 2 | 5 -> 0 | 0
+culture | 30 | 214 -> 214 | 48 -> 48 | 51 -> 51 | 6 -> 0 | 3 -> 3 | 0
+popular | 30 | 234 -> 234 | 52 -> 55 | 43 -> 38 | 6 -> 0 | 11 -> 1 | 5
+nature | 30 | 205 -> 205 | 50 -> 50 | 23 -> 23 | 0 -> 0 | 2 -> 0 | 0
+food | 30 | 242 -> 242 | 49 -> 50 | 39 -> 38 | 4 -> 4 | 5 -> 0 | 2
+shopping | 30 | 229 -> 229 | 54 -> 56 | 45 -> 40 | 10 -> 4 | 3 -> 0 | 1
+experiences | 30 | 253 -> 253 | 46 -> 46 | 45 -> 45 | 2 -> 2 | 1 -> 0 | 0
+fse | 30 | 234 -> 234 | 49 -> 50 | 45 -> 45 | 2 -> 0 | 3 -> 0 | 0
+surprise | 30 | 235 -> 235 | 46 -> 49 | 52 -> 50 | 0 -> 0 | 6 -> 2 | 4
+all | 30 | 221 -> 221 | 48 -> 49 | 44 -> 41 | 0 -> 0 | 6 -> 0 | 0
+total: 12 of 300 days worse by the fixed test
+popular-1-feb day 1: travel 53->71  [great-market-hall,vaci-utca,st-stephens-basilica,parliament-exterior,shoes-on-the-danube,chain-bridge] -> [st-stephens-basilica,shoes-on-the-danube,parliament-exterior,chain-bridge,great-market-hall,vaci-utca]
+popular-1-jul day 1: travel 53->71  [great-market-hall,vaci-utca,st-stephens-basilica,parliament-exterior,shoes-on-the-danube,chain-bridge] -> [st-stephens-basilica,shoes-on-the-danube,parliament-exterior,chain-bridge,great-market-hall,vaci-utca]
+popular-2-jul day 1: visits 235->180  [great-market-hall,vaci-utca,citadella,st-stephens-basilica,shoes-on-the-danube] -> [citadella,vaci-utca,great-market-hall,shoes-on-the-danube,parliament-exterior]
+popular-3-jul day 1: visits 235->180  [great-market-hall,vaci-utca,citadella,st-stephens-basilica,shoes-on-the-danube] -> [citadella,vaci-utca,great-market-hall,shoes-on-the-danube,parliament-exterior]
+popular-4-feb day 2: visits 265->190  [chain-bridge,st-stephens-basilica,fishermans-bastion,matthias-church-exterior,hungarian-national-gallery] -> [fishermans-bastion,matthias-church-exterior,hungarian-national-gallery,chain-bridge]
+food-1-feb day 1: travel 53->71  [great-market-hall,vaci-utca,st-stephens-basilica,parliament-exterior,shoes-on-the-danube,chain-bridge] -> [st-stephens-basilica,shoes-on-the-danube,parliament-exterior,chain-bridge,great-market-hall,vaci-utca]
+food-1-jul day 1: travel 53->71  [great-market-hall,vaci-utca,st-stephens-basilica,parliament-exterior,shoes-on-the-danube,chain-bridge] -> [st-stephens-basilica,shoes-on-the-danube,parliament-exterior,chain-bridge,great-market-hall,vaci-utca]
+shopping-2-jul day 2: travel 54->72  [great-market-hall,vaci-utca,gozsdu-udvar,arena-mall] -> [gozsdu-udvar,vaci-utca,great-market-hall,arena-mall]
+surprise-3-jul day 1: travel 56->73  [parliament-exterior,chain-bridge,shoes-on-the-danube,fishermans-bastion,matthias-church-exterior,hungarian-national-gallery] -> [fishermans-bastion,matthias-church-exterior,hungarian-national-gallery,st-stephens-basilica,shoes-on-the-danube,parliament-exterior]
+surprise-3-jul day 2: visits 270->210  [margaret-island,andrassy-avenue,opera-house-tour,st-stephens-basilica] -> [margaret-island,chain-bridge,andrassy-avenue,opera-house-tour]
+surprise-4-jul day 1: travel 56->73  [parliament-exterior,chain-bridge,shoes-on-the-danube,fishermans-bastion,matthias-church-exterior,hungarian-national-gallery] -> [fishermans-bastion,matthias-church-exterior,hungarian-national-gallery,st-stephens-basilica,shoes-on-the-danube,parliament-exterior]
+surprise-4-jul day 2: visits 270->210  [margaret-island,andrassy-avenue,opera-house-tour,st-stephens-basilica] -> [margaret-island,chain-bridge,andrassy-avenue,opera-house-tour]

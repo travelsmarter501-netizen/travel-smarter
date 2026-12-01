@@ -476,7 +476,7 @@ export function resolveV2Plan(
     const slotHints = earlyStops
       ? mealSlotHintsFromTimeline(
           city,
-          day.stops.map((stop, i) => ({ placeId: stop.placeId, visitDurationMinutes: earlyStops[i].visitDurationMinutes, hours: earlyStops[i].hours, preferredTime: city.metadataById(stop.placeId)?.preferredTime ?? "anytime", arrivalBufferMinutes: earlyStops[i].visitMode === "outside" ? undefined : city.metadataById(stop.placeId)?.arrivalBufferMinutes, approachMarginMinutes: city.metadataById(stop.placeId)?.approachMarginMinutes, lunchInside: city.metadataById(stop.placeId)?.lunchInside, showWindow: city.metadataById(stop.placeId)?.showWindow })),
+          day.stops.map((stop, i) => ({ placeId: stop.placeId, visitDurationMinutes: earlyStops[i].visitDurationMinutes, hours: earlyStops[i].hours, preferredTime: city.metadataById(stop.placeId)?.preferredTime ?? "anytime", arrivalBufferMinutes: earlyStops[i].visitMode === "outside" ? undefined : city.metadataById(stop.placeId)?.arrivalBufferMinutes, approachMarginMinutes: city.metadataById(stop.placeId)?.approachMarginMinutes, lateStartForDeparture: city.metadataById(stop.placeId)?.lateStartForDeparture, lunchInside: city.metadataById(stop.placeId)?.lunchInside, showWindow: city.metadataById(stop.placeId)?.showWindow })),
           legsByDay[index] ?? [],
           weekday ?? null,
           month
@@ -579,7 +579,7 @@ export function resolveV2Plan(
       preferredTime: city.metadataById(stop.placeId)?.preferredTime ?? "anytime",
       // The arrival margin is for a guided tour / ticketed entry; an outside-only stop has neither.
       arrivalBufferMinutes: resolvedStops[i].visitMode === "outside" ? undefined : city.metadataById(stop.placeId)?.arrivalBufferMinutes,
-      approachMarginMinutes: city.metadataById(stop.placeId)?.approachMarginMinutes,
+      approachMarginMinutes: city.metadataById(stop.placeId)?.approachMarginMinutes, lateStartForDeparture: city.metadataById(stop.placeId)?.lateStartForDeparture,
       lunchInside: city.metadataById(stop.placeId)?.lunchInside,
       showWindow: city.metadataById(stop.placeId)?.showWindow,
     }));
