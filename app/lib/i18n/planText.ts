@@ -447,6 +447,7 @@ export const PLACE_CARD_TEXT = {
       sessionsTitle: "🕒 مواعيد الجولات: ",
       sessionsBooking: "الدخول بجولة فقط، حسب المواعيد وتوفّر التذاكر.",
       unconfirmed: "الساعات مش مؤكدة",
+      sessionsUnconfirmedToday: "🕒 مواعيد الجولات اليوم مش مؤكدة",
     },
   },
   en: {
@@ -509,6 +510,7 @@ export const PLACE_CARD_TEXT = {
       sessionsTitle: "🕒 Tour times: ",
       sessionsBooking: "Entry by guided tour only, subject to tour times and ticket availability.",
       unconfirmed: "Hours not confirmed",
+      sessionsUnconfirmedToday: "🕒 Today's tour times are not confirmed",
     },
   },
   he: {
@@ -571,6 +573,7 @@ export const PLACE_CARD_TEXT = {
       sessionsTitle: "🕒 שעות הסיורים: ",
       sessionsBooking: "כניסה בסיור מודרך בלבד, בהתאם לשעות הסיורים ולזמינות הכרטיסים.",
       unconfirmed: "השעות לא מאושרות",
+      sessionsUnconfirmedToday: "🕒 שעות הסיורים היום לא מאושרות",
     },
   },
 } as const;
