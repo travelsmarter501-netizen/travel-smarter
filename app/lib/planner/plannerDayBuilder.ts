@@ -65,7 +65,8 @@ export type PlannerDayStop = {
 };
 
 /** `holidayUnconfirmed` (Budapest, opt-in by its module): the place's holiday hours for that date are not published; a suggestion only. */
-export type OptionalPlaceReason = "full" | "closing" | "unpublished" | "holidayUnconfirmed";
+/** `rainAlternative` / `greenBreak` (Budapest 2026-12-01): a place of another kind than the request, matching it only weakly; a suggestion only. */
+export type OptionalPlaceReason = "full" | "closing" | "unpublished" | "holidayUnconfirmed" | "rainAlternative" | "greenBreak";
 
 export type PlannerDay = {
   dayNumber: number;

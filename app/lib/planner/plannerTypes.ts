@@ -47,6 +47,14 @@ export type PlannerPlaceMetadata = {
   /** Multi-city: minutes to arrive before a guided tour at a set time (Prague: Clementinum, Municipal House). Omitted = 0. */
   arrivalBufferMinutes?: number;
   /**
+   * Optional (Budapest 2026-12-01): the margin on the way INTO this place, replacing the flat INTER_STOP_BUFFER_MINUTES (15), and a
+   * 5-minute grid instead of the quarter hour for its start. For a free place without an entrance (a square, a bridge, a view, a visit
+   * from outside): the walk is still counted in full, only the entry margin and the rounding are smaller. Omitted = unchanged.
+   */
+  approachMarginMinutes?: number;
+  /** Optional (Budapest 2026-12-01): a lunch restaurant is inside this place (Fakanál in the Great Market Hall): lunch right after it when no worse. */
+  lunchInside?: true;
+  /**
    * Optional: the place has something to see only during the first `minutes` of every `everyMinutes` (a moving statue). The
    * timeline waits for the next window when that costs at most `maxWaitMinutes`; otherwise the stop carries `missNoteAr`.
    */

@@ -75,6 +75,19 @@ export const BUDAPEST_PLANNER_METADATA: PlannerPlaceMetadata[] = [
   { ...place("szemlo-hegyi-cave", "szemlohegy", [4, 2, 8, 3, 6, 0], 5, "daytime", 60), showWindow: { everyMinutes: 60, minutes: 1, maxWaitMinutes: 59, missNoteAr: "الجولات كل ساعة من 10:00 لـ16:00.", listSessions: true } },
 ];
 
+/**
+ * 2026-12-01 (owner review: no automatic 20-30 min between two neighbouring places): free places with no ticketed entrance (a square, a
+ * bridge, a street, a view, a visit from outside) take a 5-minute margin on the way in and a 5-minute grid, instead of the flat 15 minutes
+ * and the quarter hour. The walk itself is counted in full; ticketed entrances, guided tours and timetabled departures keep 15.
+ */
+const FREE_APPROACH_MINUTES = 5;
+const FREE_NO_ENTRANCE: ReadonlySet<string> = new Set([
+  "parliament-exterior", "matthias-church-exterior", "shoes-on-the-danube", "liberty-square", "chain-bridge", "liberty-bridge", "heroes-square",
+  "vajdahunyad-castle", "danube-promenade", "buda-castle-terraces", "varkert-bazar", "andrassy-avenue", "vaci-utca", "gozsdu-udvar", "citadella",
+]);
+for (const entry of BUDAPEST_PLANNER_METADATA) if (FREE_NO_ENTRANCE.has(entry.placeId)) entry.approachMarginMinutes = FREE_APPROACH_MINUTES;
+// 2026-12-01 (owner review): Fakanál is on the Great Market Hall's gallery: lunch right after the hall, not after leaving it.
+for (const entry of BUDAPEST_PLANNER_METADATA) if (entry.placeId === "great-market-hall") entry.lunchInside = true;
 const BY_ID = new Map(BUDAPEST_PLANNER_METADATA.map((entry) => [entry.placeId, entry]));
 
 // Per request (same rule as Prague): the shared legacy key foodShoppingNightlife carries only what the customer chose.

@@ -78,7 +78,21 @@ export type TimelineStopInput = {
   /** Something to see only in the first `minutes` of every `everyMinutes`: wait for the next window when that costs at most `maxWaitMinutes`. */
   /** `offsetMinutes` (optional, default 0): the windows start at offset, offset + every, ... (e.g. 30-minute slots at :15 and :45). */
   showWindow?: { everyMinutes: number; minutes: number; maxWaitMinutes: number; offsetMinutes?: number };
+  /** Optional (PlannerPlaceMetadata.approachMarginMinutes): this place's own margin on the way in, and a 5-minute grid for its start. */
+  approachMarginMinutes?: number;
+  /** Optional (PlannerPlaceMetadata.lunchInside): lunch right after this place when that slot is no worse (lunchPlacementFromTimeline). */
+  lunchInside?: true;
 };
+
+/** How much later (cost minutes) a lunch right after a lunchInside place may be than the clock's best slot. */
+const LUNCH_INSIDE_TOLERANCE = 15;
+
+/** The grid a stop with its own approach margin starts on (approachMarginMinutes). */
+const APPROACH_ROUNDING_MINUTES = 5;
+/** A wait before an opening of at least this long, after free outdoor places only, becomes a later start (see the end of buildBarcelonaDayTimeline). */
+const ALIGN_MIN_WAIT_MINUTES = 15;
+const ALIGN_LATEST_OPENING = 11 * 60;
+const ALIGN_MAX_SHIFT_MINUTES = 60;
 
 /** A lunch break with no set restaurant (cities with flexibleMeals): taken in the area of the stop before it. */
 export const LUNCH_BREAK_ID = "lunch-break";
@@ -383,10 +397,10 @@ function deriveDayStartMinutes(preferredTimes: PreferredTime[]): number {
  * {start, end, approximate} to use. `earliestStart` is the clock position the day has already
  * reached (never scheduled earlier than this). Shared by both main stops and meal placement.
  */
-function fitWindow(earliestStart: number, durationMinutes: number, rawHours: HoursInfo | undefined, weekday: Weekday | null): TimelineWindow {
+function fitWindow(earliestStart: number, durationMinutes: number, rawHours: HoursInfo | undefined, weekday: Weekday | null, rounding: number = TIME_ROUNDING_MINUTES): TimelineWindow {
   // Seasonal places carry a per-trip planning schedule (hours.ts planningHoursOf); every other place is unchanged.
   const hours = planningHoursOf(rawHours);
-  let start = roundUpToBoundary(earliestStart);
+  let start = roundUpToBoundary(earliestStart, rounding);
   // Customer-facing honesty flag: true whenever the real calendar weekday isn't known, even if
   // the hours math below still manages to use a day-invariant fixed schedule internally (see
   // resolveEffectiveWeekday's own doc comment) -- flexible-mode timing is always "قد تحتاج
@@ -520,6 +534,8 @@ export function buildBarcelonaDayTimeline(
 
   const stopWindows: TimelineStopWindow[] = [];
   const mealWindows: TimelineMealWindow[] = [];
+  // Each stop's earliest possible start (before opening hours and rounding): the wait = window start - arrival.
+  const arrivals: number[] = [];
 
   // Redesign Food Stops + Timeline UI: breakfast (afterStopIndex === -1) is scheduled BEFORE the
   // day's first stop, using its own real morning target window -- never the day-start bucket
@@ -548,7 +564,8 @@ export function buildBarcelonaDayTimeline(
       const wait = stop.showWindow.everyMinutes - showWindowPhase(rounded, stop.showWindow);
       if (!startsInShowWindow(rounded, stop.showWindow) && wait <= stop.showWindow.maxWaitMinutes) earliestStart = rounded + wait;
     }
-    const window = fitWindow(earliestStart, stop.visitDurationMinutes, stop.hours, weekday);
+    arrivals.push(earliestStart);
+    const window = fitWindow(earliestStart, stop.visitDurationMinutes, stop.hours, weekday, stop.approachMarginMinutes !== undefined ? APPROACH_ROUNDING_MINUTES : TIME_ROUNDING_MINUTES);
     stopWindows.push({ placeId: stop.placeId, ...window });
     if (window.approximate) anyApproximate = true;
     // Round 3C.1 Day-Start Truth Rule: with no breakfast claiming the day-start slot, the
@@ -575,17 +592,46 @@ export function buildBarcelonaDayTimeline(
     }
 
     if (index < stops.length - 1) {
+      // Opt-in: the next place's own approach margin replaces the flat buffer (the walk itself is unchanged).
+      const approach = stops[index + 1].approachMarginMinutes;
       if (legBetween && lastPlaceId !== stop.placeId) {
         // The customer walks from the meal to the next stop, not from the previous stop.
-        clock += mealAdvance(lastPlaceId, stops[index + 1].placeId);
+        clock += mealAdvance(lastPlaceId, stops[index + 1].placeId) + (approach !== undefined ? approach - INTER_STOP_BUFFER_MINUTES : 0);
       } else {
         const leg = legs[index];
         const advance = transportAdvance(leg);
         if (advance.approximate) anyApproximate = true;
-        clock += advance.minutes;
+        clock += advance.minutes + (approach !== undefined && !advance.approximate ? approach - INTER_STOP_BUFFER_MINUTES : 0);
       }
     }
   });
+
+  // Opt-in (places with approachMarginMinutes; Budapest 2026-12-01, owner review): when the day opens with free outdoor places only and
+  // then WAITS for the next place's opening (Heroes' Square at 09:00, then 40 min before the museum opens at 10:00), those first places
+  // start later instead, so the wait becomes a later start. Never with a start the customer chose, a breakfast, or a meal before that
+  // place; each moved place must stay inside its own hours. Every other city has no such place and is unchanged.
+  if (startMinutesOverride === null && !breakfast && stops.length > 1) {
+    // Only a MORNING opening (the place starts by ALIGN_LATEST_OPENING), never a timetabled departure or a show window, and at most
+    // ALIGN_MAX_SHIFT_MINUTES: an evening cruise is not a reason to start the day in the afternoon.
+    const k = stopWindows.findIndex((w, i) => i > 0 && w.startMinutes - arrivals[i] >= ALIGN_MIN_WAIT_MINUTES);
+    const opening = k > 0 && stopWindows[k].startMinutes <= ALIGN_LATEST_OPENING && !stops[k].showWindow && !planningHoursOf(stops[k].hours)?.startsAtOpening;
+    const lead = k > 0 ? stops.slice(0, k) : [];
+    if (opening && lead.every((s) => s.approachMarginMinutes !== undefined) && !mealWindows.some((m) => m.afterStopIndex < k)) {
+      const shift = Math.min(ALIGN_MAX_SHIFT_MINUTES, Math.floor((stopWindows[k].startMinutes - arrivals[k]) / APPROACH_ROUNDING_MINUTES) * APPROACH_ROUNDING_MINUTES);
+      const moved = stopWindows.slice(0, k).map((w) => ({ ...w, startMinutes: w.startMinutes + shift, endMinutes: w.endMinutes + shift }));
+      const fits = moved.every((w, i) => {
+        const hours = planningHoursOf(stops[i].hours);
+        if (!hours || hours.type !== "fixed") return true;
+        if (resolveEffectiveWeekday(hours, weekday) === null) return true;
+        const covering = findCoveringInterval(hours, weekday, w.startMinutes);
+        return !!covering && w.endMinutes <= covering.close;
+      });
+      if (shift > 0 && fits) {
+        moved.forEach((w, i) => (stopWindows[i] = w));
+        dayStartMinutes = stopWindows[0].startMinutes;
+      }
+    }
+  }
 
   return {
     dayStartMinutes,
@@ -663,6 +709,17 @@ export function lunchPlacementFromTimeline(
     const start = roundUpToBoundary(Math.max(ready, earliest));
     const cost = Math.max(0, earliest - ready) + 2 * Math.max(0, start - (13 * 60 + 30)) + (start > MEAL_TARGET_WINDOW.lunch.latest ? 1000 : 0);
     if (!best || cost < best.cost || (cost === best.cost && i > best.afterIndex)) best = { afterIndex: i, estimatedStart: start, cost };
+  }
+  // Opt-in (lunchInside): right after a place with a restaurant inside it, when that slot is no worse than the best by more than the
+  // tolerance (the day does not leave the market and walk back to eat there).
+  if (best && stops.some((s) => s.lunchInside)) {
+    for (let i = 0; i < (afterLastStop ? stops.length : stops.length - 1); i++) {
+      if (!stops[i].lunchInside) continue;
+      const ready = timeline.stops[i].endMinutes + INTER_STOP_BUFFER_MINUTES + TYPICAL_WALK;
+      const start = roundUpToBoundary(Math.max(ready, earliest));
+      const cost = Math.max(0, earliest - ready) + 2 * Math.max(0, start - (13 * 60 + 30)) + (start > MEAL_TARGET_WINDOW.lunch.latest ? 1000 : 0);
+      if (cost <= best.cost + LUNCH_INSIDE_TOLERANCE) return { afterIndex: i, estimatedStart: start };
+    }
   }
   return best ? { afterIndex: best.afterIndex, estimatedStart: best.estimatedStart } : null;
 }

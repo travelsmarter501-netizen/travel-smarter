@@ -1,0 +1,11 @@
+lengths 5-7: set | days | early (ends by 12:30, <180 min) | ends by 13:00 | visits | isolated visits | outside the interests
+mixed | 54 | 3 | 8 | 220 | 10 | 0
+culture | 54 | 5 | 10 | 200 | 0 | 0
+popular | 54 | 8 | 10 | 223 | 10 | 0
+nature | 54 | 23 | 36 | 153 | 9 | 0
+food | 54 | 10 | 13 | 223 | 7 | 0
+shopping | 54 | 2 | 5 | 237 | 4 | 0
+experiences | 54 | 3 | 7 | 219 | 11 | 0
+fse | 54 | 2 | 2 | 243 | 3 | 0
+surprise | 54 | 1 | 6 | 223 | 13 | 0
+all | 54 | 2 | 6 | 229 | 8 | 0

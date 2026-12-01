@@ -164,9 +164,12 @@ export default function SmartPlannerV2Day({
   const idOf = (entry: UnifiedTimelineEntry): string | null => (entry.kind === "place" ? entry.place.id : entry.kind === "meal" ? entry.meal.id : null);
 
   // Rhyme-style cards (owner, 2026-11-22): short chips instead of lines of text; the plan's notes on a place open with its details.
-  const placeChips = (place: { visitDurationMinutes: number; visitMode?: "outside" }): DayChip[] => [
+  // 2026-12-01 (owner review): a place that is by definition a visit from outside (Budapest's "-exterior" places: the Parliament from
+  // Kossuth tér, Matthias Church from Szentháromság tér) carries the same "outside only" chip as a stop shortened to an outside visit.
+  const placeChips = (place: { id: string; visitDurationMinutes: number; visitMode?: "outside" }): DayChip[] => [
     { icon: "⏱", label: formatMinutesShort(lang, place.visitDurationMinutes), tone: "time" },
-    ...(place.visitMode === "outside" ? [{ label: ui.outsideOnly, tone: "warn" as const }] : []),
+    // A place that is an outside visit by nature (Budapest: the Parliament and Matthias Church, owner review 2026-12-01) is labelled as one.
+    ...(place.id.endsWith("-exterior") ? [{ label: ui.outsideVisit, tone: "warn" as const }] : place.visitMode === "outside" ? [{ label: ui.outsideOnly, tone: "warn" as const }] : []),
   ];
   const mealChips = (meal: V2MealStop): DayChip[] => [
     { icon: MEAL_TYPE_ICON[meal.mealType], label: ui.mealType[meal.mealType], tone: "food" },

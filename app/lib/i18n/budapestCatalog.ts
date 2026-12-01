@@ -187,6 +187,8 @@ export const BUDAPEST_PHRASES: (PlanCatalogEntry & { key: string })[] = [
   // Owner's wording 2026-11-16 (Arabic and English; an AI language review, not a person's review). Hebrew follows it, not reviewed.
   { key: "budapest/show-window/house-of-music", ar: "مواعيد الدخول كل نص ساعة، عند الدقيقة 15 و45. احجز الموعد اللي بناسب خطتك.", en: "Timed entry every 30 minutes, at :15 and :45 past the hour. Book the entry time that fits your plan.", he: "כניסה בזמנים קבועים כל 30 דקות, ב־:15 וב־:45 בכל שעה. הזמינו את שעת הכניסה שמתאימה לתוכנית שלכם." },
   // 2026-11-16: museums whose year-end holiday hours are not published for the trip's year (budapestCityModule.ts). Not reviewed.
+  { key: "budapest/reason/rain-alternative", ar: "بديل اختياري ليوم ممطر: متحف داخلي قريب من مسارك.", en: "Optional rainy-day alternative: an indoor museum near your route.", he: "חלופה אופציונלית ליום גשום: מוזיאון מקורה ליד המסלול שלך." },
+  { key: "budapest/reason/green-break", ar: "اختياري: حديقة قريبة من مسارك إذا حابب استراحة خضراء.", en: "Optional: a garden near your route if you'd like a green break.", he: "אופציונלי: גן ליד המסלול שלך אם מתחשק לך הפסקה ירוקה." },
   { key: "budapest/reason/holiday-unconfirmed", ar: "اختياري: مواعيد العطلة لهاليوم مش مؤكدة. تأكّد من الموقع الرسمي قبل ما تروح.", en: "Optional: the holiday opening hours for this day are not confirmed. Check the official website before you go.", he: "אופציונלי: שעות הפתיחה בחג ליום הזה לא מאומתות. בדקו באתר הרשמי לפני שאתם יוצאים." },
 ];
 

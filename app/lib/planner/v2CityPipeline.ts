@@ -83,7 +83,7 @@ async function generateCityPlanV2Once(baseCity: CityPlannerModule, input: Genera
     // keeps its place data object unchanged.
     const datesOfTrip =
       input.dateMode === "specific" && typeof input.arrivalDate === "string" && typeof input.departureDate === "string" ? tripDates(input.arrivalDate, input.departureDate) : null;
-    const city: CityPlannerModule = baseCity.resolveHoursPerTrip ? { ...baseCity, places: resolvePlacesForTrip(baseCity.places, datesOfTrip) } : baseCity;
+    let city: CityPlannerModule = baseCity.resolveHoursPerTrip ? { ...baseCity, places: resolvePlacesForTrip(baseCity.places, datesOfTrip) } : baseCity;
     // Opt-in (city.resolveHoursPerDay): every day of a dated trip uses ITS OWN date's hours (opening, last entry, dated exceptions,
     // sessions), never a closure or last entry of another trip day. One resolution per date, cached. Unset: the trip-level data above.
     const perDay = !!baseCity.resolveHoursPerDay && !!datesOfTrip;
@@ -146,6 +146,9 @@ async function generateCityPlanV2Once(baseCity: CityPlannerModule, input: Genera
       arrivalDateForResolution = input.arrivalDate;
       eligibilityFn = buildDateEligibility(input.arrivalDate, getHours);
     }
+
+    // Opt-in (city.forTripDays): fields for a trip of this length (the per-date cities above are built from `city` when first used).
+    if (baseCity.forTripDays) city = { ...city, ...baseCity.forTripDays(days) };
 
     const surpriseMe = input.surpriseMe === true;
 
@@ -240,7 +243,7 @@ async function generateCityPlanV2Once(baseCity: CityPlannerModule, input: Genera
     // departure (dated plans, open that day). Without dates, or with no departure on any trip day, no pass ever sees it. Unset: same list.
     const hasKnownDeparture = (placeId: string) => !!datesOfTrip && !!eligibilityFn && Array.from({ length: days }, (_, i) => i + 1).some((dayNumber) => eligibilityFn!(placeId, dayNumber));
     // Opt-in (city.placesNotForTrip, Budapest 2026-11-21): places a trip of this length does not plan with (they can still be added by hand).
-    const notForTrip = city.placesNotForTrip?.(days);
+    const notForTrip = city.placesNotForTrip?.(days, { relevance: city.placeRelevance ? city.placeRelevance(v2Interests, surpriseMe) : null, surpriseMe });
     const metadataForLength = notForTrip?.size ? metadataForRequest.filter((meta) => !notForTrip.has(meta.placeId)) : metadataForRequest;
     const plannerMetadata = city.datedOnlyPlaceIds?.length ? metadataForLength.filter((meta) => !city.datedOnlyPlaceIds!.includes(meta.placeId) || hasKnownDeparture(meta.placeId)) : metadataForLength;
     const relevance = city.placeRelevance ? city.placeRelevance(v2Interests, surpriseMe) : null;

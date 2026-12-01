@@ -9,7 +9,9 @@ import type { V2Plan } from "./barcelonaV2Resolve";
  * hours per trip), so an edit is timed exactly like the original plan.
  */
 export function cityForSavedPlan(plan: V2Plan): CityPlannerModule | null {
-  const city = getCityPlannerModule(plan.destination);
+  const registered = getCityPlannerModule(plan.destination);
+  // Opt-in (city.forTripDays): the fields the plan was built with, by its number of days.
+  const city = registered?.forTripDays ? { ...registered, ...registered.forTripDays(plan.days.length) } : registered;
   if (!city || !city.resolveHoursPerTrip) return city;
   // Cities with resolveHoursPerDay: the edit functions resolve every day from the place data for THAT day's date
   // (planCustomizations.ts, tripHoursForAddedPlaces), so they get the data as it is, never hours already merged for the whole trip.

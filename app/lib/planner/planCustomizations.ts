@@ -519,6 +519,8 @@ function buildDay(city: CityPlannerModule, baseDay: V2Day, edit: DayCustomizatio
     hours: stop.hours,
     preferredTime: city.metadataById(stop.id)?.preferredTime ?? "anytime",
     arrivalBufferMinutes: stop.visitMode === "outside" ? undefined : city.metadataById(stop.id)?.arrivalBufferMinutes,
+    approachMarginMinutes: city.metadataById(stop.id)?.approachMarginMinutes,
+    lunchInside: city.metadataById(stop.id)?.lunchInside,
     showWindow: city.metadataById(stop.id)?.showWindow,
   }));
   const month = baseDay.actualDate ? Number(baseDay.actualDate.slice(5, 7)) : null;

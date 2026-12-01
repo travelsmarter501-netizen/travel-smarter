@@ -1,0 +1,2 @@
+prague: 300/300 identical (plans in after: 300)
+barcelona: 300/300 identical (plans in after: 300)

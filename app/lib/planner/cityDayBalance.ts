@@ -76,7 +76,7 @@ export type DayBalanceOptions = {
    * Optional (owner, 2026-11-22): every day has at least `count` visits, `longCount` when it holds a visit of `longVisitMinutes` or
    * more; added places lie within `maxAddMinutes` of a stop of the day; a day never goes above `maxStops` (see step 6f).
    */
-  minVisits?: { count: number; longCount: number; longVisitMinutes: number; maxAddMinutes: number; /** A day of 1-2 visits may reach this far (a second area one ride away) and take a lesser-known place (priority 4+). */ thinDayMaxAddMinutes?: number; maxStops: number; /** Without tryInDay: the day's visits + travel (+ meals) may not exceed this. */ maxDayMinutes?: number; /** Opt-in (Budapest 2026-12-01): add only places matching the request (isPlaceRelevant), never a well-known place outside it. */ onlyRelevant?: boolean; /** Opt-in (Budapest 2026-12-01): an added / moved place lies in an area of the day or a linked one (strong / medium; a thin day also weak). */ linkedOnly?: boolean };
+  minVisits?: { count: number; longCount: number; longVisitMinutes: number; maxAddMinutes: number; /** A day of 1-2 visits may reach this far (a second area one ride away) and take a lesser-known place (priority 4+). */ thinDayMaxAddMinutes?: number; maxStops: number; /** Without tryInDay: the day's visits + travel (+ meals) may not exceed this. */ maxDayMinutes?: number; /** Opt-in (Budapest 2026-12-01): add only places matching the request (isPlaceRelevant), never a well-known place outside it. */ onlyRelevant?: boolean; /** Opt-in (Budapest 2026-12-01): an added / moved place lies in an area of the day or a linked one (strong / medium; a thin day also weak). */ linkedOnly?: boolean; /** Opt-in (Budapest 2026-12-01): a day with this many visit minutes is not short. */ enoughMinutes?: number; /** Opt-in (Budapest 2026-12-01): never take a stop from another day to reach the minimum. */ noMoves?: boolean };
   /** Optional: ideas for a light day's free time (see step 7), with the lowest interest match they need. */
   freeTimeIdeas?: { minRelevance: number; /** Also a free, short place (walkByStop.isFreeShort) matching at least `nearFree.minRelevance` within `nearFree.maxMinutes` of a stop of the day, whatever its area. */ nearFree?: { minRelevance: number; maxMinutes: number } };
 };
@@ -506,7 +506,8 @@ export function balanceCityDays(context: DayGeographyRepairContext, options: Day
   const mv = options.minVisits;
   if (mv) {
     const isLong = (d: WorkDay) => d.ids.some((id) => !d.outside.has(id) && visit(id, d.outside) >= mv.longVisitMinutes);
-    const target = (d: WorkDay) => (isLong(d) ? mv.longCount : mv.count);
+    // Opt-in (mv.enoughMinutes): a day that already holds this many visit minutes is not short, whatever its count (two big museums).
+    const target = (d: WorkDay) => (mv.enoughMinutes !== undefined && d.ids.reduce((sum, id) => sum + visit(id, d.outside), 0) >= mv.enoughMinutes ? Math.min(d.ids.length, mv.count) : isLong(d) ? mv.longCount : mv.count);
     // The real schedule when the city gives one; otherwise the minimum's own day budget (never the heavyMinutes of the other steps).
     const fitsDay = (ids: readonly string[], d: WorkDay) => (options.tryInDay ? fits(ids, d.outside, d.dayNumber) : heavyLoad(ids, d.outside) <= (mv.maxDayMinutes ?? options.heavyMinutes));
     const nearest = (ids: readonly string[], id: string) => Math.min(...ids.map((x) => options.travelMinutes(x, id) ?? 999));
@@ -547,9 +548,10 @@ export function balanceCityDays(context: DayGeographyRepairContext, options: Day
           changed = progressed = true;
           break;
         }
-        // Nothing new fits: a stop of another day that keeps its own minimum.
+        // Nothing new fits: a stop of another day that keeps its own minimum (opt-in mv.noMoves: never; a day is not filled by
+        // taking a place out of another day's area).
         let move: { from: WorkDay; id: string; cost: number } | null = null;
-        for (const from of days) {
+        for (const from of mv.noMoves ? [] : days) {
           if (from === day || from.ids.length <= 1) continue;
           for (const id of from.ids) {
             if (options.protectedPlaceIds.has(id) || from.outside.has(id) || !eligible(id, day.dayNumber) || nearest(day.ids, id) > reachOf(day) || !inDayArea(day, id)) continue;

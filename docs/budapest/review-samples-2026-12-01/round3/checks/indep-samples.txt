@@ -1,0 +1,3 @@
+s16.json: 21 days, 93 visits and meals, 53 checked against opening hours (3 timetabled departures checked exactly), 72 transfers checked (0 without data), 0 problems
+without data: []
+
