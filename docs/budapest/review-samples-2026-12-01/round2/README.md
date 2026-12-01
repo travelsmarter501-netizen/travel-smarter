@@ -96,7 +96,7 @@ The three plans keep the same request as round 1: 7–13 Dec 2026, «Deák Feren
 - `bud-i18n`: 6,959 plans, 0 untranslated.
 - Guide: data check exit 0; hours test 27/27.
 - `tsc`: 0 errors in the repository code. eslint on the changed files: 0.
-- Production build on a clean copy: run after the local commit (see the report).
+- `next build --webpack` on a clean copy of `fa9232c`: exit 0, no errors (`checks/build-clean-fa9232c.txt`).
 
 **Limits:**
 - The 7-day dates are winter; the measurement covers no dates, Feb and Jul.
