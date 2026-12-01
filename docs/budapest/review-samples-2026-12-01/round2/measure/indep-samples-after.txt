@@ -1,0 +1,3 @@
+samples-after.json: 21 days, 94 visits and meals, 54 checked against opening hours (3 timetabled departures checked exactly), 73 transfers checked (0 without data), 0 problems
+without data: []
+

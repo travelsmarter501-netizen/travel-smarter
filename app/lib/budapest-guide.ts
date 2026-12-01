@@ -549,6 +549,10 @@ const AREA_PHOTO_FROM: Record<string, string> = {
   "city-park": "heroes-square",
   "margaret-island": "margaret-island",
   "budafok-teteny": "memento-park",
+  belvaros: "danube-promenade",
+  "buda-hills": "normafa-loop",
+  szemlohegy: "szemlo-hegyi-cave",
+  ferencvaros: "fuveszkert",
 };
 
 /** A guide-only area for Memento Park (district XXII), which lies outside every planner area. */

@@ -264,6 +264,8 @@ export type BudapestQualityOptions = {
   lunchRestaurants?: boolean;
   /** 2026-11-21: a day with one wait of 90 min or more takes a place from (or swaps with) another day of a linked area (reviewLongWaits). */
   longWaits?: boolean;
+  /** Default on (omitted = on), 2026-12-01: area cohesion for trips of 5+ days (reviewCohesion). false = off (tests). */
+  cohesion?: boolean;
   /** Default on (omitted = on): the optional dinner is a suggestion, not a used restaurant (flexibleMeals.optionalDinnersApart). false = off (tests). */
   dinnersApart?: boolean;
   /**
@@ -848,7 +850,7 @@ const LOST_TIME_MINUTES = 60;
 const MEAL_WALK_MORE_AT_MOST = 10;
 const NEW_WAIT_AT_MOST = 30;
 const UNCHANGED_DAY_IDLE_MORE_AT_MOST = 10;
-export type ReviewReportEntry = { stage: "order" | "move" | "areas" | "lunch" | "long-wait"; decision: "accepted" | "rejected" | "kept" | "skipped"; day?: number; reasons: string[]; detail?: Record<string, unknown> };
+export type ReviewReportEntry = { stage: "order" | "move" | "areas" | "lunch" | "long-wait" | "cohesion"; decision: "accepted" | "rejected" | "kept" | "skipped"; day?: number; reasons: string[]; detail?: Record<string, unknown> };
 type ReviewRules = { travel: TravelRuleName; meals: "tolerance" | "explicit"; report?: (entry: ReviewReportEntry) => void; baseline?: ReadonlyMap<number, Judged>; tripLevelLongWaits?: boolean; lostTimeFromBaseline?: boolean };
 const DEFAULT_RULES: ReviewRules = { travel: "A", meals: "tolerance" };
 
@@ -1098,7 +1100,10 @@ function reviewLongWaits(input: Reviewed, context: DayGeographyRepairContext, bu
   const longDays = [...base.values()].filter((j) => j.q.longestWait >= LONG_WAIT_MINUTES && !lockedDays.has(j.day.dayNumber)).sort((a, b) => b.q.longestWait - a.q.longestWait);
   if (longDays.length === 0) return input;
   const clusterOf = (id: string) => getBudapestPlannerMetadataById(id)?.cluster ?? null;
-  const linked = (a: string | null, b: string | null) => !!a && !!b && (a === b || ["strong", "medium"].includes(BUDAPEST_CLUSTER_COMPATIBILITY[a]?.[b] ?? ""));
+  // 2026-12-01 (owner review: geography before filling a wait): only the same area or a STRONG link. A "medium" link crosses the river
+  // or a park (Lipótváros-Castle Hill, Belváros-Gellért Hill, ...): filling a wait that way put the National Gallery into a Pest day and
+  // the Basilica into the Castle Hill day (two days across the river instead of one wait).
+  const linked = (a: string | null, b: string | null) => !!a && !!b && (a === b || BUDAPEST_CLUSTER_COMPATIBILITY[a]?.[b] === "strong");
   const candidates: { placeId: string; from: number; to: number; near: number; wait: number; fills: number }[] = [];
   for (const target of longDays) {
     const to = input.plan.days.find((d) => d.dayNumber === target.day.dayNumber)!;
@@ -1118,6 +1123,152 @@ function reviewLongWaits(input: Reviewed, context: DayGeographyRepairContext, bu
   }
   candidates.sort((a, b) => b.wait - a.wait || b.fills - a.fills || a.near - b.near || a.placeId.localeCompare(b.placeId));
   return applyMoveCandidates(input, context, build, budapestDayOnClock(context, lunchAfterLastStop), rules, candidates.slice(0, LONG_WAIT_CANDIDATES), LONG_WAIT_MAX_BUILDS, "long-wait");
+}
+
+// ── Area cohesion (2026-12-01, owner review of the 7-day samples; trips of LONG_TRIP_FROM_DAYS+ days) ─────────────────────────────
+// One-place moves between days, each judged on the final schedule (built, restaurants, every transfer, timing guard). No place is added,
+// removed or lengthened; geography comes before the visit count (the day a place leaves may fall below the minimum).
+//  - ISOLATED: a stop COHESION_ISOLATED_MINUTES+ from every other stop of its day (middle of the leg estimate) moves to a day where it
+//    is closer than that (e.g. Vajdahunyad Castle on a day of the Buda cave). Accepted when the trip has fewer isolated stops, no new
+//    early day, and the trip's travel grows by COHESION_ISOLATED_TRAVEL_MORE at most.
+//  - EARLY DAY: the earliest-ending day whose program ends by COHESION_EARLY_END with less than COHESION_EARLY_VISITS of visits (e.g. the
+//    Normafa loop 09:00-11:00 alone) takes one stop of a linked area (weak links count: one ride away) that is isolated on its day, comes
+//    from a heavy day (5+ stops or two big museums), or is of the early day's own area. Accepted when the trip has fewer early days, no
+//    new isolated stop on the other days (the early day's own ride is left out only when it held one place: a lone far area such as
+//    Normafa, 36-60 min from every other place), and the trip's travel grows by COHESION_EARLY_TRAVEL_MORE at most.
+// Always: no new schedule problem, no restaurant lunch lost, no new wait of 60+ min, every day's travel within the day ceiling. Among
+// accepted moves: fewer isolated stops, then fewer early days, then fewer two-museum days, then less travel. Bounded by
+// COHESION_MAX_BUILDS builds (COHESION_PER_ROUND per round).
+const COHESION_EARLY_END = 12 * 60 + 30;
+const COHESION_EARLY_VISITS = 180;
+const COHESION_EARLY_TRAVEL_MORE = 75;
+const COHESION_ISOLATED_MINUTES = 30;
+const COHESION_MAX_BUILDS = 24;
+const COHESION_PER_ROUND = 6;
+const COHESION_ISOLATED_TRAVEL_MORE = 15;
+function reviewCohesion(input: Reviewed, context: DayGeographyRepairContext, build: (plan: GeneratedPlannerPlan, legs: PlannerRouteLeg[][]) => V2Plan, lunchAfterLastStop: boolean, lockedDays: ReadonlySet<number>, rules: ReviewRules): Reviewed {
+  if (input.plan.days.length < LONG_TRIP_FROM_DAYS) return input;
+  const onClock = budapestDayOnClock(context, lunchAfterLastStop);
+  const areasOf = (id: string): readonly string[] => BUDAPEST_CONNECTORS[id] ?? [getBudapestPlannerMetadataById(id)?.cluster ?? ""];
+  const level = (a: string, b: string) => (a === b ? "same" : BUDAPEST_CLUSTER_COMPATIBILITY[a]?.[b] ?? null);
+  const near = (x: string, y: string, levels: readonly string[]) => areasOf(x).some((a) => areasOf(y).some((b) => levels.includes(level(a, b) ?? "")));
+  const movable = (s: { placeId: string; visitMode?: "outside" }) => !isEveningPlace(s.placeId) && s.visitMode !== "outside";
+  // Isolated = 30+ min (middle of the estimate) from every other stop of its day: the area labels alone are too strict on the Buda side.
+  const nearestOn = (stops: readonly { placeId: string }[], id: string) => Math.min(Infinity, ...stops.filter((s) => s.placeId !== id).map((s) => legMidMinutes(s.placeId, id)));
+  const isolatedIn = (stops: readonly { placeId: string }[], id: string) => stops.length > 1 && nearestOn(stops, id) >= COHESION_ISOLATED_MINUTES;
+  const isolatedCount = (plan: GeneratedPlannerPlan, exceptDay?: number) => plan.days.reduce((n, d) => (d.dayNumber === exceptDay ? n : n + d.stops.filter((s) => movable(s) && isolatedIn(d.stops, s.placeId)).length), 0);
+  // An early day: the program ends by COHESION_EARLY_END with less than COHESION_EARLY_VISITS of visits (e.g. Normafa alone, 09:00-11:00).
+  const isEarly = (x: Judged) => x.q.stops > 0 && x.q.visitsEnd <= COHESION_EARLY_END && x.q.visits < COHESION_EARLY_VISITS;
+  const earlyCount = (j: ReadonlyMap<number, Judged>) => [...j.values()].filter(isEarly).length;
+  const heavy = (day: PlannerDay) => day.stops.length >= 5 || day.stops.filter((s) => BIG_MUSEUMS.includes(s.placeId)).length >= 2;
+  const travelOf = (j: ReadonlyMap<number, Judged>) => [...j.values()].reduce((s, x) => s + x.q.travel, 0);
+  const museumDays = (plan: GeneratedPlannerPlan) => plan.days.filter((d) => d.stops.filter((s) => BIG_MUSEUMS.includes(s.placeId)).length >= 2).length;
+  const eligibleOn = (id: string, day: number) => !context.isPlaceEligibleForDay || context.isPlaceEligibleForDay(id, day);
+  let current = input;
+  let builds = 0;
+  while (builds < COHESION_MAX_BUILDS) {
+    const plan = current.plan;
+    const base = judgeAll(current.data);
+    const baseIsolated = isolatedCount(plan), baseEarly = earlyCount(base), baseTravel = travelOf(base);
+    // Candidates are tried again after every accepted move (the plan changed); the build cap bounds the stage.
+    const tried = new Set<string>();
+    type Cand = { placeId: string; from: number; to: number; kind: "isolated" | "early"; rank: number };
+    const cands: Cand[] = [];
+    for (const from of plan.days) {
+      if (lockedDays.has(from.dayNumber)) continue;
+      for (const stop of from.stops) {
+        if (!movable(stop) || !isolatedIn(from.stops, stop.placeId)) continue;
+        for (const to of plan.days) {
+          if (to === from || lockedDays.has(to.dayNumber) || to.stops.length >= OWNER_MIN_VISITS.maxStops || !eligibleOn(stop.placeId, to.dayNumber)) continue;
+          const there = nearestOn([...to.stops, stop], stop.placeId);
+          if (there < COHESION_ISOLATED_MINUTES) cands.push({ placeId: stop.placeId, from: from.dayNumber, to: to.dayNumber, kind: "isolated", rank: there });
+        }
+      }
+    }
+    // Only the EARLIEST-ending early day in a round: it is filled first, then the next round looks again.
+    const earlyDays = plan.days.filter((d) => !lockedDays.has(d.dayNumber) && d.stops.length > 0 && isEarly(base.get(d.dayNumber)!)).sort((a, b) => base.get(a.dayNumber)!.q.visitsEnd - base.get(b.dayNumber)!.q.visitsEnd).slice(0, 1);
+    for (const to of earlyDays) {
+      for (const from of plan.days) {
+        if (from === to || lockedDays.has(from.dayNumber)) continue;
+        for (const stop of from.stops) {
+          if (!movable(stop) || BALANCE_PROTECTED.has(stop.placeId) || !eligibleOn(stop.placeId, to.dayNumber)) continue;
+          const isolatedThere = isolatedIn(from.stops, stop.placeId);
+          const sameArea = to.stops.some((s) => near(s.placeId, stop.placeId, ["same"]));
+          if (!isolatedThere && !heavy(from) && !sameArea) continue;
+          if (!to.stops.some((s) => near(s.placeId, stop.placeId, ["same", "strong", "medium", "weak"]))) continue;
+          // The earliest-ending day first; an isolated stop before a stop of a heavy day; then the nearest.
+          cands.push({ placeId: stop.placeId, from: from.dayNumber, to: to.dayNumber, kind: "early", rank: 10000 + base.get(to.dayNumber)!.q.visitsEnd * 10 + (isolatedThere ? 0 : 1000) + Math.min(...to.stops.map((s) => legMidMinutes(s.placeId, stop.placeId))) });
+        }
+      }
+    }
+    cands.sort((a, b) => a.rank - b.rank || a.placeId.localeCompare(b.placeId));
+    let best: { reviewed: Reviewed; key: number[] } | null = null;
+    let evaluated = 0;
+    for (const cand of cands) {
+      const id = `${cand.placeId}:${cand.from}>${cand.to}`;
+      if (tried.has(id)) continue;
+      if (builds >= COHESION_MAX_BUILDS || evaluated >= COHESION_PER_ROUND) break;
+      tried.add(id);
+      const from = plan.days.find((d) => d.dayNumber === cand.from)!;
+      const to = plan.days.find((d) => d.dayNumber === cand.to)!;
+      const moving = from.stops.find((s) => s.placeId === cand.placeId)!;
+      const fromDay = { ...from, stops: from.stops.filter((s) => s !== moving) };
+      const toDay = { ...to, stops: [...to.stops, moving] };
+      // The best order on the clock; clockOrderProposals leaves out the order the day already has, so that order is kept when it holds.
+      const bestOrder = (day: PlannerDay): string[] | undefined => {
+        const ids = day.stops.map((s) => s.placeId);
+        const outside = new Set(day.stops.filter((s) => s.visitMode === "outside").map((s) => s.placeId));
+        const month = context.monthForDayNumber?.(day.dayNumber) ?? null;
+        const other = clockOrderProposals(day, context, onClock, ids, -Infinity, 1)[0];
+        const own = onClock(ids, day.dayNumber, outside);
+        if (own.failing.length > 0) return other;
+        if (!other) return ids;
+        return dayClockQuality(onClock(other, day.dayNumber, outside), month).cost < dayClockQuality(own, month).cost ? other : ids;
+      };
+      if (fromDay.stops.length === 0) continue;
+      const orderFrom = bestOrder(fromDay);
+      const orderTo = bestOrder(toDay);
+      if (!orderFrom || !orderTo) continue;
+      const trial = withDayStops(plan, new Map([[cand.from, reorder(fromDay, orderFrom)], [cand.to, reorder(toDay, orderTo)]]));
+      const data = build(trial.plan, trial.legsByDay);
+      builds++;
+      evaluated++;
+      const judged = judgeAll(data);
+      const reasons: string[] = [];
+      for (const [n, j] of judged) {
+        const b = base.get(n)!;
+        if (j.problems > b.problems) reasons.push(`day ${n}: new schedule problem`);
+        if (losesRestaurant(b, j)) reasons.push(`day ${n}: restaurant lunch lost`);
+        if (j.q.longestWait >= LOST_TIME_MINUTES && j.q.longestWait > b.q.longestWait) reasons.push(`day ${n}: new wait of ${j.q.longestWait} min`);
+        if (j.q.travel > TRAVEL_RULES.B1.dayCeiling && j.q.travel > b.q.travel) reasons.push(`day ${n}: travel ${j.q.travel} above ${TRAVEL_RULES.B1.dayCeiling}`);
+      }
+      if (!judged.get(cand.to)!.day.stops.some((s) => s.id === cand.placeId)) reasons.push("the place did not stay on the new day");
+      const isolated = isolatedCount(trial.plan), early = earlyCount(judged), travel = travelOf(judged);
+      // The trip must get better as a whole. Isolated move: fewer isolated places, no new early day (travel +COHESION_ISOLATED_TRAVEL_MORE
+      // at most). Early day: fewer early days and no new isolated place on the OTHER days; the early day's own ride to a far area (e.g.
+      // Normafa, 36-60 min from every other place) is the cost of filling it (travel +COHESION_EARLY_TRAVEL_MORE at most).
+      if (cand.kind === "isolated") {
+        if (!(isolated < baseIsolated)) reasons.push(`no trip gain (isolated ${baseIsolated} -> ${isolated})`);
+        if (early > baseEarly) reasons.push(`early days ${baseEarly} -> ${early}`);
+        if (travel - baseTravel > COHESION_ISOLATED_TRAVEL_MORE) reasons.push(`trip travel +${travel - baseTravel}`);
+      } else {
+        // The early day's own isolation is left out only when it held ONE place (a lone far area such as Normafa); otherwise every day counts.
+        const lone = plan.days.find((d) => d.dayNumber === cand.to)!.stops.length === 1 ? cand.to : undefined;
+        const otherBefore = isolatedCount(plan, lone), otherAfter = isolatedCount(trial.plan, lone);
+        if (!(early < baseEarly)) reasons.push(`early days ${baseEarly} -> ${early}`);
+        if (otherAfter > otherBefore) reasons.push(`isolated on other days ${otherBefore} -> ${otherAfter}`);
+        if (travel - baseTravel > COHESION_EARLY_TRAVEL_MORE) reasons.push(`trip travel +${travel - baseTravel}`);
+      }
+      rules.report?.({ stage: "cohesion", decision: reasons.length ? "rejected" : "accepted", reasons, detail: { kind: cand.kind, place: cand.placeId, from: cand.from, to: cand.to, isolated: [baseIsolated, isolated], early: [baseEarly, early], travel: [baseTravel, travel] } });
+      if (reasons.length) continue;
+      const key = [isolated, early, museumDays(trial.plan), travel];
+      const better = (a: number[], b: number[]) => { for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) return a[k] < b[k]; return false; };
+      if (!best || better(key, best.key)) best = { reviewed: { ...trial, data }, key };
+    }
+    if (!best) break;
+    current = best.reviewed;
+  }
+  return current;
 }
 
 /** A refusal that comes only from the per-day travel rule (not the 90-min day ceiling) of one of the given days. */
@@ -1429,6 +1580,7 @@ function reviewWithMeasure(input: ReviewInput, options: BudapestQualityOptions):
   const rules = rulesX;
   if (options.datedAreas) reviewed = reviewDatedAreas(reviewed, input, rules, options.lunchAfterLastStop);
   if (options.longWaits) reviewed = reviewLongWaits(reviewed, input.context, input.build, options.lunchAfterLastStop, locked, rules);
+  if (options.cohesion !== false) reviewed = reviewCohesion(reviewed, input.context, input.build, options.lunchAfterLastStop, locked, rules);
   if (options.lunchRestaurants) reviewed = reviewLunchBreaks(reviewed, input.context, input.build, options.lunchAfterLastStop, locked, rules, options.lunchBreakDetourAllowance !== false);
   return reviewed;
 }
@@ -1562,7 +1714,10 @@ export function budapestRepairDayGeography(context: DayGeographyRepairContext, o
       tryInDay: budapestTryInDay(context, options.lunchAfterLastStop),
       unmetGoalSuggestions: { maxMinutes: NEARBY_SHOPPING_MAX_MINUTES },
       lightMinutes: 170,
-      minVisits: OWNER_MIN_VISITS,
+      // 2026-12-01 (owner review of the 7-day samples): on trips of LONG_TRIP_FROM_DAYS+ days the minimum adds only places matching the
+      // request, in an area of the day or a linked one (no well-known museum on a nature trip, no second area only for the count).
+      // Trips of 1-4 days keep the published rule (measured: the restriction there emptied days, e.g. Citadella alone on a nature day).
+      minVisits: context.plan.days.length >= LONG_TRIP_FROM_DAYS ? { ...OWNER_MIN_VISITS, onlyRelevant: true, linkedOnly: true } : OWNER_MIN_VISITS,
       minPriorityToAdd: 5,
       keepInsideRelevance: 9,
       regroup: { splitPenalty: 45, lightWeight: 6, emptyPenalty: 300, comfortStops: 5, crowdPenalty: 25, maxStops: 6, hopPenalty: 60, restoreBonus: 20 },
@@ -1652,6 +1807,7 @@ export const BUDAPEST_CITY_MODULE: CityPlannerModule = {
   tripHoursForAddedPlaces: true,
   datedOnlyPlaceIds: [CRUISE_ID],
   timingGuard: true,
+  timingGuardKeepOrderForMealProblems: true,
   buildDayRouteLegs: (day) => day.stops.slice(0, -1).map((stop, i) => budapestLeg(stop.placeId, day.stops[i + 1].placeId)),
   operationalWarnings: warningsFor,
   mealStops: budapestMealRules(BUDAPEST_QUALITY_DEFAULTS),

@@ -76,7 +76,7 @@ export type DayBalanceOptions = {
    * Optional (owner, 2026-11-22): every day has at least `count` visits, `longCount` when it holds a visit of `longVisitMinutes` or
    * more; added places lie within `maxAddMinutes` of a stop of the day; a day never goes above `maxStops` (see step 6f).
    */
-  minVisits?: { count: number; longCount: number; longVisitMinutes: number; maxAddMinutes: number; /** A day of 1-2 visits may reach this far (a second area one ride away) and take a lesser-known place (priority 4+). */ thinDayMaxAddMinutes?: number; maxStops: number; /** Without tryInDay: the day's visits + travel (+ meals) may not exceed this. */ maxDayMinutes?: number };
+  minVisits?: { count: number; longCount: number; longVisitMinutes: number; maxAddMinutes: number; /** A day of 1-2 visits may reach this far (a second area one ride away) and take a lesser-known place (priority 4+). */ thinDayMaxAddMinutes?: number; maxStops: number; /** Without tryInDay: the day's visits + travel (+ meals) may not exceed this. */ maxDayMinutes?: number; /** Opt-in (Budapest 2026-12-01): add only places matching the request (isPlaceRelevant), never a well-known place outside it. */ onlyRelevant?: boolean; /** Opt-in (Budapest 2026-12-01): an added / moved place lies in an area of the day or a linked one (strong / medium; a thin day also weak). */ linkedOnly?: boolean };
   /** Optional: ideas for a light day's free time (see step 7), with the lowest interest match they need. */
   freeTimeIdeas?: { minRelevance: number; /** Also a free, short place (walkByStop.isFreeShort) matching at least `nearFree.minRelevance` within `nearFree.maxMinutes` of a stop of the day, whatever its area. */ nearFree?: { minRelevance: number; maxMinutes: number } };
 };
@@ -516,9 +516,14 @@ export function balanceCityDays(context: DayGeographyRepairContext, options: Day
     const tierOf = (id: string): number | null => {
       if (!relevance || !relevant) return priority(id) >= options.minPriorityToAdd ? 0 : priority(id) >= 6 ? 2 : null;
       if (relevant(id)) return 0;
+      // Opt-in (mv.onlyRelevant): the minimum never adds a place outside the request's interests (no well-known museum on a nature trip).
+      if (mv.onlyRelevant) return null;
       if (relevance(id) >= 2) return 1;
       return priority(id) >= 6 ? 2 : null;
     };
+    // Opt-in (mv.linkedOnly): an added or moved place is in an area of the day or a linked one (strong / medium; a thin day also weak):
+    // the day keeps one part of the city instead of reaching a second area only to reach the count.
+    const inDayArea = (d: WorkDay, id: string) => !mv.linkedOnly || d.ids.some((x) => linked(x, id) || (thin(d) && areasOf(x).some((a) => areasOf(id).some((b) => options.compatibility[a]?.[b] === "weak"))));
     for (let guard = 0; guard < days.length * mv.count; guard++) {
       const short = [...days].filter((d) => d.ids.length > 0 && d.ids.length < target(d) && d.ids.length < mv.maxStops).sort((a, b) => a.ids.length - b.ids.length || a.dayNumber - b.dayNumber);
       let progressed = false;
@@ -527,8 +532,8 @@ export function balanceCityDays(context: DayGeographyRepairContext, options: Day
         // Its own optional places first (they belong to this day), then unused places of the city.
         const pool = [...day.optional, ...config.plannerMetadata.map((m) => m.placeId).filter((id) => !used.has(id))];
         const candidates = pool
-          .filter((id) => !options.gatedPlaceIds.has(id) && !(options.exclusiveGroups?.some((group) => group.includes(id) && group.some((other) => other !== id && used.has(other))) ?? false) && eligible(id, day.dayNumber) && nearest(day.ids, id) <= reachOf(day))
-          .map((id) => ({ id, tier: tierOf(id) ?? (thin(day) && priority(id) >= 4 ? 3 : null) }))
+          .filter((id) => !options.gatedPlaceIds.has(id) && !(options.exclusiveGroups?.some((group) => group.includes(id) && group.some((other) => other !== id && used.has(other))) ?? false) && eligible(id, day.dayNumber) && nearest(day.ids, id) <= reachOf(day) && inDayArea(day, id))
+          .map((id) => ({ id, tier: tierOf(id) ?? (!mv.onlyRelevant && thin(day) && priority(id) >= 4 ? 3 : null) }))
           .filter((c): c is { id: string; tier: number } => c.tier !== null)
           .sort((a, b) => a.tier - b.tier || added(day.ids, a.id) - added(day.ids, b.id) || priority(b.id) - priority(a.id) || a.id.localeCompare(b.id));
         const pick = candidates.find((c) => fitsDay(insertCheapest(day.ids, c.id), day));
@@ -547,7 +552,7 @@ export function balanceCityDays(context: DayGeographyRepairContext, options: Day
         for (const from of days) {
           if (from === day || from.ids.length <= 1) continue;
           for (const id of from.ids) {
-            if (options.protectedPlaceIds.has(id) || from.outside.has(id) || !eligible(id, day.dayNumber) || nearest(day.ids, id) > reachOf(day)) continue;
+            if (options.protectedPlaceIds.has(id) || from.outside.has(id) || !eligible(id, day.dayNumber) || nearest(day.ids, id) > reachOf(day) || !inDayArea(day, id)) continue;
             const rest: WorkDay = { ...from, ids: from.ids.filter((x) => x !== id) };
             if (rest.ids.length < target(rest)) continue;
             const next = insertCheapest(day.ids, id);

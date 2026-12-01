@@ -197,13 +197,26 @@ function bestOrderForDay(city: CityPlannerModule, day: V2Day): number[] | null {
  * Applies the guard. `build` turns a (re-ordered) engine plan into the final V2 plan with the normal presentation /
  * resolve steps; it is called again only when a day actually changes.
  */
-export function applyTimingGuard(params: {
+type TimingGuardParams = {
   city: CityPlannerModule;
   plan: GeneratedPlannerPlan;
   legsByDay: PlannerRouteLeg[][];
   data: V2Plan;
   build: (plan: GeneratedPlannerPlan, legsByDay: PlannerRouteLeg[][], mealExclusionsByDay?: Readonly<Record<number, readonly string[]>>) => V2Plan;
-}): V2Plan {
+};
+export function applyTimingGuard(params: TimingGuardParams): V2Plan {
+  if (!params.city.timingGuardKeepOrderForMealProblems) return runTimingGuard(params, false);
+  // Opt-in: a day whose only problems are meals keeps its order and gets another restaurant; that result is used only when it keeps
+  // at least as many scheduled visits on every day as the usual repair (found 2026-12-01: keeping the order could push a later visit
+  // past its closing, and the last step then drops it).
+  const kept = { used: false };
+  const keepOrder = runTimingGuard(params, true, kept);
+  if (!kept.used) return keepOrder;
+  const usual = runTimingGuard(params, false);
+  return keepOrder.days.every((day, i) => day.stops.length >= (usual.days[i]?.stops.length ?? 0)) ? keepOrder : usual;
+}
+
+function runTimingGuard(params: TimingGuardParams, keepOrderForMealProblems: boolean, kept?: { used: boolean }): V2Plan {
   const { city, build } = params;
   let plan = params.plan;
   let legsByDay = params.legsByDay;
@@ -215,6 +228,11 @@ export function applyTimingGuard(params: {
     const days = plan.days.map((day, index) => {
       const v2Day = data.days[index];
       if (!v2Day || scheduleProblems(v2Day).size === 0) return day;
+      // Opt-in: meal-only problems are left to the meal step below (another restaurant), the day's order stays.
+      if (keepOrderForMealProblems && [...scheduleProblems(v2Day)].every((p) => p.startsWith("meal:"))) {
+        if (kept) kept.used = true;
+        return day;
+      }
       const order = bestOrderForDay(city, v2Day);
       if (!order) return day;
       changed = true;

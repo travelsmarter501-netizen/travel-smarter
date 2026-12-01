@@ -67,6 +67,27 @@ entry on `/photo-credits` (anchor `#photo-<place id>`); and the full list on `/p
 
 Each is Commons' own 960px thumbnail, unedited, in `public/images-budapest/`; the credit is in `budapestPhotos.ts` (shown under the photo and on /photo-credits).
 
+## Added 2026-12-01 (the 11 places of the 1-7 day work; same checks: licence and author from the file page via the Commons API, each photo looked at)
+
+| Place | File (source) | Author (as credited) | License | Matched by |
+|---|---|---|---|---|
+| house-of-terror | [House of Terror, Budapest](https://commons.wikimedia.org/wiki/File:House_of_Terror,_Budapest.jpg) | Slyronit | CC BY-SA 4.0 | the building with the «TERROR» roof frame, Andrássy út 60 |
+| holocaust-memorial-center | [Holocaust Memorial Center, The Synagogue 001](https://commons.wikimedia.org/wiki/File:Holocaust_Memorial_Center,_The_Synagogue_001.jpg) | Takkk | CC BY-SA 3.0 | the Páva Street synagogue hall of the Center (file title names the Center) |
+| castle-museum | [BTM1](https://commons.wikimedia.org/wiki/File:BTM1.jpg) | Vadaro | Public domain | the museum's courtyard entrance in the Royal Palace, «Budapesti Történeti Múzeum» banner (BTM) |
+| buda-castle-terraces | [Prince Eugene of Savoy by József Róna, 2021 Budapest](https://commons.wikimedia.org/wiki/File:Prince_Eugene_of_Savoy_by_J%C3%B3zsef_R%C3%B3na,_2021_Budapest.jpg) | August Dominus | CC BY-SA 4.0 | the Prince Eugene of Savoy statue on the Savoy Terrace, palace behind |
+| varkert-bazar | [Várkert Bazár 2022](https://commons.wikimedia.org/wiki/File:V%C3%A1rkert_Baz%C3%A1r_2022.jpg) | Fuhluf | CC BY-SA 4.0 | the Castle Garden Bazaar building on the riverside |
+| liberty-square | [Budapest - Soviet War Memorial](https://commons.wikimedia.org/wiki/File:Budapest_-_Soviet_War_Memorial.jpg) | P. Hughes | CC BY 4.0 | the memorial in Szabadság tér by day |
+| danube-promenade | [Budapest - Kiskirálylány-szobor](https://commons.wikimedia.org/wiki/File:Budapest_-_Kiskir%C3%A1lyl%C3%A1ny-szobor.jpg) | Fred Romero from Paris, France | CC BY 2.0 | the Little Princess statue on the Dunakorzó railing, the palace across the river |
+| liberty-bridge | [Liberty Bridge Budapest 2](https://commons.wikimedia.org/wiki/File:Liberty_Bridge_Budapest_2.jpg) | kallerna | CC BY-SA 4.0 | Liberty Bridge from Gellért Hill |
+| fuveszkert | [ELTE Füvészkert, 2018 Józsefváros](https://commons.wikimedia.org/wiki/File:ELTE_F%C3%BCv%C3%A9szkert,_2018_J%C3%B3zsefv%C3%A1ros.jpg) | Globetrotter19 | CC BY-SA 3.0 | the garden's gate with the «Füvészkert» sign, Illés utca 25 |
+| normafa-loop | [Normafa kilátás](https://commons.wikimedia.org/wiki/File:Normafa_kil%C3%A1t%C3%A1s.jpg) | czimmy | CC BY-SA 4.0 | the view from Normafa over the Buda Hills |
+| szemlo-hegyi-cave | [Szemlő-hegyi-barlang, 14](https://commons.wikimedia.org/wiki/File:Szeml%C5%91-hegyi-barlang,_14.jpg) | Christo | CC BY-SA 4.0 | a chamber of the cave |
+
+Rejected after looking: the cave's rescue-exhibit mannequins (Szemlő-hegyi-barlang, 91), Liberty Square's night ice rink (Szabadság tér (1)-(5)), a tram close-up with people on the promenade, the Military History Museum (not the Castle Museum). The castle-museum file is marked public domain by its author on Commons.
+
+**Menza (2026-12-01, merge of main):** the 2026-11-21 Menza photo above is not used; the Menza photo published on main on 2026-11-30 (Art Nouveau building, Liszt Ferenc tér 2) is kept. Each is Commons' own 960px thumbnail, unedited, in `public/images-budapest/`.
+
+
 ## Places without a photo (recorded as missing, no substitute)
 
 | Place | Why |

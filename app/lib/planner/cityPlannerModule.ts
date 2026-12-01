@@ -187,6 +187,13 @@ export type CityPlannerModule = {
    */
   timingGuard?: boolean;
   /**
+   * Opt-in, with `timingGuard` (Budapest 2026-12-01): a day whose ONLY problems are meals (a restaurant that closes before the meal
+   * ends) keeps its order; the guard's meal step chooses another restaurant instead. Found: a day re-ordered only because its first
+   * lunch pick closed early (the National Gallery moved to 10:00 first, a 60-min empty morning) although the meal step alone fixes it.
+   * Unset = unchanged (every problem re-orders the day first).
+   */
+  timingGuardKeepOrderForMealProblems?: boolean;
+  /**
    * With `timingGuard`: also choose every restaurant so that the WHOLE meal fits inside its opening hours (a stricter selection that
    * can change days that had no problem). Default = the value of `timingGuard`; false keeps the selection as it was and lets the
    * guard repair only the days that end up with a violation.
