@@ -231,7 +231,8 @@ if (localizePlan) {
   }
   check("date scope (server) Budapest flexible 3 days accepted", normalizePersonalizedAnswers({ dateMode: "flexible", durationDays: 3, interests: ["food"], surpriseMe: false, accommodation: { booked: false } }, "budapest").ok === true);
   check("date scope message (ar) is the owner's wording", tripDateMessages("budapest", "ar")?.unavailable === "خطط بودابست مش متاحة حاليًا لهالتواريخ بسبب تغيّر مواعيد الأماكن بالأعياد. اختار تواريخ ثانية أو مدينة ثانية.");
-  check("undated note exists for Budapest only", !!tripDateMessages("budapest", "en")?.undatedNote && tripDateMessages("prague", "ar") === null && tripDateMessages("barcelona", "ar") === null);
+  // 2026-12-01 (after merging main): Prague has its own date messages since main a467122 (Prague v9, published); Barcelona has none.
+  check("undated note: Budapest and Prague (main a467122) have one, Barcelona none", !!tripDateMessages("budapest", "en")?.undatedNote && !!tripDateMessages("prague", "ar")?.undatedNote && tripDateMessages("barcelona", "ar") === null);
 }
 
 // The generated holiday plans, in the shape the other review tools read ([{ id, plan }]).

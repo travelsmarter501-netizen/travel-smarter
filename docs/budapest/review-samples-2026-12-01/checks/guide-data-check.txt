@@ -1,0 +1,17 @@
+attractions     total  32 | planner (same object, same id)  29 | guide-only   3
+foodPlaces      total  15 | planner (same object, same id)  10 | guide-only   5
+shoppingAreas   total   6 | planner (same object, same id)   5 | guide-only   1
+nightlifeVenues total   8 | planner (same object, same id)   0 | guide-only   8
+experiences     total   6 | planner (same object, same id)   1 | guide-only   5
+hotels          total   5 | planner (same object, same id)   0 | guide-only   5
+casinos         total   1 | planner (same object, same id)   0 | guide-only   1
+areas shown: lipotvaros(5) belvaros(2) castle-hill(6) gellert-hill(1) terezvaros(2) buda-hills(1) szemlohegy(1) ferencvaros(2) erzsebetvaros(1) palotanegyed(1) city-park(6) margaret-island(1) budafok-teteny(1)
+planner areas left out (no attraction at all): none
+hotels without a licensed photo (plain tile): maverick-budapest-soho
+REVIEW (not failures; shared address can be the same building): 1
+  same address "Vámház krt. 1-3, 1093 Budapest": shoppingAreas:great-market-hall and foodPlaces:fakanal
+PROBLEMS: 4
+  area belvaros: no photo
+  area buda-hills: no photo
+  area szemlohegy: no photo
+  area ferencvaros: no photo

@@ -1,0 +1,1 @@
+data texts 236; plans checked 6463 (generated + edited), untranslated texts 0, failures 0

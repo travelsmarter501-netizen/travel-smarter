@@ -1,0 +1,10 @@
+bud-boundary exit 0 | ALL PASS
+bud-closeout exit 1 | 1 FAILURE(S) (242 checks)
+bud-cruise-suggest exit 0 | ALL PASS
+bud-mixed-dates exit 0 | 324 pass, 0 fail
+bud-action-save exit 0 | 15 pass, 0 fail; calls: select smart_planner_saved_plans, select smart_planner_saved_plans, select smart_planner_saved_plans, select smart_planner_saved_plans, rpc replace_owned_plan_content, select s
+bud-new-requests-gate exit 0 | ALL PASS (23 checks)
+bud-preview-gates exit 0 | failures 0
+guide-data-check exit 1 |   area ferencvaros: no photo
+guide-hours-test exit 0 | ALL PASS: 27 passed, 0 failed
+CHECKS-DONE

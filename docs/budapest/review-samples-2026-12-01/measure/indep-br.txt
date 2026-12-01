@@ -1,0 +1,3 @@
+br-budapest.json: 1650 days, 8378 visits and meals, 3098 checked against opening hours (0 timetabled departures checked exactly), 6728 transfers checked (0 without data), 0 problems
+without data: []
+

@@ -1,0 +1,277 @@
+==============================================================================================================
+PLAN all-7: 2026-12-07 .. 2026-12-13 (7 days)
+Interests sent: popular, cultureHistory, natureViews, beachRelax, food, shopping, footballExperiences, nightlife; accommodation typed: «Deák Ferenc tér» (placed by the city's keyword list, no geocoding call); day start = the planner's default
+Planner's relevance threshold for this trip: 5/10. Plan notes: الخطة تغطي كل أيام الرحلة، لكن أحد الأيام أخف من باقي الأيام بسبب كمية الأماكن المناسبة المتاحة حاليًا.
+
+--- Day 1 · Mon 2026-12-07 · «البرلمان والكاتدرائية وتلة القلعة»
+  09:00–10:15  St. Stephen's Basilica (Szent István-bazilika)  · 75 min  · relevance 10/10 → your interest
+        ↓ walk 12–16 min, 1.02 km (OSM route) · gap 30 min (≈14 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  10:45–10:55  Shoes on the Danube Bank (Cipők a Duna-parton)  · 10 min  · relevance 8/10 → your interest
+        ↓ walk 3–3 min, 0.21 km (OSM route) · gap 20 min (≈17 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  11:15–11:35  Hungarian Parliament (from outside, Kossuth tér)  · 20 min  · relevance 10/10 → your interest
+        ↓ walk 8–10 min, 0.67 km (OSM route) · gap 25 min (≈15 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  12:00–12:15  Széchenyi Chain Bridge (Széchenyi Lánchíd)  · 15 min  · relevance 9/10 → your interest
+        ↓ walk 7–8 min, 0.55 km (OSM route) · gap 30 min (≈22 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  12:45–14:00  [lunch: Hungarikum Bisztró]  · 75 min
+        ↓ walk 20–25 min, 1.66 km (OSM route) · gap 45 min (≈20 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  14:45–15:15  Castle Garden Bazaar (Várkert Bazár)  · 30 min  · relevance 6/10 → your interest
+    program ends 15:15 · 5 visits, 150 visit min · travel ≈62 min · time beyond travel between items ≈88 min (longest 22) · schedule check: 0 problems
+    optional suggestions (not in the program): Hospital in the Rock (conditional) · Gerbeaud · Arena Mall
+
+--- Day 2 · Tue 2026-12-08 · «Andrássy والأوبرا والحي اليهودي»
+  09:00–09:30  Gozsdu Udvar  · 30 min  · relevance 6/10 → your interest
+        ↓ walk 9–11 min, 0.72 km (OSM route) · gap 30 min (≈19 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  10:00–10:45  Andrássy út  · 45 min  · relevance 8/10 → your interest
+        ↓ walk 10–13 min, 0.84 km (OSM route) · gap 30 min (≈17 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  11:15–12:45  House of Terror (Terror Háza)  · 90 min  · relevance 9/10 → your interest
+        ↓ walk 6–7 min, 0.46 km (OSM route) · gap 30 min (≈23 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  13:15–14:30  [lunch: Menza]  · 75 min
+        ↓ walk 5–7 min, 0.44 km (OSM route) · gap 30 min (≈23 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  15:00–16:00  Hungarian State Opera (OperaTour guided visit)  · 60 min  · relevance 8/10 → your interest
+        (program over at 16:00; optional dinner suggestion 120 min later)
+  18:00–19:30  [dinner (optional suggestion): Frici Papa]  · 90 min
+    program ends 16:00 · 4 visits, 225 visit min · travel ≈38 min · time beyond travel between items ≈82 min (longest 23) · schedule check: 0 problems
+
+--- Day 3 · Wed 2026-12-09 · «وسط Pest وتلة Gellért»
+  09:00–09:30  Danube Promenade (Dunakorzó)  · 30 min  · relevance 8/10 → your interest
+        ↓ walk 6–8 min, 0.49 km (OSM route) · gap 30 min (≈22 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  10:00–10:45  Váci utca  · 45 min  · relevance 8/10 → your interest
+        ↓ walk 9–12 min, 0.78 km (OSM route) · gap 30 min (≈18 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  11:15–12:15  Great Market Hall (Központi Vásárcsarnok)  · 60 min  · relevance 9/10 → your interest
+        ↓ walk 5–6 min, 0.39 km (OSM route) · gap 30 min (≈24 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  12:45–13:00  Liberty Bridge (Szabadság híd)  · 15 min  · relevance 7/10 → your interest
+        ↓ walk 4–5 min, 0.34 km (OSM route) · gap 30 min (≈25 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  13:30–14:45  [lunch: Fakanál]  · 75 min
+        ↓ walk 20–25 min, 1.38 km (OSM route) · gap 45 min (≈20 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  15:30–16:15  Citadella & Liberty Statue (Gellért Hill)  · 45 min  · relevance 9/10 → your interest
+        ↓ walk 24–31 min, 1.67 km (OSM route) · gap 45 min (≈14 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  17:00–18:00  Danube Legend evening cruise (Legenda)  · 60 min  · relevance 9/10 → your interest
+        (program over at 18:00; optional dinner suggestion 45 min later)
+  18:45–20:15  [dinner (optional suggestion): New York Café]  · 90 min
+    program ends 18:00 · 6 visits, 255 visit min · travel ≈87 min · time beyond travel between items ≈123 min (longest 25) · schedule check: 0 problems
+
+--- Day 4 · Thu 2026-12-10 · «جزيرة Margaret و Szemlőhegy»
+  09:00–09:20  Vajdahunyad Castle (from outside)  · 20 min  · relevance 5/10 → your interest
+        ↓ public transport 33–48 min (estimated) · gap 100 min (≈52 min beyond the travel: arrival margin + quarter-hour rounding + any wait)  ⚠ LONG GAP: ~52 min with nothing planned
+  11:00–12:00  Szemlő-hegyi Cave (guided tour)  · 60 min  · relevance 8/10 → your interest
+        ↓ to a lunch spot near the last visit (no place, no travel counted) · gap 30 min
+  12:30–13:45  [LUNCH BREAK (no named restaurant; eat nearby)]  · 75 min
+        ↓ public transport 20–29 min (estimated) · gap 45 min (≈16 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  14:30–16:00  Margaret Island (Margitsziget)  · 90 min  · relevance 9/10 → your interest
+        ↓ public transport 20–29 min (estimated) · gap 45 min (≈16 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  16:45–17:05  Liberty Square (Szabadság tér)  · 20 min  · relevance 7/10 → your interest
+        (program over at 17:05; optional dinner suggestion 55 min later)
+  18:00–19:30  [dinner (optional suggestion): Pierrot]  · 90 min
+    program ends 17:05 · 4 visits, 190 visit min · travel ≈106 min · time beyond travel between items ≈114 min (longest 52) · schedule check: 0 problems
+    optional suggestions (not in the program): Széchenyi Thermal Bath (conditional)
+
+--- Day 5 · Fri 2026-12-11 · «يوم تلال Buda»
+  09:00–11:00  Normafa forest loop (János Hill)  · 120 min  · relevance 10/10 → your interest
+        (program over at 11:00; lunch break (optional, shown after the program) 90 min later  ⚠ EARLY END: nothing planned for 90 min before lunch, nothing after it)
+  12:30–13:45  [LUNCH BREAK (no named restaurant; eat nearby)]  · 75 min
+    program ends 11:00 · 1 visits, 120 visit min · travel ≈0 min · time beyond travel between items ≈0 min (longest 0) · schedule check: 0 problems
+
+--- Day 6 · Sat 2026-12-12 · «يوم تلة القلعة»
+  09:00–09:40  Buda Castle Palace terraces (Savoy Terrace)  · 40 min  · relevance 9/10 → your interest
+        ↓ walk 1–1 min, 0.04 km (OSM route) · gap 20 min (≈19 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  10:00–12:00  Hungarian National Gallery (Buda Castle)  · 120 min  · relevance 9/10 → your interest
+        ↓ walk 14–18 min, 1.19 km (OSM route) · gap 45 min (≈27 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  12:45–14:00  [lunch: 21 Restaurant]  · 75 min
+        ↓ walk 5–6 min, 0.39 km (OSM route) · gap 30 min (≈24 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  14:30–15:10  Fisherman's Bastion (Halászbástya)  · 40 min  · relevance 10/10 → your interest
+        ↓ walk 1–1 min, 0.06 km (OSM route) · gap 20 min (≈19 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  15:30–15:45  Matthias Church (from outside, Szentháromság tér)  · 15 min  · relevance 7/10 → your interest
+        ↓ walk 13–16 min, 1.07 km (OSM route) · gap 30 min (≈14 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  16:15–17:45  Budapest History Museum – Castle Museum (Vármúzeum)  · 90 min  · relevance 8/10 → your interest
+    program ends 17:45 · 5 visits, 305 visit min · travel ≈42 min · time beyond travel between items ≈103 min (longest 27) · schedule check: 0 problems
+
+--- Day 7 · Sun 2026-12-13 · «يوم حديقة المدينة»
+  09:00–09:20  Heroes' Square (Hősök tere)  · 20 min  · relevance 9/10 → your interest
+        ↓ walk 1–2 min, 0.1 km (OSM route) · gap 40 min (≈38 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  10:00–12:00  Museum of Fine Arts (Szépművészeti Múzeum)  · 120 min  · relevance 9/10 → your interest
+        ↓ walk 4–6 min, 0.36 km (OSM route) · gap 30 min (≈24 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  12:30–13:45  [lunch: Városliget Café]  · 75 min
+        ↓ walk 5–6 min, 0.39 km (OSM route) · gap 30 min (≈24 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  14:15–16:15  House of Music Hungary: Dimensions of Sound  · 120 min  · relevance 7/10 → your interest
+    program ends 16:15 · 3 visits, 260 visit min · travel ≈14 min · time beyond travel between items ≈86 min (longest 38) · schedule check: 0 problems
+    optional suggestions (not in the program): Budapest Zoo & Botanical Garden
+
+SUMMARY all-7: 28 visits (1505 min, ≈215 a day), 28 distinct places; outside the chosen interests: 0 visits (0 min), weak matches 0; lunches: 5 restaurant, 2 breaks; gaps of 45+ min beyond travel: 2; known travel ≈349 min; schedule problems: 0
+==============================================================================================================
+PLAN nature-7: 2026-12-07 .. 2026-12-13 (7 days)
+Interests sent: natureViews, beachRelax; accommodation typed: «Deák Ferenc tér» (placed by the city's keyword list, no geocoding call); day start = the planner's default
+Planner's relevance threshold for this trip: 3/10. Plan notes: الخطة تغطي كل أيام الرحلة، لكن أحد الأيام أخف من باقي الأيام بسبب كمية الأماكن المناسبة المتاحة حاليًا.
+
+--- Day 1 · Mon 2026-12-07 · «وسط Pest وتلة Gellért»
+  09:00–09:30  Danube Promenade (Dunakorzó)  · 30 min  · relevance 8/10 → your interest
+        ↓ walk 15–19 min, 1.22 km (OSM route) · gap 45 min (≈26 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  10:15–10:30  Liberty Bridge (Szabadság híd)  · 15 min  · relevance 7/10 → your interest
+        ↓ walk 15–19 min, 1.04 km (OSM route) · gap 45 min (≈26 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  11:15–12:00  Citadella & Liberty Statue (Gellért Hill)  · 45 min  · relevance 9/10 → your interest
+        ↓ walk 20–25 min, 1.38 km (OSM route) · gap 45 min (≈20 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  12:45–14:00  [lunch: Fakanál]  · 75 min
+        ↓ walk 15–19 min, 1.27 km (OSM route) · gap 100 min (≈81 min beyond the travel: arrival margin + quarter-hour rounding + any wait)  ⚠ LONG GAP: ~81 min with nothing planned
+  15:40–16:40  Danube Legend evening cruise (Legenda)  · 60 min  · relevance 8/10 → your interest
+    program ends 16:40 · 4 visits, 150 visit min · travel ≈82 min · time beyond travel between items ≈153 min (longest 81) · schedule check: 0 problems
+    optional suggestions (not in the program): Gerbeaud
+
+--- Day 2 · Tue 2026-12-08 · «البرلمان والكاتدرائية وتلة القلعة»
+  09:00–09:20  Hungarian Parliament (from outside, Kossuth tér)  · 20 min  · relevance 4/10 → weak match
+        ↓ walk 14–17 min, 1.13 km (OSM route) · gap 40 min (≈23 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  10:00–11:15  St. Stephen's Basilica (Szent István-bazilika)  · 75 min  · relevance 6/10 → your interest
+        ↓ walk 7–10 min, 0.62 km (OSM route) · gap 30 min (≈20 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  11:45–12:00  Széchenyi Chain Bridge (Széchenyi Lánchíd)  · 15 min  · relevance 7/10 → your interest
+        ↓ public transport 11–14 min (estimated) · gap 30 min (≈16 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  12:30–13:45  [lunch: 21 Restaurant]  · 75 min
+        ↓ walk 5–6 min, 0.39 km (OSM route) · gap 30 min (≈24 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  14:15–14:55  Fisherman's Bastion (Halászbástya)  · 40 min  · relevance 9/10 → your interest
+        ↓ walk 1–1 min, 0.06 km (OSM route) · gap 20 min (≈19 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  15:15–15:30  Matthias Church (from outside, Szentháromság tér)  · 15 min  · relevance 3/10 → weak match
+    program ends 15:30 · 5 visits, 165 visit min · travel ≈48 min · time beyond travel between items ≈102 min (longest 24) · schedule check: 0 problems
+    optional suggestions (not in the program): Hospital in the Rock (conditional)
+
+--- Day 3 · Wed 2026-12-09 · «يوم تلة القلعة»
+  09:00–09:40  Buda Castle Palace terraces (Savoy Terrace)  · 40 min  · relevance 9/10 → your interest
+        ↓ walk 1–1 min, 0.04 km (OSM route) · gap 20 min (≈19 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  10:00–12:00  Hungarian National Gallery (Buda Castle)  · 120 min  · relevance 4/10 → weak match
+        ↓ walk 6–8 min, 0.41 km (OSM route) · gap 30 min (≈22 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  12:30–13:00  Castle Garden Bazaar (Várkert Bazár)  · 30 min  · relevance 6/10 → your interest
+        (program over at 13:00; lunch break (optional, shown after the program) 15 min later)
+  13:15–14:30  [LUNCH BREAK (no named restaurant; eat nearby)]  · 75 min
+    program ends 13:00 · 3 visits, 190 visit min · travel ≈9 min · time beyond travel between items ≈41 min (longest 22) · schedule check: 0 problems
+
+--- Day 4 · Thu 2026-12-10 · «Ferencváros وتلة القلعة»
+  09:00–10:00  ELTE Botanical Garden (Füvészkert)  · 60 min  · relevance 8/10 → your interest
+        ↓ walk 16–20 min, 1.3 km (OSM route) · gap 45 min (≈25 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  10:45–12:00  Holocaust Memorial Center (Holokauszt Emlékközpont)  · 75 min  · relevance 0/10 → OUTSIDE your interests  ◄
+        ↓ walk 18–23 min, 1.48 km (OSM route) · gap 45 min (≈22 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  12:45–14:00  [lunch: Fakanál]  · 75 min
+        ↓ public transport 20–27 min (estimated) · gap 45 min (≈18 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  14:45–16:15  Budapest History Museum – Castle Museum (Vármúzeum)  · 90 min  · relevance 2/10 → OUTSIDE your interests  ◄
+        ↓ public transport 16–23 min (estimated) · gap 45 min (≈22 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  17:00–17:10  Shoes on the Danube Bank (Cipők a Duna-parton)  · 10 min  · relevance 2/10 → OUTSIDE your interests  ◄
+    program ends 17:10 · 4 visits, 235 visit min · travel ≈93 min · time beyond travel between items ≈87 min (longest 25) · schedule check: 0 problems
+
+--- Day 5 · Fri 2026-12-11 · «جزيرة Margaret و Szemlőhegy»
+  09:00–10:30  Margaret Island (Margitsziget)  · 90 min  · relevance 9/10 → your interest
+        ↓ public transport 20–29 min (estimated) · gap 45 min (≈16 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  11:15–11:35  Liberty Square (Szabadság tér)  · 20 min  · relevance 2/10 → OUTSIDE your interests  ◄
+        ↓ walk 3–4 min, 0.28 km (OSM route) · gap 55 min (≈51 min beyond the travel: arrival margin + quarter-hour rounding + any wait)  ⚠ LONG GAP: ~51 min with nothing planned
+  12:30–13:45  [lunch: Hungarikum Bisztró]  · 75 min
+        ↓ public transport 26–39 min (estimated) · gap 75 min (≈36 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  15:00–16:00  Szemlő-hegyi Cave (guided tour)  · 60 min  · relevance 8/10 → your interest
+    program ends 16:00 · 3 visits, 170 visit min · travel ≈72 min · time beyond travel between items ≈103 min (longest 51) · schedule check: 0 problems
+
+--- Day 6 · Sat 2026-12-12 · «يوم تلال Buda»
+  09:00–11:00  Normafa forest loop (János Hill)  · 120 min  · relevance 10/10 → your interest
+        (program over at 11:00; lunch break (optional, shown after the program) 90 min later  ⚠ EARLY END: nothing planned for 90 min before lunch, nothing after it)
+  12:30–13:45  [LUNCH BREAK (no named restaurant; eat nearby)]  · 75 min
+    program ends 11:00 · 1 visits, 120 visit min · travel ≈0 min · time beyond travel between items ≈0 min (longest 0) · schedule check: 0 problems
+
+--- Day 7 · Sun 2026-12-13 · «يوم حديقة المدينة»
+  09:00–11:30  Budapest Zoo & Botanical Garden  · 150 min  · relevance 7/10 → your interest
+        ↓ walk 3–4 min, 0.28 km (OSM route) · gap 30 min (≈26 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  12:00–12:20  Heroes' Square (Hősök tere)  · 20 min  · relevance 3/10 → weak match
+        ↓ walk 5–6 min, 0.4 km (OSM route) · gap 25 min (≈19 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  12:45–14:00  [lunch: Városliget Café]  · 75 min
+        ↓ walk 7–9 min, 0.56 km (OSM route) · gap 30 min (≈21 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  14:30–14:50  Vajdahunyad Castle (from outside)  · 20 min  · relevance 5/10 → your interest
+    program ends 14:50 · 3 visits, 190 visit min · travel ≈19 min · time beyond travel between items ≈66 min (longest 26) · schedule check: 0 problems
+    optional suggestions (not in the program): Széchenyi Thermal Bath (conditional)
+
+SUMMARY nature-7: 23 visits (1220 min, ≈174 a day), 23 distinct places; outside the chosen interests: 4 visits (195 min), weak matches 4; lunches: 5 restaurant, 2 breaks; gaps of 45+ min beyond travel: 3; known travel ≈323 min; schedule problems: 0
+==============================================================================================================
+PLAN culture-7: 2026-12-07 .. 2026-12-13 (7 days)
+Interests sent: cultureHistory; accommodation typed: «Deák Ferenc tér» (placed by the city's keyword list, no geocoding call); day start = the planner's default
+Planner's relevance threshold for this trip: 3/10. Plan notes: none
+
+--- Day 1 · Mon 2026-12-07 · «وسط Pest وتلة Gellért»
+  09:00–09:45  Citadella & Liberty Statue (Gellért Hill)  · 45 min  · relevance 5/10 → your interest
+        ↓ walk 21–26 min, 1.43 km (OSM route) · gap 45 min (≈19 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  10:30–11:30  Great Market Hall (Központi Vásárcsarnok)  · 60 min  · relevance 4/10 → weak match
+        ↓ walk 5–6 min, 0.39 km (OSM route) · gap 30 min (≈24 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  12:00–12:15  Liberty Bridge (Szabadság híd)  · 15 min  · relevance 3/10 → weak match
+        ↓ walk 4–5 min, 0.34 km (OSM route) · gap 30 min (≈25 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  12:45–14:00  [lunch: Fakanál]  · 75 min
+        ↓ walk 14–18 min, 1.19 km (OSM route) · gap 45 min (≈27 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  14:45–15:15  Danube Promenade (Dunakorzó)  · 30 min  · relevance 3/10 → weak match
+        ↓ walk 4–5 min, 0.3 km (OSM route) · gap 25 min (≈20 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  15:40–16:40  Danube Legend evening cruise (Legenda)  · 60 min  · relevance 3/10 → weak match
+    program ends 16:40 · 5 visits, 210 visit min · travel ≈60 min · time beyond travel between items ≈115 min (longest 27) · schedule check: 0 problems
+    optional suggestions (not in the program): Gerbeaud
+
+--- Day 2 · Tue 2026-12-08 · «Andrássy والأوبرا وتلة القلعة»
+  09:00–09:15  Széchenyi Chain Bridge (Széchenyi Lánchíd)  · 15 min  · relevance 6/10 → your interest
+        ↓ walk 13–17 min, 1.11 km (OSM route) · gap 30 min (≈13 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  09:45–10:15  Castle Garden Bazaar (Várkert Bazár)  · 30 min  · relevance 4/10 → weak match
+        ↓ public transport 22–31 min (estimated) · gap 45 min (≈14 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  11:00–12:30  House of Terror (Terror Háza)  · 90 min  · relevance 9/10 → your interest
+        ↓ walk 6–7 min, 0.46 km (OSM route) · gap 30 min (≈23 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  13:00–14:15  [lunch: Menza]  · 75 min
+        ↓ walk 5–7 min, 0.44 km (OSM route) · gap 45 min (≈38 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  15:00–16:00  Hungarian State Opera (OperaTour guided visit)  · 60 min  · relevance 8/10 → your interest
+        ↓ walk 1–2 min, 0.1 km (OSM route) · gap 30 min (≈28 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  16:30–17:15  Andrássy út  · 45 min  · relevance 4/10 → weak match
+    program ends 17:15 · 5 visits, 240 visit min · travel ≈64 min · time beyond travel between items ≈116 min (longest 38) · schedule check: 0 problems
+    optional suggestions (not in the program): Hospital in the Rock (conditional)
+
+--- Day 3 · Wed 2026-12-09 · «يوم البرلمان والكاتدرائية»
+  09:00–10:15  St. Stephen's Basilica (Szent István-bazilika)  · 75 min  · relevance 9/10 → your interest
+        ↓ walk 7–9 min, 0.59 km (OSM route) · gap 30 min (≈21 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  10:45–11:05  Liberty Square (Szabadság tér)  · 20 min  · relevance 7/10 → your interest
+        ↓ walk 7–9 min, 0.58 km (OSM route) · gap 25 min (≈16 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  11:30–11:50  Hungarian Parliament (from outside, Kossuth tér)  · 20 min  · relevance 8/10 → your interest
+        ↓ walk 3–3 min, 0.21 km (OSM route) · gap 25 min (≈22 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  12:15–12:25  Shoes on the Danube Bank (Cipők a Duna-parton)  · 10 min  · relevance 8/10 → your interest
+        (program over at 12:25; lunch 35 min later)
+  13:00–14:15  [lunch: Hungarikum Bisztró]  · 75 min
+    program ends 14:15 · 4 visits, 125 visit min · travel ≈21 min · time beyond travel between items ≈59 min (longest 22) · schedule check: 0 problems
+
+--- Day 4 · Thu 2026-12-10 · «Ferencváros وحي المتحف»
+  09:00–10:00  ELTE Botanical Garden (Füvészkert)  · 60 min  · relevance 3/10 → weak match
+        ↓ walk 16–20 min, 1.3 km (OSM route) · gap 45 min (≈25 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  10:45–12:00  Holocaust Memorial Center (Holokauszt Emlékközpont)  · 75 min  · relevance 9/10 → your interest
+        ↓ walk 18–23 min, 1.48 km (OSM route) · gap 45 min (≈22 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  12:45–14:00  [lunch: Fakanál]  · 75 min
+        ↓ walk 8–10 min, 0.64 km (OSM route) · gap 30 min (≈20 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  14:30–16:00  Hungarian National Museum  · 90 min  · relevance 9/10 → your interest
+        ↓ walk 12–15 min, 1.01 km (OSM route) · gap 30 min (≈15 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  16:30–17:15  Váci utca  · 45 min  · relevance 2/10 → OUTSIDE your interests  ◄
+    program ends 17:15 · 4 visits, 270 visit min · travel ≈68 min · time beyond travel between items ≈82 min (longest 25) · schedule check: 0 problems
+
+--- Day 5 · Fri 2026-12-11 · «يوم تلة القلعة»
+  09:00–09:40  Buda Castle Palace terraces (Savoy Terrace)  · 40 min  · relevance 6/10 → your interest
+        ↓ walk 1–1 min, 0.04 km (OSM route) · gap 20 min (≈19 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  10:00–12:00  Hungarian National Gallery (Buda Castle)  · 120 min  · relevance 9/10 → your interest
+        ↓ walk 14–18 min, 1.19 km (OSM route) · gap 45 min (≈27 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  12:45–14:00  [lunch: 21 Restaurant]  · 75 min
+        ↓ walk 5–6 min, 0.39 km (OSM route) · gap 30 min (≈24 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  14:30–15:10  Fisherman's Bastion (Halászbástya)  · 40 min  · relevance 6/10 → your interest
+        ↓ walk 1–1 min, 0.06 km (OSM route) · gap 20 min (≈19 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  15:30–15:45  Matthias Church (from outside, Szentháromság tér)  · 15 min  · relevance 7/10 → your interest
+        ↓ walk 13–16 min, 1.07 km (OSM route) · gap 30 min (≈14 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  16:15–17:45  Budapest History Museum – Castle Museum (Vármúzeum)  · 90 min  · relevance 8/10 → your interest
+    program ends 17:45 · 5 visits, 305 visit min · travel ≈42 min · time beyond travel between items ≈103 min (longest 27) · schedule check: 0 problems
+
+--- Day 6 · Sat 2026-12-12 · «حديقة المدينة والحي اليهودي»
+  09:00–09:30  Gozsdu Udvar  · 30 min  · relevance 2/10 → OUTSIDE your interests  ◄
+        ↓ public transport 22–34 min (estimated) · gap 45 min (≈11 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  10:15–12:15  House of Music Hungary: Dimensions of Sound  · 120 min  · relevance 7/10 → your interest
+        ↓ walk 6–8 min, 0.49 km (OSM route) · gap 30 min (≈22 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  12:45–13:05  Vajdahunyad Castle (from outside)  · 20 min  · relevance 5/10 → your interest
+        (program over at 13:05; lunch 25 min later)
+  13:30–14:45  [lunch: Városliget Café]  · 75 min
+    program ends 14:45 · 3 visits, 170 visit min · travel ≈42 min · time beyond travel between items ≈33 min (longest 22) · schedule check: 0 problems
+    optional suggestions (not in the program): Széchenyi Thermal Bath (conditional)
+
+--- Day 7 · Sun 2026-12-13 · «حديقة المدينة وجزيرة Margaret»
+  09:00–09:20  Heroes' Square (Hősök tere)  · 20 min  · relevance 7/10 → your interest
+        ↓ walk 1–2 min, 0.1 km (OSM route) · gap 40 min (≈38 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  10:00–12:00  Museum of Fine Arts (Szépművészeti Múzeum)  · 120 min  · relevance 9/10 → your interest
+        ↓ walk 3–4 min, 0.25 km (OSM route) · gap 30 min (≈26 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  12:30–13:45  [lunch: Gundel]  · 75 min
+        ↓ public transport 22–34 min (estimated) · gap 45 min (≈11 min beyond the travel: arrival margin + quarter-hour rounding + any wait)
+  14:30–16:00  Margaret Island (Margitsziget)  · 90 min  · relevance 2/10 → OUTSIDE your interests  ◄
+    program ends 16:00 · 3 visits, 230 visit min · travel ≈40 min · time beyond travel between items ≈75 min (longest 38) · schedule check: 0 problems
+
+SUMMARY culture-7: 29 visits (1550 min, ≈221 a day), 29 distinct places; outside the chosen interests: 3 visits (165 min), weak matches 7; lunches: 7 restaurant, 0 breaks; gaps of 45+ min beyond travel: 0; known travel ≈337 min; schedule problems: 0
