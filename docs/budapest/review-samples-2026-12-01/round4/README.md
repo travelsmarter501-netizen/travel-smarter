@@ -15,9 +15,9 @@ Same requests: 7–13 Dec 2026, «Deák Ferenc tér», default start. Before: `.
 | B (owner): + Várkert and bridge to the castle day | Terror 10:00, Andrássy, Opera: 195 min, longest gap 24 | 215 min | 6 places, 260 min, ends 17:05 |
 | C: bridge as the crossing on the Parliament day | same as B | 230 min, longest gap 10 | 5 places, 245 min, ends 16:20 |
 
-The engine now reaches C's shape by general rules, with no day number or place name in the code:
+The engine now reaches a shape close to C by general rules, with no day number or place name in the code:
 - **relieve** (new): a day with two big museums gives one to a half day (under 180 visit min, ending by 12:30, no big museum). Both days are judged: the giving day must keep 180+ visit minutes, the taking day stays at 300 at most, with no new after-dark time and travel +30 at most. The museum goes after the half day's lunch.
-- **crossing companion:** a bridge that served only the moving place's bank goes first to a day that visits both of its banks.
+- **crossing companion:** a bridge that served only the moving place's bank goes first to a day that visits both of its banks. That rule decides only the DAY. The order inside the day is the clock's (see the correction below).
 - **the giving day's order:** a move is tried with the giving day in up to 3 orders. Of those that pass, the one with the shortest wait is kept. This is what puts the House of Terror at its 10:00 opening before Andrássy, instead of a 68-min gap before the 15:00 OperaTour.
 - **no shortage moved** (applies to every move): the giving day may not become a short day (under 180 min) when it was not one, nor start after 11:00 when it did not.
 - Fixes found on the way:
@@ -28,6 +28,8 @@ The engine now reaches C's shape by general rules, with no day number or place n
 **Result (culture):**
 - Andrássy day: Terror 10:00, Andrássy, Menza, Opera 15:00 (195 min, 38-min gap).
 - Parliament day: Basilica, Chain Bridge, Liberty Square, Shoes, Parliament, Hungarikum, **National Gallery 14:45** (260 min, ends 16:45).
+
+  **Correction (2026-12-02, owner):** on this day the Chain Bridge is a morning visit, 10:30–10:45, between the Basilica and Liberty Square. It is not the crossing to the Gallery: the Gallery comes after lunch, and the plan gives no bridge stop on the way. Variant C in the table above (bridge right before the Gallery) is the hand test, not what the engine produced. The engine was not changed to match the earlier wording.
 - Castle day: terraces, Várkert, Castle Museum, 21 Restaurant, Bastion, Matthias (215 min, one museum).
 
 The engine took the Gallery rather than the Castle Museum: both passed, and the Gallery cost 2 min less travel. Both are in the palace.
