@@ -8,7 +8,7 @@ import type { PlannerRouteLeg, TransportOption } from "../plannerTransportTypes"
 import { repairCityDayGeography } from "../cityGeographyRepair";
 import { balanceCityDays, OWNER_MIN_VISITS, type DayFit } from "../cityDayBalance";
 import { buildBarcelonaDayTimeline, lunchPlacementFromTimeline, LUNCH_BREAK_ID, type TimelineMealInput, type TimelineStopInput } from "../barcelonaV2Timeline";
-import { checkWindow, scheduleProblems } from "../plannerTimingGuard";
+import { checkWindow, scheduleProblems, TIMING_WARNING_AR } from "../plannerTimingGuard";
 import { DAY_REFERENCE_START, DAYLIGHT_PLACES, finalDayQuality, SUNSET_ESTIMATE_BY_MONTH, type DayQualityMeasure, type FinalDayQuality } from "./budapestDayQuality";
 import { budapestReviewExperimentsEnabled } from "./reviewExperiments";
 import { budapestDaylightLateMinutes, budapestDaylightNoteAr } from "./budapestDaylight";
@@ -195,7 +195,7 @@ function budapestPlacesNotForTrip(days: number, request?: { relevance: ((placeId
  * Held out of NEW plans of every length (2026-12-02, owner: the area-allocation experiments with them did not keep the trip's quality;
  * "keep the best version"): their data is complete (places batch 1), the guide shows them, and the "add" button still offers them, but the
  * planner does not schedule them, so plans stay as in round 4 (75477f8). Experiments: tags budapest-area-experiment-2515b3f and
- * budapest-short-days-experiment.
+ * budapest-short-days-experiment. Trips of 5+ days: the last review stage (reviewHeldOutPlaces) may add one of them to a short day.
  */
 const HELD_OUT_PLACE_IDS = ["museum-of-ethnography", "buda-arboretum"];
 
@@ -351,6 +351,8 @@ export type BudapestQualityOptions = {
   /** Local test 2026-11-22, NOT approved for release: off unless budapestReviewExperimentsEnabled() (reviewExperiments.ts). See reviewDayOrders (lostTimeQ). */
   lostTimeFromBaseline?: boolean;
   report?: (entry: ReviewReportEntry) => void;
+  /** Test switch (2026-12-02): false = no held-out place is added to a short day (reviewHeldOutPlaces). Default: on. */
+  heldOut?: boolean;
 };
 /** Defaults (owner decision 2026-11-15): travel rule B1 with the explicit meal check. Rule A + tolerance = the 8e8a309 behaviour. */
 export const BUDAPEST_QUALITY_DEFAULTS: BudapestQualityOptions = { cafeLunch: false, lunchAfterLastStop: true, clockOrder: true, crossDay: true, travelRule: "B1", mealCheck: "explicit", lunchRestaurants: true, longWaits: true };
@@ -914,7 +916,7 @@ const LOST_TIME_MINUTES = 60;
 const MEAL_WALK_MORE_AT_MOST = 10;
 const NEW_WAIT_AT_MOST = 30;
 const UNCHANGED_DAY_IDLE_MORE_AT_MOST = 10;
-export type ReviewReportEntry = { stage: "order" | "move" | "areas" | "lunch" | "long-wait" | "cohesion"; decision: "accepted" | "rejected" | "kept" | "skipped"; day?: number; reasons: string[]; detail?: Record<string, unknown> };
+export type ReviewReportEntry = { stage: "order" | "move" | "areas" | "lunch" | "long-wait" | "cohesion" | "held-out"; decision: "accepted" | "rejected" | "kept" | "skipped"; day?: number; reasons: string[]; detail?: Record<string, unknown> };
 type ReviewRules = { travel: TravelRuleName; meals: "tolerance" | "explicit"; report?: (entry: ReviewReportEntry) => void; baseline?: ReadonlyMap<number, Judged>; tripLevelLongWaits?: boolean; lostTimeFromBaseline?: boolean };
 const DEFAULT_RULES: ReviewRules = { travel: "A", meals: "tolerance" };
 
@@ -1831,6 +1833,7 @@ function reviewWithMeasure(input: ReviewInput, options: BudapestQualityOptions):
   if (options.longWaits) reviewed = reviewLongWaits(reviewed, input.context, input.build, options.lunchAfterLastStop, locked, rules);
   if (options.cohesion !== false) reviewed = reviewCohesion(reviewed, input.context, input.build, options.lunchAfterLastStop, locked, rules);
   if (options.lunchRestaurants) reviewed = reviewLunchBreaks(reviewed, input.context, input.build, options.lunchAfterLastStop, locked, rules, options.lunchBreakDetourAllowance !== false);
+  if (options.cohesion !== false && options.heldOut !== false) reviewed = reviewHeldOutPlaces(reviewed, input.context, input.build, locked, rules);
   return reviewed;
 }
 
@@ -2107,6 +2110,97 @@ function budapestPlanCost(data: V2Plan, measure: DayQualityMeasure = "program"):
 }
 
 /** TEST-ONLY: the Budapest module with some round-1 switches off, to measure each change alone (review tools; never registered). */
+// ── Held-out places on a short day (2026-12-02, owner; trips of LONG_TRIP_FROM_DAYS+ days; last review stage) ───────────────────────
+// The plan is complete and kept as it is. Each held-out place (HELD_OUT_PLACE_IDS) that matches the request may be added ONCE, at the END of
+// a really short day (under HELD_OUT_SHORT_VISITS of visits, ending by HELD_OUT_SHORT_END) that already has a place of its own or a linked
+// area and on whose date it is open. The day's visits keep their times and its lunch keeps its restaurant and time; no other day changes;
+// nothing is moved or removed. Among the days that pass, the shortest gets it. The whole plan must pass the same list as the narrowed
+// experiment (heldOutRefusals); otherwise the plan stays as it was.
+const HELD_OUT_SHORT_VISITS = 180;
+const HELD_OUT_SHORT_END = 12 * 60 + 30;
+/** A wait of more than 45 min beyond the travel in the plan text = more than 30 on this measure (it leaves the 15-min margin out too). */
+const HELD_OUT_WAIT_MINUTES = 30;
+const HELD_OUT_TRAVEL_BASE = 15;
+const HELD_OUT_TRAVEL_PER_HOUR = 15;
+const HELD_OUT_HEAVY_DAY = 300;
+type HeldOutFacts = { short: number; waits: number; restaurants: number; travel: number; visits: number; heavy: number; museumDays: number; afterDark: number; problems: number };
+function heldOutFacts(data: V2Plan): HeldOutFacts {
+  const f: HeldOutFacts = { short: 0, waits: 0, restaurants: 0, travel: 0, visits: 0, heavy: 0, museumDays: 0, afterDark: 0, problems: 0 };
+  for (const day of data.days) {
+    const q = finalDayQuality(day);
+    if (q.stops > 0 && q.visits < HELD_OUT_SHORT_VISITS && q.visitsEnd <= HELD_OUT_SHORT_END) f.short++;
+    if (q.longestWait > HELD_OUT_WAIT_MINUTES) f.waits++;
+    if (q.lunch !== "break" && q.lunch !== "none") f.restaurants++;
+    f.travel += q.travel;
+    f.visits += q.visits;
+    if (q.visits > HELD_OUT_HEAVY_DAY) f.heavy++;
+    if (day.stops.filter((s) => BIG_MUSEUMS.includes(s.id) || HELD_OUT_PLACE_IDS.includes(s.id)).length >= 2) f.museumDays++;
+    f.afterDark += q.afterDarkEstimate;
+    f.problems += scheduleProblems(day).size;
+  }
+  return f;
+}
+/** The owner's list (2026-12-02): empty = the trial may replace the plan. A held-out museum counts as a big museum here. */
+function heldOutRefusals(base: V2Plan, trial: V2Plan): string[] {
+  const b = heldOutFacts(base), c = heldOutFacts(trial);
+  const reasons: string[] = [];
+  if (!(c.short < b.short)) reasons.push(`no short day completed (short days ${b.short} -> ${c.short})`);
+  if (c.waits > b.waits) reasons.push(`days with a wait over 45 min beyond travel ${b.waits} -> ${c.waits}`);
+  if (c.restaurants < b.restaurants) reasons.push(`restaurant lunches ${b.restaurants} -> ${c.restaurants}`);
+  const allowed = HELD_OUT_TRAVEL_BASE + (HELD_OUT_TRAVEL_PER_HOUR * Math.max(0, c.visits - b.visits)) / 60;
+  if (c.travel - b.travel > allowed) reasons.push(`travel +${c.travel - b.travel} (allowed ${Math.round(allowed)})`);
+  if (c.heavy > b.heavy) reasons.push(`days over ${HELD_OUT_HEAVY_DAY} visit min ${b.heavy} -> ${c.heavy}`);
+  if (c.museumDays > b.museumDays) reasons.push(`two-museum days ${b.museumDays} -> ${c.museumDays}`);
+  if (c.afterDark > b.afterDark) reasons.push(`daylight places after sunset ${b.afterDark} -> ${c.afterDark} min`);
+  if (c.problems > b.problems) reasons.push(`schedule problems ${b.problems} -> ${c.problems}`);
+  return reasons;
+}
+function reviewHeldOutPlaces(input: Reviewed, context: DayGeographyRepairContext, build: (plan: GeneratedPlannerPlan, legs: PlannerRouteLeg[][]) => V2Plan, lockedDays: ReadonlySet<number>, rules: ReviewRules): Reviewed {
+  if (input.plan.days.length < LONG_TRIP_FROM_DAYS) return input;
+  const cfg = context.config.dayBuilderConfig;
+  const relevance = cfg.placeRelevance;
+  const linked = (a: string, b: string) => a === b || ["strong", "medium"].includes(BUDAPEST_CLUSTER_COMPATIBILITY[a]?.[b] ?? "");
+  const clusterOf = (id: string) => getBudapestPlannerMetadataById(id)?.cluster ?? "";
+  const lunchOf = (day: V2Day) => day.timeline?.meals.find((m) => m.mealType === "lunch" && !m.optional);
+  let current = input;
+  const candidates = HELD_OUT_PLACE_IDS.filter((id) => !cfg.isPlaceRelevant || cfg.isPlaceRelevant(id)).sort((a, b) => (relevance?.(b) ?? 0) - (relevance?.(a) ?? 0));
+  for (const placeId of candidates) {
+    const plan = current.plan;
+    if (plan.days.some((d) => d.stops.some((s) => s.placeId === placeId))) continue;
+    const days = plan.days
+      .map((day) => ({ day, built: current.data.days.find((d) => d.dayNumber === day.dayNumber)! }))
+      .filter(({ day, built }) => {
+        if (lockedDays.has(day.dayNumber) || day.stops.length === 0) return false;
+        const q = finalDayQuality(built);
+        return q.visits < HELD_OUT_SHORT_VISITS && q.visitsEnd <= HELD_OUT_SHORT_END && day.stops.some((s) => linked(clusterOf(s.placeId), clusterOf(placeId))) && (!context.isPlaceEligibleForDay || context.isPlaceEligibleForDay(placeId, day.dayNumber));
+      })
+      .sort((a, b) => finalDayQuality(a.built).visits - finalDayQuality(b.built).visits || a.day.dayNumber - b.day.dayNumber);
+    let accepted: Reviewed | null = null;
+    for (const { day, built } of days) {
+      const trial = withDayStops(plan, new Map([[day.dayNumber, [...day.stops, { placeId, score: relevance?.(placeId) ?? 0 }]]]));
+      const data = build(trial.plan, trial.legsByDay);
+      const after = data.days.find((d) => d.dayNumber === day.dayNumber)!;
+      const reasons: string[] = [];
+      const added = after.stops.findIndex((s) => s.id === placeId);
+      if (added < 0) reasons.push("the place did not stay on the day");
+      else if (after.stops[added].warnings.some((w) => w.textAr === TIMING_WARNING_AR)) reasons.push("the place misses its hours");
+      // The day's own visits keep their times; its lunch keeps its restaurant and time; every other day is unchanged.
+      if (built.stops.some((s, i) => after.stops[i]?.id !== s.id || after.timeline?.stops[i]?.startMinutes !== built.timeline?.stops[i]?.startMinutes)) reasons.push("a visit of the day moved");
+      const l0 = lunchOf(built), l1 = lunchOf(after);
+      if ((l0?.placeId ?? null) !== (l1?.placeId ?? null) || (l0?.startMinutes ?? null) !== (l1?.startMinutes ?? null)) reasons.push("the lunch changed");
+      if (data.days.some((d) => d.dayNumber !== day.dayNumber && JSON.stringify(d.timeline) !== JSON.stringify(current.data.days.find((x) => x.dayNumber === d.dayNumber)?.timeline))) reasons.push("another day changed");
+      reasons.push(...heldOutRefusals(current.data, data));
+      rules.report?.({ stage: "held-out", decision: reasons.length ? "rejected" : "accepted", day: day.dayNumber, reasons, detail: { place: placeId } });
+      if (reasons.length === 0) {
+        accepted = { ...trial, data };
+        break;
+      }
+    }
+    if (accepted) current = accepted;
+  }
+  return current;
+}
+
 export function budapestModuleWith(options: BudapestQualityOptions): CityPlannerModule {
   return {
     ...BUDAPEST_CITY_MODULE,

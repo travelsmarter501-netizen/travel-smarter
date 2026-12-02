@@ -1,0 +1,13 @@
+PASS  1 the museum is planned once: 1
+PASS  1 on the House of Music day: true
+PASS  1 the day's visits keep their times: true
+PASS  1 the lunch keeps its restaurant and time: varosliget-cafe 765
+PASS  1 the museum comes after the lunch: true
+PASS  1 the museum's hours hold (from 10:00, entry by 17:30, ends by 18:00): true
+PASS  1 the day has no schedule problem and no timing warning: true
+PASS  1 every other day is identical: true
+PASS  2 nature 5 days: identical with and without the stage: true
+PASS  2 nature 7 days: identical with and without the stage: true
+PASS  2 all interests 7 days: identical with and without the stage: true
+PASS  3 culture 3 days: no held-out place planned: 0
+ALL PASS: 12 pass, 0 fail
