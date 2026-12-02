@@ -248,12 +248,46 @@ async function generateCityPlanV2Once(baseCity: CityPlannerModule, input: Genera
     const plannerMetadata = city.datedOnlyPlaceIds?.length ? metadataForLength.filter((meta) => !city.datedOnlyPlaceIds!.includes(meta.placeId) || hasKnownDeparture(meta.placeId)) : metadataForLength;
     const relevance = city.placeRelevance ? city.placeRelevance(v2Interests, surpriseMe) : null;
     const relevanceThreshold = relevance && city.relevanceThresholdFor ? city.relevanceThresholdFor({ days, relevance }) : (city.relevanceThreshold ?? 5);
+    // Dates and hours per trip day, shared by the builder's clock check (city.builderDayFit) and the city's repair passes below.
+    const isoByDay = new Map<number, string | null>();
+    const isoOf = (dayNumber: number): string | null => {
+      if (!arrivalDateForResolution) return null;
+      if (!isoByDay.has(dayNumber)) isoByDay.set(dayNumber, addDaysToIsoDate(arrivalDateForResolution, dayNumber - 1));
+      return isoByDay.get(dayNumber)!;
+    };
+    const clockFields = {
+      isPlaceEligibleForDay,
+      hoursForPlace: (placeId: string) => {
+        const resolved = resolvePlannerPlace(placeId, city.places);
+        return resolved && "hours" in resolved.place ? resolved.place.hours : undefined;
+      },
+      ...(perDay
+        ? {
+            hoursForPlaceOnDay: (placeId: string, dayNumber: number) => {
+              const resolved = resolvePlannerPlace(placeId, cityOnDate(isoOf(dayNumber)).places);
+              return resolved && "hours" in resolved.place ? resolved.place.hours : undefined;
+            },
+          }
+        : {}),
+      weekdayForDayNumber: (dayNumber: number) => { const iso = isoOf(dayNumber); return iso ? (weekdayOfIsoDate(iso) ?? null) : null; },
+      monthForDayNumber: (dayNumber: number) => { const iso = isoOf(dayNumber); return iso ? Number(iso.slice(5, 7)) : null; },
+      isoDateForDayNumber: (dayNumber: number) => isoOf(dayNumber) ?? null,
+    };
+    // Opt-in (city.builderDayFit): the builder places a stop only where the day still fits its date's clock.
+    const baseBuilderConfig = { ...city.destinationConfig.dayBuilderConfig, isPlaceEligibleForDay };
+    const builderFit = city.builderDayFit?.({
+      plan: { days: Array.from({ length: days }, (_, i) => ({ dayNumber: i + 1, stops: [], totalVisitMinutes: 0, clusters: [] })) },
+      legsByDay: Array.from({ length: days }, () => []),
+      config: { ...city.destinationConfig, plannerMetadata, dayBuilderConfig: baseBuilderConfig },
+      ...clockFields,
+    });
     const configForRequest: DestinationConfig = {
       ...city.destinationConfig,
       plannerMetadata,
       dayBuilderConfig: {
         ...city.destinationConfig.dayBuilderConfig,
         isPlaceEligibleForDay,
+        ...(builderFit ? { dayFitsClock: builderFit.dayFitsClock, areaSwap: builderFit.areaSwap, ...(builderFit.areaSwapDayMinutes ? { areaSwapDayMinutes: builderFit.areaSwapDayMinutes } : {}) } : {}),
         ...(relevance ? { isPlaceRelevant: (placeId: string) => relevance(placeId) >= relevanceThreshold, placeRelevance: relevance } : {}),
         ...(city.similarityGroupsFor ? { similarityGroups: city.similarityGroupsFor(days) } : {}),
         ...(city.mealLegsInTimeline && (city.mealStops.flexibleMeals || surpriseMe || v2Interests.includes("food")) ? { mealMinutesPerDay: 75 } : {}),
@@ -360,34 +394,12 @@ let { plan: optimizedPlan, legsByDay: optimizedLegsByDay } = applyCrossDayOptimi
     // stops between days, same places). Barcelona has no such hook, so its plans are unchanged.
     let repairContext: DayGeographyRepairContext | null = null;
     if (city.repairDayGeography) {
-      const arrival = arrivalDateForResolution;
-      // Memoised (same value per day number; the review passes ask for it many thousands of times).
-      const isoByDay = new Map<number, string | null>();
-      const isoOf = (dayNumber: number): string | null => {
-        if (!arrival) return null;
-        if (!isoByDay.has(dayNumber)) isoByDay.set(dayNumber, addDaysToIsoDate(arrival, dayNumber - 1));
-        return isoByDay.get(dayNumber)!;
-      };
+      // Memoised dates (isoOf above; the review passes ask for them many thousands of times).
       repairContext = {
         plan: optimizedPlan,
         legsByDay: optimizedLegsByDay,
         config: configForRequest,
-        isPlaceEligibleForDay,
-        hoursForPlace: (placeId) => {
-          const resolved = resolvePlannerPlace(placeId, city.places);
-          return resolved && "hours" in resolved.place ? resolved.place.hours : undefined;
-        },
-        ...(perDay
-          ? {
-              hoursForPlaceOnDay: (placeId: string, dayNumber: number) => {
-                const resolved = resolvePlannerPlace(placeId, cityOnDate(isoOf(dayNumber)).places);
-                return resolved && "hours" in resolved.place ? resolved.place.hours : undefined;
-              },
-            }
-          : {}),
-        weekdayForDayNumber: (dayNumber) => { const iso = isoOf(dayNumber); return iso ? (weekdayOfIsoDate(iso) ?? null) : null; },
-        monthForDayNumber: (dayNumber) => { const iso = isoOf(dayNumber); return iso ? Number(iso.slice(5, 7)) : null; },
-        isoDateForDayNumber: (dayNumber) => isoOf(dayNumber) ?? null,
+        ...clockFields,
       };
       const repaired = city.repairDayGeography(repairContext);
       optimizedPlan = repaired.plan;

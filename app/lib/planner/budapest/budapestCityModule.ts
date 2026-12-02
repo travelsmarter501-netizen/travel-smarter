@@ -170,6 +170,8 @@ const TIER_B = ["heroes-square", "danube-legend-cruise", "citadella", "matthias-
  * added by hand). A real rule should let a short trip use a new place when it makes that trip better; to be designed and measured.
  */
 export const LONG_TRIP_FROM_DAYS = 5;
+/** Area swap (builderDayFit): a day is credited up to this many visit minutes (measured 2026-12-02: uncapped, the swap packed two-museum days). */
+const AREA_SWAP_DAY_MINUTES = 240;
 /**
  * The free outdoor places' own approach margin (budapestMetadata.ts, owner review 2026-12-01) is used on trips of LONG_TRIP_FROM_DAYS+
  * days only: on the published 1-4-day lengths it moved places between days (38 of 300 days worse by the fixed test against production,
@@ -2075,6 +2077,16 @@ export const BUDAPEST_CITY_MODULE: CityPlannerModule = {
   similarityGroupsFor,
   placesNotForTrip: (days, request) => budapestPlacesNotForTrip(days, request),
   forTripDays: (days) => (days < LONG_TRIP_FROM_DAYS ? { metadataById: metadataWithoutApproach } : {}),
+  // 2026-12-02 (owner: fix the area-to-day split itself; trips of LONG_TRIP_FROM_DAYS+ days): the builder places a stop only where the
+  // day still fits its date's clock (budapestTryInDay: hours, timed entries, lunch, end before dinner), and a group of places left out
+  // (e.g. City Park) may take a day when the trip's placed content grows (area swap; a day is credited up to AREA_SWAP_DAY_MINUTES).
+  // 1-4 days: unchanged.
+  builderDayFit: (context) => {
+    if (context.plan.days.length < LONG_TRIP_FROM_DAYS) return undefined;
+    const fit = budapestTryInDay(context);
+    const none = new Set<string>();
+    return { dayFitsClock: (ids, dayNumber) => fit(ids, dayNumber, none).ok, areaSwap: true, areaSwapDayMinutes: AREA_SWAP_DAY_MINUTES };
+  },
   // 2026-11-21 (owner: a fix must not leave a worse plan): when a plan still has a wait of LONG_WAIT_MINUTES+, the same request is also planned
   // with the previous meal policy (an optional dinner counted as used, as before this round), and the better plan is kept by plan quality.
   fallbackVariant: {

@@ -1,0 +1,3 @@
+p567-final.json: 54 days, 276 visits and meals, 155 checked against opening hours (7 timetabled departures checked exactly), 222 transfers checked (0 without data), 0 problems
+without data: []
+
