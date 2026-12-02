@@ -240,12 +240,6 @@ export type CityPlannerModule = {
    */
   forTripDays?: (days: number) => Partial<Pick<CityPlannerModule, "metadataById">>;
   /**
-   * Optional (2026-12-02, Budapest trips of 5+ days): the day builder's clock check (DayBuilderConfig.dayFitsClock) and its area swap
-   * (areaSwap, areaSwapDayMinutes). `context` has the trip's dates and hours (its plan holds empty days, one per trip day). Undefined:
-   * the builder is unchanged.
-   */
-  builderDayFit?: (context: DayGeographyRepairContext) => { dayFitsClock: (stopIds: readonly string[], dayNumber: number) => boolean; areaSwap: boolean; areaSwapDayMinutes?: number } | undefined;
-  /**
    * Optional (2026-11-21, Budapest): a previous, valid planning variant of this city, tried only when the plan shows the quality signal
    * `when` (e.g. a long wait). The plan with the lower `cost` is returned; the variant must beat this plan by `minGain`. The variant itself
    * has no fallback (no recursion). Unset = one plan, as before.

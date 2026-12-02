@@ -234,16 +234,6 @@ export type DayBuilderConfig = {
    */
   isPlaceEligibleForDay?: (placeId: string, dayNumber: number) => boolean;
   /**
-   * Optional (Budapest trips of 5+ days, 2026-12-02): whether a day's places, in some order, really fit that date's clock (hours,
-   * timed entries, lunch, end before dinner). When set, a place joins a day only when the day still fits with it, so a place that
-   * cannot be scheduled there never anchors or fills that day (and never takes its area's day). Unset: unchanged.
-   */
-  dayFitsClock?: (stopIds: readonly string[], dayNumber: number) => boolean;
-  /** Optional (with dayFitsClock): the area swap after the days are built (see buildPlannerPlan). Unset: unchanged. */
-  areaSwap?: boolean;
-  /** Optional (with areaSwap): the visit minutes a day is credited up to in the swap's content measure. Unset: no cap. */
-  areaSwapDayMinutes?: number;
-  /**
    * Optional (cities with `placeRelevance`): whether a place matches the request's interests well enough to be ADDED to a day.
    * Flagships and must-visits are always allowed. Unset = every place may be added, as before.
    */
@@ -1223,11 +1213,6 @@ function applyDensityRebalance(
  * returns a plan that respects the normal density/cluster limits, never a plan that breaks
  * them just to force a mustVisit place to fit.
  */
-/** Area swap (opt-in, see buildPlannerPlan): rounds, left-out places tried per round, and the content gain a swap must bring. */
-const AREA_SWAP_ROUNDS = 6;
-const AREA_SWAP_ANCHORS = 8;
-const AREA_SWAP_MIN_GAIN = 1;
-
 export function buildPlannerPlan(places: PlannerPlaceMetadata[], request: PlannerBuildRequest, config: DayBuilderConfig): GeneratedPlannerPlan {
   const ranked = rankPlaces(places, request.preferences);
   const byId = new Map(ranked.map((entry) => [entry.placeId, entry]));
@@ -1298,60 +1283,94 @@ export function buildPlannerPlan(places: PlannerPlaceMetadata[], request: Planne
   // that prevents e.g. Cook & Taste AND Tibidabo both getting reserved into the same trip.
   let longExperienceReserved = false;
 
-  // The same rules for any day (tryAdd below = this day); the opt-in area swap below uses it for a day being rebuilt.
-  function tryAddTo(state: DayBuildState, dayNumber: number, placeId: string): boolean {
-    // V2 Phase 3A: per-day eligibility gate (see DayBuilderConfig.isPlaceEligibleForDay) --
-    // checked first, before any other rule. Unreachable when the config doesn't set this
-    // field (every existing config, including Barcelona's V1/V2-flexible config), so this
-    // line changes nothing for any caller that doesn't opt in.
-    if (config.isPlaceEligibleForDay && !config.isPlaceEligibleForDay(placeId, dayNumber)) return false;
-    if (config.isPlaceRelevant && !flagshipPlaceIds.has(placeId) && !mustVisitPlaceIds.has(placeId) && !config.isPlaceRelevant(placeId)) return false;
+  for (let dayNumber = 1; dayNumber <= request.days; dayNumber++) {
+    const state: DayBuildState = { stopIds: [], clusters: [], totalMinutes: 0 };
 
-    const metadata = byId.get(placeId)!.metadata;
-    const cluster = metadata.cluster;
-    const isNewCluster = !state.clusters.includes(cluster);
+    function tryAdd(placeId: string): boolean {
+      // V2 Phase 3A: per-day eligibility gate (see DayBuilderConfig.isPlaceEligibleForDay) --
+      // checked first, before any other rule. Unreachable when the config doesn't set this
+      // field (every existing config, including Barcelona's V1/V2-flexible config), so this
+      // line changes nothing for any caller that doesn't opt in.
+      if (config.isPlaceEligibleForDay && !config.isPlaceEligibleForDay(placeId, dayNumber)) return false;
+      if (config.isPlaceRelevant && !flagshipPlaceIds.has(placeId) && !mustVisitPlaceIds.has(placeId) && !config.isPlaceRelevant(placeId)) return false;
 
-    // Hard stop-count ceiling, with the 5th->6th step requiring the extra conditions below.
-    if (state.stopIds.length >= EXTENDED_MAX_STOPS_PER_DAY) return false;
-    const projectedMinutes = state.totalMinutes + metadata.visitDurationMinutes;
-    if (state.stopIds.length >= PREFERRED_MAX_STOPS_PER_DAY && !canExtendToSixthStop(state, projectedMinutes)) return false;
+      const metadata = byId.get(placeId)!.metadata;
+      const cluster = metadata.cluster;
+      const isNewCluster = !state.clusters.includes(cluster);
 
-    // 420 minutes is the real, unconditional cap for normal generation -- checked
-    // regardless of current stop count, closing the loophole where a single
-    // large-duration place could jump a day from well under 390 straight past 420 in
-    // one step while under the preferred stop count.
-    if (projectedMinutes > SOFT_MINUTES_UPPER) return false;
+      // Hard stop-count ceiling, with the 5th->6th step requiring the extra conditions below.
+      if (state.stopIds.length >= EXTENDED_MAX_STOPS_PER_DAY) return false;
+      const projectedMinutes = state.totalMinutes + metadata.visitDurationMinutes;
+      if (state.stopIds.length >= PREFERRED_MAX_STOPS_PER_DAY && !canExtendToSixthStop(state, projectedMinutes)) return false;
 
-    // Cluster fragmentation: hard cap, plus a value bar for the 3rd cluster (checked below).
-    if (isNewCluster && state.clusters.length >= MAX_CLUSTERS_PER_DAY) return false;
+      // 420 minutes is the real, unconditional cap for normal generation -- checked
+      // regardless of current stop count, closing the loophole where a single
+      // large-duration place could jump a day from well under 390 straight past 420 in
+      // one step while under the preferred stop count.
+      if (projectedMinutes > SOFT_MINUTES_UPPER) return false;
 
-    // Fix Repetitive Montjuïc Day: see SECOND_LONG_EXPERIENCE_SAME_CLUSTER_VALUE_FACTOR's own
-    // doc comment -- only relevant for a same-cluster addition, within a destination-opted-in
-    // cluster, where BOTH the candidate and an already-selected same-cluster stop are
-    // independently long experiences.
-    const isSecondLongExperienceSameCluster =
-      !isNewCluster &&
-      !!config.secondLongExperienceGateClusters?.has(cluster) &&
-      metadata.visitDurationMinutes >= LONG_EXPERIENCE_MIN_MINUTES &&
-      state.stopIds.some((id) => {
-        const existing = byId.get(id)!.metadata;
-        return existing.cluster === cluster && existing.visitDurationMinutes >= LONG_EXPERIENCE_MIN_MINUTES;
+      // Cluster fragmentation: hard cap, plus a value bar for the 3rd cluster (checked below).
+      if (isNewCluster && state.clusters.length >= MAX_CLUSTERS_PER_DAY) return false;
+
+      // Fix Repetitive Montjuïc Day: see SECOND_LONG_EXPERIENCE_SAME_CLUSTER_VALUE_FACTOR's own
+      // doc comment -- only relevant for a same-cluster addition, within a destination-opted-in
+      // cluster, where BOTH the candidate and an already-selected same-cluster stop are
+      // independently long experiences.
+      const isSecondLongExperienceSameCluster =
+        !isNewCluster &&
+        !!config.secondLongExperienceGateClusters?.has(cluster) &&
+        metadata.visitDurationMinutes >= LONG_EXPERIENCE_MIN_MINUTES &&
+        state.stopIds.some((id) => {
+          const existing = byId.get(id)!.metadata;
+          return existing.cluster === cluster && existing.visitDurationMinutes >= LONG_EXPERIENCE_MIN_MINUTES;
+        });
+
+      if (!isWorthAdding(state, selectionPriority.get(placeId) ?? 0, isNewCluster, selectionPriority, isSecondLongExperienceSameCluster)) return false;
+
+      state.stopIds.push(placeId);
+      if (isNewCluster) state.clusters.push(cluster);
+      state.totalMinutes = projectedMinutes;
+      unassigned.delete(placeId);
+      return true;
+    }
+
+    // 1. Anchor: highest-priority unassigned place.
+    //
+    // Long-trip candidate-pool exhaustion fix (evidence: 1-10 day audit of the 34-place V2
+    // pool found 9-10 day single/narrow-interest plans silently generated only 8-9 days
+    // instead of the requested count, because this loop used to `break` -- abandoning every
+    // remaining day outright -- the moment `unassigned` ran dry, never even creating a
+    // PlannerDay for them. That is strictly worse than an honestly thin day: the day is
+    // structurally missing rather than present-but-light. Now the day is still pushed
+    // (initially empty when no anchor remains), so `applyDensityRebalance` below -- which
+    // already exists specifically to redistribute stops from over-full sibling days -- gets a
+    // chance to MOVE or ADD real, already-scored places into it. When rebalance also finds
+    // nothing legal to move/add (real geographic/cluster incompatibility), the day is still
+    // left honestly light, exactly as any other thin day already is -- this never fabricates
+    // content, it only stops discarding whole days that a later pass could have helped.
+    // No-op for every 1-5 day request in this project's real candidate pool: `unassigned`
+    // never actually empties before the requested day count is reached that early.
+    const anchorId = sortedUnassignedByPriority(unassigned)[0];
+    if (anchorId) tryAdd(anchorId);
+
+    // 1.5. V1.5: primary-interest-gated long-experience reservation -- tried right after the
+    // anchor, before normal same-cluster fill (step 2 below), so an eligible long experience
+    // isn't rejected purely because several shorter same-cluster stops would otherwise consume
+    // the day's budget first. Still cluster-compatible-gated (same rule as step 2's own
+    // filter) and still subject to every limit inside `tryAdd` (420-minute cap, cluster caps,
+    // similarity caps via the similarity-exclusion set already applied above) -- this only
+    // changes WHEN an already-eligible candidate is tried, never bypasses why it would fail.
+    if (!longExperienceReserved) {
+      const reservedCandidateId = sortedUnassignedByPriority(unassigned).find((id) => {
+        const cluster = byId.get(id)!.metadata.cluster;
+        const clusterCompatible = state.clusters.some((existing) => clusterCompatibility(config.clusterCompatibility, existing, cluster) > 0);
+        return clusterCompatible && isEligibleLongExperience(id, byId, request.preferences, mustVisitPlaceIds);
       });
+      if (reservedCandidateId && tryAdd(reservedCandidateId)) {
+        longExperienceReserved = true;
+      }
+    }
 
-    if (!isWorthAdding(state, selectionPriority.get(placeId) ?? 0, isNewCluster, selectionPriority, isSecondLongExperienceSameCluster)) return false;
-    // Opt-in (dayFitsClock): the day must still fit its date's clock with this place (checked last: it is the costly one).
-    if (config.dayFitsClock && !config.dayFitsClock([...state.stopIds, placeId], dayNumber)) return false;
-
-    state.stopIds.push(placeId);
-    if (isNewCluster) state.clusters.push(cluster);
-    state.totalMinutes = projectedMinutes;
-    unassigned.delete(placeId);
-    return true;
-  }
-
-  // Step 2 of a day (the fill), as a function so the opt-in area swap below fills a day with exactly the same rules.
-  function fillDay(state: DayBuildState, dayNumber: number): void {
-    const tryAdd = (placeId: string): boolean => tryAddTo(state, dayNumber, placeId);
     // 2. Fill: repeatedly take the best-remaining place compatible with the day's clusters
     // so far (same cluster > strong > medium > weak), stopping once nothing clears the bar.
     let progressed = true;
@@ -1400,100 +1419,8 @@ export function buildPlannerPlan(places: PlannerPlaceMetadata[], request: Planne
         }
       }
     }
-  }
-
-  for (let dayNumber = 1; dayNumber <= request.days; dayNumber++) {
-    const state: DayBuildState = { stopIds: [], clusters: [], totalMinutes: 0 };
-    const tryAdd = (placeId: string): boolean => tryAddTo(state, dayNumber, placeId);
-
-    // 1. Anchor: highest-priority unassigned place.
-    //
-    // Long-trip candidate-pool exhaustion fix (evidence: 1-10 day audit of the 34-place V2
-    // pool found 9-10 day single/narrow-interest plans silently generated only 8-9 days
-    // instead of the requested count, because this loop used to `break` -- abandoning every
-    // remaining day outright -- the moment `unassigned` ran dry, never even creating a
-    // PlannerDay for them. That is strictly worse than an honestly thin day: the day is
-    // structurally missing rather than present-but-light. Now the day is still pushed
-    // (initially empty when no anchor remains), so `applyDensityRebalance` below -- which
-    // already exists specifically to redistribute stops from over-full sibling days -- gets a
-    // chance to MOVE or ADD real, already-scored places into it. When rebalance also finds
-    // nothing legal to move/add (real geographic/cluster incompatibility), the day is still
-    // left honestly light, exactly as any other thin day already is -- this never fabricates
-    // content, it only stops discarding whole days that a later pass could have helped.
-    // No-op for every 1-5 day request in this project's real candidate pool: `unassigned`
-    // never actually empties before the requested day count is reached that early.
-    const anchorId = sortedUnassignedByPriority(unassigned)[0];
-    if (anchorId) tryAdd(anchorId);
-
-    // 1.5. V1.5: primary-interest-gated long-experience reservation -- tried right after the
-    // anchor, before normal same-cluster fill (step 2 below), so an eligible long experience
-    // isn't rejected purely because several shorter same-cluster stops would otherwise consume
-    // the day's budget first. Still cluster-compatible-gated (same rule as step 2's own
-    // filter) and still subject to every limit inside `tryAdd` (420-minute cap, cluster caps,
-    // similarity caps via the similarity-exclusion set already applied above) -- this only
-    // changes WHEN an already-eligible candidate is tried, never bypasses why it would fail.
-    if (!longExperienceReserved) {
-      const reservedCandidateId = sortedUnassignedByPriority(unassigned).find((id) => {
-        const cluster = byId.get(id)!.metadata.cluster;
-        const clusterCompatible = state.clusters.some((existing) => clusterCompatibility(config.clusterCompatibility, existing, cluster) > 0);
-        return clusterCompatible && isEligibleLongExperience(id, byId, request.preferences, mustVisitPlaceIds);
-      });
-      if (reservedCandidateId && tryAdd(reservedCandidateId)) {
-        longExperienceReserved = true;
-      }
-    }
-
-    fillDay(state, dayNumber);
 
     dayStates.push(state);
-  }
-
-  // Opt-in (areaSwap + dayFitsClock; Budapest trips of 5+ days, 2026-12-02): area swap. The greedy days above anchor on
-  // single places by priority, so a group of places that would fill a day well (e.g. City Park: the Zoo, Heroes' Square, Vajdahunyad)
-  // can be left out once the days are used. For a place left out, a day is rebuilt around it with the same fill rules (and the clock),
-  // the day's former places join other days where they fit, and the change is kept only when the trip's placed content grows:
-  // the sum of (selection priority x visit minutes) of every placed stop. Flagship / must-see boosts are part of that priority.
-  if (config.areaSwap && config.dayFitsClock) {
-    const minutesOf = (id: string) => byId.get(id)!.metadata.visitDurationMinutes;
-    // A day counts up to areaSwapDayMinutes of visits: content beyond that is not a gain (a swap fills light days, it does not pack).
-    const dayTarget = config.areaSwapDayMinutes ?? Infinity;
-    const content = (states: DayBuildState[]) => states.reduce((sum, st) => {
-      const minutes = st.stopIds.reduce((m, id) => m + minutesOf(id), 0);
-      const weighted = st.stopIds.reduce((s2, id) => s2 + (selectionPriority.get(id) ?? 0) * minutesOf(id), 0);
-      return sum + (minutes > dayTarget ? (weighted * dayTarget) / minutes : weighted);
-    }, 0);
-    const cloneStates = (states: DayBuildState[]) => states.map((st) => ({ stopIds: [...st.stopIds], clusters: [...st.clusters], totalMinutes: st.totalMinutes }));
-    for (let round = 0; round < AREA_SWAP_ROUNDS; round++) {
-      const base = content(dayStates);
-      let best: { value: number; states: DayBuildState[]; unassigned: Set<string> } | null = null;
-      const anchors = sortedUnassignedByPriority(unassigned).filter((id) => !config.isPlaceRelevant || config.isPlaceRelevant(id)).slice(0, AREA_SWAP_ANCHORS);
-      for (const anchor of anchors) {
-        for (let k = 0; k < dayStates.length; k++) {
-          const savedStates = cloneStates(dayStates);
-          const savedUnassigned = new Set(unassigned);
-          const displaced = dayStates[k].stopIds;
-          for (const id of displaced) unassigned.add(id);
-          dayStates[k] = { stopIds: [], clusters: [], totalMinutes: 0 };
-          if (tryAddTo(dayStates[k], k + 1, anchor)) {
-            fillDay(dayStates[k], k + 1);
-            for (const id of sortedUnassignedByPriority(displaced.filter((x) => unassigned.has(x)))) {
-              const cluster = byId.get(id)!.metadata.cluster;
-              dayStates.some((other, j) => j !== k && other.stopIds.length > 0 && other.clusters.some((c) => clusterCompatibility(config.clusterCompatibility, c, cluster) > 0) && tryAddTo(other, j + 1, id));
-            }
-            const value = content(dayStates);
-            if (value > base + AREA_SWAP_MIN_GAIN && (!best || value > best.value)) best = { value, states: cloneStates(dayStates), unassigned: new Set(unassigned) };
-          }
-          dayStates.splice(0, dayStates.length, ...savedStates);
-          unassigned.clear();
-          for (const id of savedUnassigned) unassigned.add(id);
-        }
-      }
-      if (!best) break;
-      const chosen: { value: number; states: DayBuildState[]; unassigned: Set<string> } = best;
-      dayStates.splice(0, dayStates.length, ...chosen.states);
-      unassigned.clear();
-      for (const id of chosen.unassigned) unassigned.add(id);
-    }
   }
 
   // Coverage-repair pass -- see applyCoverageRepairs for the full priority order (mustVisit
