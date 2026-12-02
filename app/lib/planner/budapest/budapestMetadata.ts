@@ -69,6 +69,9 @@ export const BUDAPEST_PLANNER_METADATA: PlannerPlaceMetadata[] = [
   place("liberty-bridge", "belvaros", [6, 3, 7, 2, 0, 0], 6, "anytime", 15),
   place("holocaust-memorial-center", "ferencvaros", [4, 9, 0, 0, 0, 0], 6, "daytime", 75),
   place("fuveszkert", "ferencvaros", [3, 3, 8, 7, 1, 0], 5, "daytime", 60),
+  // 2026-12-02 (5+ days only): the Buda Arboretum (lower garden, free) and the Museum of Ethnography (moved from the guide's own list).
+  place("buda-arboretum", "gellert-hill", [2, 2, 8, 6, 0, 0], 4, "daytime", 60),
+  place("museum-of-ethnography", "city-park", [4, 8, 0, 0, 1, 0], 5, "daytime", 90),
   // Nature inside the city (round 3). Normafa: the official route's own time (6.6 km, 2.0 h). The cave: the official tour length (about 1 h),
   // started on the hour (10:00-16:00), like the Opera tour slots.
   place("normafa-loop", "buda-hills", [5, 1, 10, 7, 1, 0], 6, "morning", 120),

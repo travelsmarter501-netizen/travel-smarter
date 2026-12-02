@@ -53,14 +53,14 @@ export const BUDAPEST_AREAS: Area[] = [
   { id: "lipotvaros", name: "Lipótváros", description: "حي البرلمان والكاتدرائية على ضفة Pest.", image: "", ...maps("Lipótváros"), attractionIds: ["parliament-exterior", "shoes-on-the-danube", "st-stephens-basilica", "chain-bridge", "liberty-square"] },
   { id: "belvaros", name: "Belváros", description: "وسط Pest القديم: Váci utca والسوق المركزي.", image: "", ...maps("Belváros"), attractionIds: ["danube-promenade", "liberty-bridge"] },
   { id: "castle-hill", name: "Budavár", description: "تلة القلعة على ضفة Buda.", image: "", ...maps("Budavár"), attractionIds: ["fishermans-bastion", "matthias-church-exterior", "hungarian-national-gallery", "castle-museum", "buda-castle-terraces", "varkert-bazar"] },
-  { id: "gellert-hill", name: "Gellért-hegy", description: "تلة Gellért وCitadella فوق النهر.", image: "", ...maps("Gellért Hill"), attractionIds: ["citadella"] },
+  { id: "gellert-hill", name: "Gellért-hegy", description: "تلة Gellért وCitadella فوق النهر.", image: "", ...maps("Gellért Hill"), attractionIds: ["citadella", "buda-arboretum"] },
   { id: "terezvaros", name: "Terézváros", description: "شارع Andrássy ودار الأوبرا.", image: "", ...maps("Terézváros"), attractionIds: ["opera-house-tour", "house-of-terror"] },
   { id: "buda-hills", name: "Budai-hegység (Normafa)", description: "تلال Buda الحرجية: Normafa وتلة János.", image: "", ...maps("Normafa"), attractionIds: ["normafa-loop"] },
   { id: "szemlohegy", name: "Szemlőhegy", description: "تلة Szemlő بضفة Buda: مغارة Szemlő-hegyi.", image: "", ...maps("Szemlőhegy"), attractionIds: ["szemlo-hegyi-cave"] },
   { id: "ferencvaros", name: "Ferencváros – Józsefváros", description: "جنوب شرق وسط Pest: مركز ذكرى الهولوكوست والحديقة النباتية.", image: "", ...maps("Ferencváros"), attractionIds: ["holocaust-memorial-center", "fuveszkert"] },
   { id: "erzsebetvaros", name: "Erzsébetváros", description: "الحي اليهودي التاريخي.", image: "", ...maps("Erzsébetváros"), attractionIds: [] },
   { id: "palotanegyed", name: "Palotanegyed", description: "حي المتحف الوطني.", image: "", ...maps("Palotanegyed"), attractionIds: ["hungarian-national-museum"] },
-  { id: "city-park", name: "Városliget", description: "حديقة المدينة وساحة الأبطال.", image: "", ...maps("Városliget"), attractionIds: ["heroes-square", "vajdahunyad-castle", "budapest-zoo", "house-of-music", "museum-of-fine-arts"] },
+  { id: "city-park", name: "Városliget", description: "حديقة المدينة وساحة الأبطال.", image: "", ...maps("Városliget"), attractionIds: ["heroes-square", "vajdahunyad-castle", "budapest-zoo", "house-of-music", "museum-of-fine-arts", "museum-of-ethnography"] },
   { id: "margaret-island", name: "Margitsziget", description: "الجزيرة الخضرا بنص الدانوب.", image: "", ...maps("Margaret Island"), attractionIds: ["margaret-island"] },
 ];
 
@@ -351,6 +351,29 @@ export const BUDAPEST_ATTRACTIONS: Attraction[] = [
     hours: variable("الثلاثاء–الأحد 10:15–17:50، الجمعة لحد 19:50 · آخر دخول 16:15 (الجمعة 17:45) · الإثنين وأول ثلاثاء بكل شهر مسكّر · مواعيد عطلة آخر السنة (24–26 و31 ديسمبر و1 يناير) مش مؤكدة", "https://zenehaza.hu/en/opening-hours", "zenehaza.hu (official)", ["monday"]),
     coordinates: { lat: 47.512794, lng: 19.083528 }, // OSM node/9344029111 entrance=main
   }),
+  // 2026-12-02 (owner: complete the short days with places whose data is complete; trips of 5+ days only, LONG_TRIP_PLACE_IDS). Moved
+  // here from the guide's own list (same id and photo), so the guide shows this one entry.
+  attraction({
+    id: "museum-of-ethnography",
+    name: "Museum of Ethnography (Néprajzi Múzeum)",
+    mapsQuery: "Néprajzi Múzeum Dózsa György út 35",
+    description: "متحف الإثنوغرافيا بمبناه الجديد بحديقة المدينة، عن ثقافات الشعوب وحياتها اليومية.",
+    whyRecommend: "تجربة ثقافية مختلفة عن المتاحف الكلاسيكية، جنب ساحة الأبطال.",
+    areaId: "city-park",
+    duration: "ساعة ونص تقريبًا (تقدير)",
+    priceType: "paid",
+    bookingStatus: "بدون حجز",
+    bestTime: "أي يوم من الثلاثاء للأحد",
+    tip: "مسكّر الإثنين، وشباك التذاكر لحد 17:30. مسكّر 24–26 ديسمبر 2026 و31 ديسمبر و1 يناير 2027. ساعات السطح الأخضر مش نفس ساعات المعارض.",
+    officialUrl: "https://www.neprajz.hu/en/",
+    mustSee: false,
+    address: "Dózsa György út 35, 1146 Budapest",
+    priceText: "المجموعة + ZOOM 4,900 HUF (بالغ) · ZOOM لحاله 1,700 · All-in 5,500",
+    // neprajz.hu/en/latogatasok/nyitvatartas.html (read 2026-12-02): exhibitions Tuesday-Sunday 10:00-18:00, ticket office until 17:30,
+    // Monday closed (the entrance hall only). Holidays in PLANNING_HOURS.
+    hours: fixed(days(TUE_TO_SUN, ["10:00", "18:00"]), "https://www.neprajz.hu/en/latogatasok/nyitvatartas.html", "neprajz.hu (official)"),
+    coordinates: { lat: 47.5121673, lng: 19.0806567 }, // OSM relation/13957874 tourism=museum (no entrance node is tagged on the museum)
+  }),
   attraction({
     id: "margaret-island",
     name: "Margaret Island (Margitsziget)",
@@ -567,6 +590,27 @@ export const BUDAPEST_ATTRACTIONS: Attraction[] = [
     priceText: "2,200 HUF (بالغ)",
     hours: variable("كل يوم: من 1 أبريل لـ31 أكتوبر 9:00–17:00 (آخر دخول 16:30) · من 1 نوفمبر لـ31 مارس 9:00–16:00 (آخر دخول 15:30) · مسكّرة 21 ديسمبر 2026–3 يناير 2027", "https://www.fuveszkert.org/nyitvatartas/", "fuveszkert.org (official)"),
     coordinates: { lat: 47.4845424, lng: 19.0841915 }, // OSM relation/18561789 leisure=garden, Illés utca 25
+  }),
+  // 2026-12-02 (owner: complete the short nature days with real nature places whose data is complete; 5+ days only).
+  attraction({
+    id: "buda-arboretum",
+    name: "Buda Arboretum (Budai Arborétum)",
+    mapsQuery: "Budai Arborétum",
+    description: "حديقة أشجار ونباتات تابعة لجامعة MATE، على سفح تلة Gellért الجنوبي، فيها بحيرة صغيرة.",
+    whyRecommend: "مشي هادي بين الأشجار، والدخول ببلاش.",
+    areaId: "gellert-hill",
+    duration: "ساعة تقريبًا (تقدير)",
+    priceType: "free",
+    bookingStatus: "بدون حجز",
+    bestTime: "بالنهار",
+    tip: "الحديقة السفلى (المدخل من Villányi út) مفتوحة كل يوم، والحديقة العليا (Ménesi út 44) أيام الأسبوع بس. ممنوع الكلاب والدراجات. في قراد كتير: البس طويل.",
+    officialUrl: "https://budaiarboretum.uni-mate.hu/",
+    mustSee: false,
+    address: "Villányi út 29-43, 1118 Budapest",
+    // budaiarboretum.uni-mate.hu/nyitvatartas (updated 22 Oct 2026, read 2026-12-02): lower garden every day incl. Sundays and holidays,
+    // 24 Oct-28 Feb 8:00-16:00, 1 Mar-23 Oct 8:00-18:00; upper garden weekdays only. /latogatasi-szabalyok: free entry during opening hours.
+    hours: variable("الحديقة السفلى كل يوم: من 24 أكتوبر لآخر فبراير 8:00–16:00 · من 1 مارس لـ23 أكتوبر 8:00–18:00 · الحديقة العليا أيام الأسبوع بس", "https://budaiarboretum.uni-mate.hu/nyitvatartas", "budaiarboretum.uni-mate.hu (official, updated 2026-10-22)"),
+    coordinates: { lat: 47.4809181, lng: 19.040175 }, // OSM node/4576600501 barrier=gate, Villányi út 29-43 (opening_hours Mo-Su 08:00-16:00)
   }),
 
   // ── Nature inside the city (2026-11-21, round 3; owner: real nature places, no padding, no trips outside the city) ──
@@ -864,6 +908,20 @@ const PLANNING_HOURS: Record<string, PlanningHours> = {
       ...yearEndHolidaysUnconfirmed(2027, "fuveszkert.org has not published a winter closure after 2026/27, checked 2026-11-21"),
     ],
     conflict: "The garden is also an event and filming venue and may be closed to visitors on some days (official notice); those days are not published in advance.",
+  },
+  "museum-of-ethnography": {
+    // neprajz.hu/en/latogatasok/nyitvatartas.html (read 2026-12-02): ticket office until 17:30; holidays 2026/27: 24-26 Dec, 31 Dec, 1 Jan closed.
+    lastEntry: "17:30",
+    dateExceptions: [
+      { from: "2026-12-24", to: "2026-12-26", closed: true, note: "official neprajz.hu holiday list 2026/27: closed" },
+      { from: "2026-12-31", to: "2027-01-01", closed: true, note: "official neprajz.hu holiday list 2026/27: closed" },
+      ...yearEndHolidaysUnconfirmed(2027, "neprajz.hu publishes the 2026/27 holidays only, checked 2026-12-02"),
+    ],
+  },
+  "buda-arboretum": {
+    // The lower garden (the planned one): every day incl. Sundays and holidays; no closure dates published.
+    seasonalSchedules: [season("03-01", "10-23", everyDay(["08:00", "18:00"])), season("10-24", "02-29", everyDay(["08:00", "16:00"]))],
+    conflict: "Upper garden (Ménesi út 44) weekdays only; the planner uses the lower garden's hours. No year-end closure published (the page lists holidays as open for the lower garden).",
   },
   "szechenyi-bath": { conflict: "Suggestion only (age 14+). Pools vacated 20 min before closing." },
   // STAGE 2 -- legenda.hu/en/timetable, Danube Legend evening cruise, timetable for the year 2026 (read 2026-11-13/14). Every published

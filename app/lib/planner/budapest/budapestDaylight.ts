@@ -63,6 +63,7 @@ export const BUDAPEST_DAYLIGHT: Record<string, { class: DaylightClass; evidence:
   "liberty-bridge": { class: "evening", evidence: "A bridge walk; place data «أي وقت» (any time)." },
   "normafa-loop": { class: "needs", evidence: "A forest walk of about 2 hours with no opening hours: its planning window ends at the monthly sunset ESTIMATE (budapestPlaces.ts PLANNING_HOURS), so it is planned in daylight only." },
   "szemlo-hegyi-cave": { class: "evening", evidence: "Underground, guided tour; nothing depends on daylight (its official tour times apply)." },
+  "buda-arboretum": { class: "needs", evidence: "An open-air garden with official hours (budaiarboretum.uni-mate.hu): the lower garden closes at 16:00 in winter and 18:00 in summer, so the hours keep it in daylight." },
   fuveszkert: { class: "needs", evidence: "A garden with official hours (fuveszkert.org): it closes at 16:00 in winter and 17:00 in summer, so the hours keep it in daylight. No rule beyond the hours." },
 };
 

@@ -194,7 +194,7 @@ export const BUDAPEST_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
 ];
 
 // ── Guide-only: attractions (owner research 2026-11-30; each page re-read 2026-11-30) ─────────────────────────────────────────
-// Ethnography and Memento Park are also among the places PROPOSED for the planner (docs/budapest/long-trips-8-10.md, not approved). If the
+// The Museum of Ethnography moved to the planner (2026-12-02, same id and photo). Memento Park is also PROPOSED for the planner (docs/budapest/long-trips-8-10.md, not approved). If the
 // planner adds them, it must use these ids and these entries are removed (the data check fails while both exist), so nothing is duplicated.
 type GuideAttractionInput = Omit<Attraction, "mapsUrl" | "appleMapsUrl" | "lastVerified"> & { mapsQuery: string };
 function guideAttraction(a: GuideAttractionInput): Attraction {
@@ -202,29 +202,6 @@ function guideAttraction(a: GuideAttractionInput): Attraction {
   return { ...rest, ...maps(mapsQuery), lastVerified: CHECKED_30 };
 }
 export const BUDAPEST_GUIDE_ATTRACTIONS: Attraction[] = [
-  guideAttraction({
-    id: "museum-of-ethnography",
-    image: "/images-budapest/guide/attr-ethnography.jpg",
-    ...commons("Museum of Ethnography (Budapest) 05.jpg", "Lessormore", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0"),
-    name: "Museum of Ethnography (Néprajzi Múzeum)",
-    description: "متحف الإثنوغرافيا بمبناه الجديد بحديقة المدينة، عن ثقافات الشعوب وحياتها اليومية.",
-    whyRecommend: "تجربة ثقافية مختلفة عن المتاحف الكلاسيكية، جنب ساحة الأبطال.",
-    areaId: "city-park",
-    duration: "1.5–2 ساعة (تقدير)",
-    priceType: "paid",
-    priceText: "ZOOM لحاله 1,700 HUF · المجموعة + ZOOM 4,900 · All-in 5,500 (بالغ)",
-    bookingStatus: "بدون حجز",
-    bestTime: "أي يوم من الثلاثاء للأحد",
-    tip: "مسكّر الإثنين، وشباك التذاكر لحد 17:30. مسكّر 24–26 ديسمبر 2026 و31 ديسمبر و1 يناير 2027. ساعات السطح الأخضر مش نفس ساعات المعارض.",
-    mustSee: false,
-    address: "Dózsa György út 35, 1146 Budapest",
-    coordinates: { lat: 47.5115051, lng: 19.081371 }, // Google Maps place, 2026-11-30
-    officialUrl: "https://www.neprajz.hu/en/",
-    // Shown as text, not a weekly table: the card's live "open now" badge reads the weekly table only and would call the museum open on
-    // 24-26 Dec, 31 Dec and 1 Jan (checked 2026-11-30, see access/holiday-badge-test.txt).
-    hours: statedHours("الثلاثاء–الأحد 10:00–18:00 (شباك التذاكر لحد 17:30) · الإثنين مسكّر · مسكّر 24–26 ديسمبر 2026 و31 ديسمبر و1 يناير 2027", "https://www.neprajz.hu/en/latogatasok/nyitvatartas.html", "neprajz.hu (official)", CHECKED_30),
-    mapsQuery: "Néprajzi Múzeum Dózsa György út 35",
-  }),
   guideAttraction({
     id: "dohany-street-synagogue",
     image: "/images-budapest/guide/attr-dohany.jpg",

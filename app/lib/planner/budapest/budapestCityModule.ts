@@ -185,7 +185,7 @@ function metadataWithoutApproach(placeId: string): PlannerPlaceMetadata | undefi
   return withoutApproachCache.get(placeId);
 }
 const approachMarginFor = (meta: PlannerPlaceMetadata | undefined, tripDays: number) => (tripDays >= LONG_TRIP_FROM_DAYS ? meta?.approachMarginMinutes : undefined);
-export const LONG_TRIP_PLACE_IDS: ReadonlySet<string> = new Set(["house-of-terror", "holocaust-memorial-center", "castle-museum", "buda-castle-terraces", "varkert-bazar", "liberty-square", "danube-promenade", "liberty-bridge", "fuveszkert", "normafa-loop", "szemlo-hegyi-cave"]);
+export const LONG_TRIP_PLACE_IDS: ReadonlySet<string> = new Set(["house-of-terror", "holocaust-memorial-center", "castle-museum", "buda-castle-terraces", "varkert-bazar", "liberty-square", "danube-promenade", "liberty-bridge", "fuveszkert", "normafa-loop", "szemlo-hegyi-cave", "museum-of-ethnography", "buda-arboretum"]);
 const NO_PLACES: ReadonlySet<string> = new Set();
 function budapestPlacesNotForTrip(days: number, request?: { relevance: ((placeId: string) => number) | null; surpriseMe: boolean }): ReadonlySet<string> {
   if (days < LONG_TRIP_FROM_DAYS) return LONG_TRIP_PLACE_IDS;
@@ -200,7 +200,7 @@ function budapestPlacesNotForTrip(days: number, request?: { relevance: ((placeId
  * nature trip); a garden on a trip without nature = an optional green break (the Botanical Garden on a culture trip). Surprise me: none.
  */
 const KIND_MISMATCH_RELEVANCE = 5;
-const GARDENS = ["fuveszkert"];
+const GARDENS = ["fuveszkert", "buda-arboretum"];
 function kindMismatchPlaces(days: number, request?: { relevance: ((placeId: string) => number) | null; surpriseMe: boolean }): Set<string> {
   const out = new Set<string>();
   if (days < LONG_TRIP_FROM_DAYS || !request?.relevance || request.surpriseMe) return out;
@@ -228,7 +228,7 @@ function withKindMismatchSuggestions(result: { plan: GeneratedPlannerPlan; legsB
   return days === result.plan.days ? result : { plan: { ...result.plan, days }, legsByDay: result.legsByDay };
 }
 
-const BIG_MUSEUMS = ["hungarian-national-gallery", "hungarian-national-museum", "museum-of-fine-arts", "castle-museum", "house-of-terror", "holocaust-memorial-center"];
+const BIG_MUSEUMS = ["hungarian-national-gallery", "hungarian-national-museum", "museum-of-fine-arts", "castle-museum", "house-of-terror", "holocaust-memorial-center", "museum-of-ethnography"];
 const SHOPPING_PLACES = ["vaci-utca", "andrassy-avenue", "arena-mall", "gozsdu-udvar"];
 const SIMILARITY_GROUPS: SimilarityGroup[] = [
   { id: "big-museums", placeIds: BIG_MUSEUMS, maxByDefault: 1, unlockedByInterest: "cultureLocal", maxWithInterest: 3 },
@@ -498,7 +498,7 @@ const ROUTE_CONFIG: RouteConfig = {
     // North to south along the hill, then down the Castle Garden Bazaar stairs to the river.
     "castle-hill": ["fishermans-bastion", "matthias-church-exterior", "buda-castle-terraces", "castle-museum", "hungarian-national-gallery", "varkert-bazar"],
     lipotvaros: ["st-stephens-basilica", "liberty-square", "parliament-exterior", "shoes-on-the-danube", "chain-bridge"],
-    "city-park": ["budapest-zoo", "heroes-square", "museum-of-fine-arts", "vajdahunyad-castle", "house-of-music"],
+    "city-park": ["budapest-zoo", "heroes-square", "museum-of-fine-arts", "vajdahunyad-castle", "museum-of-ethnography", "house-of-music"],
   },
   verifiedMinutesLookup: travelMinutes,
 };

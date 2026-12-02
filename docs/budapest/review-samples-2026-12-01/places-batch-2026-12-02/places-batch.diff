@@ -1,0 +1,440 @@
+diff --git a/app/lib/budapest-guide.ts b/app/lib/budapest-guide.ts
+index b8cc542..f6a4229 100644
+--- a/app/lib/budapest-guide.ts
++++ b/app/lib/budapest-guide.ts
+@@ -194,7 +194,7 @@ export const BUDAPEST_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
+ ];
+ 
+ // ── Guide-only: attractions (owner research 2026-11-30; each page re-read 2026-11-30) ─────────────────────────────────────────
+-// Ethnography and Memento Park are also among the places PROPOSED for the planner (docs/budapest/long-trips-8-10.md, not approved). If the
++// The Museum of Ethnography moved to the planner (2026-12-02, same id and photo). Memento Park is also PROPOSED for the planner (docs/budapest/long-trips-8-10.md, not approved). If the
+ // planner adds them, it must use these ids and these entries are removed (the data check fails while both exist), so nothing is duplicated.
+ type GuideAttractionInput = Omit<Attraction, "mapsUrl" | "appleMapsUrl" | "lastVerified"> & { mapsQuery: string };
+ function guideAttraction(a: GuideAttractionInput): Attraction {
+@@ -202,29 +202,6 @@ function guideAttraction(a: GuideAttractionInput): Attraction {
+   return { ...rest, ...maps(mapsQuery), lastVerified: CHECKED_30 };
+ }
+ export const BUDAPEST_GUIDE_ATTRACTIONS: Attraction[] = [
+-  guideAttraction({
+-    id: "museum-of-ethnography",
+-    image: "/images-budapest/guide/attr-ethnography.jpg",
+-    ...commons("Museum of Ethnography (Budapest) 05.jpg", "Lessormore", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0"),
+-    name: "Museum of Ethnography (Néprajzi Múzeum)",
+-    description: "متحف الإثنوغرافيا بمبناه الجديد بحديقة المدينة، عن ثقافات الشعوب وحياتها اليومية.",
+-    whyRecommend: "تجربة ثقافية مختلفة عن المتاحف الكلاسيكية، جنب ساحة الأبطال.",
+-    areaId: "city-park",
+-    duration: "1.5–2 ساعة (تقدير)",
+-    priceType: "paid",
+-    priceText: "ZOOM لحاله 1,700 HUF · المجموعة + ZOOM 4,900 · All-in 5,500 (بالغ)",
+-    bookingStatus: "بدون حجز",
+-    bestTime: "أي يوم من الثلاثاء للأحد",
+-    tip: "مسكّر الإثنين، وشباك التذاكر لحد 17:30. مسكّر 24–26 ديسمبر 2026 و31 ديسمبر و1 يناير 2027. ساعات السطح الأخضر مش نفس ساعات المعارض.",
+-    mustSee: false,
+-    address: "Dózsa György út 35, 1146 Budapest",
+-    coordinates: { lat: 47.5115051, lng: 19.081371 }, // Google Maps place, 2026-11-30
+-    officialUrl: "https://www.neprajz.hu/en/",
+-    // Shown as text, not a weekly table: the card's live "open now" badge reads the weekly table only and would call the museum open on
+-    // 24-26 Dec, 31 Dec and 1 Jan (checked 2026-11-30, see access/holiday-badge-test.txt).
+-    hours: statedHours("الثلاثاء–الأحد 10:00–18:00 (شباك التذاكر لحد 17:30) · الإثنين مسكّر · مسكّر 24–26 ديسمبر 2026 و31 ديسمبر و1 يناير 2027", "https://www.neprajz.hu/en/latogatasok/nyitvatartas.html", "neprajz.hu (official)", CHECKED_30),
+-    mapsQuery: "Néprajzi Múzeum Dózsa György út 35",
+-  }),
+   guideAttraction({
+     id: "dohany-street-synagogue",
+     image: "/images-budapest/guide/attr-dohany.jpg",
+diff --git a/app/lib/i18n/budapestCatalog.ts b/app/lib/i18n/budapestCatalog.ts
+index 146fbce..8187ee1 100644
+--- a/app/lib/i18n/budapestCatalog.ts
++++ b/app/lib/i18n/budapestCatalog.ts
+@@ -56,6 +56,19 @@ export const BUDAPEST_PLACE_TEXT: (PlanCatalogEntry & { keys: string[] })[] = [
+   { keys: ["budapest/attractions/danube-promenade/whyRecommend"], ar: "أحلى مشي على النهر، وبالليل القلعة مضوية.", en: "The nicest walk along the river; at night the castle is lit up.", he: "ההליכה היפה ביותר לאורך הנהר; בלילה הטירה מוארת." },
+   { keys: ["budapest/attractions/liberty-bridge/description"], ar: "الجسر الأخضر بين السوق المركزي وتلة Gellért.", en: "The green bridge between the Great Market Hall and Gellért Hill.", he: "הגשר הירוק בין השוק המרכזי לגבעת Gellért." },
+   { keys: ["budapest/attractions/liberty-bridge/whyRecommend"], ar: "عبور قصير بإطلالة على النهر وتلة Gellért.", en: "A short crossing with a view of the river and Gellért Hill.", he: "מעבר קצר עם נוף לנהר ולגבעת Gellért." },
++  // 2026-12-02: the two places added for 5+ days (EN/HE AI-written, unreviewed, as the other Budapest texts in docs/budapest/texts-review.md).
++  { keys: ["budapest/attractions/museum-of-ethnography/description"], ar: "متحف الإثنوغرافيا بمبناه الجديد بحديقة المدينة، عن ثقافات الشعوب وحياتها اليومية.", en: "The Museum of Ethnography in its new building in City Park, about peoples’ cultures and everyday life.", he: "המוזיאון לאתנוגרפיה בבניין החדש שלו בפארק העירוני, על תרבויות של עמים ועל חיי היום־יום." },
++  { keys: ["budapest/attractions/museum-of-ethnography/whyRecommend"], ar: "تجربة ثقافية مختلفة عن المتاحف الكلاسيكية، جنب ساحة الأبطال.", en: "A cultural visit unlike the classic museums, next to Heroes’ Square.", he: "חוויה תרבותית שונה מהמוזיאונים הקלאסיים, ליד כיכר הגיבורים." },
++  { keys: ["budapest/attractions/museum-of-ethnography/duration"], ar: "ساعة ونص تقريبًا (تقدير)", en: "About 1.5 hours (estimate)", he: "כשעה וחצי (הערכה)" },
++  { keys: ["budapest/attractions/museum-of-ethnography/bestTime"], ar: "أي يوم من الثلاثاء للأحد", en: "Any day from Tuesday to Sunday", he: "כל יום משלישי עד ראשון" },
++  { keys: ["budapest/attractions/museum-of-ethnography/tip"], ar: "مسكّر الإثنين، وشباك التذاكر لحد 17:30. مسكّر 24–26 ديسمبر 2026 و31 ديسمبر و1 يناير 2027. ساعات السطح الأخضر مش نفس ساعات المعارض.", en: "Closed on Mondays; the ticket office is open until 17:30. Closed 24–26 December 2026, 31 December and 1 January 2027. The green roof keeps different hours from the exhibitions.", he: "סגור בימי שני; הקופה פתוחה עד 17:30. סגור ב־24–26 בדצמבר 2026, ב־31 בדצמבר וב־1 בינואר 2027. לגג הירוק שעות שונות משעות התערוכות." },
++  { keys: ["budapest/attractions/museum-of-ethnography/priceText"], ar: "المجموعة + ZOOM 4,900 HUF (بالغ) · ZOOM لحاله 1,700 · All-in 5,500", en: "Collection + ZOOM 4,900 HUF (adult) · ZOOM only 1,700 · All-in 5,500", he: "האוסף + ZOOM 4,900 HUF (מבוגר) · ZOOM בלבד 1,700 · All-in 5,500" },
++  { keys: ["budapest/attractions/buda-arboretum/description"], ar: "حديقة أشجار ونباتات تابعة لجامعة MATE، على سفح تلة Gellért الجنوبي، فيها بحيرة صغيرة.", en: "A tree and plant garden of MATE university on the southern slope of Gellért Hill, with a small pond.", he: "גן עצים וצמחים של אוניברסיטת MATE במדרון הדרומי של גבעת גלרט, עם בריכה קטנה." },
++  { keys: ["budapest/attractions/buda-arboretum/whyRecommend"], ar: "مشي هادي بين الأشجار، والدخول ببلاش.", en: "A quiet walk among the trees, and entry is free.", he: "הליכה שקטה בין העצים, והכניסה חינם." },
++  { keys: ["budapest/attractions/buda-arboretum/duration"], ar: "ساعة تقريبًا (تقدير)", en: "About 1 hour (estimate)", he: "כשעה (הערכה)" },
++  { keys: ["budapest/attractions/buda-arboretum/bestTime"], ar: "بالنهار", en: "In daylight", he: "באור יום" },
++  { keys: ["budapest/attractions/buda-arboretum/tip"], ar: "الحديقة السفلى (المدخل من Villányi út) مفتوحة كل يوم، والحديقة العليا (Ménesi út 44) أيام الأسبوع بس. ممنوع الكلاب والدراجات. في قراد كتير: البس طويل.", en: "The lower garden (entrance on Villányi út) is open every day; the upper garden (Ménesi út 44) on weekdays only. No dogs or bicycles. There are many ticks: wear long clothes.", he: "הגן התחתון (הכניסה מ־Villányi út) פתוח כל יום; הגן העליון (Ménesi út 44) בימי חול בלבד. אסור להכניס כלבים ואופניים. יש הרבה קרציות: כדאי ללבוש בגדים ארוכים." },
++  { keys: ["budapest/attractions/buda-arboretum/hours.display"], ar: "الحديقة السفلى كل يوم: من 24 أكتوبر لآخر فبراير 8:00–16:00 · من 1 مارس لـ23 أكتوبر 8:00–18:00 · الحديقة العليا أيام الأسبوع بس", en: "Lower garden every day: 24 October to end of February 8:00–16:00 · 1 March to 23 October 8:00–18:00 · upper garden on weekdays only", he: "הגן התחתון כל יום: מ־24 באוקטובר עד סוף פברואר 8:00–16:00 · מ־1 במרץ עד 23 באוקטובר 8:00–18:00 · הגן העליון בימי חול בלבד" },
+   { keys: ["budapest/attractions/fuveszkert/description"], ar: "أقدم حديقة نباتية بهنغاريا، فيها دفيئات وبحيرة صغيرة بوسط Józsefváros.", en: "Hungary's oldest botanical garden, with greenhouses and a small lake in central Józsefváros.", he: "הגן הבוטני העתיק בהונגריה, עם חממות ואגם קטן במרכז Józsefváros." },
+   { keys: ["budapest/attractions/fuveszkert/whyRecommend"], ar: "استراحة خضرا وهادية بنص المدينة.", en: "A quiet green break in the middle of the city.", he: "הפסקה ירוקה ושקטה באמצע העיר." },
+   { keys: ["budapest/attractions/fuveszkert/tip"], ar: "الحديقة بتستقبل مناسبات وتصوير، وممكن تسكّر للزوار بأيام معيّنة: شوف الموقع قبل ما تروح.", en: "The garden hosts events and filming and may be closed to visitors on some days: check the website before you go.", he: "הגן משמש גם לאירועים ולצילומים ועלול להיסגר למבקרים בימים מסוימים: כדאי לבדוק באתר לפני שהולכים." },
+diff --git a/app/lib/planner/budapest/budapestCityModule.ts b/app/lib/planner/budapest/budapestCityModule.ts
+index b41f428..e0176dd 100644
+--- a/app/lib/planner/budapest/budapestCityModule.ts
++++ b/app/lib/planner/budapest/budapestCityModule.ts
+@@ -185,7 +185,7 @@ function metadataWithoutApproach(placeId: string): PlannerPlaceMetadata | undefi
+   return withoutApproachCache.get(placeId);
+ }
+ const approachMarginFor = (meta: PlannerPlaceMetadata | undefined, tripDays: number) => (tripDays >= LONG_TRIP_FROM_DAYS ? meta?.approachMarginMinutes : undefined);
+-export const LONG_TRIP_PLACE_IDS: ReadonlySet<string> = new Set(["house-of-terror", "holocaust-memorial-center", "castle-museum", "buda-castle-terraces", "varkert-bazar", "liberty-square", "danube-promenade", "liberty-bridge", "fuveszkert", "normafa-loop", "szemlo-hegyi-cave"]);
++export const LONG_TRIP_PLACE_IDS: ReadonlySet<string> = new Set(["house-of-terror", "holocaust-memorial-center", "castle-museum", "buda-castle-terraces", "varkert-bazar", "liberty-square", "danube-promenade", "liberty-bridge", "fuveszkert", "normafa-loop", "szemlo-hegyi-cave", "museum-of-ethnography", "buda-arboretum"]);
+ const NO_PLACES: ReadonlySet<string> = new Set();
+ function budapestPlacesNotForTrip(days: number, request?: { relevance: ((placeId: string) => number) | null; surpriseMe: boolean }): ReadonlySet<string> {
+   if (days < LONG_TRIP_FROM_DAYS) return LONG_TRIP_PLACE_IDS;
+@@ -200,7 +200,7 @@ function budapestPlacesNotForTrip(days: number, request?: { relevance: ((placeId
+  * nature trip); a garden on a trip without nature = an optional green break (the Botanical Garden on a culture trip). Surprise me: none.
+  */
+ const KIND_MISMATCH_RELEVANCE = 5;
+-const GARDENS = ["fuveszkert"];
++const GARDENS = ["fuveszkert", "buda-arboretum"];
+ function kindMismatchPlaces(days: number, request?: { relevance: ((placeId: string) => number) | null; surpriseMe: boolean }): Set<string> {
+   const out = new Set<string>();
+   if (days < LONG_TRIP_FROM_DAYS || !request?.relevance || request.surpriseMe) return out;
+@@ -228,7 +228,7 @@ function withKindMismatchSuggestions(result: { plan: GeneratedPlannerPlan; legsB
+   return days === result.plan.days ? result : { plan: { ...result.plan, days }, legsByDay: result.legsByDay };
+ }
+ 
+-const BIG_MUSEUMS = ["hungarian-national-gallery", "hungarian-national-museum", "museum-of-fine-arts", "castle-museum", "house-of-terror", "holocaust-memorial-center"];
++const BIG_MUSEUMS = ["hungarian-national-gallery", "hungarian-national-museum", "museum-of-fine-arts", "castle-museum", "house-of-terror", "holocaust-memorial-center", "museum-of-ethnography"];
+ const SHOPPING_PLACES = ["vaci-utca", "andrassy-avenue", "arena-mall", "gozsdu-udvar"];
+ const SIMILARITY_GROUPS: SimilarityGroup[] = [
+   { id: "big-museums", placeIds: BIG_MUSEUMS, maxByDefault: 1, unlockedByInterest: "cultureLocal", maxWithInterest: 3 },
+@@ -498,7 +498,7 @@ const ROUTE_CONFIG: RouteConfig = {
+     // North to south along the hill, then down the Castle Garden Bazaar stairs to the river.
+     "castle-hill": ["fishermans-bastion", "matthias-church-exterior", "buda-castle-terraces", "castle-museum", "hungarian-national-gallery", "varkert-bazar"],
+     lipotvaros: ["st-stephens-basilica", "liberty-square", "parliament-exterior", "shoes-on-the-danube", "chain-bridge"],
+-    "city-park": ["budapest-zoo", "heroes-square", "museum-of-fine-arts", "vajdahunyad-castle", "house-of-music"],
++    "city-park": ["budapest-zoo", "heroes-square", "museum-of-fine-arts", "vajdahunyad-castle", "museum-of-ethnography", "house-of-music"],
+   },
+   verifiedMinutesLookup: travelMinutes,
+ };
+diff --git a/app/lib/planner/budapest/budapestDaylight.ts b/app/lib/planner/budapest/budapestDaylight.ts
+index f5dac49..d041933 100644
+--- a/app/lib/planner/budapest/budapestDaylight.ts
++++ b/app/lib/planner/budapest/budapestDaylight.ts
+@@ -63,6 +63,7 @@ export const BUDAPEST_DAYLIGHT: Record<string, { class: DaylightClass; evidence:
+   "liberty-bridge": { class: "evening", evidence: "A bridge walk; place data «أي وقت» (any time)." },
+   "normafa-loop": { class: "needs", evidence: "A forest walk of about 2 hours with no opening hours: its planning window ends at the monthly sunset ESTIMATE (budapestPlaces.ts PLANNING_HOURS), so it is planned in daylight only." },
+   "szemlo-hegyi-cave": { class: "evening", evidence: "Underground, guided tour; nothing depends on daylight (its official tour times apply)." },
++  "buda-arboretum": { class: "needs", evidence: "An open-air garden with official hours (budaiarboretum.uni-mate.hu): the lower garden closes at 16:00 in winter and 18:00 in summer, so the hours keep it in daylight." },
+   fuveszkert: { class: "needs", evidence: "A garden with official hours (fuveszkert.org): it closes at 16:00 in winter and 17:00 in summer, so the hours keep it in daylight. No rule beyond the hours." },
+ };
+ 
+diff --git a/app/lib/planner/budapest/budapestMetadata.ts b/app/lib/planner/budapest/budapestMetadata.ts
+index 841c8d8..0d13e56 100644
+--- a/app/lib/planner/budapest/budapestMetadata.ts
++++ b/app/lib/planner/budapest/budapestMetadata.ts
+@@ -69,6 +69,9 @@ export const BUDAPEST_PLANNER_METADATA: PlannerPlaceMetadata[] = [
+   place("liberty-bridge", "belvaros", [6, 3, 7, 2, 0, 0], 6, "anytime", 15),
+   place("holocaust-memorial-center", "ferencvaros", [4, 9, 0, 0, 0, 0], 6, "daytime", 75),
+   place("fuveszkert", "ferencvaros", [3, 3, 8, 7, 1, 0], 5, "daytime", 60),
++  // 2026-12-02 (5+ days only): the Buda Arboretum (lower garden, free) and the Museum of Ethnography (moved from the guide's own list).
++  place("buda-arboretum", "gellert-hill", [2, 2, 8, 6, 0, 0], 4, "daytime", 60),
++  place("museum-of-ethnography", "city-park", [4, 8, 0, 0, 1, 0], 5, "daytime", 90),
+   // Nature inside the city (round 3). Normafa: the official route's own time (6.6 km, 2.0 h). The cave: the official tour length (about 1 h),
+   // started on the hour (10:00-16:00), like the Opera tour slots.
+   place("normafa-loop", "buda-hills", [5, 1, 10, 7, 1, 0], 6, "morning", 120),
+diff --git a/app/lib/planner/budapest/budapestPhotos.ts b/app/lib/planner/budapest/budapestPhotos.ts
+index bf430cf..599ece8 100644
+--- a/app/lib/planner/budapest/budapestPhotos.ts
++++ b/app/lib/planner/budapest/budapestPhotos.ts
+@@ -53,6 +53,8 @@ export const BUDAPEST_PHOTOS: Record<string, PlacePhoto> = {
+   "liberty-square": {"image":"/images-budapest/liberty-square.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Budapest_-_Soviet_War_Memorial.jpg","imageAuthor":"P. Hughes","imageLicense":"CC BY 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by/4.0"},
+   "danube-promenade": {"image":"/images-budapest/danube-promenade.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Budapest_-_Kiskir%C3%A1lyl%C3%A1ny-szobor.jpg","imageAuthor":"Fred Romero from Paris, France","imageLicense":"CC BY 2.0","imageLicenseUrl":"https://creativecommons.org/licenses/by/2.0"},
+   "liberty-bridge": {"image":"/images-budapest/liberty-bridge.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Liberty_Bridge_Budapest_2.jpg","imageAuthor":"kallerna","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},
++  "museum-of-ethnography": {"image":"/images-budapest/guide/attr-ethnography.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Museum_of_Ethnography_(Budapest)_05.jpg","imageAuthor":"Lessormore","imageLicense":"CC BY 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by/4.0"},
++  "buda-arboretum": {"image":"/images-budapest/buda-arboretum.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Budai_Arbor%C3%A9tum._Als%C3%B3_kert%2C_t%C3%B3%2C_2016_%C3%9Ajbuda.jpg","imageAuthor":"Globetrotter19","imageLicense":"CC BY-SA 3.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},
+   "fuveszkert": {"image":"/images-budapest/fuveszkert.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:ELTE_F%C3%BCv%C3%A9szkert%2C_2018_J%C3%B3zsefv%C3%A1ros.jpg","imageAuthor":"Globetrotter19","imageLicense":"CC BY-SA 3.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},
+   "normafa-loop": {"image":"/images-budapest/normafa-loop.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Normafa_kil%C3%A1t%C3%A1s.jpg","imageAuthor":"czimmy","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},
+   "szemlo-hegyi-cave": {"image":"/images-budapest/szemlo-hegyi-cave.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Szeml%C5%91-hegyi-barlang%2C_14.jpg","imageAuthor":"Christo","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},
+diff --git a/app/lib/planner/budapest/budapestPlaces.ts b/app/lib/planner/budapest/budapestPlaces.ts
+index 6cd8a17..2b177cf 100644
+--- a/app/lib/planner/budapest/budapestPlaces.ts
++++ b/app/lib/planner/budapest/budapestPlaces.ts
+@@ -53,14 +53,14 @@ export const BUDAPEST_AREAS: Area[] = [
+   { id: "lipotvaros", name: "Lipótváros", description: "حي البرلمان والكاتدرائية على ضفة Pest.", image: "", ...maps("Lipótváros"), attractionIds: ["parliament-exterior", "shoes-on-the-danube", "st-stephens-basilica", "chain-bridge", "liberty-square"] },
+   { id: "belvaros", name: "Belváros", description: "وسط Pest القديم: Váci utca والسوق المركزي.", image: "", ...maps("Belváros"), attractionIds: ["danube-promenade", "liberty-bridge"] },
+   { id: "castle-hill", name: "Budavár", description: "تلة القلعة على ضفة Buda.", image: "", ...maps("Budavár"), attractionIds: ["fishermans-bastion", "matthias-church-exterior", "hungarian-national-gallery", "castle-museum", "buda-castle-terraces", "varkert-bazar"] },
+-  { id: "gellert-hill", name: "Gellért-hegy", description: "تلة Gellért وCitadella فوق النهر.", image: "", ...maps("Gellért Hill"), attractionIds: ["citadella"] },
++  { id: "gellert-hill", name: "Gellért-hegy", description: "تلة Gellért وCitadella فوق النهر.", image: "", ...maps("Gellért Hill"), attractionIds: ["citadella", "buda-arboretum"] },
+   { id: "terezvaros", name: "Terézváros", description: "شارع Andrássy ودار الأوبرا.", image: "", ...maps("Terézváros"), attractionIds: ["opera-house-tour", "house-of-terror"] },
+   { id: "buda-hills", name: "Budai-hegység (Normafa)", description: "تلال Buda الحرجية: Normafa وتلة János.", image: "", ...maps("Normafa"), attractionIds: ["normafa-loop"] },
+   { id: "szemlohegy", name: "Szemlőhegy", description: "تلة Szemlő بضفة Buda: مغارة Szemlő-hegyi.", image: "", ...maps("Szemlőhegy"), attractionIds: ["szemlo-hegyi-cave"] },
+   { id: "ferencvaros", name: "Ferencváros – Józsefváros", description: "جنوب شرق وسط Pest: مركز ذكرى الهولوكوست والحديقة النباتية.", image: "", ...maps("Ferencváros"), attractionIds: ["holocaust-memorial-center", "fuveszkert"] },
+   { id: "erzsebetvaros", name: "Erzsébetváros", description: "الحي اليهودي التاريخي.", image: "", ...maps("Erzsébetváros"), attractionIds: [] },
+   { id: "palotanegyed", name: "Palotanegyed", description: "حي المتحف الوطني.", image: "", ...maps("Palotanegyed"), attractionIds: ["hungarian-national-museum"] },
+-  { id: "city-park", name: "Városliget", description: "حديقة المدينة وساحة الأبطال.", image: "", ...maps("Városliget"), attractionIds: ["heroes-square", "vajdahunyad-castle", "budapest-zoo", "house-of-music", "museum-of-fine-arts"] },
++  { id: "city-park", name: "Városliget", description: "حديقة المدينة وساحة الأبطال.", image: "", ...maps("Városliget"), attractionIds: ["heroes-square", "vajdahunyad-castle", "budapest-zoo", "house-of-music", "museum-of-fine-arts", "museum-of-ethnography"] },
+   { id: "margaret-island", name: "Margitsziget", description: "الجزيرة الخضرا بنص الدانوب.", image: "", ...maps("Margaret Island"), attractionIds: ["margaret-island"] },
+ ];
+ 
+@@ -351,6 +351,29 @@ export const BUDAPEST_ATTRACTIONS: Attraction[] = [
+     hours: variable("الثلاثاء–الأحد 10:15–17:50، الجمعة لحد 19:50 · آخر دخول 16:15 (الجمعة 17:45) · الإثنين وأول ثلاثاء بكل شهر مسكّر · مواعيد عطلة آخر السنة (24–26 و31 ديسمبر و1 يناير) مش مؤكدة", "https://zenehaza.hu/en/opening-hours", "zenehaza.hu (official)", ["monday"]),
+     coordinates: { lat: 47.512794, lng: 19.083528 }, // OSM node/9344029111 entrance=main
+   }),
++  // 2026-12-02 (owner: complete the short days with places whose data is complete; trips of 5+ days only, LONG_TRIP_PLACE_IDS). Moved
++  // here from the guide's own list (same id and photo), so the guide shows this one entry.
++  attraction({
++    id: "museum-of-ethnography",
++    name: "Museum of Ethnography (Néprajzi Múzeum)",
++    mapsQuery: "Néprajzi Múzeum Dózsa György út 35",
++    description: "متحف الإثنوغرافيا بمبناه الجديد بحديقة المدينة، عن ثقافات الشعوب وحياتها اليومية.",
++    whyRecommend: "تجربة ثقافية مختلفة عن المتاحف الكلاسيكية، جنب ساحة الأبطال.",
++    areaId: "city-park",
++    duration: "ساعة ونص تقريبًا (تقدير)",
++    priceType: "paid",
++    bookingStatus: "بدون حجز",
++    bestTime: "أي يوم من الثلاثاء للأحد",
++    tip: "مسكّر الإثنين، وشباك التذاكر لحد 17:30. مسكّر 24–26 ديسمبر 2026 و31 ديسمبر و1 يناير 2027. ساعات السطح الأخضر مش نفس ساعات المعارض.",
++    officialUrl: "https://www.neprajz.hu/en/",
++    mustSee: false,
++    address: "Dózsa György út 35, 1146 Budapest",
++    priceText: "المجموعة + ZOOM 4,900 HUF (بالغ) · ZOOM لحاله 1,700 · All-in 5,500",
++    // neprajz.hu/en/latogatasok/nyitvatartas.html (read 2026-12-02): exhibitions Tuesday-Sunday 10:00-18:00, ticket office until 17:30,
++    // Monday closed (the entrance hall only). Holidays in PLANNING_HOURS.
++    hours: fixed(days(TUE_TO_SUN, ["10:00", "18:00"]), "https://www.neprajz.hu/en/latogatasok/nyitvatartas.html", "neprajz.hu (official)"),
++    coordinates: { lat: 47.5121673, lng: 19.0806567 }, // OSM relation/13957874 tourism=museum (no entrance node is tagged on the museum)
++  }),
+   attraction({
+     id: "margaret-island",
+     name: "Margaret Island (Margitsziget)",
+@@ -568,6 +591,27 @@ export const BUDAPEST_ATTRACTIONS: Attraction[] = [
+     hours: variable("كل يوم: من 1 أبريل لـ31 أكتوبر 9:00–17:00 (آخر دخول 16:30) · من 1 نوفمبر لـ31 مارس 9:00–16:00 (آخر دخول 15:30) · مسكّرة 21 ديسمبر 2026–3 يناير 2027", "https://www.fuveszkert.org/nyitvatartas/", "fuveszkert.org (official)"),
+     coordinates: { lat: 47.4845424, lng: 19.0841915 }, // OSM relation/18561789 leisure=garden, Illés utca 25
+   }),
++  // 2026-12-02 (owner: complete the short nature days with real nature places whose data is complete; 5+ days only).
++  attraction({
++    id: "buda-arboretum",
++    name: "Buda Arboretum (Budai Arborétum)",
++    mapsQuery: "Budai Arborétum",
++    description: "حديقة أشجار ونباتات تابعة لجامعة MATE، على سفح تلة Gellért الجنوبي، فيها بحيرة صغيرة.",
++    whyRecommend: "مشي هادي بين الأشجار، والدخول ببلاش.",
++    areaId: "gellert-hill",
++    duration: "ساعة تقريبًا (تقدير)",
++    priceType: "free",
++    bookingStatus: "بدون حجز",
++    bestTime: "بالنهار",
++    tip: "الحديقة السفلى (المدخل من Villányi út) مفتوحة كل يوم، والحديقة العليا (Ménesi út 44) أيام الأسبوع بس. ممنوع الكلاب والدراجات. في قراد كتير: البس طويل.",
++    officialUrl: "https://budaiarboretum.uni-mate.hu/",
++    mustSee: false,
++    address: "Villányi út 29-43, 1118 Budapest",
++    // budaiarboretum.uni-mate.hu/nyitvatartas (updated 22 Oct 2026, read 2026-12-02): lower garden every day incl. Sundays and holidays,
++    // 24 Oct-28 Feb 8:00-16:00, 1 Mar-23 Oct 8:00-18:00; upper garden weekdays only. /latogatasi-szabalyok: free entry during opening hours.
++    hours: variable("الحديقة السفلى كل يوم: من 24 أكتوبر لآخر فبراير 8:00–16:00 · من 1 مارس لـ23 أكتوبر 8:00–18:00 · الحديقة العليا أيام الأسبوع بس", "https://budaiarboretum.uni-mate.hu/nyitvatartas", "budaiarboretum.uni-mate.hu (official, updated 2026-10-22)"),
++    coordinates: { lat: 47.4809181, lng: 19.040175 }, // OSM node/4576600501 barrier=gate, Villányi út 29-43 (opening_hours Mo-Su 08:00-16:00)
++  }),
+ 
+   // ── Nature inside the city (2026-11-21, round 3; owner: real nature places, no padding, no trips outside the city) ──
+   attraction({
+@@ -865,6 +909,20 @@ const PLANNING_HOURS: Record<string, PlanningHours> = {
+     ],
+     conflict: "The garden is also an event and filming venue and may be closed to visitors on some days (official notice); those days are not published in advance.",
+   },
++  "museum-of-ethnography": {
++    // neprajz.hu/en/latogatasok/nyitvatartas.html (read 2026-12-02): ticket office until 17:30; holidays 2026/27: 24-26 Dec, 31 Dec, 1 Jan closed.
++    lastEntry: "17:30",
++    dateExceptions: [
++      { from: "2026-12-24", to: "2026-12-26", closed: true, note: "official neprajz.hu holiday list 2026/27: closed" },
++      { from: "2026-12-31", to: "2027-01-01", closed: true, note: "official neprajz.hu holiday list 2026/27: closed" },
++      ...yearEndHolidaysUnconfirmed(2027, "neprajz.hu publishes the 2026/27 holidays only, checked 2026-12-02"),
++    ],
++  },
++  "buda-arboretum": {
++    // The lower garden (the planned one): every day incl. Sundays and holidays; no closure dates published.
++    seasonalSchedules: [season("03-01", "10-23", everyDay(["08:00", "18:00"])), season("10-24", "02-29", everyDay(["08:00", "16:00"]))],
++    conflict: "Upper garden (Ménesi út 44) weekdays only; the planner uses the lower garden's hours. No year-end closure published (the page lists holidays as open for the lower garden).",
++  },
+   "szechenyi-bath": { conflict: "Suggestion only (age 14+). Pools vacated 20 min before closing." },
+   // STAGE 2 -- legenda.hu/en/timetable, Danube Legend evening cruise, timetable for the year 2026 (read 2026-11-13/14). Every published
+   // departure is stored as it is (including :20 / :40 and the irregular summer list); each departure is one interval [departure, +60 min]
+diff --git a/app/lib/planner/budapest/budapestRoutedWalks.ts b/app/lib/planner/budapest/budapestRoutedWalks.ts
+index 1b2f7f5..668c861 100644
+--- a/app/lib/planner/budapest/budapestRoutedWalks.ts
++++ b/app/lib/planner/budapest/budapestRoutedWalks.ts
+@@ -1992,4 +1992,189 @@ export const BUDAPEST_ROUTED_WALKS: Record<string, [km: number, climb: 0 | 1]> =
+   "varosliget-cafe>vaci-utca": [3.77, 0],
+   "varosliget-cafe>vajdahunyad-castle": [0.56, 0],
+   "varosliget-cafe>varkert-bazar": [4.57, 0],
++  // 2026-12-02: pairs of the two places added for 5+ days (museum-of-ethnography, buda-arboretum), from a new FOSSGIS OSRM foot table
++  // request between the points in budapestPlaces.ts; the pairs above are unchanged. Climb: the generator rule for the museum; the
++  // Arboretum lies at street level on Villányi út, so only its leg to the Citadella (the hilltop) is a climb.
++  "21-restaurant>buda-arboretum": [3.44, 0],
++  "21-restaurant>museum-of-ethnography": [5, 1],
++  "andrassy-avenue>buda-arboretum": [3.75, 0],
++  "andrassy-avenue>museum-of-ethnography": [2.38, 0],
++  "arena-mall>buda-arboretum": [5.72, 0],
++  "arena-mall>museum-of-ethnography": [3.16, 0],
++  "buda-arboretum>21-restaurant": [3.44, 0],
++  "buda-arboretum>andrassy-avenue": [3.75, 0],
++  "buda-arboretum>arena-mall": [5.72, 0],
++  "buda-arboretum>buda-castle-terraces": [2.37, 0],
++  "buda-arboretum>budapest-zoo": [5.99, 0],
++  "buda-arboretum>castle-museum": [2.32, 0],
++  "buda-arboretum>chain-bridge": [3.18, 0],
++  "buda-arboretum>citadella": [1.24, 1],
++  "buda-arboretum>danube-legend-cruise": [2.58, 0],
++  "buda-arboretum>danube-promenade": [2.51, 0],
++  "buda-arboretum>fakanal": [1.98, 0],
++  "buda-arboretum>fishermans-bastion": [3.24, 0],
++  "buda-arboretum>frici-papa": [3.9, 0],
++  "buda-arboretum>fuveszkert": [4.61, 0],
++  "buda-arboretum>gerbeaud": [2.89, 0],
++  "buda-arboretum>gozsdu-udvar": [3.31, 0],
++  "buda-arboretum>great-market-hall": [2.03, 0],
++  "buda-arboretum>gundel": [6, 0],
++  "buda-arboretum>heroes-square": [5.71, 0],
++  "buda-arboretum>holocaust-memorial-center": [3.35, 0],
++  "buda-arboretum>hospital-in-the-rock": [2.95, 0],
++  "buda-arboretum>house-of-music": [6.2, 0],
++  "buda-arboretum>house-of-terror": [4.39, 0],
++  "buda-arboretum>hungarian-national-gallery": [2.36, 0],
++  "buda-arboretum>hungarian-national-museum": [2.58, 0],
++  "buda-arboretum>hungarikum-bisztro": [3.69, 0],
++  "buda-arboretum>liberty-bridge": [1.64, 0],
++  "buda-arboretum>liberty-square": [3.72, 0],
++  "buda-arboretum>margaret-island": [5.39, 0],
++  "buda-arboretum>matthias-church-exterior": [3.19, 0],
++  "buda-arboretum>menza": [4.04, 0],
++  "buda-arboretum>museum-of-ethnography": [5.9, 0],
++  "buda-arboretum>museum-of-fine-arts": [5.81, 0],
++  "buda-arboretum>new-york-cafe": [3.92, 0],
++  "buda-arboretum>normafa-loop": [7.01, 0],
++  "buda-arboretum>opera-house-tour": [3.72, 0],
++  "buda-arboretum>parliament-exterior": [3.84, 0],
++  "buda-arboretum>pierrot": [3.44, 0],
++  "buda-arboretum>shoes-on-the-danube": [3.67, 0],
++  "buda-arboretum>st-stephens-basilica": [3.4, 0],
++  "buda-arboretum>szechenyi-bath": [6.36, 0],
++  "buda-arboretum>szemlo-hegyi-cave": [6.61, 0],
++  "buda-arboretum>vaci-utca": [2.29, 0],
++  "buda-arboretum>vajdahunyad-castle": [6.41, 0],
++  "buda-arboretum>varkert-bazar": [2.1, 0],
++  "buda-arboretum>varosliget-cafe": [6.01, 0],
++  "buda-castle-terraces>buda-arboretum": [2.37, 0],
++  "buda-castle-terraces>museum-of-ethnography": [4.5, 1],
++  "budapest-zoo>buda-arboretum": [5.99, 0],
++  "budapest-zoo>museum-of-ethnography": [0.74, 0],
++  "castle-museum>buda-arboretum": [2.32, 0],
++  "castle-museum>museum-of-ethnography": [4.43, 1],
++  "chain-bridge>buda-arboretum": [3.18, 0],
++  "chain-bridge>museum-of-ethnography": [3.47, 0],
++  "citadella>buda-arboretum": [1.24, 1],
++  "citadella>museum-of-ethnography": [5.01, 1],
++  "danube-legend-cruise>buda-arboretum": [2.58, 0],
++  "danube-legend-cruise>museum-of-ethnography": [3.61, 0],
++  "danube-promenade>buda-arboretum": [2.51, 0],
++  "danube-promenade>museum-of-ethnography": [3.59, 0],
++  "fakanal>buda-arboretum": [1.98, 0],
++  "fakanal>museum-of-ethnography": [4.33, 0],
++  "fishermans-bastion>buda-arboretum": [3.24, 0],
++  "fishermans-bastion>museum-of-ethnography": [4.62, 1],
++  "frici-papa>buda-arboretum": [3.9, 0],
++  "frici-papa>museum-of-ethnography": [2.19, 0],
++  "fuveszkert>buda-arboretum": [4.61, 0],
++  "fuveszkert>museum-of-ethnography": [4.49, 0],
++  "gerbeaud>buda-arboretum": [2.89, 0],
++  "gerbeaud>museum-of-ethnography": [3.16, 0],
++  "gozsdu-udvar>buda-arboretum": [3.31, 0],
++  "gozsdu-udvar>museum-of-ethnography": [2.91, 0],
++  "great-market-hall>buda-arboretum": [2.03, 0],
++  "great-market-hall>museum-of-ethnography": [4.38, 0],
++  "gundel>buda-arboretum": [6, 0],
++  "gundel>museum-of-ethnography": [0.75, 0],
++  "heroes-square>buda-arboretum": [5.71, 0],
++  "heroes-square>museum-of-ethnography": [0.6, 0],
++  "holocaust-memorial-center>buda-arboretum": [3.35, 0],
++  "holocaust-memorial-center>museum-of-ethnography": [4.31, 0],
++  "hospital-in-the-rock>buda-arboretum": [2.95, 0],
++  "hospital-in-the-rock>museum-of-ethnography": [4.85, 1],
++  "house-of-music>buda-arboretum": [6.2, 0],
++  "house-of-music>museum-of-ethnography": [0.25, 0],
++  "house-of-terror>buda-arboretum": [4.39, 0],
++  "house-of-terror>museum-of-ethnography": [1.61, 0],
++  "hungarian-national-gallery>buda-arboretum": [2.36, 0],
++  "hungarian-national-gallery>museum-of-ethnography": [4.53, 1],
++  "hungarian-national-museum>buda-arboretum": [2.58, 0],
++  "hungarian-national-museum>museum-of-ethnography": [3.75, 0],
++  "hungarikum-bisztro>buda-arboretum": [3.69, 0],
++  "hungarikum-bisztro>museum-of-ethnography": [3.36, 0],
++  "liberty-bridge>buda-arboretum": [1.64, 0],
++  "liberty-bridge>museum-of-ethnography": [4.55, 0],
++  "liberty-square>buda-arboretum": [3.72, 0],
++  "liberty-square>museum-of-ethnography": [3.24, 0],
++  "margaret-island>buda-arboretum": [5.39, 0],
++  "margaret-island>museum-of-ethnography": [4.29, 0],
++  "matthias-church-exterior>buda-arboretum": [3.19, 0],
++  "matthias-church-exterior>museum-of-ethnography": [4.67, 1],
++  "menza>buda-arboretum": [4.04, 0],
++  "menza>museum-of-ethnography": [1.97, 0],
++  "museum-of-ethnography>21-restaurant": [5, 1],
++  "museum-of-ethnography>andrassy-avenue": [2.38, 0],
++  "museum-of-ethnography>arena-mall": [3.16, 0],
++  "museum-of-ethnography>buda-arboretum": [5.9, 0],
++  "museum-of-ethnography>buda-castle-terraces": [4.5, 1],
++  "museum-of-ethnography>budapest-zoo": [0.74, 0],
++  "museum-of-ethnography>castle-museum": [4.43, 1],
++  "museum-of-ethnography>chain-bridge": [3.47, 0],
++  "museum-of-ethnography>citadella": [5.01, 1],
++  "museum-of-ethnography>danube-legend-cruise": [3.61, 0],
++  "museum-of-ethnography>danube-promenade": [3.59, 0],
++  "museum-of-ethnography>fakanal": [4.33, 0],
++  "museum-of-ethnography>fishermans-bastion": [4.62, 1],
++  "museum-of-ethnography>frici-papa": [2.19, 0],
++  "museum-of-ethnography>fuveszkert": [4.49, 0],
++  "museum-of-ethnography>gerbeaud": [3.16, 0],
++  "museum-of-ethnography>gozsdu-udvar": [2.91, 0],
++  "museum-of-ethnography>great-market-hall": [4.38, 0],
++  "museum-of-ethnography>gundel": [0.75, 0],
++  "museum-of-ethnography>heroes-square": [0.6, 0],
++  "museum-of-ethnography>holocaust-memorial-center": [4.31, 0],
++  "museum-of-ethnography>hospital-in-the-rock": [4.85, 1],
++  "museum-of-ethnography>house-of-music": [0.25, 0],
++  "museum-of-ethnography>house-of-terror": [1.61, 0],
++  "museum-of-ethnography>hungarian-national-gallery": [4.53, 1],
++  "museum-of-ethnography>hungarian-national-museum": [3.75, 0],
++  "museum-of-ethnography>hungarikum-bisztro": [3.36, 0],
++  "museum-of-ethnography>liberty-bridge": [4.55, 0],
++  "museum-of-ethnography>liberty-square": [3.24, 0],
++  "museum-of-ethnography>margaret-island": [4.29, 0],
++  "museum-of-ethnography>matthias-church-exterior": [4.67, 1],
++  "museum-of-ethnography>menza": [1.97, 0],
++  "museum-of-ethnography>museum-of-fine-arts": [0.61, 0],
++  "museum-of-ethnography>new-york-cafe": [2.41, 0],
++  "museum-of-ethnography>normafa-loop": [10.78, 0],
++  "museum-of-ethnography>opera-house-tour": [2.29, 0],
++  "museum-of-ethnography>parliament-exterior": [3.53, 0],
++  "museum-of-ethnography>pierrot": [5, 1],
++  "museum-of-ethnography>shoes-on-the-danube": [3.72, 0],
++  "museum-of-ethnography>st-stephens-basilica": [2.84, 0],
++  "museum-of-ethnography>szechenyi-bath": [1, 0],
++  "museum-of-ethnography>szemlo-hegyi-cave": [6.56, 0],
++  "museum-of-ethnography>vaci-utca": [3.65, 0],
++  "museum-of-ethnography>vajdahunyad-castle": [0.54, 0],
++  "museum-of-ethnography>varkert-bazar": [4.45, 1],
++  "museum-of-ethnography>varosliget-cafe": [0.32, 0],
++  "museum-of-fine-arts>buda-arboretum": [5.81, 0],
++  "museum-of-fine-arts>museum-of-ethnography": [0.61, 0],
++  "new-york-cafe>buda-arboretum": [3.92, 0],
++  "new-york-cafe>museum-of-ethnography": [2.41, 0],
++  "normafa-loop>buda-arboretum": [7.01, 0],
++  "normafa-loop>museum-of-ethnography": [10.79, 0],
++  "opera-house-tour>buda-arboretum": [3.72, 0],
++  "opera-house-tour>museum-of-ethnography": [2.29, 0],
++  "parliament-exterior>buda-arboretum": [3.84, 0],
++  "parliament-exterior>museum-of-ethnography": [3.53, 0],
++  "pierrot>buda-arboretum": [3.44, 0],
++  "pierrot>museum-of-ethnography": [5, 1],
++  "shoes-on-the-danube>buda-arboretum": [3.67, 0],
++  "shoes-on-the-danube>museum-of-ethnography": [3.72, 0],
++  "st-stephens-basilica>buda-arboretum": [3.4, 0],
++  "st-stephens-basilica>museum-of-ethnography": [2.84, 0],
++  "szechenyi-bath>buda-arboretum": [6.36, 0],
++  "szechenyi-bath>museum-of-ethnography": [1, 0],
++  "szemlo-hegyi-cave>buda-arboretum": [6.61, 0],
++  "szemlo-hegyi-cave>museum-of-ethnography": [6.56, 0],
++  "vaci-utca>buda-arboretum": [2.29, 0],
++  "vaci-utca>museum-of-ethnography": [3.65, 0],
++  "vajdahunyad-castle>buda-arboretum": [6.41, 0],
++  "vajdahunyad-castle>museum-of-ethnography": [0.54, 0],
++  "varkert-bazar>buda-arboretum": [2.1, 0],
++  "varkert-bazar>museum-of-ethnography": [4.45, 1],
++  "varosliget-cafe>buda-arboretum": [6.01, 0],
++  "varosliget-cafe>museum-of-ethnography": [0.32, 0],
+ };
