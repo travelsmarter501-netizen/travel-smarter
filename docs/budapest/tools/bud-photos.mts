@@ -9,7 +9,8 @@ process.env.NEXT_PUBLIC_PLANNER_PREVIEW_DESTINATIONS ??= "budapest";
 const imp = async (p: string) => { const x: any = await import(pathToFileURL(process.env.ROOT + p).href); return x.default ?? x; };
 const PH = await imp("/app/lib/planner/budapest/budapestPhotos.ts");
 const PL = await imp("/app/lib/planner/budapest/budapestPlaces.ts");
-const MISSING = new Set(["danube-legend-cruise", "hungarikum-bisztro", "menza", "frici-papa", "varosliget-cafe"]);
+// Menza has a photo since the 2026-12-01 merge of main (record corrected 2026-12-02 in photo-rights.md).
+const MISSING = new Set(["danube-legend-cruise", "hungarikum-bisztro", "frici-papa", "varosliget-cafe"]);
 const ACCEPTED = /^(CC0|Public domain|Attribution|CC BY \d\.\d( [a-z]{2})?|CC BY-SA \d\.\d( [a-z]{2})?)$/;
 const failures: string[] = [];
 for (const [id, p] of Object.entries<any>(PH.BUDAPEST_PHOTOS)) {

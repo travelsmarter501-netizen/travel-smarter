@@ -62,7 +62,7 @@ entry on `/photo-credits` (anchor `#photo-<place id>`); and the full list on `/p
 
 | Place | File (source) | Author (as credited) | License | Matched by |
 |---|---|---|---|---|
-| menza | [Menza Restaurant, Budapest 04](https://commons.wikimedia.org/wiki/File:Menza_Restaurant,_Budapest_04.jpg) (taken 24 June 2010) | Daniel Edwins from St. Paul, MN | CC BY-SA 2.0 | the bar with the restaurant's «Menza» sign; file 19 m from the stored point. Guests are visible. |
+| menza (2026-11-21, not used since 2026-12-01) | [Menza Restaurant, Budapest 04](https://commons.wikimedia.org/wiki/File:Menza_Restaurant,_Budapest_04.jpg) (taken 24 June 2010) | Daniel Edwins from St. Paul, MN | CC BY-SA 2.0 | the bar with the restaurant's «Menza» sign; file 19 m from the stored point. Guests are visible. |
 | fakanal | [Fakanál étterem (2)](https://commons.wikimedia.org/wiki/File:Fakan%C3%A1l_%C3%A9tterem_(2).jpg) (26 April 2017) | Elekes Andor | CC BY-SA 4.0 | the restaurant's «FAKANÁL ÉTTEREM Restaurant» sign and terrace on the Great Market Hall gallery. (The 2014 files named «Fakanál étterem» were taken at Corvinus University, another place, and are not used.) |
 
 Each is Commons' own 960px thumbnail, unedited, in `public/images-budapest/`; the credit is in `budapestPhotos.ts` (shown under the photo and on /photo-credits).
@@ -85,7 +85,18 @@ Each is Commons' own 960px thumbnail, unedited, in `public/images-budapest/`; th
 
 Rejected after looking: the cave's rescue-exhibit mannequins (Szemlő-hegyi-barlang, 91), Liberty Square's night ice rink (Szabadság tér (1)-(5)), a tram close-up with people on the promenade, the Military History Museum (not the Castle Museum). The castle-museum file is marked public domain by its author on Commons.
 
-**Menza (2026-12-01, merge of main):** the 2026-11-21 Menza photo above is not used; the Menza photo published on main on 2026-11-30 (Art Nouveau building, Liszt Ferenc tér 2) is kept. Each is Commons' own 960px thumbnail, unedited, in `public/images-budapest/`.
+**Menza (2026-12-01, merge of main):** the 2026-11-21 Menza photo above is not used; the Menza photo published on main on 2026-11-30 (Art Nouveau building, Liszt Ferenc tér 2) is kept. Each is Commons' own 960px thumbnail, unedited, in `public/images-budapest/`.
+
+| Place | File (source) | Author (as credited) | License | Matched by |
+|---|---|---|---|---|
+| menza (in use) | [Art Nouveau building (1906), 2 Liszt square, 2016 Terezvaros](https://commons.wikimedia.org/wiki/File:Art_Nouveau_building_(1906),_2_Liszt_square,_2016_Terezvaros.jpg) (2016) | Globetrotter19 | CC BY-SA 3.0 | the file page says the building «Now, Menza Restaurant and Café», 2 Liszt Square (record corrected 2026-12-02 from `budapestPhotos.ts`; licence and author checked on the Commons file page) |
+
+## Added 2026-12-02 (places batch 1; same checks)
+
+| Place | File (source) | Author (as credited) | License | Matched by |
+|---|---|---|---|---|
+| museum-of-ethnography | [Museum of Ethnography (Budapest) 05](https://commons.wikimedia.org/wiki/File:Museum_of_Ethnography_(Budapest)_05.jpg) (2022) | Lessormore | CC BY 4.0 | the museum building in City Park (the guide's photo since 2026-11-30, same file `public/images-budapest/guide/attr-ethnography.jpg`) |
+| buda-arboretum | [Budai Arborétum. Alsó kert, tó, 2016 Újbuda](https://commons.wikimedia.org/wiki/File:Budai_Arbor%C3%A9tum._Als%C3%B3_kert,_t%C3%B3,_2016_%C3%9Ajbuda.jpg) (2016) | Globetrotter19 | CC BY-SA 3.0 | the lower garden's pond (file title and description name the Buda Arboretum lower garden); Commons 1280px thumbnail, unedited |
 
 
 ## Places without a photo (recorded as missing, no substitute)
