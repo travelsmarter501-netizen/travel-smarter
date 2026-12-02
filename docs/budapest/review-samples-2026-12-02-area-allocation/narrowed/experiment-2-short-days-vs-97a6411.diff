@@ -1,0 +1,164 @@
+diff --git a/app/lib/planner/budapest/budapestCityModule.ts b/app/lib/planner/budapest/budapestCityModule.ts
+index e0176dd..2cde2fc 100644
+--- a/app/lib/planner/budapest/budapestCityModule.ts
++++ b/app/lib/planner/budapest/budapestCityModule.ts
+@@ -908,7 +908,7 @@ const LOST_TIME_MINUTES = 60;
+ const MEAL_WALK_MORE_AT_MOST = 10;
+ const NEW_WAIT_AT_MOST = 30;
+ const UNCHANGED_DAY_IDLE_MORE_AT_MOST = 10;
+-export type ReviewReportEntry = { stage: "order" | "move" | "areas" | "lunch" | "long-wait" | "cohesion"; decision: "accepted" | "rejected" | "kept" | "skipped"; day?: number; reasons: string[]; detail?: Record<string, unknown> };
++export type ReviewReportEntry = { stage: "order" | "move" | "areas" | "lunch" | "long-wait" | "cohesion" | "short-days"; decision: "accepted" | "rejected" | "kept" | "skipped"; day?: number; reasons: string[]; detail?: Record<string, unknown> };
+ type ReviewRules = { travel: TravelRuleName; meals: "tolerance" | "explicit"; report?: (entry: ReviewReportEntry) => void; baseline?: ReadonlyMap<number, Judged>; tripLevelLongWaits?: boolean; lostTimeFromBaseline?: boolean };
+ const DEFAULT_RULES: ReviewRules = { travel: "A", meals: "tolerance" };
+ 
+@@ -1825,6 +1825,7 @@ function reviewWithMeasure(input: ReviewInput, options: BudapestQualityOptions):
+   if (options.longWaits) reviewed = reviewLongWaits(reviewed, input.context, input.build, options.lunchAfterLastStop, locked, rules);
+   if (options.cohesion !== false) reviewed = reviewCohesion(reviewed, input.context, input.build, options.lunchAfterLastStop, locked, rules);
+   if (options.lunchRestaurants) reviewed = reviewLunchBreaks(reviewed, input.context, input.build, options.lunchAfterLastStop, locked, rules, options.lunchBreakDetourAllowance !== false);
++  if (options.cohesion !== false) reviewed = reviewShortDays(reviewed, input.context, input.build, options.lunchAfterLastStop, locked, rules);
+   return reviewed;
+ }
+ 
+@@ -2101,6 +2102,142 @@ function budapestPlanCost(data: V2Plan, measure: DayQualityMeasure = "program"):
+ }
+ 
+ /** TEST-ONLY: the Budapest module with some round-1 switches off, to measure each change alone (review tools; never registered). */
++// ── Short days (2026-12-02, owner: option 2 narrowed; trips of LONG_TRIP_FROM_DAYS+ days; last review stage) ────────────────────
++// The reviewed plan is the base. Only a really short day (under IMPROVE_SHORT_VISITS of visits, ending by IMPROVE_SHORT_END) is treated,
++// and only with places the plan left out that match the request: (a) such places of the day's own or a linked area are added to it;
++// (b) the day is rebuilt around a left-out group of one area (IMPROVE_GROUP_MINUTES+), its former places moving only to days with room
++// (or leaving the program). No other day is reorganised. A trial replaces the base only when, as a whole final plan, it treats that
++// shortfall and costs nothing on the owner's list (compareFinalPlans).
++const IMPROVE_SHORT_VISITS = 180;
++const IMPROVE_SHORT_END = 12 * 60 + 30;
++const IMPROVE_GROUP_MINUTES = 90;
++/** A wait of more than 45 min beyond the travel in the plan text = more than 30 on this measure (it leaves the 15-min margin out too). */
++const IMPROVE_WAIT_MINUTES = 30;
++const IMPROVE_TRAVEL_BASE = 15;
++const IMPROVE_TRAVEL_PER_HOUR = 15;
++const IMPROVE_HEAVY_DAY = 300;
++
++type PlanFacts = { short: number; waits: number; restaurants: number; travel: number; visits: number; heavy: number; museumDays: number; afterDark: number; problems: number; scheduled: Set<string> };
++function planFacts(data: V2Plan): PlanFacts {
++  const f: PlanFacts = { short: 0, waits: 0, restaurants: 0, travel: 0, visits: 0, heavy: 0, museumDays: 0, afterDark: 0, problems: 0, scheduled: new Set() };
++  for (const day of data.days) {
++    const q = finalDayQuality(day);
++    if (q.stops > 0 && q.visits < IMPROVE_SHORT_VISITS && q.visitsEnd <= IMPROVE_SHORT_END) f.short++;
++    if (q.longestWait > IMPROVE_WAIT_MINUTES) f.waits++;
++    if (q.lunch !== "break" && q.lunch !== "none") f.restaurants++;
++    f.travel += q.travel;
++    f.visits += q.visits;
++    if (q.visits > IMPROVE_HEAVY_DAY) f.heavy++;
++    if (day.stops.filter((s) => BIG_MUSEUMS.includes(s.id)).length >= 2) f.museumDays++;
++    f.afterDark += q.afterDarkEstimate;
++    f.problems += scheduleProblems(day).size;
++    for (const s of day.stops) f.scheduled.add(s.id);
++  }
++  return f;
++}
++/** The owner's conditions for a trial against the base (2026-12-02). Empty = accepted. */
++function compareFinalPlans(base: V2Plan, trial: V2Plan, treated: boolean): string[] {
++  const b = planFacts(base), c = planFacts(trial);
++  const reasons: string[] = [];
++  if (!treated && !(c.short < b.short)) reasons.push(`no shortfall treated (short days ${b.short} -> ${c.short})`);
++  if (c.short > b.short) reasons.push(`short days ${b.short} -> ${c.short}`);
++  if (c.waits > b.waits) reasons.push(`days with a wait over 45 min beyond travel ${b.waits} -> ${c.waits}`);
++  if (c.restaurants < b.restaurants) reasons.push(`restaurant lunches ${b.restaurants} -> ${c.restaurants}`);
++  const allowedTravel = IMPROVE_TRAVEL_BASE + (IMPROVE_TRAVEL_PER_HOUR * Math.max(0, c.visits - b.visits)) / 60;
++  if (c.travel - b.travel > allowedTravel) reasons.push(`travel +${c.travel - b.travel} (allowed ${Math.round(allowedTravel)} for +${c.visits - b.visits} visit min)`);
++  if (c.heavy > b.heavy) reasons.push(`days over ${IMPROVE_HEAVY_DAY} visit min ${b.heavy} -> ${c.heavy}`);
++  if (c.museumDays > b.museumDays) reasons.push(`two-museum days ${b.museumDays} -> ${c.museumDays}`);
++  if (c.afterDark > b.afterDark) reasons.push(`daylight places after sunset ${b.afterDark} -> ${c.afterDark} min`);
++  if (c.problems > b.problems) reasons.push(`schedule problems ${b.problems} -> ${c.problems}`);
++  return reasons;
++}
++const IMPROVE_MAX_ROUNDS = 3;
++const IMPROVE_DAY_TARGET = 240;
++function reviewShortDays(input: Reviewed, context: DayGeographyRepairContext, build: (plan: GeneratedPlannerPlan, legs: PlannerRouteLeg[][]) => V2Plan, lunchAfterLastStop: boolean, lockedDays: ReadonlySet<number>, rules: ReviewRules): Reviewed {
++  if (input.plan.days.length < LONG_TRIP_FROM_DAYS) return input;
++  const onClock = budapestDayOnClock(context, lunchAfterLastStop);
++  const cfg = context.config.dayBuilderConfig;
++  const relevant = (id: string) => !cfg.isPlaceRelevant || cfg.isPlaceRelevant(id);
++  const eligibleOn = (id: string, day: number) => !context.isPlaceEligibleForDay || context.isPlaceEligibleForDay(id, day);
++  const linkedAreas = (a: string, b: string) => a === b || ["strong", "medium"].includes(BUDAPEST_CLUSTER_COMPATIBILITY[a]?.[b] ?? "");
++  const clusterOf = (id: string) => getBudapestPlannerMetadataById(id)?.cluster ?? "";
++  const minutesOf = (id: string) => getBudapestPlannerMetadataById(id)?.visitDurationMinutes ?? 0;
++  const outsideOf = (day: PlannerDay) => new Set(day.stops.filter((s) => s.visitMode === "outside").map((s) => s.placeId));
++  // A day's places in an order that holds on the clock (the order it has first), or null.
++  const orderOn = (dayNumber: number, ids: readonly string[], outside: ReadonlySet<string>): string[] | null => {
++    if (onClock(ids, dayNumber, outside).failing.length === 0) return [...ids];
++    const day: PlannerDay = { dayNumber, stops: ids.map((id) => ({ placeId: id, score: 0 })), totalVisitMinutes: 0, clusters: [] };
++    const other = clockOrderProposals(day, context, onClock, ids, -Infinity, 1)[0];
++    return other && onClock(other, dayNumber, outside).failing.length === 0 ? other : null;
++  };
++  const stopFor = (plan: GeneratedPlannerPlan, id: string) => plan.days.flatMap((d) => d.stops).find((s) => s.placeId === id) ?? { placeId: id, score: 0 };
++  let current = input;
++  for (let round = 0; round < IMPROVE_MAX_ROUNDS; round++) {
++    const plan = current.plan;
++    const scheduled = new Set(plan.days.flatMap((d) => d.stops.map((s) => s.placeId)));
++    const leftOut = context.config.plannerMetadata.map((m) => m.placeId).filter((id) => !scheduled.has(id) && relevant(id) && id !== "danube-legend-cruise" && !isEveningPlace(id));
++    const facts = current.data.days.map((d) => finalDayQuality(d));
++    const short = plan.days.filter((d, i) => !lockedDays.has(d.dayNumber) && d.stops.length > 0 && facts[i].visits < IMPROVE_SHORT_VISITS && facts[i].visitsEnd <= IMPROVE_SHORT_END);
++    if (short.length === 0 || leftOut.length === 0) break;
++    let best: { reviewed: Reviewed; gain: number; travel: number } | null = null;
++    const judge = (label: string, dayNumber: number, changes: Map<number, PlannerDay["stops"]>, groupIds: readonly string[]) => {
++      const trial = withDayStops(plan, changes);
++      const data = build(trial.plan, trial.legsByDay);
++      const nowIn = groupIds.filter((id) => data.days.some((d) => d.stops.some((s) => s.id === id))).reduce((m, id) => m + minutesOf(id), 0);
++      const reasons = compareFinalPlans(current.data, data, nowIn >= 60);
++      rules.report?.({ stage: "short-days", decision: reasons.length ? "rejected" : "accepted", day: dayNumber, reasons, detail: { kind: label, places: groupIds } });
++      if (reasons.length) return;
++      const gain = planFacts(data).visits - planFacts(current.data).visits, travel = planFacts(data).travel;
++      if (!best || gain > best.gain || (gain === best.gain && travel < best.travel)) best = { reviewed: { ...trial, data }, gain, travel };
++    };
++    for (const day of short) {
++      const ids = day.stops.map((s) => s.placeId);
++      const outside = outsideOf(day);
++      // (a) Left-out places of the day's own or a linked area, best match first, while the day holds on the clock.
++      const near = leftOut.filter((id) => eligibleOn(id, day.dayNumber) && ids.some((x) => linkedAreas(clusterOf(x), clusterOf(id))))
++        .sort((x, y) => (cfg.placeRelevance?.(y) ?? 0) - (cfg.placeRelevance?.(x) ?? 0) || minutesOf(y) - minutesOf(x));
++      let grown = [...ids];
++      const added: string[] = [];
++      for (const id of near) {
++        if (grown.reduce((m, x) => m + minutesOf(x), 0) + minutesOf(id) > IMPROVE_DAY_TARGET || grown.length >= OWNER_MIN_VISITS.maxStops) continue;
++        const order = orderOn(day.dayNumber, [...grown, id], outside);
++        if (order) { grown = order; added.push(id); }
++      }
++      if (added.length) judge("add", day.dayNumber, new Map([[day.dayNumber, grown.map((id) => (ids.includes(id) ? day.stops.find((s) => s.placeId === id)! : stopFor(plan, id)))]]), added);
++      // (b) The day rebuilt around a left-out group of one area; its former places go to days with room (linked, on the clock) or leave.
++      const groups = new Map<string, string[]>();
++      for (const id of leftOut) if (eligibleOn(id, day.dayNumber)) (groups.get(clusterOf(id)) ?? groups.set(clusterOf(id), []).get(clusterOf(id))!).push(id);
++      for (const [area, group] of groups) {
++        if (group.reduce((m, id) => m + minutesOf(id), 0) < IMPROVE_GROUP_MINUTES || ids.every((x) => clusterOf(x) === area)) continue;
++        let rebuilt: string[] = [];
++        for (const id of [...group].sort((x, y) => (cfg.placeRelevance?.(y) ?? 0) - (cfg.placeRelevance?.(x) ?? 0))) {
++          if (rebuilt.reduce((m, x) => m + minutesOf(x), 0) + minutesOf(id) > IMPROVE_DAY_TARGET) continue;
++          const order = orderOn(day.dayNumber, [...rebuilt, id], new Set());
++          if (order) rebuilt = order;
++        }
++        if (rebuilt.reduce((m, x) => m + minutesOf(x), 0) < IMPROVE_GROUP_MINUTES) continue;
++        const changes = new Map<number, PlannerDay["stops"]>([[day.dayNumber, rebuilt.map((id) => stopFor(plan, id))]]);
++        for (const id of ids) {
++          if (rebuilt.length < OWNER_MIN_VISITS.maxStops && linkedAreas(area, clusterOf(id))) {
++            const order = orderOn(day.dayNumber, [...rebuilt, id], new Set());
++            if (order) { rebuilt = order; changes.set(day.dayNumber, rebuilt.map((x) => (x === id ? day.stops.find((s) => s.placeId === id)! : stopFor(plan, x)))); continue; }
++          }
++          const target = plan.days.find((d) => d !== day && !lockedDays.has(d.dayNumber) && eligibleOn(id, d.dayNumber) && (changes.get(d.dayNumber) ?? d.stops).length < OWNER_MIN_VISITS.maxStops
++            && (changes.get(d.dayNumber) ?? d.stops).some((s) => linkedAreas(clusterOf(s.placeId), clusterOf(id)))
++            && orderOn(d.dayNumber, [...(changes.get(d.dayNumber) ?? d.stops).map((s) => s.placeId), id], outsideOf(d)) !== null);
++          if (!target) continue; // leaves the program
++          const order = orderOn(target.dayNumber, [...(changes.get(target.dayNumber) ?? target.stops).map((s) => s.placeId), id], outsideOf(target))!;
++          changes.set(target.dayNumber, order.map((x) => (x === id ? day.stops.find((s) => s.placeId === id)! : stopFor(plan, x))));
++        }
++        judge(`group ${area}`, day.dayNumber, changes, group);
++      }
++    }
++    if (!best) break;
++    current = (best as { reviewed: Reviewed }).reviewed;
++  }
++  return current;
++}
++
+ export function budapestModuleWith(options: BudapestQualityOptions): CityPlannerModule {
+   return {
+     ...BUDAPEST_CITY_MODULE,

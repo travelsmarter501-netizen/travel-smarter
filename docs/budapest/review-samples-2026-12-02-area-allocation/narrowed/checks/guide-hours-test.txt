@@ -1,0 +1,84 @@
+── A. Museum of Fine Arts (real data) ──
+PASS  Slow Friday 2026-12-11 11:59 -> closed, today 12:00–20:00
+      expected: status=closed today="12:00–20:00"
+      rendered: 🕒 اليوم: 12:00–20:00 مغلق الآن
+PASS  Slow Friday 2026-12-11 12:00 -> open
+      expected: status=open today="12:00–20:00"
+      rendered: 🕒 اليوم: 12:00–20:00 مفتوح الآن
+PASS  Slow Friday 2026-12-11 18:30 -> open (after the weekly 18:00)
+      expected: status=open today="12:00–20:00"
+      rendered: 🕒 اليوم: 12:00–20:00 مفتوح الآن
+PASS  Slow Friday 2026-12-11 20:00 -> closed
+      expected: status=closed today="12:00–20:00"
+      rendered: 🕒 اليوم: 12:00–20:00 مغلق الآن
+PASS  2026-12-24 12:00 -> closed, today مغلق
+      expected: status=closed today="مغلق"
+      rendered: 🕒 اليوم: مغلق مغلق الآن
+PASS  2026-12-25 12:00 -> closed, today مغلق
+      expected: status=closed today="مغلق"
+      rendered: 🕒 اليوم: مغلق مغلق الآن
+PASS  2026-12-26 12:00 -> open, today 10:00–18:00
+      expected: status=open today="10:00–18:00"
+      rendered: 🕒 اليوم: 10:00–18:00 مفتوح الآن
+PASS  ordinary Thursday 2026-12-10 12:00 -> open, today 10:00–18:00
+      expected: status=open today="10:00–18:00"
+      rendered: 🕒 اليوم: 10:00–18:00 مفتوح الآن
+PASS  ordinary Thursday 2026-12-10 18:30 -> closed
+      expected: status=closed today="10:00–18:00"
+      rendered: 🕒 اليوم: 10:00–18:00 مغلق الآن
+PASS  Monday 2026-12-14 12:00 (weekly closed day) -> closed
+      expected: status=closed today="مغلق"
+      rendered: 🕒 اليوم: مغلق مغلق الآن
+── B. Invented night bar, 20:00–02:00 every night ──
+PASS  ordinary Monday 2027-01-04 23:00 -> open
+      expected: status=open today="20:00–02:00"
+      rendered: 🕒 اليوم: 20:00–02:00 مفتوح الآن
+PASS  ordinary night, Tuesday 2027-01-05 01:00 -> open (Monday's night)
+      expected: status=open today="20:00–02:00"
+      rendered: 🕒 اليوم: 20:00–02:00 مفتوح الآن
+PASS  ordinary night, Tuesday 2027-01-05 03:00 -> closed
+      expected: status=closed today="20:00–02:00"
+      rendered: 🕒 اليوم: 20:00–02:00 مغلق الآن
+PASS  closed Monday 2027-01-11 23:00 -> closed, today مغلق
+      expected: status=closed today="مغلق"
+      rendered: 🕒 اليوم: مغلق مغلق الآن
+PASS  night of the closed Monday, Tuesday 2027-01-12 01:00 -> CLOSED
+      expected: status=closed today="20:00–02:00"
+      rendered: 🕒 اليوم: 20:00–02:00 مغلق الآن
+PASS  changed closing Monday 2027-01-18 23:00 -> open, today 20:00–00:30
+      expected: status=open today="20:00–00:30"
+      rendered: 🕒 اليوم: 20:00–00:30 مفتوح الآن
+PASS  changed closing, Tuesday 2027-01-19 00:15 -> open
+      expected: status=open today="20:00–02:00"
+      rendered: 🕒 اليوم: 20:00–02:00 مفتوح الآن
+PASS  changed closing, Tuesday 2027-01-19 01:00 -> CLOSED (closed at 00:30)
+      expected: status=closed today="20:00–02:00"
+      rendered: 🕒 اليوم: 20:00–02:00 مغلق الآن
+PASS  closed Tuesday 2027-01-26 01:00 -> open (Monday 25's normal night), today مغلق
+      expected: status=open today="مغلق"
+      rendered: 🕒 اليوم: مغلق مفتوح الآن
+PASS  closed Tuesday 2027-01-26 21:00 -> closed
+      expected: status=closed today="مغلق"
+      rendered: 🕒 اليوم: مغلق مغلق الآن
+PASS  unconfirmed Monday 2027-02-01 21:00 -> no status, no weekly hours as today
+      expected: status=none today contains "مش مؤكدة" and no "20:00–02:00"
+      rendered: 🕒 اليوم: الساعات مش مؤكدة
+PASS  night of the unconfirmed Monday, Tuesday 2027-02-02 01:00 -> no status
+      expected: status=none today="20:00–02:00"
+      rendered: 🕒 اليوم: 20:00–02:00
+PASS  Tuesday 2027-02-02 21:00 -> open (confirmed day)
+      expected: status=open today="20:00–02:00"
+      rendered: 🕒 اليوم: 20:00–02:00 مفتوح الآن
+── C. Time zone ──
+PASS  guide zones: {"barcelona":"Europe/Madrid","prague":"Europe/Prague","budapest":"Europe/Budapest"}
+PASS  Budapest guide (city zone from GuideTimeZone, no prop): 24 Dec 00:30 -> today مغلق
+      expected: status=closed today="مغلق"
+      rendered: 🕒 اليوم: مغلق مغلق الآن
+PASS  same instant in an explicit other zone (New York, 23 Dec 18:30) -> today 10:00–18:00, closed
+      expected: status=closed today="10:00–18:00"
+      rendered: 🕒 اليوم: 10:00–18:00 مغلق الآن
+PASS  Budapest guide zone at 2026-12-11T11:30Z (12:30 local) -> open
+      expected: status=open today="12:00–20:00"
+      rendered: 🕒 اليوم: 12:00–20:00 مفتوح الآن
+
+ALL PASS: 27 passed, 0 failed

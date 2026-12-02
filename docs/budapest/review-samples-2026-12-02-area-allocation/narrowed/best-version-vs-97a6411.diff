@@ -1,0 +1,45 @@
+diff --git a/app/lib/planner/budapest/budapestCityModule.ts b/app/lib/planner/budapest/budapestCityModule.ts
+index e0176dd..b804b6b 100644
+--- a/app/lib/planner/budapest/budapestCityModule.ts
++++ b/app/lib/planner/budapest/budapestCityModule.ts
+@@ -186,13 +186,19 @@ function metadataWithoutApproach(placeId: string): PlannerPlaceMetadata | undefi
+ }
+ const approachMarginFor = (meta: PlannerPlaceMetadata | undefined, tripDays: number) => (tripDays >= LONG_TRIP_FROM_DAYS ? meta?.approachMarginMinutes : undefined);
+ export const LONG_TRIP_PLACE_IDS: ReadonlySet<string> = new Set(["house-of-terror", "holocaust-memorial-center", "castle-museum", "buda-castle-terraces", "varkert-bazar", "liberty-square", "danube-promenade", "liberty-bridge", "fuveszkert", "normafa-loop", "szemlo-hegyi-cave", "museum-of-ethnography", "buda-arboretum"]);
+-const NO_PLACES: ReadonlySet<string> = new Set();
+ function budapestPlacesNotForTrip(days: number, request?: { relevance: ((placeId: string) => number) | null; surpriseMe: boolean }): ReadonlySet<string> {
+   if (days < LONG_TRIP_FROM_DAYS) return LONG_TRIP_PLACE_IDS;
+-  const mismatch = kindMismatchPlaces(days, request);
+-  return mismatch.size ? mismatch : NO_PLACES;
++  return new Set([...kindMismatchPlaces(days, request), ...HELD_OUT_PLACE_IDS]);
+ }
+ 
++/**
++ * Held out of NEW plans of every length (2026-12-02, owner: the area-allocation experiments with them did not keep the trip's quality;
++ * "keep the best version"): their data is complete (places batch 1), the guide shows them, and the "add" button still offers them, but the
++ * planner does not schedule them, so plans stay as in round 4 (75477f8). Experiments: tags budapest-area-experiment-2515b3f and
++ * budapest-short-days-experiment.
++ */
++const HELD_OUT_PLACE_IDS = ["museum-of-ethnography", "buda-arboretum"];
++
+ /**
+  * Kind mismatch (owner review 2026-12-01; trips of LONG_TRIP_FROM_DAYS+ days): a place of another kind than the request that matches it
+  * only weakly (relevance under KIND_MISMATCH_RELEVANCE) is not a core visit; it is offered as an optional suggestion instead
+@@ -200,7 +206,7 @@ function budapestPlacesNotForTrip(days: number, request?: { relevance: ((placeId
+  * nature trip); a garden on a trip without nature = an optional green break (the Botanical Garden on a culture trip). Surprise me: none.
+  */
+ const KIND_MISMATCH_RELEVANCE = 5;
+-const GARDENS = ["fuveszkert", "buda-arboretum"];
++const GARDENS = ["fuveszkert"];
+ function kindMismatchPlaces(days: number, request?: { relevance: ((placeId: string) => number) | null; surpriseMe: boolean }): Set<string> {
+   const out = new Set<string>();
+   if (days < LONG_TRIP_FROM_DAYS || !request?.relevance || request.surpriseMe) return out;
+@@ -228,7 +234,7 @@ function withKindMismatchSuggestions(result: { plan: GeneratedPlannerPlan; legsB
+   return days === result.plan.days ? result : { plan: { ...result.plan, days }, legsByDay: result.legsByDay };
+ }
+ 
+-const BIG_MUSEUMS = ["hungarian-national-gallery", "hungarian-national-museum", "museum-of-fine-arts", "castle-museum", "house-of-terror", "holocaust-memorial-center", "museum-of-ethnography"];
++const BIG_MUSEUMS = ["hungarian-national-gallery", "hungarian-national-museum", "museum-of-fine-arts", "castle-museum", "house-of-terror", "holocaust-memorial-center"];
+ const SHOPPING_PLACES = ["vaci-utca", "andrassy-avenue", "arena-mall", "gozsdu-udvar"];
+ const SIMILARITY_GROUPS: SimilarityGroup[] = [
+   { id: "big-museums", placeIds: BIG_MUSEUMS, maxByDefault: 1, unlockedByInterest: "cultureLocal", maxWithInterest: 3 },
