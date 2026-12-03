@@ -224,14 +224,6 @@ export const BUDAPEST_SEASON_RESTAURANTS: readonly SeasonRestaurant[] = [
   },
 ];
 
-/** Season food with planned hours on that date (restaurants and event stalls by their dates; market stalls on holiday dates). */
-export function budapestSeasonFoodOn(isoDate: string): string[] {
-  return [
-    ...BUDAPEST_SEASON_RESTAURANTS.filter((r) => r.byDate[isoDate]).map((r) => r.id),
-    ...BUDAPEST_SEASON_MARKETS.filter((m) => isYearEndHoliday(isoDate) && marketHoursOn(m, isoDate) !== null && m.byDate?.[isoDate] && m.byDate[isoDate] !== "closed").map((m) => m.food.id),
-  ];
-}
-
 // Stage 1 (owner): no timed event is suggested on the clock or as an evening card this season. Silverline (a paid dinner cruise) is not
 // a default for every budget and the Vörösmarty programme has no published start, so both are New Year's Eve day notes below.
 export const BUDAPEST_SEASON_EVENTS: readonly SeasonEvent[] = [];

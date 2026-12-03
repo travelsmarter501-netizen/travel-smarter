@@ -322,6 +322,16 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   - **Remaining (owner):** the pre-payment notice for all-outdoor days (still not built, so 24 Dec cannot pass); documented
     holiday food beyond the two markets (24–26 Dec has 2 markets for 3 days; 1 Jan only the Basilica market); whether to open
     selected dates or requests.
+- **Budapest Christmas / New Year, food round experiment (2026-12-03):** README section 16. Date block unchanged.
+  - **Change:** opt-in `planningFood` hook (pipeline + Budapest): the review (incl. the holiday stage) plans with the aa41fd2 food;
+    the reviewed visits are then built once more with the new food (only meals and times within a day change). Other cities unchanged.
+  - **Whole trips (scope sweep, 76, every day judged):** passing aa41fd2 40 / bac58bd 43 / experiment 49; failing days 60 / 48 / 40;
+    days newly failing vs aa41fd2: bac58bd 11, experiment 0. Visits identical to aa41fd2 in all 76.
+  - **Holiday acceptance (226 holiday days):** 151 / 173 / 166; no trip worse than aa41fd2; 3 failing 24-25 Dec days swap "no
+    food" for "transfers > 90 min".
+  - **18 food cases:** food 18/18 (15 lacked food on aa41fd2), whole day 16/18 (cases 10 and 17: short days, as on aa41fd2).
+  - **Correction:** section 15's side-effect figures were measured against the 54789ca sweep; against aa41fd2, bac58bd made 11 days
+    worse, not 18.
 - **Budapest Christmas / New Year, food round (2026-12-03):** README section 15. Date block unchanged.
   - **Published:** bac58bd on main, Production dpl_AWw6461UjcAFTQ5mCTxu9u1cG2ZS READY on travelsmarters.com (rollback
     dpl_8ATdfwRN6JHt3onJNPfD6Tpv3HTo = aa41fd2). After deploy (read-only): home and Budapest guide 200, no runtime errors in the

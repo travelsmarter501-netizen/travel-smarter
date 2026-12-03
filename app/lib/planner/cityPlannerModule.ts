@@ -300,6 +300,17 @@ export type CityPlannerModule = {
     relevance?: (placeId: string) => number;
   }) => { plan: GeneratedPlannerPlan; legsByDay: PlannerRouteLeg[][]; data: V2Plan };
   /**
+   * Optional, with reviewResolvedPlan (Budapest, owner 2026-12-03, food round): the food the review stages plan with. Every build inside
+   * the review uses `view(city)`, so food added later never moves a visit between days. The reviewed visits (places, days, order) are
+   * then built once more with the full food: meals may change, times within a day may move. A day whose visits would change in that last
+   * build keeps the planning food (`extraOn` of its visits is excluded on that day; at most 3 rounds, else the reviewed plan as is).
+   * Unset: one food for every build.
+   */
+  planningFood?: {
+    view: (city: CityPlannerModule) => CityPlannerModule;
+    extraOn: (stopIds: readonly string[]) => readonly string[];
+  };
+  /**
    * Optional, with reviewResolvedPlan (Budapest test-only experiments): on a dated request of up to 4 days the pipeline also plans the
    * same request without dates ONCE (that inner run never does this again) and passes its plan as `undatedPlan`. Unset = never.
    */

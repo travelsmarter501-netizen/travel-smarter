@@ -510,9 +510,19 @@ let { plan: optimizedPlan, legsByDay: optimizedLegsByDay } = applyCrossDayOptimi
     const accommodationOrderedTrip = !!(accommodation?.useAsDailyAnchor && accommodation.cluster);
 
     const presentationResolver = configForRequest.presentationResolver;
-    const build = (plan: typeof optimizedPlan, legsByDay: typeof optimizedLegsByDay, mealExclusionsByDay?: Readonly<Record<number, readonly string[]>>) =>
+    // Opt-in (city.planningFood): the review plans with the city's planning food; one view per city object (cached: the review builds
+    // thousands of times). Unset: `forCity` is the identity and every build below is the one it always was.
+    const planningFood = baseCity.planningFood;
+    const views = new Map<CityPlannerModule, CityPlannerModule>();
+    const planningView = (c: CityPlannerModule) => {
+      if (!planningFood) return c;
+      let view = views.get(c);
+      if (!view) views.set(c, (view = planningFood.view(c)));
+      return view;
+    };
+    const buildWith = (forCity: (c: CityPlannerModule) => CityPlannerModule) => (plan: typeof optimizedPlan, legsByDay: typeof optimizedLegsByDay, mealExclusionsByDay?: Readonly<Record<number, readonly string[]>>) =>
       resolveV2Plan(
-        city,
+        forCity(city),
         days,
         plan,
         legsByDay,
@@ -523,11 +533,16 @@ let { plan: optimizedPlan, legsByDay: optimizedLegsByDay } = applyCrossDayOptimi
         surpriseMe,
         accommodationResolutionFailed,
         mealExclusionsByDay,
-        perDay && arrivalDateForResolution ? (dayNumber: number) => cityOnDate(addDaysToIsoDate(arrivalDateForResolution!, dayNumber - 1)) : undefined
+        perDay && arrivalDateForResolution ? (dayNumber: number) => forCity(cityOnDate(addDaysToIsoDate(arrivalDateForResolution!, dayNumber - 1))) : undefined
       );
+    const build = buildWith((c) => c);
+    const planningBuild = planningFood ? buildWith(planningView) : build;
     let data = build(optimizedPlan, optimizedLegsByDay);
     // Opening hours as a hard constraint on the final plan (cities that opt in; see plannerTimingGuard.ts).
-    const finalize = (plan: typeof optimizedPlan, legsByDay: typeof optimizedLegsByDay, built: V2Plan) => (city.timingGuard ? applyTimingGuard({ city, plan, legsByDay, data: built, build }) : built);
+    const finalizeWith = (guardCity: CityPlannerModule, guardBuild: typeof build) => (plan: typeof optimizedPlan, legsByDay: typeof optimizedLegsByDay, built: V2Plan) =>
+      city.timingGuard ? applyTimingGuard({ city: guardCity, plan, legsByDay, data: built, build: guardBuild }) : built;
+    const finalize = finalizeWith(city, build);
+    const finalizePlanning = planningFood ? finalizeWith(planningView(city), planningBuild) : finalize;
     // Opt-in (city.reviewResolvedPlan): the city may change day orders / move places between days. Every version it compares, the
     // current one included, is the schedule the customer would get: built (restaurants, meal lengths, every transfer) AND passed
     // through the timing guard. What it returns is returned as is. Unset: nothing changes.
@@ -540,7 +555,28 @@ let { plan: optimizedPlan, legsByDay: optimizedLegsByDay } = applyCrossDayOptimi
         await generateCityPlanV2Once(inner, { ...input, dateMode: "flexible", durationDays: days, arrivalDate: undefined, departureDate: undefined });
       }
       const relevance = city.placeRelevance?.(v2Interests, surpriseMe);
-      const reviewed = city.reviewResolvedPlan({ context: repairContext, plan: optimizedPlan, legsByDay: optimizedLegsByDay, data: finalize(optimizedPlan, optimizedLegsByDay, data), build: (plan, legsByDay) => finalize(plan, legsByDay, build(plan, legsByDay)), accommodationAnchored: !!accommodation?.coordinates, ...(undatedPlan ? { undatedPlan } : {}), ...(relevance ? { relevance } : {}) });
+      const reviewed = city.reviewResolvedPlan({ context: repairContext, plan: optimizedPlan, legsByDay: optimizedLegsByDay, data: finalizePlanning(optimizedPlan, optimizedLegsByDay, planningFood ? planningBuild(optimizedPlan, optimizedLegsByDay) : data), build: (plan, legsByDay) => finalizePlanning(plan, legsByDay, planningBuild(plan, legsByDay)), accommodationAnchored: !!accommodation?.coordinates, ...(undatedPlan ? { undatedPlan } : {}), ...(relevance ? { relevance } : {}) });
+      if (!planningFood) return { ok: true, data: reviewed.data };
+      // The reviewed visits with the full food (city.planningFood): same places, days and order; a day whose visits would change keeps
+      // the planning food.
+      const visitsOf = (d: V2Plan) => new Map(d.days.map((day) => [day.dayNumber, day.stops.map((stop) => stop.id).join("|")]));
+      const reviewedVisits = visitsOf(reviewed.data);
+      const exclusions: Record<number, string[]> = {};
+      const withExclusions: typeof build = (plan, legsByDay, more) => {
+        const merged: Record<number, string[]> = { ...exclusions };
+        for (const [n, ids] of Object.entries(more ?? {})) merged[Number(n)] = [...new Set([...(merged[Number(n)] ?? []), ...ids])];
+        return build(plan, legsByDay, merged);
+      };
+      for (let round = 0; round < 3; round++) {
+        const full = finalizeWith(city, withExclusions)(reviewed.plan, reviewed.legsByDay, withExclusions(reviewed.plan, reviewed.legsByDay));
+        const fullVisits = visitsOf(full);
+        const changed = [...reviewedVisits].filter(([n, visits]) => fullVisits.get(n) !== visits).map(([n]) => n);
+        if (changed.length === 0 && fullVisits.size === reviewedVisits.size) return { ok: true, data: full };
+        for (const n of changed) {
+          const stopIds = reviewed.data.days.find((day) => day.dayNumber === n)?.stops.map((stop) => stop.id) ?? [];
+          exclusions[n] = [...new Set([...(exclusions[n] ?? []), ...planningFood.extraOn(stopIds)])];
+        }
+      }
       return { ok: true, data: reviewed.data };
     }
     data = finalize(optimizedPlan, optimizedLegsByDay, data);

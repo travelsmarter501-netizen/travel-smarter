@@ -1,0 +1,36 @@
+
+## mix 2026-12-29..2027-01-02 · 2027-01-01
+visits: 11:00-11:20 liberty-square · 11:45-12:25 buda-castle-terraces · 14:30-16:30 hungarian-national-gallery
+lunch: lunch-break 12:45; slot between buda-castle-terraces [castle-hill] and hungarian-national-gallery [castle-hill]; direct leg 1 min
+- hungarikum-bisztro: holiday hours not confirmed: never planned that date
+- menza: holiday hours not confirmed: never planned that date
+- frici-papa: holiday hours not confirmed: never planned that date
+- 21-restaurant: holiday hours not confirmed: never planned that date
+- pierrot: holiday hours not confirmed: never planned that date
+- new-york-cafe: holiday hours not confirmed: never planned that date
+- gundel: holiday hours not confirmed: never planned that date
+- varosliget-cafe: holiday hours not confirmed: never planned that date
+- fakanal: holiday hours not confirmed: never planned that date
+- gerbeaud: holiday hours not confirmed: never planned that date
+- advent-bazilika-food: detour 38.5 min > 20 (to 19.5, on 20, direct 1; area link medium)
+- vorosmarty-xmas-food: no hours that date (not in that date's season data)
+- posner-bistro: no hours that date (not in that date's season data)
+- varazsliget-food: no link between its area [city-park] and the stop before lunch [castle-hill]
+
+## mix 2026-12-29..2027-01-03 · 2027-01-01
+visits: 11:00-11:20 liberty-square · 11:45-12:25 buda-castle-terraces · 14:30-16:30 hungarian-national-gallery
+lunch: lunch-break 12:45; slot between buda-castle-terraces [castle-hill] and hungarian-national-gallery [castle-hill]; direct leg 1 min
+- hungarikum-bisztro: holiday hours not confirmed: never planned that date
+- menza: holiday hours not confirmed: never planned that date
+- frici-papa: holiday hours not confirmed: never planned that date
+- 21-restaurant: holiday hours not confirmed: never planned that date
+- pierrot: holiday hours not confirmed: never planned that date
+- new-york-cafe: holiday hours not confirmed: never planned that date
+- gundel: holiday hours not confirmed: never planned that date
+- varosliget-cafe: holiday hours not confirmed: never planned that date
+- fakanal: holiday hours not confirmed: never planned that date
+- gerbeaud: holiday hours not confirmed: never planned that date
+- advent-bazilika-food: detour 38.5 min > 20 (to 19.5, on 20, direct 1; area link medium)
+- vorosmarty-xmas-food: no hours that date (not in that date's season data)
+- posner-bistro: no hours that date (not in that date's season data)
+- varazsliget-food: no link between its area [city-park] and the stop before lunch [castle-hill]

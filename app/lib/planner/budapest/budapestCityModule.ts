@@ -18,7 +18,7 @@ import { ENABLE_MUST_SEE_PRIORITY, FLAGSHIP_MUST_SEE_BOOST, FLAGSHIP_TIER_B_BOOS
 import { V2_PLANNER_INTERESTS, type V2PlannerInterest } from "../v2PlannerTypes";
 import { BUDAPEST_PLACES, BUDAPEST_PLACE_COORDINATES } from "./budapestPlaces";
 import { budapestDayStartFloor, budapestPlacesForDates, budapestRoof, holidayHoursUnconfirmed, isYearEndHoliday } from "./budapestHolidays";
-import { BUDAPEST_SEASON_PLACES, budapestSeason, budapestSeasonFoodOn, withBudapestSeasonPlaces } from "./budapestSeason";
+import { BUDAPEST_SEASON_PLACES, BUDAPEST_SEASON_RESTAURANTS, budapestSeason, withBudapestSeasonPlaces } from "./budapestSeason";
 import { BUDAPEST_PLANNER_METADATA, getBudapestPlannerMetadataById, budapestPlannerMetadataForInterests, budapestPlaceRelevance } from "./budapestMetadata";
 import type { CityPlannerModule } from "../cityPlannerModule";
 import type { PlannerPlaceMetadata } from "../plannerTypes";
@@ -2299,13 +2299,13 @@ function reviewHolidayDays(input: Reviewed, context: DayGeographyRepairContext, 
     const i = ids.findIndex((id) => CHRISTMAS_MARKET_IDS.has(id));
     return i >= 0 && clock.lunchAfterIndex === i;
   };
-  // Season food with planned hours that date (budapestSeasonFoodOn: restaurants such as Posner on 25-26 Dec, VarázsLiget's stalls on
-  // 31 Dec / 1 Jan, the markets' stalls on their holiday dates) near the stop before lunch: on the clock it stands for the meal the
-  // builder would plan there (the built day is judged on its real meal).
+  // A restaurant with published hours that date (BUDAPEST_SEASON_RESTAURANTS, e.g. Posner on 25-26 Dec) near the stop before lunch:
+  // on the clock it stands for the meal the builder would plan there (the built day is judged on its real meal). Event food stalls
+  // (VarázsLiget) are not planning food (planningFood below): they never move a visit between days.
   const restaurantLunch = (n: number, clock: DayOnClock, ids: readonly string[]) => {
     const iso = isoOf(n);
     const before = clock.lunchAfterIndex === null ? null : ids[clock.lunchAfterIndex];
-    return !!iso && !!before && budapestSeasonFoodOn(iso).some((id) => legMidMinutes(before, id) <= HOLIDAY_RESTAURANT_NEAR_MINUTES);
+    return !!iso && !!before && BUDAPEST_SEASON_RESTAURANTS.some((r) => !r.stalls && r.byDate[iso] && legMidMinutes(before, r.id) <= HOLIDAY_RESTAURANT_NEAR_MINUTES);
   };
   const orderFor = (n: number, stops: DayStopList) => {
     const daylight = natureInDaylight(context, n);
@@ -2627,6 +2627,21 @@ export function budapestRepairDayGeography(context: DayGeographyRepairContext, o
   return withoutHolidayUnconfirmedOptional(withKindMismatchSuggestions(withHolidayUnconfirmedSuggestions(withCruiseSuggestion(eveningLast(balanced, context.weekdayForDayNumber?.(1) == null), context), context), context), context);
 }
 
+// ── Planning food (owner 2026-12-03, food round experiment) ─────────────────────────────────────────────────────────────────────
+// The review stages (day orders, moves between days, the holiday stage) plan with the food they had before the food round: a market's
+// stalls only on the day that visits that market, no event food stalls. The reviewed visits are then built once more with the full food
+// (stalls as a meal of their own, VarázsLiget on 31 Dec / 1 Jan): places, days and order stay, only meals and times within a day change.
+const MARKET_STALLS_OF: Readonly<Record<string, string>> = { "advent-bazilika-food": "advent-bazilika", "vorosmarty-xmas-food": "vorosmarty-xmas" };
+const EVENT_FOOD_IDS: ReadonlySet<string> = new Set(BUDAPEST_SEASON_RESTAURANTS.filter((r) => r.stalls).map((r) => r.id));
+const BUDAPEST_PLANNING_FOOD: NonNullable<CityPlannerModule["planningFood"]> = {
+  view: (city) => ({
+    ...city,
+    places: { ...city.places, foodPlaces: city.places.foodPlaces.filter((place) => !EVENT_FOOD_IDS.has(place.id)) },
+    mealStops: { ...city.mealStops, insideStop: { ...city.mealStops.insideStop, ...MARKET_STALLS_OF } },
+  }),
+  extraOn: (stopIds) => [...EVENT_FOOD_IDS, ...Object.entries(MARKET_STALLS_OF).filter(([, market]) => !stopIds.includes(market)).map(([food]) => food)],
+};
+
 function budapestMealRules(options: BudapestQualityOptions): CityPlannerModule["mealStops"] {
   return {
     clusterForFoodPlace: (place: FoodPlace) => FOOD_PLACE_CLUSTER[place.id] ?? null,
@@ -2724,6 +2739,7 @@ export const BUDAPEST_CITY_MODULE: CityPlannerModule = {
   compositionProtectedPlaceIds: [...FLAGSHIP_MUST_SEE, ...FLAGSHIP_TIER_B_IDS],
   repairDayGeography: (context) => budapestRepairDayGeography(context),
   reviewResolvedPlan: (input) => budapestReviewResolvedPlan(input),
+  planningFood: BUDAPEST_PLANNING_FOOD,
 
   mealLegsInTimeline: true,
   ticketEstimate: { currency: "HUF", forPlace: budapestTicketEstimate },

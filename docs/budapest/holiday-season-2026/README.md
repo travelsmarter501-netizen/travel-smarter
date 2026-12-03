@@ -608,6 +608,9 @@ longest ones): food solved in **18 of 18**; the whole day passes in **16 of 18**
   as the owner expected. **Case 16** (mix 30 Dec - 3 Jan, 1 Jan): food solved; the day is now all outdoor (Margaret Island,
   Parliament, Chain Bridge, the Basilica market) and fails D (no pre-payment notice built).
 
+**Correction (section 16):** the "before" of the scope comparison below is the section 13 sweep, run on 54789ca, not aa41fd2. Against a
+fresh aa41fd2 sweep, bac58bd made 10 days newly fail and added a reason to 1 (not 18), and the two 1 Jan food losses are real.
+
 **Side effects (all inside trips that touch the blocked dates):** the holiday stage starts from a different plan and moves visits
 between days.
 - Year-end scope sweep (`acceptance/scope-2026-12-03-food.md`, 76 requests, 280 days): requests passing on every day 39 → 43;
@@ -630,3 +633,60 @@ files clean. Date block unchanged (`UNAVAILABLE_DATES.budapest`).
 **Published:** `bac58bd` on main, Production `dpl_AWw6461UjcAFTQ5mCTxu9u1cG2ZS` READY (rollback `dpl_8ATdfwRN6JHt3onJNPfD6Tpv3HTo`,
 aa41fd2). Read-only after deploy: home and `/guides/budapest` 200, no runtime errors; the questionnaire was not clicked through
 again (the block code is unchanged by this commit).
+
+## 16. Food round experiment: the aa41fd2 visits kept, only the food added (2026-12-03)
+
+Owner's task: keep the published food round's meals without its side effects. Use the aa41fd2 plans as the fixed base (places, days,
+order of the visits), add the new food on top (VarázsLiget, market stalls as a meal of their own), allow time changes within a day only
+when the meal needs them, and do not run the holiday redistribution again because the food changed. Judge whole trips.
+
+**Change (opt-in hook, Budapest only):**
+- `CityPlannerModule.planningFood` (`cityPlannerModule.ts`) and `v2CityPipeline.ts`: every build inside the review (day orders, moves
+  between days, the holiday stage, the timing guard on each candidate) uses `planningFood.view(city)`. The reviewed visits are then
+  built once more with the full food: meals and times within a day may change, nothing else. A day whose visits would change in that
+  last build keeps the planning food (its new food ids are excluded on that day; at most 3 rounds, else the reviewed plan as is).
+  Cities without the hook (Barcelona, Prague) build exactly as before.
+- Budapest (`budapestCityModule.ts`, `BUDAPEST_PLANNING_FOOD`): the planning view is the aa41fd2 food: a market's stalls only on the
+  day that visits that market (`insideStop`), no event food stalls (VarázsLiget). The holiday stage's food screen is back to its
+  aa41fd2 form (season restaurants with hours that date, Posner; event stalls excluded). `budapestSeasonFoodOn` removed (unused).
+- The customer plan (final build) and edits use the full food, as published in bac58bd.
+
+**Baseline correction:** section 15 compared against the section 13 sweep (54789ca). A fresh aa41fd2 sweep is now the base
+(`acceptance/scope-2026-12-03-aa41fd2.md`; holiday acceptance `acceptance/acceptance-2026-12-03-aa41fd2.md`, same checks).
+
+**Whole trips, year-end scope sweep** (76 requests, every day judged; `acceptance/food-experiment-2026-12-03.md`):
+
+| | aa41fd2 | bac58bd (published) | experiment |
+|---|---|---|---|
+| Trips with the aa41fd2 visits | 76 | – | 76 |
+| Trips passing on every day | 40 | 43 | 49 |
+| Failing days | 60 | 48 | 40 |
+| Days newly failing vs aa41fd2 | – | 10 (+1 with an added reason) | 0 (0 with an added reason) |
+| Days fixed vs aa41fd2 | – | 22 | 20 |
+
+**Holiday acceptance** (132 requests, 226 holiday days; 24-26 Dec included; holiday days only, ordinary days not judged there):
+days passing aa41fd2 151, bac58bd 173, experiment 166 (24 Dec 4 → 7, 25 Dec 46 → 48, 26 Dec 42 → 44, 31 Dec 34 → 36, 1 Jan 25 → 31);
+trips passing every holiday day 58 / 79 / 72 of 127; no trip worse than aa41fd2 in either version. 0 days newly failing in the
+experiment; 3 failing days swap a reason: nature and nature+relax 1 day 24 Dec, and shopping owner 20-26 Dec on 25 Dec, now have
+the Basilica stalls instead of a lunch break (C solved) but transfers 100 / 100 / 98 min > 90 (I) (85-87 before; the meal's own
+detour stays inside the picker's 20-minute lunch limit).
+
+**The 18 food cases** (`acceptance/food-cases-2026-12-03-experiment.md`, against aa41fd2): on aa41fd2, 15 of the 18 had no food
+(cases 13, 16 and 17 already had the Basilica stalls after the aa41fd2 fix). Experiment: food on all 18, whole day passes 16; visits
+unchanged in every case (only meal times, and visit times moved by up to 15 min where the meal needs it).
+- Case 10 (culture 30 Dec - 3 Jan, 1 Jan): VarázsLiget 12:30 after Heroes' Square; the day has 40 minutes of activities (A, B) and
+  2 stops in one area (D), as in aa41fd2.
+- Case 17 (mix 1-3 Jan, 1 Jan): Basilica stalls 12:30 as in aa41fd2; 130 minutes of activities (A), as in aa41fd2.
+
+**The two days that lost food in bac58bd** (mix 29 Dec - 2 Jan and 29 Dec - 3 Jan, 1 Jan; `acceptance/food-reject-2026-12-03.txt`,
+`tools/bud-food-reject.mts`): there the holiday stage had moved the Basilica market to 31 Dec, and the lunch slot sat between Buda
+Castle terraces and the Hungarian National Gallery (`hungarian-national-gallery`, Castle Hill; direct leg 1 min). Candidates: the 10
+regular restaurants, holiday hours not confirmed; Vörösmarty stalls and Posner, no hours that date; VarázsLiget, no area link between
+City Park and Castle Hill; Basilica stalls, detour 38.5 min > 20 (19.5 there, 20 on). The market's move did not block its stalls (they
+were already decoupled); the distance did. In the experiment both days keep the aa41fd2 visits (Basilica market 11:30-12:30), lunch is
+its stalls at 13:00 and the day passes.
+
+**Checks:** ordinary dates (cities-300, 900 plans, three cities), ordinary December (25), live edge trips (64): byte-identical to
+aa41fd2. Suites: year-end fixes 2/2, holidays 220/220, closeout 259, mixed-dates 322/322, boundary, action-save 15/15, gate 23/23, i18n
+0 untranslated (2138 plans); research tests 34/34. The final code re-run gives the identical sweep. tsc (only the existing
+`docs/prague` error), eslint on the changed files clean. Date block unchanged.
