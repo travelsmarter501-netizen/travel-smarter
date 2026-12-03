@@ -247,6 +247,11 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   8 of them a lunch break that became a restaurant). Checks: Budapest suite, guide, photos, i18n, independent schedule check (0 problems),
   tsc, eslint, `next build --webpack`. Deployment and live check: see the follow-up entry. Open: the add button's offer list (separate
   session), nature content for 5–7 days, 8–10 days.
+- **Budapest 1–7 days live (2026-12-03):** `main` `9c16396`, deployment `dpl_E6kVsRNikrLruxwfbYV1iczvj1kh` READY. Rollback: promote
+  `dpl_FuRnR2ErVh4h42CB2JPgdCzxuBu5` (`ea52e1e`), or `closedToNewRequests: true` to stop new Budapest requests. Live checks (read-only,
+  anonymous): the site's JS bundle carries the new rule (Budapest 7 days, nature only 1); `/`, `/planner?new=1`, `/photo-credits` and the
+  three guides answer 200, and the Budapest guide shows only its lock screen without a purchase; no runtime errors in the first hour.
+  Not checked live: the questionnaire clicked through, and a generated paid plan (no real payment made).
 
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).
