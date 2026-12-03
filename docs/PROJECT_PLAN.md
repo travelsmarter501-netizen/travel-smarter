@@ -332,9 +332,16 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
     payment (hash of the answers); owners' failing plans not saved. Migration file `20261203120000_personalized_plan_accepted_plans.sql`.
   - **Checks:** Budapest 1–7 days 210/210, Prague 150/150, Barcelona 150/150 identical to 78b679f; payment path on local PostgreSQL
     43/43; i18n 0 missing; guide 36 places; tsc, eslint, `next build --webpack` on a clean copy.
-  - **Remaining:** the owner applies the migration in `glxdwkcsngpvlmdkiklr`; then step 2 (5ab62a0, branch
-    `feat/budapest-ten-days-open`: 9 days, culture 7, popular 8, food 8, nature 1, date block replaced by the check) is published.
-    10 days stays closed (content: caves, Memento Park, Children's Railway, chairlift; 26 Dec / 1 Jan food). Not tested: a real payment.
+  - **Round 2 (owner corrections, same day; README section 6 of `docs/budapest/ten-days-2026-12-03.md`):** 10 days opened for "all
+    interests" with the check (hotels: central Pest 4/7, Buda 6/7, City Park 6/7); delivery guarantee for requests that need the check
+    (`plan_check_pending`, tested missing / refused / mismatch / repeat); deployed a398f58 checked without the table (1–7 days bought and
+    delivered locally, 10/10); migration corrected before anyone applied it (service_role's Supabase default ALL revoked; full check
+    query); 26 Dec lunch fixed (VarázsLiget 25–26 Dec from the official page), 1 Jan left (distance/hours); the owner's four candidates
+    not added (they are visits; the proven 8–10-day gaps are lunches in the Buda hills and near Aquincum). Checks: payment path 54/54,
+    Budapest 1–7 days 210/210 identical, tsc, eslint.
+  - **Remaining:** the owner applies the corrected migration in `glxdwkcsngpvlmdkiklr` and reports the check row; then step 2
+    (branch `feat/budapest-ten-days-open`) is published and the live questionnaire checked. A documented lunch in the Buda hills /
+    near Aquincum (next content step). Not tested: a real payment (separate step, after publishing).
 - **Budapest Christmas / New Year, food round experiment (2026-12-03):** README section 16. Date block unchanged.
   - **Published:** 470301e on main, Production dpl_79tZUqbcHDAeiRRML9uEtx3bnWUP READY (rollback dpl_8pT6pkktCZ3nKpvybEjwVxg9raQf =
     142270e, the bac58bd code). After deploy (read-only): home and both guides 200, no runtime errors; block files unchanged.
@@ -651,7 +658,7 @@ See `docs/PRODUCT_SPEC.md` section 6: future-destination inclusion; the ₪59 re
 
 | Date | Decision |
 |---|---|
-| 2026-12-03 | Budapest long and year-end trips: the server judges the customer's actual plan before payment and delivers the accepted plan (owner). Opening (step 2): 9 days, culture only 7, popular only 8, food only 8, nature only 1; 10 days closed; the date block replaced by the check; published only after the migration. |
+| 2026-12-03 | Budapest long and year-end trips: the server judges the customer's actual plan before payment and delivers the accepted plan (owner). Opening (step 2): 9 days, 10 only with every interest (owner correction, round 2), culture only 7, popular only 8, food only 8, nature only 1; the date block replaced by the check; published only after the migration. |
 | 2026-12-01 | Guide cards show a place's real hours for the date from its own dated exceptions, never the planner's narrowed planning hours; unconfirmed hours show no live status (owner review). Released as `17e158e`. |
 | 2026-11-08 | Prague published to the public site (owner). Price unchanged; existing buyers have it automatically; the Barcelona guide stays tied to a Barcelona purchase. |
 | 2026-11-07 | Prague release prepared as a preview (`release/prague-preview`): Arabic and English only, no Vienna, Prague hidden on the public domain until the owner reviews the plans and tries the preview on an iPhone. Price stays ₪39 once; existing buyers get Prague automatically; the Barcelona guide comes only with a Barcelona purchase. |

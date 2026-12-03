@@ -1,3 +1,10 @@
+# Three 10-day Budapest plans (all interests), every day (regenerated 2026-12-03, round 2)
+
+Built by the site's own engine (`docs/budapest/tools/bud-long.mts`, no hotel) and judged by the check before payment
+(`budapestPlanAcceptance.ts`, `judgeBudapestPlan`). Times are the plan's own timeline; "Travel" is the day's transfers; "Activity" counts
+visits only (food, travel and waits never count). Lunch shows the restaurant id at its start time; an optional lunch break after the
+program is not a meal for the check. Since round 2 the 26 Dec lunch is the VarázsLiget food stalls (official hours added, see
+`../ten-days-2026-12-03.md` section 6); everything else is unchanged from round 1.
 
 ### all-10-d7 (popular + cultureHistory + natureViews + beachRelax + food + shopping + footballExperiences + nightlife, 2026-12-07 to 2026-12-16)
 
@@ -18,14 +25,14 @@
 
 ### all-10-d23 (popular + cultureHistory + natureViews + beachRelax + food + shopping + footballExperiences + nightlife, 2026-12-23 to 2027-01-01)
 
-**Decision: REFUSED before payment: day 2 (2026-12-24), reason "content" (3 failing day(s): 2, 4, 10)**
+**Decision: REFUSED before payment: day 2 (2026-12-24), reason "content" (2 failing day(s): 2, 10)**
 
 | Day | Visits (start–end, minutes) | Lunch | Travel | Activity | Check |
 |---|---|---|---|---|---|
 | 1 12-23 | St. Stephen's Basilica (Szent István-bazilika) 09:00–10:15 (75); Széchenyi Chain Bridge (Széchenyi Lánchíd) 10:30–10:45 (15); Hungarian National Museum 11:30–13:00 (90) | puder 13:30 | 38 min | 180 min | pass |
 | 2 12-24 | Fisherman's Bastion (Halászbástya) 09:00–09:40 (40); Matthias Church (from outside, Szentháromság tér) 09:50–10:05 (15); Buda Castle Palace terraces (Savoy Terrace) 10:25–11:05 (40) | advent-bazilika-food 12:30 | 35 min | 95 min | FAIL: activities: 95 min < 180; worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ |
 | 3 12-25 | Margaret Island (Margitsziget) 09:00–10:30 (90); Hungarian Parliament (from outside, Kossuth tér) 11:00–11:20 (20); Shoes on the Danube Bank (Cipők a Duna-parton) 11:30–11:40 (10); Advent Bazilika (Christmas market) 12:00–13:00 (60); Danube Legend evening cruise (Legenda) 15:40–16:40 (60) | vorosmarty-xmas-food 13:30 | 55 min | 240 min | pass |
-| 4 12-26 | Budapest Zoo & Botanical Garden 09:00–11:30 (150); Vajdahunyad Castle (from outside) 11:50–12:10 (20); Heroes' Square (Hősök tere) 12:30–12:50 (20) | none | 27 min | 190 min | FAIL: food: no meal |
+| 4 12-26 | Budapest Zoo & Botanical Garden 09:00–11:30 (150); Vajdahunyad Castle (from outside) 11:50–12:10 (20); Heroes' Square (Hősök tere) 12:30–12:50 (20) | varazsliget-food 13:15 | 33 min | 190 min | pass |
 | 5 12-27 | House of Terror (Terror Háza) 10:00–11:30 (90); Andrássy út 11:50–12:35 (45); Hungarian State Opera (OperaTour guided visit) 15:00–16:00 (60) | menza 13:00 | 25 min | 195 min | pass |
 | 6 12-28 | Great Market Hall (Központi Vásárcsarnok) 09:00–10:00 (60); Citadella & Liberty Statue (Gellért Hill) 10:25–11:10 (45); Dohány Street Synagogue 12:00–13:00 (60); Gozsdu Udvar 15:00–15:30 (30); Liberty Square (Szabadság tér) 15:55–16:15 (20) | frici-papa 13:30 | 85 min | 215 min | pass |
 | 7 12-29 | Museum of Fine Arts (Szépművészeti Múzeum) 10:00–12:00 (120); Museum of Ethnography (Néprajzi Múzeum) 14:15–15:45 (90) | varosliget-cafe 12:30 | 10 min | 210 min | pass |
@@ -50,6 +57,7 @@
 | 9 01-10 | Buda Castle Palace terraces (Savoy Terrace) 09:00–09:40 (40); Gozsdu Udvar 10:10–10:40 (30); Andrássy út 10:55–11:40 (45); St. Stephen's Basilica (Szent István-bazilika) 14:15–15:30 (75) | hungarikum-bisztro 12:30 | 57 min | 190 min | pass |
 | 10 01-11 | Castle Garden Bazaar (Várkert Bazár) 09:00–09:30 (30); Budapest History Museum – Castle Museum (Vármúzeum) 10:00–11:30 (90); Hungarian State Opera (OperaTour guided visit) 15:00–16:00 (60) | hungarikum-bisztro 12:30 | 40 min | 180 min | pass |
 
+## For comparison: mixed interests, 10 days (now over the length limit: refused by the answers check before any plan is built)
 ### mixed-10-d7 (popular + cultureHistory + natureViews + beachRelax, 2026-12-07 to 2026-12-16)
 
 **Decision: REFUSED before payment: day 8 (2026-12-14), reason "food" (1 failing day(s): 8)**

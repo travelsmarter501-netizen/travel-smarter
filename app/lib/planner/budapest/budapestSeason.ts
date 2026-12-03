@@ -206,8 +206,9 @@ export const BUDAPEST_SEASON_RESTAURANTS: readonly SeasonRestaurant[] = [
   },
   // Owner 2026-12-03: VarázsLiget (City Park, next to Vajdahunyad Castle), official page read the same day (sections "Food at
   // VarázsLiget" and "Opening hours"): season 4 Dec 2026 - 1 Jan 2027, free entry, food stalls (lángos, BBQ, smash burgers, pizza and
-  // more). Planned ONLY on 31 Dec and 1 Jan, 11:00-19:00 (the event's hours; no hours per stall, so no last order and no stall or dish
-  // is promised; the page's fixed-price menus are not repeated). Point: Google Places "Varázs-Liget" (ChIJcUQVPvvbQUcRtabB2irLwOY),
+  // more). Planned ONLY on 25-26 Dec (10:00-21:00, the page's row "25–27 December"; added 2026-12-03 after the 26 Dec lunch gap of the
+  // 10-day check: 27 Dec stays out so dated 1-7-day plans stay unchanged), 31 Dec and 1 Jan (11:00-19:00) -- the event's hours; no
+  // hours per stall, so no last order and no stall or dish is promised; the page's fixed-price menus are not repeated. Point: Google Places "Varázs-Liget" (ChIJcUQVPvvbQUcRtabB2irLwOY),
   // read 2026-12-03; that listing says "permanently closed" (last season's entry), the organiser's 2026 page is the source for the dates.
   {
     id: "varazsliget-food",
@@ -216,8 +217,8 @@ export const BUDAPEST_SEASON_RESTAURANTS: readonly SeasonRestaurant[] = [
     area: "Városliget (Vajdahunyad sétány)",
     address: "Vajdahunyad sétány, 1146 Budapest",
     whyAr: "وجبة من أكشاك أكل VarázsLiget بحديقة المدينة، جنب قلعة Vajdahunyad (الدخول مجاني). المنظّمين بيذكروا لانغوش وBBQ وبرغر وبيتزا وغيرها، والأكل حسب الطلب. الساعات هي ساعات الفعالية، فما منوعد بكشك أو طبق معيّن، وما في ادعاء حلال أو كوشير.",
-    displayAr: "31 ديسمبر 2026 و1 يناير 2027: 11:00–19:00 (ساعات الفعالية حسب المنظّمين)",
-    byDate: { "2026-12-31": { open: "11:00", close: "19:00" }, "2027-01-01": { open: "11:00", close: "19:00" } },
+    displayAr: "25 و26 ديسمبر 2026: 10:00–21:00؛ 31 ديسمبر 2026 و1 يناير 2027: 11:00–19:00 (ساعات الفعالية حسب المنظّمين)",
+    byDate: { "2026-12-25": { open: "10:00", close: "21:00" }, "2026-12-26": { open: "10:00", close: "21:00" }, "2026-12-31": { open: "11:00", close: "19:00" }, "2027-01-01": { open: "11:00", close: "19:00" } },
     stalls: true,
     sourceUrl: "https://varazs-liget.hu/en",
     checked: READ,

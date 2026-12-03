@@ -1,0 +1,23 @@
+local database: PostgreSQL 19.0 (PGlite 0.6.1); 23 earlier migrations applied
+
+LIVE a398f58, no personalized_plan_accepted_plans table
+table exists: false
+[planner] storing the accepted plan failed: 42P01
+      (3 days, popular, no dates: ok)
+PASS  3 days, popular, no dates: reaches the payment page: [true,1]
+PASS  3 days, popular, no dates: paid -> delivered: [true,3]
+PASS  3 days, popular, no dates: asked again -> the same plan: true
+[planner] storing the accepted plan failed: 42P01
+      (5 days 8-12 Dec 2026, popular + food: ok)
+PASS  5 days 8-12 Dec 2026, popular + food: reaches the payment page: [true,1]
+PASS  5 days 8-12 Dec 2026, popular + food: paid -> delivered: [true,5]
+PASS  5 days 8-12 Dec 2026, popular + food: asked again -> the same plan: true
+[planner] storing the accepted plan failed: 42P01
+      (7 days, all interests, hotel Deák Ferenc tér: ok)
+PASS  7 days, all interests, hotel Deák Ferenc tér: reaches the payment page: [true,1]
+PASS  7 days, all interests, hotel Deák Ferenc tér: paid -> delivered: [true,7]
+PASS  7 days, all interests, hotel Deák Ferenc tér: asked again -> the same plan: true
+      (8 days, all interests (over the live limit): invalid_planner_answers {"ok":false,"error":"بيانات الخطة غير صالحة. راجع إجاباتك وحاول مرة أخرى.","code":"invalid_planner_answers"})
+PASS  8 days, all interests (over the live limit): refused by the answers check, no payment page: [false,0]
+
+10 passed, 0 failed

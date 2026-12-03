@@ -17,7 +17,7 @@ import { PLAN_PRICE_ILS } from "../home/homeOffer";
 import type { V2PlannerInterest } from "../../lib/planner/v2PlannerTypes";
 import { PLANNER_DESTINATIONS, DEFAULT_PLANNER_DESTINATION_ID, interestGroupLabelForDestination, isAvailablePlannerDestinationId, isPreviewPlannerDestinationId, isServedPlannerDestinationId, plannerDestinationName } from "../../lib/planner/plannerDestinations";
 import { MAX_ACCOMMODATION_TEXT_LENGTH, MAX_PERSONALIZED_PLAN_DAYS } from "../../lib/planner/personalizedPlanAnswers";
-import { tripDateMessages, tripLengthLimit, unavailableTripDates } from "../../lib/planner/tripLengthLimits";
+import { tripDateMessages, tripLengthLimit, tripLengthNote, unavailableTripDates } from "../../lib/planner/tripLengthLimits";
 
 type DateMode = "flexible" | "specific";
 
@@ -101,6 +101,7 @@ export default function PersonalizedPlanWizard({
     const city = wizard.destinationNames[destinationId] ?? plannerDestinationName(destinationId, language);
     const days = daysPhrase(lengthLimit.maxDays);
     if (lengthLimit.reason === "destination") return fillCopy(wizard.limitDestination, { city, days });
+    if (lengthLimit.reason === "allInterests") return fillCopy(wizard.limitAllInterests, { city, days });
     const groups = lengthLimit.groupIds.map((id) => interestGroupLabelForDestination(destinationId, id, language) ?? wizard.interestGroups[id] ?? id).join(" + ");
     return fillCopy(wizard.limitInterests, { interests: groups, city, days });
   })();
@@ -112,12 +113,15 @@ export default function PersonalizedPlanWizard({
       if (dateMode === "flexible") return orInterest ? wizard.limitFixOneDayOrInterest : wizard.limitFixOneDay;
       return orInterest ? wizard.limitFixOneDateOrInterest : wizard.limitFixOneDate;
     }
+    if (lengthLimit.reason === "allInterests") return fillCopy(dateMode === "flexible" ? wizard.limitFixDaysOrAll : wizard.limitFixDatesOrAll, { days: daysPhrase(lengthLimit.maxDays) });
     const template = dateMode === "flexible" ? (orInterest ? wizard.limitFixDaysOrInterest : wizard.limitFixDays) : orInterest ? wizard.limitFixDatesOrInterest : wizard.limitFixDates;
     return fillCopy(template, { days: daysPhrase(lengthLimit.maxDays) });
   })();
 
   // Temporary launch scope by date (same function as the server): dated trips touching those dates are refused with the message; the
   // dates are never changed for the visitor. Undated plans get a short note instead.
+  // A destination whose long trips are judged before payment: one line on the length step, so no length reads as guaranteed.
+  const lengthNote = tripLengthNote(destinationId, language);
   const dateMessages = tripDateMessages(destinationId, language);
   const datesUnavailable = dateMode === "specific" && !!arrivalDate && !!departureDate && !dateRangeError && !!unavailableTripDates(destinationId, arrivalDate, departureDate);
 
@@ -321,7 +325,8 @@ export default function PersonalizedPlanWizard({
                   </button>
                 ))}
               </div>
-              {lengthLimit && !overLimit && <p className="mt-2 text-xs text-slate-500">{lengthLimitText}</p>}
+              {lengthLimit && !overLimit && (!lengthNote || lengthLimit.reason === "interests") && <p className="mt-2 text-xs text-slate-500">{lengthLimitText}</p>}
+              {lengthNote && !overLimit && <p className="mt-2 text-xs text-slate-500">{lengthNote}</p>}
               {lengthLimitBlock}
               {/* 2026-11-21: no holiday note here any more (owner: no repeated list of dates in the questionnaire). The plan without
                   dates carries one short line; the date scope is explained only when chosen dates touch it (datesUnavailableBlock). */}
@@ -360,7 +365,8 @@ export default function PersonalizedPlanWizard({
               ) : (
                 previewDays !== null && <p className="text-xs font-semibold text-teal-700">{fillCopy(wizard.tripLength, { n: previewDays })}</p>
               )}
-              {lengthLimit && !overLimit && <p className="text-xs text-slate-500">{lengthLimitText}</p>}
+              {lengthLimit && !overLimit && (!lengthNote || lengthLimit.reason === "interests") && <p className="text-xs text-slate-500">{lengthLimitText}</p>}
+              {lengthNote && !overLimit && <p className="text-xs text-slate-500">{lengthNote}</p>}
               {lengthLimitBlock}
               {datesUnavailableBlock}
             </div>
