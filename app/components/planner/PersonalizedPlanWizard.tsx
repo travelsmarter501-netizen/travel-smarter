@@ -74,7 +74,9 @@ export default function PersonalizedPlanWizard({
   const [accommodationText, setAccommodationText] = useState(initialDraft?.answers.accommodation.text ?? "");
   const [saveFailed, setSaveFailed] = useState(false);
   const [creating, setCreating] = useState(false);
-  const [createError, setCreateError] = useState<PlannerGenerateErrorCode | null>(null);
+  // The server's answer to the last "create" and the answers it was for (answersKey below): it is cleared as soon as one of those answers
+  // changes, and stays while the visitor only moves between steps (owner 2026-12-03). The next "create" asks the server again.
+  const [createError, setCreateError] = useState<{ code: PlannerGenerateErrorCode; answersKey: string } | null>(null);
 
   const inputDir = language === "en" ? "ltr" : "rtl";
 
@@ -143,6 +145,9 @@ export default function PersonalizedPlanWizard({
     surpriseMe,
     accommodation: accommodationTextRequired ? { booked: true, text: accommodationText.trim() } : { booked: false },
   });
+  // Exactly what "create" sends: the city and the answers the plan is built from.
+  const answersKey = JSON.stringify([destinationId, buildAnswers()]);
+  if (createError && createError.answersKey !== answersKey) setCreateError(null);
 
   // Someone who has not bought the Personalized Plan yet: save the answers in this tab and go to the normal checkout.
   function handleContinue() {
@@ -166,9 +171,9 @@ export default function PersonalizedPlanWizard({
         router.push(`/smart-planner/barcelona-v2/saved/${result.planId}`);
         return;
       }
-      setCreateError(result.code);
+      setCreateError({ code: result.code, answersKey });
     } catch {
-      setCreateError("unexpected");
+      setCreateError({ code: "unexpected", answersKey });
     }
     setCreating(false);
   }
@@ -453,7 +458,7 @@ export default function PersonalizedPlanWizard({
 
       {createError && (
         <p role="alert" className="text-center text-sm font-semibold text-rose-600">
-          {generateErrors[createError]}
+          {generateErrors[createError.code]}
         </p>
       )}
 

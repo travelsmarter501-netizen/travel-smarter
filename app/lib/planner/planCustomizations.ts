@@ -590,8 +590,9 @@ function withEditedDayTexts(dayText: NonNullable<CityPlannerModule["editedDayTex
   return out;
 }
 
-/** The plan as the customer edited it (the original when there are no edits). */
-export function applyPlanCustomizations(city: CityPlannerModule, base: V2Plan, customizations: PlanCustomizations): V2Plan {
+/** The plan as the customer edited it (the original when there are no edits), with the city's display texts (storedPlanForDisplay). */
+export function applyPlanCustomizations(city: CityPlannerModule, storedBase: V2Plan, customizations: PlanCustomizations): V2Plan {
+  const base = city.storedPlanForDisplay ? city.storedPlanForDisplay(storedBase) : storedBase;
   if (Object.keys(customizations).length === 0) return base;
   const placeDetails = { ...(base.placeDetails ?? {}) };
   const built = base.days.map((day) => {

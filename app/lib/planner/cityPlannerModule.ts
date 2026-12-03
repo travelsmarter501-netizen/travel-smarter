@@ -345,6 +345,11 @@ export type CityPlannerModule = {
    * the title and summary it was generated with (Prague, Barcelona).
    */
   editedDayText?: (placeIds: readonly string[], dayNumber: number, otherTitles: ReadonlySet<string>) => { title: string; summary: string };
+  /**
+   * Optional (Budapest): a SAVED plan as it is shown, for texts whose wording changed after it was saved (the day titles of 2026-12-03).
+   * Display only: it never changes places, order or times, and nothing is written back. Unset: the saved plan is shown as it is.
+   */
+  storedPlanForDisplay?: (plan: V2Plan) => V2Plan;
   /** Shown when the content cannot fill every requested day (keeps the existing Barcelona wording for Barcelona). */
   capacityWarning: (daysGenerated: number) => string;
   /** Optional: the short "outside only" visit of a paid place (minutes, and the outside access hours when the outside closes). */

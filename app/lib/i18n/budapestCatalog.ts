@@ -297,6 +297,21 @@ const AREA_TITLE: Record<string, Pair> = {
 };
 const AREAS_LONGEST_FIRST = Object.keys(AREA_TITLE).sort((a, b) => b.length - a.length);
 
+/** The short place names after a repeated title's colon (TITLE_STOP_LABEL_AR, budapestCityModule.ts, 2026-12-03). Not reviewed. */
+const TITLE_STOP: Record<string, { en: string; he: string }> = {
+  "قلعة Vajdahunyad": { en: "Vajdahunyad Castle", he: "טירת Vajdahunyad" },
+  "حديقة الحيوانات": { en: "the Zoo", he: "גן החיות" },
+  "متحف الفنون الجميلة": { en: "Museum of Fine Arts", he: "המוזיאון לאמנויות יפות" },
+  "بيت الموسيقى": { en: "House of Music", he: "בית המוזיקה" },
+  "متحف الإثنوغرافيا": { en: "Museum of Ethnography", he: "המוזיאון לאתנוגרפיה" },
+  "ساحة الأبطال": { en: "Heroes' Square", he: "כיכר הגיבורים" },
+  "حصن الصيادين": { en: "Fisherman's Bastion", he: "מבצר הדייגים" },
+  "كنيسة ماتياس": { en: "Matthias Church", he: "כנסיית מתיאש" },
+  "تراسات قصر Buda": { en: "Buda Castle terraces", he: "המרפסות של ארמון Buda" },
+  "متحف القلعة": { en: "Castle Museum", he: "מוזיאון הטירה" },
+  "المعرض الوطني": { en: "National Gallery", he: "הגלריה הלאומית" },
+};
+
 /** Hebrew "and": ו attaches to a Hebrew word and takes a maqaf before a Latin one (same rule as localizePlan.ts). */
 const heAnd = (word: string) => (/^[\u0590-\u05FF]/.test(word) ? `ו${word}` : `ו־${word}`);
 
@@ -306,9 +321,10 @@ function budapestTitle(text: string, lang: "en" | "he"): string | null {
   const colon = text.indexOf(": ");
   if (colon > 0) {
     const stop = text.slice(colon + 2);
-    if (/[\u0600-\u06FF]/.test(stop)) return null;
+    const named = TITLE_STOP[stop];
+    if (!named && /[\u0600-\u06FF]/.test(stop)) return null;
     core = text.slice(0, colon);
-    suffix = `: ${stop}`;
+    suffix = `: ${named ? named[lang] : stop}`;
   }
   if (core.startsWith("يوم ")) {
     const area = AREA_TITLE[core.slice(4)];

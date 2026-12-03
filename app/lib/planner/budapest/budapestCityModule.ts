@@ -606,13 +606,64 @@ function arAnd(word: string): string {
   return /^[؀-ۿ]/.test(word) ? `و${word}` : `و ${word}`;
 }
 
-/** The day title and summary for these places (creation and edits alike). A title already used by another day gets the first stop. */
+/**
+ * A repeated day title is told apart by one of the day's places (owner 2026-12-03): a short name in the interface language, never the
+ * catalogue name (English, with "(from outside)"). The places of the two areas that fill two days of one trip (City Park, Castle Hill);
+ * English / Hebrew in budapestCatalog.ts (TITLE_STOP). AI-written, not reviewed by a person.
+ */
+const TITLE_STOP_LABEL_AR: Record<string, string> = {
+  "vajdahunyad-castle": "قلعة Vajdahunyad",
+  "budapest-zoo": "حديقة الحيوانات",
+  "museum-of-fine-arts": "متحف الفنون الجميلة",
+  "house-of-music": "بيت الموسيقى",
+  "museum-of-ethnography": "متحف الإثنوغرافيا",
+  "heroes-square": "ساحة الأبطال",
+  "fishermans-bastion": "حصن الصيادين",
+  "matthias-church-exterior": "كنيسة ماتياس",
+  "buda-castle-terraces": "تراسات قصر Buda",
+  "castle-museum": "متحف القلعة",
+  "hungarian-national-gallery": "المعرض الوطني",
+  "varkert-bazar": "Várkert Bazár",
+};
+
+/**
+ * A title saved before 2026-12-03 ends with the catalogue name of the day's first stop ("يوم حديقة المدينة: Vajdahunyad Castle (from
+ * outside)"): shown with the short name instead, and with no suffix when the place has none. Display only: places, order and times
+ * are untouched, and nothing is written back.
+ */
+function storedBudapestTitle(title: string, placeIds: readonly string[]): string {
+  const colon = title.indexOf(": ");
+  if (colon < 0) return title;
+  const suffix = title.slice(colon + 2);
+  if (/[؀-ۿ]/.test(suffix)) return title;
+  const placeId = placeIds.find((id) => placeName(id) === suffix);
+  if (!placeId) return title;
+  const label = TITLE_STOP_LABEL_AR[placeId];
+  return label ? `${title.slice(0, colon)}: ${label}` : title.slice(0, colon);
+}
+
+/** The plan with its saved day titles in the interface language (storedBudapestTitle). The same object when nothing changes. */
+export function budapestStoredPlanForDisplay(plan: V2Plan): V2Plan {
+  let changed = false;
+  const days = plan.days.map((day) => {
+    const title = storedBudapestTitle(day.title, day.stops.map((s) => s.id));
+    if (title === day.title) return day;
+    changed = true;
+    return { ...day, title };
+  });
+  return changed ? { ...plan, days } : plan;
+}
+
+/**
+ * The day title and summary for these places (creation and edits alike). A title already used by another day gets the short name of
+ * the day's first place that has one (TITLE_STOP_LABEL_AR); with none, the title stays as it is.
+ */
 export function budapestDayText(placeIds: readonly string[], dayNumber: number, usedTitles: ReadonlySet<string>): { title: string; summary: string } {
   const present = new Set(placeIds);
   const clusters = dayClustersByWeight(placeIds).map((cluster) => PLACE_NAMED_CLUSTER_LABEL_AR[cluster]?.((id) => present.has(id)) ?? CLUSTER_LABEL_AR[cluster] ?? cluster);
-  const firstStop = placeIds[0] ? placeName(placeIds[0]) : "";
+  const stopLabel = placeIds.map((id) => TITLE_STOP_LABEL_AR[id]).find((label) => !!label);
   let title = clusters.length >= 2 ? `${clusters[0]} ${arAnd(clusters[1])}` : clusters[0] ? `يوم ${clusters[0]}` : `اليوم ${dayNumber}`;
-  if (usedTitles.has(title) && firstStop) title = `${title}: ${firstStop}`;
+  if (usedTitles.has(title) && stopLabel) title = `${title}: ${stopLabel}`;
   const names = placeIds.map(placeName);
   const summary = names.length === 0 ? "" : names.length === 1 ? `محطة اليوم: ${names[0]}.` : `محطات اليوم: ${names.slice(0, -1).join("، ")} ${arAnd(names[names.length - 1])}.`;
   return { title, summary };
@@ -2807,6 +2858,7 @@ export const BUDAPEST_CITY_MODULE: CityPlannerModule = {
   placeRelevance: budapestPlaceRelevance,
   daylight: { lateMinutes: budapestDaylightLateMinutes, noteAr: budapestDaylightNoteAr },
   editedDayText: budapestDayText,
+  storedPlanForDisplay: budapestStoredPlanForDisplay,
   relevanceThreshold: 5,
   relevanceThresholdFor: ({ days, relevance }) => {
     // Counted over the places this trip length plans with (1-4 days: the published set), so the 1-4-day thresholds stay as sold.
