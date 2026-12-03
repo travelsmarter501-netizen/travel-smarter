@@ -232,14 +232,14 @@ export type CityPlannerModule = {
    * Optional: how well a place matches this request's interests (0-10). The day builder and the day balance only ADD places
    * that reach the city's threshold (flagships and must-visits excepted), and a strong match is never cut to an outside stop.
    */
-  placeRelevance?: (v2Interests: readonly V2PlannerInterest[], surpriseMe: boolean) => (placeId: string) => number;
+  placeRelevance?: (v2Interests: readonly V2PlannerInterest[], surpriseMe: boolean, days?: number) => (placeId: string) => number;
   /** With `placeRelevance`: the lowest match (0-10) a place needs to be added; default 5. */
   relevanceThreshold?: number;
   /**
    * Optional, with `placeRelevance`: the threshold for THIS request (trip length, interests). A city may lower it for a trip
    * that is longer than its strongly matching places can fill, instead of leaving days nearly empty.
    */
-  relevanceThresholdFor?: (context: { days: number; relevance: (placeId: string) => number }) => number;
+  relevanceThresholdFor?: (context: { days: number; relevance: (placeId: string) => number; interests?: readonly V2PlannerInterest[]; surpriseMe?: boolean }) => number;
   /**
    * Optional (2026-11-21, Budapest): places that a NEW plan of `days` days is not built with (still offered by the "add" button). Lets a
    * city add places for longer trips without changing the plans of the lengths it already sells. Unset = every place.

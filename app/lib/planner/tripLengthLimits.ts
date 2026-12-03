@@ -34,7 +34,15 @@ export type TripLengthLimit =
 /** `unlessAllInterests`: applies once interests are chosen (or "surprise me"), unless every interest is chosen. */
 type TripLengthRule = { maxDays: number; onlyInterests?: readonly V2PlannerInterest[]; groupIds?: string[]; unlessAllInterests?: boolean };
 
-const TRIP_LENGTH_RULES: Record<string, TripLengthRule[]> = {
+/**
+ * Budapest, 2026-12-03 (owner: "interests set the plan's priority, they don't fence it"): no length limit by interest any more; every
+ * choice goes up to the general limit (10 days). The measured limits below are kept as the number of days the CHOSEN interests can fill
+ * on their own (chosenInterestContentDays); beyond it the plan completes from related interests (budapestMetadata.ts, interest fill), and
+ * the check before payment still judges every 8+-day and holiday trip.
+ */
+const TRIP_LENGTH_RULES: Record<string, TripLengthRule[]> = {};
+
+const CHOSEN_CONTENT_RULES: Record<string, TripLengthRule[]> = {
   budapest: [
     { maxDays: 9, unlessAllInterests: true },
     { maxDays: 7, onlyInterests: ["cultureHistory"], groupIds: ["cultureHistory"] },
@@ -100,7 +108,18 @@ export function tripDateMessages(destinationId: string | null | undefined, langu
 
 /** The tightest limit that applies to this destination and these interests, or null when only the general limit applies. */
 export function tripLengthLimit(destinationId: string | null | undefined, interests: readonly V2PlannerInterest[], surpriseMe: boolean): TripLengthLimit | null {
-  const rules = destinationId ? TRIP_LENGTH_RULES[destinationId] : undefined;
+  return tightestRule(destinationId ? TRIP_LENGTH_RULES[destinationId] : undefined, interests, surpriseMe);
+}
+
+/**
+ * How many days the chosen interests fill on their own (the measured limits of 2026-12-03, CHOSEN_CONTENT_RULES), or null when they are
+ * not known to run short (other cities, every interest, nothing chosen). A longer trip completes from related interests.
+ */
+export function chosenInterestContentDays(destinationId: string | null | undefined, interests: readonly V2PlannerInterest[], surpriseMe: boolean): number | null {
+  return tightestRule(destinationId ? CHOSEN_CONTENT_RULES[destinationId] : undefined, interests, surpriseMe)?.maxDays ?? null;
+}
+
+function tightestRule(rules: TripLengthRule[] | undefined, interests: readonly V2PlannerInterest[], surpriseMe: boolean): TripLengthLimit | null {
   if (!rules) return null;
   let best: TripLengthRule | null = null;
   for (const rule of rules) {
@@ -124,13 +143,23 @@ export function tripLengthLimit(destinationId: string | null | undefined, intere
  * A destination whose long trips are judged before payment: the line the questionnaire shows on the length step (null elsewhere), so
  * no length reads as guaranteed for every request. Arabic and English/Hebrew by Claude, not reviewed.
  */
-const TRIP_LENGTH_NOTES: Record<string, Record<Lang, string>> = {
+const TRIP_LENGTH_NOTES: Record<string, Record<Lang, string>> = {};
+
+/**
+ * Budapest (owner wording 2026-12-03, Arabic; English / Hebrew by Claude, not reviewed): under the interest choices, since a long trip
+ * completes from related interests (chosenInterestContentDays).
+ */
+const INTEREST_FILL_NOTES: Record<string, Record<Lang, string>> = {
   budapest: {
-    ar: "بودابست: لحد 9 أيام، و10 أيام بس إذا اخترت كل الاهتمامات. من 8 أيام وأكثر، وبتواريخ الأعياد، منفحص خطتك يوم بيوم قبل الدفع، وإذا في يوم ما بيوصل للمستوى منحكيلك قبل ما تدفع.",
-    en: "Budapest: up to 9 days, and 10 days only with every interest chosen. For 8 days or more, and on holiday dates, we check your plan day by day before payment and tell you before you pay if a day falls short.",
-    he: "בודפשט: עד 9 ימים, ו־10 ימים רק אם בוחרים את כל תחומי העניין. מ־8 ימים ומעלה, ובתאריכי החגים, אנחנו בודקים את התוכנית יום אחר יום לפני התשלום, ואם יום לא עומד ברמה נגיד לכם לפני שתשלמו.",
+    ar: "بنركّز على اهتماماتك وبنكمّلها بتجارب متنوعة.",
+    en: "We focus on your interests and round them out with varied experiences.",
+    he: "אנחנו מתמקדים בתחומי העניין שלכם ומשלימים אותם בחוויות מגוונות.",
   },
 };
+
+export function interestFillNote(destinationId: string | null | undefined, language: Lang): string | null {
+  return destinationId ? (INTEREST_FILL_NOTES[destinationId]?.[language] ?? null) : null;
+}
 
 export function tripLengthNote(destinationId: string | null | undefined, language: Lang): string | null {
   return destinationId ? (TRIP_LENGTH_NOTES[destinationId]?.[language] ?? null) : null;

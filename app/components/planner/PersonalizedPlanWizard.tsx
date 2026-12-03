@@ -17,7 +17,7 @@ import { PLAN_PRICE_ILS } from "../home/homeOffer";
 import type { V2PlannerInterest } from "../../lib/planner/v2PlannerTypes";
 import { PLANNER_DESTINATIONS, DEFAULT_PLANNER_DESTINATION_ID, interestGroupLabelForDestination, isAvailablePlannerDestinationId, isPreviewPlannerDestinationId, isServedPlannerDestinationId, plannerDestinationName } from "../../lib/planner/plannerDestinations";
 import { MAX_ACCOMMODATION_TEXT_LENGTH, MAX_PERSONALIZED_PLAN_DAYS } from "../../lib/planner/personalizedPlanAnswers";
-import { tripDateMessages, tripLengthLimit, unavailableTripDates } from "../../lib/planner/tripLengthLimits";
+import { interestFillNote, tripDateMessages, tripLengthLimit, unavailableTripDates } from "../../lib/planner/tripLengthLimits";
 import type { PlanDayRefusal } from "../../lib/planner/planPreflight";
 
 /** " (26 December)" in the interface language, or "" for an undated plan (same as the checkout's). */
@@ -405,6 +405,8 @@ export default function PersonalizedPlanWizard({
             setInterests([]);
           }}
         />
+        {/* Budapest (owner 2026-12-03): the interests lead the plan, a long trip completes from related ones. */}
+        {interestFillNote(destinationId, language) && <p className="mt-2 text-xs text-slate-500">{interestFillNote(destinationId, language)}</p>}
         {lengthLimitBlock}
         {datesUnavailableBlock}
         </div>

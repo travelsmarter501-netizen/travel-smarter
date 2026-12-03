@@ -5,7 +5,7 @@ import { scheduleProblems } from "../plannerTimingGuard";
 import { BUDAPEST_PLACES } from "./budapestPlaces";
 import { BUDAPEST_SEASON_PLACES, BUDAPEST_SEASON_PLACE_IDS } from "./budapestSeason";
 import { budapestRoof, hasPublishedDatedTimetable, isYearEndHoliday } from "./budapestHolidays";
-import { budapestPlaceRelevance, getBudapestPlannerMetadataById } from "./budapestMetadata";
+import { budapestWorthRelevance, getBudapestPlannerMetadataById } from "./budapestMetadata";
 import { DAYLIGHT_PLACES, finalDayQuality, SUNSET_ESTIMATE_BY_MONTH } from "./budapestDayQuality";
 
 /**
@@ -113,7 +113,8 @@ function outsideIds(day: V2Day): Set<string> {
 }
 
 export function judgeBudapestPlan(plan: Pick<V2Plan, "days">, request: { interests: readonly V2PlannerInterest[]; surpriseMe: boolean }): BudapestPlanVerdict {
-  const relevance = budapestPlaceRelevance(request.interests, request.surpriseMe);
+  // A trip longer than the chosen interests fill (interest fill, 2026-12-03): a strong place of a related interest is worth it too.
+  const relevance = budapestWorthRelevance(request.interests, request.surpriseMe, plan.days.length);
 
   // Trip-level repetition.
   const visitDays = new Map<string, number>();

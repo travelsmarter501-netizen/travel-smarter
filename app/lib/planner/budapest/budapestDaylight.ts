@@ -68,6 +68,13 @@ export const BUDAPEST_DAYLIGHT: Record<string, { class: DaylightClass; evidence:
   "dohany-street-synagogue": { class: "evening", evidence: "Indoors; its official hours apply." },
   "ludwig-museum": { class: "evening", evidence: "Indoors; its official hours apply." },
   "pinball-museum": { class: "evening", evidence: "Indoors (a basement arcade), open into the evening; its official hours apply." },
+  // Content round 2026-12-03.
+  "cave-church": { class: "evening", evidence: "Inside the rock (a cave church); its official hours apply." },
+  "natural-history-museum": { class: "evening", evidence: "Indoors; its official hours apply." },
+  "agriculture-museum": { class: "evening", evidence: "Indoors (Vajdahunyad Castle); its official hours apply." },
+  "memento-park": { class: "needs", evidence: "An open-air statue park with official hours (mementopark.hu): winter 10:00-16:00, summer 10:00-18:00." },
+  "zugliget-chairlift": { class: "needs", evidence: "An open chairlift over the forest with official monthly hours (bkv.hu): 10:00-15:30 in winter." },
+  "childrens-railway": { class: "needs", evidence: "A forest railway; winter trains about hourly to about 16:00 (gyermekvasut.hu); planned 9:00-16:00." },
   aquincum: { class: "needs", evidence: "An open-air archaeological park with official hours (aquincum.hu): winter 10:00-16:00, last entry 15:30; the park only when dry." },
   fuveszkert: { class: "needs", evidence: "A garden with official hours (fuveszkert.org): it closes at 16:00 in winter and 17:00 in summer, so the hours keep it in daylight. No rule beyond the hours." },
 };

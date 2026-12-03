@@ -66,6 +66,8 @@ export const BUDAPEST_AREAS: Area[] = [
   // 2026-12-03 (up to 10 days): two areas for the places added for trips of 8+ days.
   { id: "ujlipotvaros", name: "Újlipótváros", description: "حي سكني بـPest قدّام جزيرة مارغريت: متحف الفليبر.", image: "", ...maps("Újlipótváros"), attractionIds: ["pinball-museum"] },
   { id: "obuda", name: "Óbuda", description: "شمال Buda: آثار Aquincum الرومانية.", image: "", ...maps("Óbuda"), attractionIds: ["aquincum"] },
+  // Content round 2026-12-03: Memento Park, far south-west (bus from Kelenföld).
+  { id: "budateteny", name: "Budatétény (Memento Park)", description: "جنوب غرب Buda: حديقة تماثيل Memento.", image: "", ...maps("Memento Park"), attractionIds: ["memento-park"] },
 ];
 
 type AttractionInput = Omit<Attraction, "image" | "mapsUrl" | "appleMapsUrl" | "lastVerified"> & { mapsQuery: string };
@@ -746,6 +748,136 @@ export const BUDAPEST_ATTRACTIONS: Attraction[] = [
     hours: fixed(days(TUE_TO_SUN, ["10:00", "16:00"]), "https://www.aquincum.hu/en/latogatoknak/hasznos-informaciok/nyitva-tartas/", "aquincum.hu (official)"),
     coordinates: { lat: 47.5627729, lng: 19.0487021 }, // Google Maps place "Aquincum Museum", 2026-12-03
   }),
+
+  // ── Content round 2026-12-03 (owner: Budapest up to 10 days for every interest; the catalog was too small for 10 single-interest days).
+  // Planned on trips of TEN_DAY_FROM_DAYS+ days only (TEN_DAY_PLACE_IDS), like the four places above. Official pages read 2026-12-03.
+  attraction({
+    id: "cave-church",
+    name: "Cave Church (Sziklatemplom), Gellért Hill",
+    mapsQuery: "Sziklatemplom Budapest",
+    description: "كنيسة الرهبان البولسيين محفورة جوّا صخر تلة Gellért، بتنزار مع دليل صوتي.",
+    whyRecommend: "كنيسة جوّا مغارة، وزيارة قصيرة على طريق تلة Gellért.",
+    areaId: "gellert-hill",
+    duration: "نص ساعة تقريبًا (تقدير)",
+    priceType: "paid",
+    bookingStatus: "بدون حجز",
+    bestTime: "الصبح أو الظهر، مش الأحد",
+    tip: "مفتوحة الإثنين–السبت 9:30–19:30 ومسكّرة الأحد. ما في زيارة وقت قدّاس الساعة 17:00، فالخطة بتخلّص الزيارة قبلها. الدليل الصوتي (8 لغات) مع التذكرة. مواعيد الأعياد مش مأكدة.",
+    officialUrl: "https://sziklatemplom.hu/latnivalok/",
+    mustSee: false,
+    address: "Gellért-hegy (Szent Gellért tér side), Budapest",
+    priceText: "1,400 HUF (بالغ، مع الدليل الصوتي)",
+    // sziklatemplom.hu/latnivalok/ (read 2026-12-03): Mon-Sat 9:30-19:30, Sunday closed; no tourist visits during the daily 17:00 Mass;
+    // adult 1,400 HUF with an audio guide in 8 languages. Planned to end by 17:00 (PLANNING_HOURS). No holiday hours published.
+    hours: fixed(days(["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"], ["09:30", "19:30"]), "https://sziklatemplom.hu/latnivalok/", "sziklatemplom.hu (official)"),
+    coordinates: { lat: 47.4848243, lng: 19.0521645 }, // Google Maps place "Gellért Hill Cave" (Sziklatemplom), 2026-12-03
+  }),
+  attraction({
+    id: "memento-park",
+    name: "Memento Park (statue park)",
+    mapsQuery: "Memento Park Budapest",
+    description: "حديقة مفتوحة فيها تماثيل الحقبة الشيوعية اللي انشالت من شوارع بودابست بعد 1989.",
+    whyRecommend: "تاريخ الحقبة الشيوعية بمكان واحد، بعيد عن زحمة الوسط.",
+    areaId: "budateteny",
+    duration: "ساعة ونص تقريبًا (تقدير)",
+    priceType: "paid",
+    bookingStatus: "بدون حجز",
+    bestTime: "قبل الظهر، بيوم ناشف",
+    tip: "كل يوم: من نوفمبر لأبريل 10:00–16:00، ومن مايو لأكتوبر 10:00–18:00. بعيدة عن الوسط: مترو M4 لـKelenföld وبعدين باص 101B أو 101E (9 دقايق) أو 150. المكان كله برّا. مواعيد الأعياد مش مأكدة.",
+    officialUrl: "https://www.mementopark.hu/en/tickets/",
+    mustSee: false,
+    address: "Balatoni út – Szabadkai utca sarok, 1223 Budapest",
+    priceText: "3,000 HUF (بالغ)",
+    // mementopark.hu/jegyek/ and /en/tickets/ (read 2026-12-03): every day, 1 Nov-30 Apr 10:00-16:00, 1 May-31 Oct 10:00-18:00; adult
+    // 3,000 HUF. /megkozelites/: buses 101B / 101E (9 min) or 150 (25 min) from Kelenföld (M4). Seasons in PLANNING_HOURS.
+    hours: fixed(everyDay(["10:00", "16:00"]), "https://www.mementopark.hu/en/tickets/", "mementopark.hu (official)"),
+    coordinates: { lat: 47.4263652, lng: 18.9989299 }, // Google Maps place "Memento Park", 2026-12-03
+  }),
+  attraction({
+    id: "zugliget-chairlift",
+    name: "Zugliget Chairlift (Libegő)",
+    mapsQuery: "Zugligeti Libegő",
+    description: "تلفريك بكراسي مفتوحة بين Zugliget وقمة تلة János، فوق الغابة.",
+    whyRecommend: "الغابة وبودابست من فوق، وتجربة حلوة للعيلة.",
+    areaId: "buda-hills",
+    duration: "حوالي 45 دقيقة مع الطلعة والنزلة (تقدير)",
+    priceType: "paid",
+    bookingStatus: "بدون حجز",
+    bestTime: "بالنهار، بيوم صافي",
+    tip: "كل يوم من 10:00: لحد 15:30 من نوفمبر ليناير، ولحد 19:00 من مايو لأغسطس. في أيام صيانة (إثنين كل أسبوعين)، فالخطة ما بتحطّه يوم إثنين. مسكّر 24 ديسمبر 2026، وممكن يوقف إذا الطقس عاطل. التذاكر من الماكينات بالمحطتين أو تطبيق BudapestGO. الخطة بتعدّه من المحطة الفوقانية على تلة János.",
+    officialUrl: "https://bkv.hu/en/content/chairlift_information",
+    mustSee: false,
+    address: "Zugligeti út 97, 1121 Budapest (lower station)",
+    priceText: "3,000 HUF طلعة · 4,000 HUF طلعة ونزلة (بالغ)",
+    // bkv.hu/en/content/chairlift_information and /zugliget_chairlift_en (read 2026-12-03): open every day except maintenance days
+    // ("Mondays on even weeks", not which weeks: never planned on a Monday); monthly hours in PLANNING_HOURS; closed 24 Dec 2026, 1 Jan 2027
+    // regular 10:00-15:30; one way 3,000 HUF, two ways 4,000 HUF. Ride length not published (the 45-min visit is our estimate).
+    hours: fixed(days(TUE_TO_SUN, ["10:00", "15:30"]), "https://bkv.hu/en/content/chairlift_information", "bkv.hu (official operator)"),
+    coordinates: { lat: 47.51581, lng: 18.960327 }, // Google Maps place "János-hegy, Libegő" (upper station), 2026-12-03
+  }),
+  attraction({
+    id: "childrens-railway",
+    name: "Children's Railway (Gyermekvasút)",
+    mapsQuery: "Gyermekvasút Normafa",
+    description: "قطار ضيّق بغابات تلال Buda، بيشتغل فيه ولاد تحت إشراف الكبار، من Széchenyihegy لـHűvösvölgy.",
+    whyRecommend: "رحلة بالقطار جوّا الغابة، ومحبوبة كتير للعيلة.",
+    areaId: "buda-hills",
+    duration: "ساعة تقريبًا (الخط كله حوالي 45 دقيقة)",
+    priceType: "paid",
+    bookingStatus: "بدون حجز",
+    bestTime: "قبل الظهر",
+    tip: "الخطة بتبلّش من محطة Normafa. بالشتا القطارات تقريبًا كل ساعة، من حوالي 9:00 لآخر قطار قبل 16:00، وما في قطارات أيام الإثنين؛ المواعيد بتتغيّر حسب اليوم، فشوف جدول يومك على gyermekvasut.hu. التذكرة كاش بالقطار أو بالمحطات (بطاقة بنكية بمحطات Hűvösvölgy وSzépjuhászné وSzéchenyihegy). الجدول منشور لحد مايو 2027.",
+    officialUrl: "https://gyermekvasut.hu/menetrend/",
+    mustSee: false,
+    address: "Normafa station, 1121 Budapest",
+    priceText: "1,000 HUF (بالغ، رحلة وحدة)",
+    // gyermekvasut.hu/menetrend/ (read 2026-12-03, calendar Dec 2026-May 2027; "later months will be announced later"): trains Tue-Sun
+    // (no Monday trains except a few holiday Mondays), weekday winter trains about hourly 9:10-16:00, ~42 min end to end; /dijszabas/:
+    // adult 1,000 HUF, cash on board or at the ticket offices. Planned Tue-Sun 9:00-16:00 to 31 May 2027 (PLANNING_HOURS).
+    hours: fixed(days(TUE_TO_SUN, ["09:00", "16:00"]), "https://gyermekvasut.hu/menetrend/", "gyermekvasut.hu (official, MÁV)"),
+    coordinates: { lat: 47.4999778, lng: 18.9705557 }, // Google Maps place "Normafa, Gyermekvasút" (station), 2026-12-03
+  }),
+  attraction({
+    id: "natural-history-museum",
+    name: "Hungarian Natural History Museum",
+    mapsQuery: "Magyar Természettudományi Múzeum",
+    description: "متحف التاريخ الطبيعي الوطني بحديقة Ludovika: حيوانات ونباتات وصخور هنغاريا والعالم.",
+    whyRecommend: "طبيعة جوّا متحف، حلو للعيلة وبالأيام الباردة.",
+    areaId: "ferencvaros",
+    duration: "ساعة ونص تقريبًا (تقدير)",
+    priceType: "paid",
+    bookingStatus: "بدون حجز",
+    bestTime: "أي يوم من الثلاثاء للأحد",
+    tip: "مسكّر الإثنين. الثلاثاء–الأحد 9:00–17:00، والصندوق بيسكّر 16:30. مواعيد الأعياد مش منشورة.",
+    officialUrl: "https://www.nhmus.hu/en/contact-us",
+    mustSee: false,
+    address: "Ludovika tér 2-6, 1083 Budapest",
+    priceText: "3,000 HUF (بالغ)",
+    // nhmus.hu/en/contact-us and /en/prices (read 2026-12-03): Monday closed, Tue-Sun 9:00-17:00, cashier closes 16:30; adult 3,000 HUF.
+    hours: fixed(days(TUE_TO_SUN, ["09:00", "17:00"]), "https://www.nhmus.hu/en/contact-us", "nhmus.hu (official)"),
+    coordinates: { lat: 47.4827268, lng: 19.0852419 }, // Google Maps place "Hungarian Natural History Museum", 2026-12-03
+  }),
+  attraction({
+    id: "agriculture-museum",
+    name: "Hungarian Museum of Agriculture (Vajdahunyad Castle)",
+    mapsQuery: "Magyar Mezőgazdasági Múzeum",
+    description: "متحف الزراعة الهنغارية جوّا قلعة Vajdahunyad بحديقة المدينة، والتذكرة بتشمل برج البوابة.",
+    whyRecommend: "بتدخل القلعة اللي بتشوفها من برّا، وبتتعرّف على الريف الهنغاري.",
+    areaId: "city-park",
+    duration: "ساعة وربع تقريبًا (تقدير)",
+    priceType: "paid",
+    bookingStatus: "بدون حجز",
+    bestTime: "أي يوم من الثلاثاء للأحد",
+    tip: "مسكّر الإثنين. الثلاثاء–الأحد 10:00–17:00، وآخر دخول 16:30. جولة برج الرسل بتذكرة زيادة. مسكّر 24–26 ديسمبر و1 يناير.",
+    officialUrl: "https://www.mezogazdasagimuzeum.hu/information/opening-hours",
+    mustSee: false,
+    address: "Vajdahunyad vár, Városliget, 1146 Budapest",
+    priceText: "3,600 HUF (بالغ، مع برج البوابة)",
+    // mezogazdasagimuzeum.hu/information/opening-hours and /entrance-fees (read 2026-12-03): museum Tue-Sun 10:00-17:00, last admission
+    // 30 min before closing, Monday closed; closed 24, 25, 26 Dec and 1 Jan (and 1 Nov); adult 3,600 HUF incl. the Gatehouse Tower.
+    hours: fixed(days(TUE_TO_SUN, ["10:00", "17:00"]), "https://www.mezogazdasagimuzeum.hu/information/opening-hours", "mezogazdasagimuzeum.hu (official)"),
+    coordinates: { lat: 47.5150303, lng: 19.083067 }, // Google Maps place "Museum of Hungarian Agriculture", 2026-12-03
+  }),
 ];
 
 // ── Experiences ────────────────────────────────────────────────────────────────────────────────────
@@ -822,6 +954,10 @@ export const BUDAPEST_FOOD_PLACES: FoodPlace[] = [
   // are not published; the only published food time is the weekday lunch menu (puderbar.hu/programok/ebedmenu/: every weekday except
   // public holidays, 12:00-15:00, from 3,490 HUF, 15% service charge). Meals are planned only inside that window.
   food({ id: "puder", name: "Púder Bárszínház", categoryId: "restaurants", area: "Ferencváros (Ráday utca, near Kálvin tér)", address: "Ráday u. 8, 1092 Budapest", why: "مطعم وبار فني بشارع Ráday قرب السوق المركزي، بقائمة غداء أيام الأسبوع.", officialUrl: "https://puderbar.hu", dietaryTags: ["meat", "pork-maybe"], hoursSchedule: { ...days(["monday", "tuesday", "sunday"], ["12:00", "00:00"]), ...days(["wednesday", "thursday"], ["12:00", "01:00"]), ...days(["friday", "saturday"], ["12:00", "02:00"]) }, planningSchedule: days(["monday", "tuesday", "wednesday", "thursday", "friday"], ["12:00", "15:00"]), sourceUrl: "https://puderbar.hu/", hoursSource: "puderbar.hu (official): opening hours; lunch menu weekdays 12:00-15:00 except public holidays (puderbar.hu/programok/ebedmenu/)", verified: "2026-12-03" }),
+  // Content round 2026-12-03: lunch in the Buda hills (Normafa, the Children's Railway, the chairlift), where the hills day had none.
+  // normafasihaz.hu (read 2026-12-03): Eötvös út 59; Tue-Fri 12:00-22:00, Sat-Sun 11:00-22:00 (Monday not listed: not planned); a
+  // sit-down Hungarian restaurant (menu and online table booking). No kitchen hours or holiday hours published: meals end by 21:00.
+  food({ id: "normafa-sihaz", name: "Normafa Síház", categoryId: "local", area: "Buda Hills (Normafa)", address: "Eötvös út 59, 1121 Budapest", why: "مطعم هنغاري بقلب Normafa على أول مسارات المشي، بأكل تقليدي مع لمسة حديثة.", officialUrl: "https://normafasihaz.hu", dietaryTags: ["meat", "pork-maybe"], hoursSchedule: { ...days(["tuesday", "wednesday", "thursday", "friday"], ["12:00", "22:00"]), ...days(["saturday", "sunday"], ["11:00", "22:00"]) }, planningSchedule: { ...days(["tuesday", "wednesday", "thursday", "friday"], ["12:00", "21:00"]), ...days(["saturday", "sunday"], ["11:00", "21:00"]) }, sourceUrl: "https://normafasihaz.hu/", hoursSource: "normafasihaz.hu (official): Tue-Fri 12-22, Sat-Sun 11-22, Monday not listed", verified: "2026-12-03" }),
 ];
 // Púder serves its published lunch menu on weekdays except public holidays: those dates are planning exclusions (not closures; the bar
 // itself may open), so no meal there is planned on a Hungarian public holiday.
@@ -1088,6 +1224,59 @@ const PLANNING_HOURS: Record<string, PlanningHours> = {
     ],
     conflict: "The archaeological park opens only when it is dry and not slippery (official page).",
   },
+  // ── Content round 2026-12-03 (sources in the places' own comments) ──
+  "cave-church": {
+    // No tourist visits during the daily 17:00 Mass (length not published): a visit is planned to end by 17:00.
+    seasonalSchedules: [season("01-01", "12-31", days(["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"], ["09:30", "17:00"]))],
+    dateExceptions: [...yearEndHolidaysUnconfirmed(2026, "sziklatemplom.hu publishes no holiday hours, checked 2026-12-03")],
+    conflict: "Closed to tourists during the 17:00 Mass every day; Sunday closed.",
+  },
+  "memento-park": {
+    seasonalSchedules: [season("11-01", "04-30", everyDay(["10:00", "16:00"])), season("05-01", "10-31", everyDay(["10:00", "18:00"]))],
+    dateExceptions: [...yearEndHolidaysUnconfirmed(2026, "mementopark.hu publishes no holiday hours, checked 2026-12-03")],
+    conflict: "The site's banner says 10:00-16:00 every day on every page (the winter hours); the ticket page gives the summer hours 10:00-18:00 from May.",
+  },
+  "zugliget-chairlift": {
+    // Monthly hours (bkv.hu, read 2026-12-03), never on a Monday (maintenance Mondays of even weeks, the weeks not named). The 2027
+    // maintenance weeks are not published (2026: 13-24 April, 5-16 October): April and October 2027 are not planned.
+    seasonalSchedules: [
+      season("01-01", "01-31", days(TUE_TO_SUN, ["10:00", "15:30"])), season("02-01", "02-28", days(TUE_TO_SUN, ["10:00", "16:00"])),
+      season("03-01", "03-31", days(TUE_TO_SUN, ["10:00", "17:00"])), season("04-01", "04-30", days(TUE_TO_SUN, ["10:00", "18:00"])),
+      season("05-01", "08-31", days(TUE_TO_SUN, ["10:00", "19:00"])), season("09-01", "09-30", days(TUE_TO_SUN, ["10:00", "18:00"])),
+      season("10-01", "10-24", days(TUE_TO_SUN, ["10:00", "17:00"])), season("10-25", "10-31", days(TUE_TO_SUN, ["10:00", "16:00"])),
+      season("11-01", "12-31", days(TUE_TO_SUN, ["10:00", "15:30"])),
+    ],
+    dateExceptions: [
+      { from: "2026-12-24", to: "2026-12-24", closed: true, note: "official bkv.hu (read 2026-12-03): closed on 24 December 2026" },
+      { from: "2026-12-25", to: "2026-12-26", closed: true, note: "PLANNING EXCLUSION (not a closure): no holiday entry for these dates (bkv.hu, read 2026-12-03)" },
+      { from: "2026-12-31", to: "2026-12-31", closed: true, note: "PLANNING EXCLUSION (not a closure): no holiday entry for this date (bkv.hu, read 2026-12-03)" },
+      { from: "2027-04-01", to: "2027-04-30", closed: true, note: "PLANNING EXCLUSION (not a closure): 2027 April maintenance dates not published (bkv.hu, read 2026-12-03)" },
+      { from: "2027-10-01", to: "2027-10-31", closed: true, note: "PLANNING EXCLUSION (not a closure): 2027 October maintenance dates not published (bkv.hu, read 2026-12-03)" },
+      ...yearEndHolidaysUnconfirmed(2027, "bkv.hu publishes the 2026/27 holidays only, checked 2026-12-03"),
+    ],
+    conflict: "May stop in bad weather or for technical faults (official page). Ride length not published.",
+  },
+  "childrens-railway": {
+    dateExceptions: [
+      ...yearEndHolidaysUnconfirmed(2026, "gyermekvasut.hu shows special timetables on 24 Dec and 1 Jan; not read per date, checked 2026-12-03").filter((e) => e.from < "2027-06-01"),
+      { from: "2027-06-01", to: "2099-12-31", closed: true, note: "PLANNING EXCLUSION (not a closure): timetable published to May 2027 only (gyermekvasut.hu/menetrend/, read 2026-12-03)" },
+    ],
+    conflict: "Trains about hourly at irregular minutes (the planner holds the start to the hour: metadata showWindow); timetables change by day.",
+  },
+  "natural-history-museum": {
+    seasonalSchedules: [season("01-01", "12-31", days(TUE_TO_SUN, ["09:00", "17:00"]), "16:30")],
+    dateExceptions: [...yearEndHolidaysUnconfirmed(2026, "nhmus.hu publishes no holiday hours, checked 2026-12-03")],
+  },
+  "agriculture-museum": {
+    seasonalSchedules: [season("01-01", "12-31", days(TUE_TO_SUN, ["10:00", "17:00"]), "16:30")],
+    dateExceptions: [
+      ...Array.from({ length: 15 }, (_, k) => 2026 + k).flatMap((year): HoursDateException[] => [
+        { from: `${year}-12-24`, to: `${year}-12-26`, closed: true, note: "official mezogazdasagimuzeum.hu: closed 24, 25, 26 December" },
+        { from: `${year}-12-31`, to: `${year}-12-31`, closed: true, note: "PLANNING EXCLUSION (not a closure): 31 December not listed (mezogazdasagimuzeum.hu, read 2026-12-03)" },
+        { from: `${year + 1}-01-01`, to: `${year + 1}-01-01`, closed: true, note: "official mezogazdasagimuzeum.hu: closed 1 January" },
+      ]),
+    ],
+  },
   // STAGE 2 -- legenda.hu/en/timetable, Danube Legend evening cruise, timetable for the year 2026 (read 2026-11-13/14). Every published
   // departure is stored as it is (including :20 / :40 and the irregular summer list); each departure is one interval [departure, +60 min]
   // and `startsAtOpening` makes the plan start the cruise EXACTLY at one of them (never moved by the quarter-hour rounding, never between).
@@ -1136,7 +1325,7 @@ function withPlanningHours<T extends { id: string; hours?: HoursInfo }>(items: T
 }
 /** The places added on 2026-12-03 were read that day (the shared VERIFIED date is the first research round's). */
 const TEN_DAY_PLACES_CHECKED = "2026-12-03";
-for (const item of BUDAPEST_ATTRACTIONS) if (["dohany-street-synagogue", "ludwig-museum", "pinball-museum", "aquincum"].includes(item.id)) { item.lastVerified = TEN_DAY_PLACES_CHECKED; if (item.hours && "lastVerified" in item.hours) item.hours = { ...item.hours, lastVerified: TEN_DAY_PLACES_CHECKED }; }
+for (const item of BUDAPEST_ATTRACTIONS) if (["dohany-street-synagogue", "ludwig-museum", "pinball-museum", "aquincum", "cave-church", "memento-park", "zugliget-chairlift", "childrens-railway", "natural-history-museum", "agriculture-museum"].includes(item.id)) { item.lastVerified = TEN_DAY_PLACES_CHECKED; if (item.hours && "lastVerified" in item.hours) item.hours = { ...item.hours, lastVerified: TEN_DAY_PLACES_CHECKED }; }
 withPlanningHours(BUDAPEST_ATTRACTIONS);
 withPlanningHours(BUDAPEST_EXPERIENCES);
 
@@ -1206,6 +1395,7 @@ export const BUDAPEST_PLACE_COORDINATES: Record<string, { lat: number; lng: numb
   "varosliget-cafe": { lat: 47.5144894, lng: 19.0801818 }, // OSM node/3409063948 "Városliget Cafe & Restaurant" (Nominatim 2026-11-15; OSM address no. 6, official site no. 5)
   kiskakukk: { lat: 47.5152935, lng: 19.049213 }, // Google Maps (Places API) "Kiskakukk Étterem", Pozsonyi út 12 (2026-12-03)
   kehli: { lat: 47.5378851, lng: 19.0434356 }, // Google Maps (Places API) "Kéhli Vendéglő", Mókus u. 22 (2026-12-03)
+  "normafa-sihaz": { lat: 47.5027237, lng: 18.9665649 }, // Google Maps place "Normafa Síház", Eötvös út 59 (2026-12-03)
   puder: { lat: 47.4883904, lng: 19.0625173 }, // Google Maps (Places API) "Púder Bárszínház", Ráday u. 8 (2026-12-03)
   "great-market-hall": { lat: 47.487212, lng: 19.058966 }, // OSM node/2508882191 entrance=main (Fővám tér side)
   "vaci-utca": { lat: 47.4921923, lng: 19.0534903 }, // OSM way/246920614 (a point on the street)

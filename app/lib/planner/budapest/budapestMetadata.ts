@@ -1,6 +1,7 @@
 import type { PlannerInterest, PlannerPlaceMetadata, PreferredTime } from "../plannerTypes";
 import type { V2PlannerInterest } from "../v2PlannerTypes";
 import { mapV2InterestsToLegacy, SURPRISE_ME_LEGACY_INTERESTS } from "../v2InterestAdapter";
+import { chosenInterestContentDays } from "../tripLengthLimits";
 
 /**
  * Budapest -- planner metadata (local review prototype, 2026-11-13): which interest each place serves (legacy 6-key weights, 0-10,
@@ -84,6 +85,15 @@ export const BUDAPEST_PLANNER_METADATA: PlannerPlaceMetadata[] = [
   place("ludwig-museum", "ferencvaros", [3, 8, 0, 0, 2, 0], 5, "daytime", 90),
   place("pinball-museum", "ujlipotvaros", [3, 1, 0, 2, 8, 0], 5, "afternoon", 90),
   place("aquincum", "obuda", [4, 9, 3, 2, 2, 0], 5, "morning", 120),
+  // Content round 2026-12-03 (owner: up to 10 days for every interest; trips of 8+ days only, TEN_DAY_PLACE_IDS). Lengths: our estimates
+  // (no official visit length published). The chairlift and the Children's Railway are nature AND experiences (the Buda hills by lift
+  // and train); the Natural History Museum is culture with a nature subject (indoors).
+  place("cave-church", "gellert-hill", [5, 8, 2, 0, 1, 0], 5, "daytime", 30),
+  place("memento-park", "budateteny", [5, 8, 1, 0, 3, 0], 5, "daytime", 90),
+  place("zugliget-chairlift", "buda-hills", [5, 1, 9, 5, 7, 0], 6, "daytime", 45),
+  { ...place("childrens-railway", "buda-hills", [4, 3, 8, 4, 8, 0], 5, "daytime", 60), showWindow: { everyMinutes: 60, minutes: 1, maxWaitMinutes: 59, missNoteAr: "القطارات تقريبًا كل ساعة والمواعيد بتتغيّر حسب اليوم: شوف جدول يومك على gyermekvasut.hu." } },
+  place("natural-history-museum", "ferencvaros", [3, 7, 5, 0, 3, 0], 5, "daytime", 90),
+  place("agriculture-museum", "city-park", [4, 7, 2, 0, 1, 0], 5, "daytime", 75),
 ];
 
 /**
@@ -131,13 +141,102 @@ export function budapestPlannerMetadataForInterests(v2Interests: readonly V2Plan
 }
 
 const SIGHTSEEING: PlannerInterest[] = ["popular", "cultureLocal", "viewsNature", "beachRelax"];
-export function budapestPlaceRelevance(v2Interests: readonly V2PlannerInterest[], surpriseMe: boolean): (placeId: string) => number {
-  const byId = new Map(budapestPlannerMetadataForInterests(v2Interests, surpriseMe).map((entry) => [entry.placeId, entry]));
+
+function chosenKeys(v2Interests: readonly V2PlannerInterest[], surpriseMe: boolean): Set<PlannerInterest> {
   const keys = new Set<PlannerInterest>(surpriseMe ? SURPRISE_ME_LEGACY_INTERESTS : mapV2InterestsToLegacy([...v2Interests]));
   if (!SIGHTSEEING.some((key) => keys.has(key))) keys.add("popular");
+  return keys;
+}
+
+// ── Interest fill (owner 2026-12-03: "interests set the plan's priority, they don't fence it") ───────────────────────────────────────
+// A trip longer than the chosen interests fill on their own (chosenInterestContentDays) completes from RELATED interests:
+//  - a place of a related interest gets a fill relevance under FILL_CEILING (0.29 x its related weight), below every place of the chosen
+//    interests (3+), so it is planned only when the chosen interests run short (the threshold steps down to it: budapestCityModule.ts);
+//  - only related weights of FILL_MIN_WEIGHT+ count, so a weak match never fills a day;
+//  - never nightlife or alcohol for a request that did not choose it (NEVER_FILL), never the evening program, never the thermal baths (they
+//    have no planner metadata at all);
+//  - a request with nature completes from OUTDOOR places only (no museum trip for a nature traveller);
+//  - no place is repeated and no visit is lengthened (the planner never does either).
+// Related interests: planning judgements (Claude, 2026-12-03), to be reviewed by the owner.
+const FILL_RELATED: Record<PlannerInterest, readonly PlannerInterest[]> = {
+  popular: ["cultureLocal", "viewsNature", "footballExperiences"],
+  cultureLocal: ["popular", "footballExperiences"],
+  viewsNature: ["popular", "beachRelax"],
+  beachRelax: ["popular", "viewsNature"],
+  footballExperiences: ["popular", "cultureLocal"],
+  foodShoppingNightlife: ["popular", "cultureLocal"],
+};
+const FILL_FACTOR = 0.29;
+export const FILL_MIN_WEIGHT = 4;
+/** A fill place whose related weight is this strong is a worthwhile visit in its own right (the check's "worth it", budapestPlanAcceptance.ts). */
+export const FILL_STRONG_WEIGHT = 7;
+const NEVER_FILL: ReadonlySet<string> = new Set(["gozsdu-udvar", "danube-legend-cruise"]);
+/** Outdoor places (a nature request completes from these only): the free outdoor sights and the parks, hills, island and zoo. */
+const OUTDOOR: ReadonlySet<string> = new Set([
+  "parliament-exterior", "matthias-church-exterior", "shoes-on-the-danube", "liberty-square", "chain-bridge", "liberty-bridge", "heroes-square",
+  "vajdahunyad-castle", "danube-promenade", "buda-castle-terraces", "varkert-bazar", "andrassy-avenue", "vaci-utca", "citadella",
+  "fishermans-bastion", "margaret-island", "normafa-loop", "fuveszkert", "buda-arboretum", "budapest-zoo", "szemlo-hegyi-cave",
+  "zugliget-chairlift", "childrens-railway",
+]);
+
+/** The related weight a place brings to a trip that completes from related interests (0 when it may not fill this request). */
+function fillWeightFor(v2Interests: readonly V2PlannerInterest[], surpriseMe: boolean): (placeId: string) => number {
+  const chosen = chosenKeys(v2Interests, surpriseMe);
+  const related = new Set<PlannerInterest>([...chosen].flatMap((key) => FILL_RELATED[key]).filter((key) => !chosen.has(key)));
+  // "Surprise me" leaves out the experiences group; it completes from it (the zoo, the House of Music, the Opera tour).
+  if (surpriseMe) related.add("footballExperiences");
+  // A request with nature keeps an outdoor character: what fills its trip is outdoor (its other chosen interests are planned as chosen).
+  const outdoorOnly = !surpriseMe && (chosen.has("viewsNature") || chosen.has("beachRelax"));
   return (placeId) => {
+    const entry = BY_ID.get(placeId);
+    if (!entry || NEVER_FILL.has(placeId) || entry.preferredTime === "evening") return 0;
+    if (outdoorOnly && !OUTDOOR.has(placeId)) return 0;
+    const weight = Math.max(0, ...[...related].map((key) => entry.weights[key] ?? 0));
+    return weight >= FILL_MIN_WEIGHT ? weight : 0;
+  };
+}
+
+/** Whether a trip of this length completes from related interests (longer than the chosen interests fill on their own). */
+export function budapestTripUsesInterestFill(v2Interests: readonly V2PlannerInterest[], surpriseMe: boolean, days: number | undefined): boolean {
+  if (days === undefined) return false;
+  const contentDays = chosenInterestContentDays("budapest", v2Interests, surpriseMe);
+  return contentDays !== null && days > contentDays;
+}
+
+/**
+ * How well a place matches the request (0-10). With the trip length: a trip longer than the chosen interests fill (interest fill above)
+ * also scores the related places, under the chosen ones. Without it (or a trip within it): exactly the chosen interests, as before.
+ */
+export function budapestPlaceRelevance(v2Interests: readonly V2PlannerInterest[], surpriseMe: boolean, days?: number): (placeId: string) => number {
+  const byId = new Map(budapestPlannerMetadataForInterests(v2Interests, surpriseMe).map((entry) => [entry.placeId, entry]));
+  const keys = chosenKeys(v2Interests, surpriseMe);
+  const chosen = (placeId: string) => {
     const entry = byId.get(placeId);
     return entry ? Math.max(0, ...[...keys].map((key) => entry.weights[key] ?? 0)) : 0;
+  };
+  if (!budapestTripUsesInterestFill(v2Interests, surpriseMe, days)) return chosen;
+  const fill = fillWeightFor(v2Interests, surpriseMe);
+  return (placeId) => {
+    const own = chosen(placeId);
+    // A weak match of the chosen interests (under 3) is not planned on its own weight: only as a fill place (never gozsdu for culture).
+    return own >= 3 ? own : FILL_FACTOR * fill(placeId);
+  };
+}
+
+/** The fill relevance of a related weight (for the threshold steps and the check). */
+export const fillRelevance = (weight: number) => FILL_FACTOR * weight;
+
+/**
+ * For the check's "worth it" (budapestPlanAcceptance.ts): on a trip that completes from related interests, a strong place of a related
+ * interest (FILL_STRONG_WEIGHT+) counts like a place of the chosen interests (5). Otherwise: the request's relevance.
+ */
+export function budapestWorthRelevance(v2Interests: readonly V2PlannerInterest[], surpriseMe: boolean, days: number): (placeId: string) => number {
+  const relevance = budapestPlaceRelevance(v2Interests, surpriseMe, days);
+  if (!budapestTripUsesInterestFill(v2Interests, surpriseMe, days)) return relevance;
+  const fill = fillWeightFor(v2Interests, surpriseMe);
+  return (placeId) => {
+    const own = relevance(placeId);
+    return own < 5 && fill(placeId) >= FILL_STRONG_WEIGHT ? 5 : own;
   };
 }
 

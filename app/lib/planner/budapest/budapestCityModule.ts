@@ -19,7 +19,7 @@ import { V2_PLANNER_INTERESTS, type V2PlannerInterest } from "../v2PlannerTypes"
 import { BUDAPEST_PLACES, BUDAPEST_PLACE_COORDINATES } from "./budapestPlaces";
 import { budapestDayStartFloor, budapestPlacesForDates, budapestRoof, holidayHoursUnconfirmed, isYearEndHoliday } from "./budapestHolidays";
 import { BUDAPEST_SEASON_PLACES, BUDAPEST_SEASON_RESTAURANTS, budapestSeason, withBudapestSeasonPlaces } from "./budapestSeason";
-import { BUDAPEST_PLANNER_METADATA, getBudapestPlannerMetadataById, budapestPlannerMetadataForInterests, budapestPlaceRelevance } from "./budapestMetadata";
+import { BUDAPEST_PLANNER_METADATA, getBudapestPlannerMetadataById, budapestPlannerMetadataForInterests, budapestPlaceRelevance, budapestTripUsesInterestFill, fillRelevance, FILL_MIN_WEIGHT } from "./budapestMetadata";
 import type { CityPlannerModule } from "../cityPlannerModule";
 import type { PlannerPlaceMetadata } from "../plannerTypes";
 import type { ClusterCompatibilityMap, CoverageGoal, DayBuilderConfig, FlagshipCoverageGoal, GeneratedPlannerPlan, PlannerDay, SimilarityGroup } from "../plannerDayBuilder";
@@ -56,6 +56,8 @@ const FOOD_PLACE_CLUSTER: Record<string, string> = {
   kiskakukk: "ujlipotvaros",
   kehli: "obuda",
   puder: "ferencvaros",
+  // Content round 2026-12-03: lunch of the Buda hills day (TEN_DAY_FOOD_IDS).
+  "normafa-sihaz": "buda-hills",
   // The Christmas markets' food stalls (budapestSeason.ts), on the market's own square.
   "advent-bazilika-food": "lipotvaros",
   "vorosmarty-xmas-food": "belvaros",
@@ -165,6 +167,8 @@ const LINKS: [string, string, "strong" | "medium" | "weak"][] = [
   ["ujlipotvaros", "terezvaros", "weak"],
   ["obuda", "margaret-island", "weak"],
   ["obuda", "ujlipotvaros", "weak"],
+  // Content round 2026-12-03: Memento Park (Budatétény) is a bus ride from Kelenföld (M4), south-west of Gellért Hill: a weak link only.
+  ["budateteny", "gellert-hill", "weak"],
 ];
 
 function symmetric(links: typeof LINKS): ClusterCompatibilityMap {
@@ -212,7 +216,9 @@ export const LONG_TRIP_PLACE_IDS: ReadonlySet<string> = new Set(["house-of-terro
  * held out (the owner's 10-day structure: "House of Music or Ethnography" in City Park); the Buda Arboretum stays held out.
  */
 export const TEN_DAY_FROM_DAYS = 8;
-export const TEN_DAY_PLACE_IDS: ReadonlySet<string> = new Set(["dohany-street-synagogue", "ludwig-museum", "pinball-museum", "aquincum"]);
+export const TEN_DAY_PLACE_IDS: ReadonlySet<string> = new Set(["dohany-street-synagogue", "ludwig-museum", "pinball-museum", "aquincum",
+  // Content round 2026-12-03 (same rule: trips of 8+ days only).
+  "cave-church", "memento-park", "zugliget-chairlift", "childrens-railway", "natural-history-museum", "agriculture-museum"]);
 const HELD_OUT_FROM_TEN_DAYS = ["buda-arboretum"];
 function budapestPlacesNotForTrip(days: number, request?: { relevance: ((placeId: string) => number) | null; surpriseMe: boolean }): ReadonlySet<string> {
   if (days < LONG_TRIP_FROM_DAYS) return new Set([...LONG_TRIP_PLACE_IDS, ...TEN_DAY_PLACE_IDS]);
@@ -266,7 +272,7 @@ function withKindMismatchSuggestions(result: { plan: GeneratedPlannerPlan; legsB
 
 // 2026-12-03 (up to 10 days): the Ludwig Museum and Aquincum count as big museums too (caps, "two museums a day", kind mismatch). They plan only
 // trips of TEN_DAY_FROM_DAYS+ days, so the shorter trips' caps never meet them.
-const BIG_MUSEUMS = ["hungarian-national-gallery", "hungarian-national-museum", "museum-of-fine-arts", "castle-museum", "house-of-terror", "holocaust-memorial-center", "ludwig-museum", "aquincum"];
+const BIG_MUSEUMS = ["hungarian-national-gallery", "hungarian-national-museum", "museum-of-fine-arts", "castle-museum", "house-of-terror", "holocaust-memorial-center", "ludwig-museum", "aquincum", "natural-history-museum", "agriculture-museum"];
 const SHOPPING_PLACES = ["vaci-utca", "andrassy-avenue", "arena-mall", "gozsdu-udvar"];
 /** The Gauguin exhibition is inside the Museum of Fine Arts (research 2026-12-03): one visit to the building per trip, never both. */
 const MFA_BUILDING: SimilarityGroup = { id: "mfa-building", placeIds: ["museum-of-fine-arts", "mfab-gauguin"], maxByDefault: 1 };
@@ -569,6 +575,7 @@ const CLUSTER_LABEL_AR: Record<string, string> = {
   // 2026-12-03 (up to 10 days): the areas of the places added for 8+-day trips.
   ujlipotvaros: "Újlipótváros",
   obuda: "Óbuda",
+  budateteny: "Memento Park",
 };
 
 /** Conditional activities (no planner metadata): shown as suggestions on a day that visits their area, with their condition. */
@@ -2774,7 +2781,7 @@ function budapestMealRules(options: BudapestQualityOptions): CityPlannerModule["
  * TEN_DAY_FROM_DAYS+ days. A shorter trip gets meal rules where they have no area, so the meal picker never offers them (lunch, dinner
  * or coffee): its meals are exactly the ones it had before. Saved plans are edited with the rules of their own length (savedPlanCity.ts).
  */
-export const TEN_DAY_FOOD_IDS: ReadonlySet<string> = new Set(["kiskakukk", "kehli", "puder"]);
+export const TEN_DAY_FOOD_IDS: ReadonlySet<string> = new Set(["kiskakukk", "kehli", "puder", "normafa-sihaz"]);
 function budapestForTripDays(rules: CityPlannerModule["mealStops"]): NonNullable<CityPlannerModule["forTripDays"]> {
   const shortTripRules: CityPlannerModule["mealStops"] = { ...rules, clusterForFoodPlace: (place) => (TEN_DAY_FOOD_IDS.has(place.id) ? null : rules.clusterForFoodPlace(place)) };
   return (days) => (days < LONG_TRIP_FROM_DAYS ? { metadataById: metadataWithoutApproach, mealStops: shortTripRules } : days < TEN_DAY_FROM_DAYS ? { mealStops: shortTripRules } : {});
@@ -2860,12 +2867,16 @@ export const BUDAPEST_CITY_MODULE: CityPlannerModule = {
   editedDayText: budapestDayText,
   storedPlanForDisplay: budapestStoredPlanForDisplay,
   relevanceThreshold: 5,
-  relevanceThresholdFor: ({ days, relevance }) => {
+  relevanceThresholdFor: ({ days, relevance, interests, surpriseMe }) => {
     // Counted over the places this trip length plans with (1-4 days: the published set), so the 1-4-day thresholds stay as sold.
     const notForTrip = budapestPlacesNotForTrip(days);
     const minutesAt = (level: number) => BUDAPEST_PLANNER_METADATA.filter((m) => m.placeId !== "danube-legend-cruise" && !notForTrip.has(m.placeId) && relevance(m.placeId) >= level).reduce((sum, m) => sum + m.visitDurationMinutes, 0);
-    for (const level of [5, 4]) if (minutesAt(level) >= days * 210) return level;
-    return 3;
+    for (const level of [5, 4, 3]) if (minutesAt(level) >= days * 210) return level;
+    // Interest fill (2026-12-03): a trip longer than the chosen interests fill steps down through the related places, strongest first,
+    // only as far as the trip needs (budapestMetadata.ts). Any other trip stays at 3, as before.
+    if (!interests || !budapestTripUsesInterestFill(interests, !!surpriseMe, days)) return 3;
+    for (const weight of [9, 8, 7, 6, 5]) if (minutesAt(fillRelevance(weight)) >= days * 210) return fillRelevance(weight);
+    return fillRelevance(FILL_MIN_WEIGHT);
   },
   similarityGroupsFor,
   exclusiveGroups: BUDAPEST_EXCLUSIVE_GROUPS,

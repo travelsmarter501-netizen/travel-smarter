@@ -273,11 +273,11 @@ async function generateCityPlanV2Once(baseCity: CityPlannerModule, input: Genera
     const hasKnownDeparture = (placeId: string) =>
       !!datesOfTrip && !!eligibilityFn && datesOfTrip.some((date, i) => i < days && getHours(placeId, date) !== undefined && eligibilityFn!(placeId, i + 1));
     // Opt-in (city.placesNotForTrip, Budapest 2026-11-21): places a trip of this length does not plan with (they can still be added by hand).
-    const notForTrip = city.placesNotForTrip?.(days, { relevance: city.placeRelevance ? city.placeRelevance(v2Interests, surpriseMe) : null, surpriseMe });
+    const notForTrip = city.placesNotForTrip?.(days, { relevance: city.placeRelevance ? city.placeRelevance(v2Interests, surpriseMe, days) : null, surpriseMe });
     const metadataForLength = notForTrip?.size ? metadataForRequest.filter((meta) => !notForTrip.has(meta.placeId)) : metadataForRequest;
     const plannerMetadata = city.datedOnlyPlaceIds?.length ? metadataForLength.filter((meta) => !city.datedOnlyPlaceIds!.includes(meta.placeId) || hasKnownDeparture(meta.placeId)) : metadataForLength;
-    const relevance = city.placeRelevance ? city.placeRelevance(v2Interests, surpriseMe) : null;
-    const relevanceThreshold = relevance && city.relevanceThresholdFor ? city.relevanceThresholdFor({ days, relevance }) : (city.relevanceThreshold ?? 5);
+    const relevance = city.placeRelevance ? city.placeRelevance(v2Interests, surpriseMe, days) : null;
+    const relevanceThreshold = relevance && city.relevanceThresholdFor ? city.relevanceThresholdFor({ days, relevance, interests: v2Interests, surpriseMe }) : (city.relevanceThreshold ?? 5);
     const configForRequest: DestinationConfig = {
       ...city.destinationConfig,
       plannerMetadata,
@@ -554,7 +554,7 @@ let { plan: optimizedPlan, legsByDay: optimizedLegsByDay } = applyCrossDayOptimi
         const inner: CityPlannerModule = { ...baseCity, undatedCandidates: false, reviewResolvedPlan: (inp) => { undatedPlan = inp.plan; return { plan: inp.plan, legsByDay: inp.legsByDay, data: inp.data }; } };
         await generateCityPlanV2Once(inner, { ...input, dateMode: "flexible", durationDays: days, arrivalDate: undefined, departureDate: undefined });
       }
-      const relevance = city.placeRelevance?.(v2Interests, surpriseMe);
+      const relevance = city.placeRelevance?.(v2Interests, surpriseMe, days);
       const reviewed = city.reviewResolvedPlan({ context: repairContext, plan: optimizedPlan, legsByDay: optimizedLegsByDay, data: finalizePlanning(optimizedPlan, optimizedLegsByDay, planningFood ? planningBuild(optimizedPlan, optimizedLegsByDay) : data), build: (plan, legsByDay) => finalizePlanning(plan, legsByDay, planningBuild(plan, legsByDay)), accommodationAnchored: !!accommodation?.coordinates, ...(undatedPlan ? { undatedPlan } : {}), ...(relevance ? { relevance } : {}) });
       if (!planningFood) return { ok: true, data: reviewed.data };
       // The reviewed visits with the full food (city.planningFood): same places, days and order; a day whose visits would change keeps
