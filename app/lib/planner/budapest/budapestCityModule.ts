@@ -18,7 +18,7 @@ import { ENABLE_MUST_SEE_PRIORITY, FLAGSHIP_MUST_SEE_BOOST, FLAGSHIP_TIER_B_BOOS
 import { V2_PLANNER_INTERESTS, type V2PlannerInterest } from "../v2PlannerTypes";
 import { BUDAPEST_PLACES, BUDAPEST_PLACE_COORDINATES } from "./budapestPlaces";
 import { budapestDayStartFloor, budapestPlacesForDates, budapestRoof, holidayHoursUnconfirmed, isYearEndHoliday } from "./budapestHolidays";
-import { BUDAPEST_SEASON_PLACES, budapestSeason, withBudapestSeasonPlaces } from "./budapestSeason";
+import { BUDAPEST_SEASON_PLACES, BUDAPEST_SEASON_RESTAURANTS, budapestSeason, withBudapestSeasonPlaces } from "./budapestSeason";
 import { BUDAPEST_PLANNER_METADATA, getBudapestPlannerMetadataById, budapestPlannerMetadataForInterests, budapestPlaceRelevance } from "./budapestMetadata";
 import type { CityPlannerModule } from "../cityPlannerModule";
 import type { PlannerPlaceMetadata } from "../plannerTypes";
@@ -55,6 +55,8 @@ const FOOD_PLACE_CLUSTER: Record<string, string> = {
   // The Christmas markets' food stalls (budapestSeason.ts), on the market's own square.
   "advent-bazilika-food": "lipotvaros",
   "vorosmarty-xmas-food": "belvaros",
+  // Posner Bistro (budapestSeason.ts, 25-26 Dec 2026 only), Csengery utca 31.
+  "posner-bistro": "terezvaros",
 };
 
 /** On top of Castle Hill there is no useful public transport between two places: walking only. */
@@ -808,6 +810,18 @@ function withHolidayUnconfirmedSuggestions(result: { plan: GeneratedPlannerPlan;
  * 2026-12-03 (owner): on a year-end holiday date, no suggestion of the customer's plan names a place whose hours that date are not
  * confirmed, whatever stage proposed it (a full day, closing, a kind mismatch, the cruise). Removed with its text. Other dates: unchanged.
  */
+/**
+ * Round 3 (owner 2026-12-03, "without exception"): a conditional activity (bath, Hospital in the Rock) has no structured hours, only a text,
+ * so the test above never saw it: on a holiday it is shown only when a dated source covers that date. And a shopping street suggested
+ * on a holiday would read as a shopping promise (its reason says shopping, or its card describes shops), while the shops' holiday hours
+ * have no source: such suggestions are dropped. A shopping street that is a VISIT stays, as a walk outside (budapestSeason.ts stop note).
+ */
+const HOLIDAY_NO_SHOPPING_SUGGESTION_IDS: ReadonlySet<string> = new Set(SHOPPING_PLACES);
+function datedSourceCovers(placeId: string, isoDate: string): boolean {
+  const hours = (resolvePlannerPlace(placeId, BUDAPEST_PLACES)?.place as { hours?: HoursInfo } | undefined)?.hours;
+  const exceptions = hours && (hours.type === "fixed" || hours.type === "variable") ? (hours.dateExceptions ?? []) : [];
+  return exceptions.some((e) => e.from <= isoDate && isoDate <= e.to && !e.note?.startsWith("PLANNING EXCLUSION"));
+}
 function withoutHolidayUnconfirmedOptional(result: { plan: GeneratedPlannerPlan; legsByDay: PlannerRouteLeg[][] }, context: DayGeographyRepairContext): { plan: GeneratedPlannerPlan; legsByDay: PlannerRouteLeg[][] } {
   if (context.weekdayForDayNumber?.(1) == null) return result;
   let changed = false;
@@ -815,11 +829,11 @@ function withoutHolidayUnconfirmedOptional(result: { plan: GeneratedPlannerPlan;
   const days = result.plan.days.map((day) => {
     const iso = context.isoDateForDayNumber?.(day.dayNumber);
     if (!iso || !isYearEndHoliday(iso)) return day;
-    const unconfirmed = (placeId: string) => unconfirmedOn(placeId, iso);
+    const unconfirmed = (placeId: string) => unconfirmedOn(placeId, iso) || HOLIDAY_NO_SHOPPING_SUGGESTION_IDS.has(placeId);
     const drop = (day.optionalPlaceIds ?? []).filter(unconfirmed);
     const goals = (day.goalSuggestionPlaceIds ?? []).filter(unconfirmed);
     const free = (day.freeTimePlaceIds ?? []).filter(unconfirmed);
-    const hidden = conditionalIds.filter(unconfirmed).filter((id) => !day.hiddenSuggestionIds?.includes(id));
+    const hidden = conditionalIds.filter((id) => unconfirmedOn(id, iso) || !datedSourceCovers(id, iso)).filter((id) => !day.hiddenSuggestionIds?.includes(id));
     if (drop.length + goals.length + free.length + hidden.length === 0) return day;
     changed = true;
     const optionalReasons = { ...day.optionalReasons };
@@ -1007,7 +1021,7 @@ const LOST_TIME_MINUTES = 60;
 const MEAL_WALK_MORE_AT_MOST = 10;
 const NEW_WAIT_AT_MOST = 30;
 const UNCHANGED_DAY_IDLE_MORE_AT_MOST = 10;
-export type ReviewReportEntry = { stage: "order" | "move" | "areas" | "lunch" | "long-wait" | "cohesion" | "held-out" | "nature-after-sunset"; decision: "accepted" | "rejected" | "kept" | "skipped"; day?: number; reasons: string[]; detail?: Record<string, unknown> };
+export type ReviewReportEntry = { stage: "order" | "move" | "areas" | "lunch" | "long-wait" | "cohesion" | "held-out" | "nature-after-sunset" | "holiday-days"; decision: "accepted" | "rejected" | "kept" | "skipped"; day?: number; reasons: string[]; detail?: Record<string, unknown> };
 type ReviewRules = { travel: TravelRuleName; meals: "tolerance" | "explicit"; report?: (entry: ReviewReportEntry) => void; baseline?: ReadonlyMap<number, Judged>; tripLevelLongWaits?: boolean; lostTimeFromBaseline?: boolean };
 const DEFAULT_RULES: ReviewRules = { travel: "A", meals: "tolerance" };
 
@@ -1925,6 +1939,8 @@ function reviewWithMeasure(input: ReviewInput, options: BudapestQualityOptions):
   if (options.cohesion !== false) reviewed = reviewCohesion(reviewed, input.context, input.build, options.lunchAfterLastStop, locked, rules);
   if (options.lunchRestaurants) reviewed = reviewLunchBreaks(reviewed, input.context, input.build, options.lunchAfterLastStop, locked, rules, options.lunchBreakDetourAllowance !== false);
   if (options.cohesion !== false && options.heldOut !== false) reviewed = reviewHeldOutPlaces(reviewed, input.context, input.build, locked, rules);
+  // Trips with a year-end holiday date only: the holiday days first (round 3, owner 2026-12-03).
+  reviewed = reviewHolidayDays(reviewed, input.context, input.build, locked, rules);
   // Last, after every stage that can move or add a place.
   reviewed = reviewNatureAfterSunset(reviewed, input.context, input.build, rules);
   reviewed = withHolidayIndoorAlternative(reviewed, input.context, input.build);
@@ -2021,7 +2037,15 @@ function reviewNatureAfterSunset(input: Reviewed, context: DayGeographyRepairCon
         current = best.reviewed;
         continue;
       }
-      // No earlier position ends before the estimate: a suggestion instead of a visit after dark.
+      // Round 3 (item 5): to another day of the trip (alone or swapped) before giving the visit up.
+      const elsewhere = natureToAnotherDay(current, context, build, planDay.dayNumber, placeId, stops);
+      if (elsewhere.reviewed) {
+        rules.report?.({ stage: "nature-after-sunset", decision: "accepted", day: planDay.dayNumber, reasons: [...tried, ...elsewhere.tried], detail: { place: placeId, action: elsewhere.label } });
+        current = elsewhere.reviewed;
+        continue;
+      }
+      tried.push(...elsewhere.tried);
+      // No earlier position and no other day: a suggestion instead of a visit after dark.
       const without = withDayStops(current.plan, new Map([[planDay.dayNumber, stops.filter((stop) => stop.placeId !== placeId)]]));
       const plan = {
         ...without.plan,
@@ -2032,6 +2056,424 @@ function reviewNatureAfterSunset(input: Reviewed, context: DayGeographyRepairCon
       rules.report?.({ stage: "nature-after-sunset", decision: "accepted", day: planDay.dayNumber, reasons: tried, detail: { place: placeId, action: "suggestion" } });
       current = { plan, legsByDay: without.legsByDay, data: build(plan, without.legsByDay) };
     }
+  }
+  return current;
+}
+
+// ── Day orders on the clock for whole-day changes (2026-12-03, round 3) ───────────────────────────────────────────
+// The best order of a set of places for one date, on the clock (no build): every order of the non-evening places (evening places last),
+// the HOLIDAY_ORDERS_ON_CLOCK shortest by travel tried; an order is kept only when every place keeps its hours and `accept` holds;
+// least clock cost wins. Memoized per date and set of places. Used to screen many candidates before the few best are built.
+const HOLIDAY_ORDERS_ON_CLOCK = 8;
+type DayStopList = PlannerDay["stops"];
+type DayOrderMemo = Map<string, { stops: DayStopList; clock: DayOnClock } | null>;
+function bestDayOrderOnClock(context: DayGeographyRepairContext, onClock: ReturnType<typeof budapestDayOnClock>, memo: DayOrderMemo, dayNumber: number, stops: DayStopList, accept: (clock: DayOnClock) => boolean, tag = ""): { stops: DayStopList; clock: DayOnClock } | null {
+  const key = `${tag}|${dayNumber}|${stops.map((s) => s.placeId + (s.visitMode === "outside" ? "~outside" : "")).sort().join(",")}`;
+  const hit = memo.get(key);
+  if (hit !== undefined) return hit;
+  const byId = new Map(stops.map((s) => [s.placeId, s]));
+  const rest = stops.filter((s) => !isEveningPlace(s.placeId)).map((s) => s.placeId);
+  const evening = stops.filter((s) => isEveningPlace(s.placeId)).map((s) => s.placeId);
+  const orders = rest.length === 0 || rest.length > 6
+    ? [[...rest, ...evening]]
+    : permutations(rest).map((order) => ({ order: [...order, ...evening], travel: routeTravel(order) })).sort((a, b) => a.travel - b.travel).slice(0, HOLIDAY_ORDERS_ON_CLOCK).map((o) => o.order);
+  const outside = new Set(stops.filter((s) => s.visitMode === "outside").map((s) => s.placeId));
+  const month = context.monthForDayNumber?.(dayNumber) ?? null;
+  let best: { stops: DayStopList; clock: DayOnClock } | null = null;
+  let bestCost = Infinity;
+  for (const order of orders) {
+    const clock = onClock(order, dayNumber, outside);
+    if (clock.failing.length > 0 || !accept(clock)) continue;
+    const cost = dayClockQuality(clock, month).cost;
+    if (cost < bestCost) { bestCost = cost; best = { stops: order.map((id) => byId.get(id)!), clock }; }
+  }
+  memo.set(key, best);
+  return best;
+}
+/** No nature walk (NATURE_NO_DARK_IDS) ends after that date's sunset estimate, on the clock. */
+function natureInDaylight(context: DayGeographyRepairContext, dayNumber: number): (clock: DayOnClock) => boolean {
+  const iso = context.isoDateForDayNumber?.(dayNumber);
+  const sunset = iso ? budapestSunsetEstimate(Number(iso.slice(5, 7))) : null;
+  return (clock) => sunset === null || clock.windows.every((w) => !NATURE_NO_DARK_IDS.has(w.placeId) || w.end <= sunset);
+}
+/** A plan day's stops in the order the built day runs them (the timing guard may have reordered the plan's list). */
+function stopsInBuiltOrder(day: PlannerDay, built: V2Day | undefined): DayStopList {
+  if (!built) return day.stops;
+  const rank = (id: string) => { const i = built.stops.findIndex((stop) => stop.id === id); return i < 0 ? built.stops.length : i; };
+  return [...day.stops].sort((a, b) => rank(a.placeId) - rank(b.placeId));
+}
+
+// ── Nature after sunset: to another day before a suggestion (2026-12-03, owner round 3, item 5) ───────────────────────
+// Measured: 12 Dec (all interests, 7-13 Dec) lost Margaret Island to a suggestion and the day ended 13:00. Before the suggestion, the
+// walk may go to ANOTHER day of the trip where it ends before that date's sunset: alone (the day keeps its places) or swapped with one
+// place of that day that moves to the walk's day. Screened on the clock, the best of each kind built; kept only when on the
+// FINAL schedule no day gets a new schedule problem, a nature walk after sunset, a lost restaurant lunch, travel above 90 (or above its
+// own), a new wait or late start of 60+ min, or another day newly ending before NATURE_EARLY_END. Among those: fewest short days, then fewest days
+// ending before NATURE_EARLY_END (the owner's case: 12 Dec ended 13:00), then the most visit time on the walk's own day, then least
+// travel. Besides the walk alone or swapped, the walk's day may be filled: a matching place not in the trip, or a place of another day
+// (not an evening place or a nature walk), within NATURE_FILL_MINUTES of what stays. The best NATURE_ELSEWHERE_PER_KIND of each kind
+// on the clock are built (the clock cannot see meal transfers). None: the suggestion, as before.
+const NATURE_ELSEWHERE_PER_KIND = 4;
+const NATURE_EARLY_END = 14 * 60;
+const NATURE_FILL_MINUTES = 45;
+const NATURE_MAX_TRAVEL = 90;
+function natureToAnotherDay(current: Reviewed, context: DayGeographyRepairContext, build: (plan: GeneratedPlannerPlan, legs: PlannerRouteLeg[][]) => V2Plan, from: number, placeId: string, fromStops: DayStopList): { reviewed: Reviewed; label: string; tried: string[] } | { reviewed: null; tried: string[] } {
+  const eligible = (id: string, n: number) => !context.isPlaceEligibleForDay || context.isPlaceEligibleForDay(id, n);
+  const onClock = budapestDayOnClock(context);
+  const memo: DayOrderMemo = new Map();
+  const moving = fromStops.find((s) => s.placeId === placeId)!;
+  const fromRest = fromStops.filter((s) => s.placeId !== placeId);
+  const clockShort = (clock: DayOnClock) => clock.windows.reduce((sum, w) => sum + (w.end - w.start), 0) < HELD_OUT_SHORT_VISITS && clock.programEnd <= HELD_OUT_SHORT_END;
+  const clockEarly = (clock: DayOnClock) => Math.max(0, ...clock.windows.map((w) => w.end)) < NATURE_EARLY_END;
+  type Candidate = { changes: Map<number, DayStopList>; label: string; kind: "move" | "swap" | "add" | "fill"; short: number; early: number; fromVisits: number; cost: number };
+  const candidates: Candidate[] = [];
+  const cfg = context.config.dayBuilderConfig;
+  const relevance = cfg.placeRelevance ?? (() => 10);
+  const inTrip = new Set(current.plan.days.flatMap((d) => d.stops.map((s) => s.placeId)));
+  const exclusiveConflict = (id: string) => BUDAPEST_EXCLUSIVE_GROUPS.some((group) => group.includes(id) && group.some((x) => x !== id && inTrip.has(x)));
+  const dayStops = new Map(current.plan.days.map((d) => [d.dayNumber, stopsInBuiltOrder(d, current.data.days.find((x) => x.dayNumber === d.dayNumber))]));
+  const near = (id: string) => fromRest.length > 0 && Math.min(...fromRest.map((s) => legMidMinutes(s.placeId, id))) <= NATURE_FILL_MINUTES;
+  // What may fill the walk's day once the walk leaves it (the owner's case: 12 Dec ended 13:00): a matching place not in the trip, or a
+  // place of another day (not an evening place or a nature walk), within NATURE_FILL_MINUTES of what stays.
+  const poolFill = context.config.plannerMetadata.map((m) => m.placeId)
+    .filter((id) => !inTrip.has(id) && (!cfg.isPlaceRelevant || cfg.isPlaceRelevant(id)) && !HELD_OUT_PLACE_IDS.includes(id) && !exclusiveConflict(id) && !NATURE_NO_DARK_IDS.has(id) && eligible(id, from) && near(id));
+  for (const day of current.plan.days) {
+    const e = day.dayNumber;
+    if (e === from || !eligible(placeId, e) || day.stops.length === 0) continue;
+    const eStops = dayStops.get(e)!;
+    const options: { label: string; kind: Candidate["kind"]; e: DayStopList; d: DayStopList; k?: { n: number; stops: DayStopList } }[] = [];
+    if (fromRest.length > 0) {
+      options.push({ label: `to day ${e}`, kind: "move", e: [...eStops, moving], d: fromRest });
+      for (const r of poolFill) options.push({ label: `to day ${e}, add ${r}`, kind: "add", e: [...eStops, moving], d: [...fromRest, { placeId: r, score: relevance(r) }] });
+      for (const [k, K] of dayStops) {
+        if (k === from || K.length < 2) continue;
+        for (const p of K) {
+          if (isEveningPlace(p.placeId) || NATURE_NO_DARK_IDS.has(p.placeId) || !eligible(p.placeId, from) || !near(p.placeId)) continue;
+          if (k === e) options.push({ label: `to day ${e}, ${p.placeId} from it`, kind: "fill", e: [...eStops.filter((s) => s !== p), moving], d: [...fromRest, p] });
+          else options.push({ label: `to day ${e}, ${p.placeId} from day ${k}`, kind: "fill", e: [...eStops, moving], d: [...fromRest, p], k: { n: k, stops: K.filter((s) => s !== p) } });
+        }
+      }
+    }
+    for (const q of eStops) {
+      if (isEveningPlace(q.placeId) || NATURE_NO_DARK_IDS.has(q.placeId) || !eligible(q.placeId, from) || eStops.length < 2) continue;
+      options.push({ label: `swap with ${q.placeId} (day ${e})`, kind: "swap", e: [...eStops.filter((s) => s !== q), moving], d: [...fromRest, q] });
+    }
+    for (const o of options) {
+      const eBest = bestDayOrderOnClock(context, onClock, memo, e, o.e, natureInDaylight(context, e));
+      const dBest = bestDayOrderOnClock(context, onClock, memo, from, o.d, natureInDaylight(context, from));
+      const kBest = o.k ? bestDayOrderOnClock(context, onClock, memo, o.k.n, o.k.stops, natureInDaylight(context, o.k.n)) : null;
+      if (!eBest || !dBest || (o.k && !kBest)) continue;
+      const month = (n: number) => context.monthForDayNumber?.(n) ?? null;
+      const days = [{ n: e, b: eBest }, { n: from, b: dBest }, ...(o.k && kBest ? [{ n: o.k.n, b: kBest }] : [])];
+      candidates.push({ changes: new Map(days.map((d) => [d.n, d.b.stops])), label: o.label, kind: o.kind, fromVisits: dBest.clock.windows.reduce((s, w) => s + (w.end - w.start), 0), short: days.filter((d) => clockShort(d.b.clock)).length, early: days.filter((d) => clockEarly(d.b.clock)).length, cost: days.reduce((s, d) => s + dayClockQuality(d.b.clock, month(d.n)).cost, 0) });
+    }
+  }
+  candidates.sort((a, b) => a.short - b.short || a.early - b.early || b.fromVisits - a.fromVisits || a.cost - b.cost);
+  const base = judgeAll(current.data);
+  const tried: string[] = [];
+  let best: { reviewed: Reviewed; label: string; short: number; early: number; fromVisits: number; travel: number } | null = null;
+  // The best of each kind on the clock (plain move, swap, a place added to the walk's day, a place of another day moved to it), so one
+  // kind never crowds out another: the clock cannot see meal transfers, and many swaps fail on the final schedule for the same reason.
+  const toBuild = (["move", "swap", "add", "fill"] as const).flatMap((kind) => candidates.filter((c) => c.kind === kind).slice(0, kind === "move" ? 1 : NATURE_ELSEWHERE_PER_KIND));
+  for (const cand of toBuild) {
+    const trial = withDayStops(current.plan, cand.changes);
+    const data = build(trial.plan, trial.legsByDay);
+    const judged = judgeAll(data);
+    const reasons: string[] = [];
+    let short = 0;
+    let early = 0;
+    let travel = 0;
+    const fromVisits = judged.get(from)?.q.visits ?? 0;
+    for (const [n, j] of judged) {
+      const b = base.get(n)!;
+      const iso = context.isoDateForDayNumber?.(n);
+      const sunset = iso ? budapestSunsetEstimate(Number(iso.slice(5, 7))) : null;
+      if (j.problems > b.problems) reasons.push(`day ${n}: schedule problem`);
+      if (sunset !== null && natureLateIds(j.day, sunset).length > 0) reasons.push(`day ${n}: nature after sunset`);
+      if (losesRestaurant(b, j)) reasons.push(`day ${n}: restaurant lunch lost`);
+      if (j.q.travel > NATURE_MAX_TRAVEL && j.q.travel > b.q.travel) reasons.push(`day ${n}: travel ${j.q.travel}`);
+      if (j.q.longestWait >= LOST_TIME_MINUTES && j.q.longestWait > b.q.longestWait) reasons.push(`day ${n}: new wait ${j.q.longestWait} min`);
+      if (j.q.morningGap >= LOST_TIME_MINUTES && j.q.morningGap > b.q.morningGap) reasons.push(`day ${n}: starts ${j.q.morningGap} min after 09:00`);
+      if (j.q.stops > 0 && j.q.visits < HELD_OUT_SHORT_VISITS && j.q.visitsEnd <= HELD_OUT_SHORT_END) short++;
+      if (j.q.stops > 0 && j.q.visitsEnd < NATURE_EARLY_END) { early++; if (n !== from && b.q.visitsEnd >= NATURE_EARLY_END) reasons.push(`day ${n}: now ends ${Math.floor(j.q.visitsEnd / 60)}:${String(j.q.visitsEnd % 60).padStart(2, "0")}`); }
+      travel += j.q.travel;
+    }
+    if (!data.days.find((d) => d.dayNumber !== from && d.stops.some((s) => s.id === placeId))) reasons.push("the walk did not stay on the other day");
+    tried.push(`${cand.label}: ${reasons.length ? reasons.join("; ") : "valid"}`);
+    const better = !best || short < best.short || (short === best.short && (early < best.early || (early === best.early && (fromVisits > best.fromVisits || (fromVisits === best.fromVisits && travel < best.travel)))));
+    if (reasons.length === 0 && better) best = { reviewed: { ...trial, data }, label: cand.label, short, early, fromVisits, travel };
+  }
+  return best ? { reviewed: best.reviewed, label: best.label, tried } : { reviewed: null, tried };
+}
+
+// ── Holiday days first (2026-12-03, owner round 3, items 1-3) ─────────────────────────────────────────────────────
+// On the five year-end holiday dates few places are open by confirmed hours, and the engine assigns places to days without knowing it
+// (measured, mix 28 Dec-3 Jan: the gallery went to 29 Dec, open that day anyway, and 1 Jan was left with outdoor places only). Places are
+// distributed by the shared day builder (Prague and Barcelona use it too), so this stage REASSIGNS after the fact, for trips that contain
+// a holiday date only: every holiday day is judged by the owner's bar (holidayDayFails, the same as the acceptance check), and bounded
+// changes are tried: a matching place not in the trip added to a holiday day; a place of another day moved to it (alone, swapped with
+// one of the holiday day's places, or with a matching nearby place added to the donor day in its place); two whole days exchanged (a
+// holiday date takes a day whose area is around what is open, e.g. a Christmas market and its square), optionally with one place added;
+// within the Fine Arts building, the open exhibition instead of the closed collections. No place is repeated, the request's relevance
+// holds for every added place, and every place keeps its hours. All candidates are scored on the clock (a market visit stands for its
+// stalls); the HOLIDAY_BUILDS_PER_ROUND best are built and judged on the final schedule. One is kept only when the holiday days get
+// better (more days passing, else fewer failures) and on every day: no new schedule problem; a passing holiday day still passes; an
+// ordinary day does not become short or empty, keeps its restaurant lunch, gets no travel above 90 (or above its own), no new wait of
+// 60+ min, no new late start (first visit 60+ min after 09:00) and does not newly end before NATURE_EARLY_END (14:00) or
+// lose visit time below HOLIDAY_ACTIVITY_MINUTES (the holiday bar: a donor day stays a full day); no new day with two big museums. Up to HOLIDAY_ROUNDS rounds; nothing is forced: what still fails is reported as it is.
+const HOLIDAY_ROUNDS = 6;
+const HOLIDAY_BUILDS_PER_ROUND = 4;
+const HOLIDAY_ACTIVITY_MINUTES = 180;
+const HOLIDAY_WORTH_MINUTES = 45;
+const HOLIDAY_LONG_MINUTES = 120;
+const HOLIDAY_WORTH_RELEVANCE = 5;
+const HOLIDAY_MAX_TRAVEL = 90;
+const HOLIDAY_AFTER_DARK_MINUTES = 30;
+const HOLIDAY_COMPENSATION_MINUTES = 25;
+const HOLIDAY_COMPENSATIONS = 3;
+const HOLIDAY_MARKET_GROUP_MINUTES = 15;
+const HOLIDAY_RESTAURANT_NEAR_MINUTES = 20;
+const CHRISTMAS_MARKET_IDS: ReadonlySet<string> = new Set(["advent-bazilika", "vorosmarty-xmas"]);
+const TWO_MUSEUM_IDS: ReadonlySet<string> = new Set([...BIG_MUSEUMS, "mfab-gauguin"]);
+type HolidayDayInput = { dayNumber: number; iso: string; visits: { placeId: string; start: number; end: number }[]; food: boolean; problems: number; travel: number };
+/** The owner's holiday-day bar (acceptance A, B, C, D, F, H, I); E and G hold by construction (eligibility, no repetition). */
+function holidayDayFails(context: DayGeographyRepairContext, input: HolidayDayInput, relevance: (placeId: string) => number, inTrip: ReadonlySet<string>): string[] {
+  const fails: string[] = [];
+  if (input.visits.length === 0) return ["no visit"];
+  const minutes = input.visits.reduce((sum, v) => sum + (v.end - v.start), 0);
+  if (minutes < HOLIDAY_ACTIVITY_MINUTES) fails.push(`activities ${minutes} min`);
+  const worth = input.visits.filter((v) => v.end - v.start >= HOLIDAY_WORTH_MINUTES && relevance(v.placeId) >= HOLIDAY_WORTH_RELEVANCE).length;
+  const long = input.visits.filter((v) => v.end - v.start >= HOLIDAY_LONG_MINUTES && relevance(v.placeId) >= HOLIDAY_WORTH_RELEVANCE).length;
+  if (worth < 2 && long < 1) fails.push("not worthwhile");
+  if (!input.food) fails.push("no documented meal");
+  if (input.visits.every((v) => budapestRoof(v.placeId) === "outdoor")) {
+    const areas = new Set(input.visits.map((v) => getBudapestPlannerMetadataById(v.placeId)?.cluster));
+    if (!(input.visits.length >= 3 || (input.visits.length >= 2 && areas.size >= 2))) fails.push("all outdoor, too little");
+    if (!holidayIndoorAlternative(context, input.dayNumber, input.visits.map((v) => v.placeId), inTrip)) fails.push("all outdoor, no indoor alternative");
+  }
+  if (input.problems > 0) fails.push("timing");
+  const sunset = budapestSunsetEstimate(Number(input.iso.slice(5, 7)));
+  if (input.visits.some((v) => NATURE_NO_DARK_IDS.has(v.placeId) && sunset !== null && v.end > sunset)) fails.push("nature after sunset");
+  else if (sunset !== null && input.visits.reduce((sum, v) => sum + (DAYLIGHT_PLACES.has(v.placeId) ? Math.max(0, v.end - sunset) : 0), 0) > HOLIDAY_AFTER_DARK_MINUTES) fails.push("outdoor after dark");
+  if (input.travel > HOLIDAY_MAX_TRAVEL) fails.push(`travel ${input.travel}`);
+  return fails;
+}
+/** The indoor suggestion withHolidayIndoorAlternative would offer that day, if any (same selection). */
+function holidayIndoorAlternative(context: DayGeographyRepairContext, dayNumber: number, ids: readonly string[], inTrip: ReadonlySet<string>): string | null {
+  const conflicts = (placeId: string) => BUDAPEST_EXCLUSIVE_GROUPS.some((group) => group.includes(placeId) && group.some((id) => id !== placeId && inTrip.has(id)));
+  const options = INDOOR_ALTERNATIVE_IDS.filter((id) => !inTrip.has(id) && !conflicts(id) && getBudapestPlannerMetadataById(id) && (!context.isPlaceEligibleForDay || context.isPlaceEligibleForDay(id, dayNumber)))
+    .map((id) => ({ id, minutes: Math.min(...ids.map((s) => legMidMinutes(s, id))) }))
+    .filter((o) => o.minutes <= INDOOR_ALTERNATIVE_MAX_MINUTES)
+    .sort((a, b) => a.minutes - b.minutes || a.id.localeCompare(b.id));
+  return options[0]?.id ?? null;
+}
+type HolidayFacts = { holiday: boolean; fails: string[]; weak: boolean; problems: number; travel: number; museums: boolean; minutes: number; end: number };
+function holidayObjective(facts: ReadonlyMap<number, HolidayFacts>): number[] {
+  const all = [...facts.values()];
+  const holidays = all.filter((f) => f.holiday);
+  // Holiday days passing, their failures, short ordinary days, schedule problems, then the holiday days' own travel (a compact day, e.g.
+  // a market with the places around it, beats going back and forth), then the trip's travel.
+  return [-holidays.filter((f) => f.fails.length === 0).length, holidays.reduce((s, f) => s + f.fails.length, 0), all.filter((f) => f.weak).length, all.reduce((s, f) => s + f.problems, 0), holidays.reduce((s, f) => s + f.travel, 0), all.reduce((s, f) => s + f.travel, 0)];
+}
+const lexLess = (a: readonly number[], b: readonly number[]) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
+function reviewHolidayDays(input: Reviewed, context: DayGeographyRepairContext, build: (plan: GeneratedPlannerPlan, legs: PlannerRouteLeg[][]) => V2Plan, lockedDays: ReadonlySet<number>, rules: ReviewRules): Reviewed {
+  const isoOf = (n: number) => context.isoDateForDayNumber?.(n) ?? null;
+  const holidayNumbers = new Set(input.plan.days.map((d) => d.dayNumber).filter((n) => { const iso = isoOf(n); return !!iso && isYearEndHoliday(iso); }));
+  if (holidayNumbers.size === 0) return input;
+  const cfg = context.config.dayBuilderConfig;
+  const relevance = cfg.placeRelevance ?? (() => 10);
+  const relevant = (id: string) => !cfg.isPlaceRelevant || cfg.isPlaceRelevant(id);
+  const eligible = (id: string, n: number) => !context.isPlaceEligibleForDay || context.isPlaceEligibleForDay(id, n);
+  const onClock = budapestDayOnClock(context);
+  const memo: DayOrderMemo = new Map();
+  const metadataIds = context.config.plannerMetadata.map((m) => m.placeId);
+  const stopOf = (placeId: string) => ({ placeId, score: relevance(placeId) });
+  const exclusiveConflict = (placeId: string, ids: ReadonlySet<string>) => BUDAPEST_EXCLUSIVE_GROUPS.some((group) => group.includes(placeId) && group.some((id) => id !== placeId && ids.has(id)));
+  const twoMuseums = (ids: readonly string[]) => ids.filter((id) => TWO_MUSEUM_IDS.has(id)).length >= 2;
+  const weakOf = (visits: number, end: number, stops: number) => stops === 0 || (visits < HELD_OUT_SHORT_VISITS && end <= HELD_OUT_SHORT_END);
+  // The stalls are the lunch only when the lunch comes right AFTER the market visit: the meal is judged from the stop before it, and
+  // an area not linked to the market's (measured: City Park before Vörösmarty) turns the stalls into an optional dinner.
+  const marketLunch = (clock: DayOnClock, ids: readonly string[]) => {
+    const i = ids.findIndex((id) => CHRISTMAS_MARKET_IDS.has(id));
+    return i >= 0 && clock.lunchAfterIndex === i;
+  };
+  // A restaurant with published hours that date (BUDAPEST_SEASON_RESTAURANTS, e.g. Posner on 25-26 Dec) near the stop before lunch:
+  // on the clock it stands for the meal the builder would plan there (the built day is judged on its real meal).
+  const restaurantLunch = (n: number, clock: DayOnClock, ids: readonly string[]) => {
+    const iso = isoOf(n);
+    const before = clock.lunchAfterIndex === null ? null : ids[clock.lunchAfterIndex];
+    return !!iso && !!before && BUDAPEST_SEASON_RESTAURANTS.some((r) => r.byDate[iso] && legMidMinutes(before, r.id) <= HOLIDAY_RESTAURANT_NEAR_MINUTES);
+  };
+  const orderFor = (n: number, stops: DayStopList) => {
+    const daylight = natureInDaylight(context, n);
+    if (holidayNumbers.has(n) && stops.some((s) => CHRISTMAS_MARKET_IDS.has(s.placeId))) {
+      const withLunch = bestDayOrderOnClock(context, onClock, memo, n, stops, (clock) => daylight(clock) && marketLunch(clock, clock.windows.map((w) => w.placeId)), "market-lunch");
+      if (withLunch) return withLunch;
+    }
+    return bestDayOrderOnClock(context, onClock, memo, n, stops, daylight);
+  };
+  const clockFacts = (n: number, clock: DayOnClock, ids: readonly string[], inTrip: ReadonlySet<string>): HolidayFacts => {
+    const visits = clock.windows.map((w) => ({ placeId: w.placeId, start: w.start, end: w.end }));
+    const travel = Math.round(routeTravel(ids));
+    const minutes = visits.reduce((s, v) => s + (v.end - v.start), 0);
+    const holiday = holidayNumbers.has(n);
+    const fails = holiday ? holidayDayFails(context, { dayNumber: n, iso: isoOf(n)!, visits, food: marketLunch(clock, ids) || restaurantLunch(n, clock, ids), problems: clock.failing.length, travel }, relevance, inTrip) : [];
+    // The day's end with its evening places too (as the built measure's visitsEnd): a day with an afternoon cruise is not short.
+    const end = Math.max(0, ...clock.windows.map((w) => w.end));
+    return { holiday, fails, weak: !holiday && weakOf(minutes, end, ids.length), problems: clock.failing.length, travel, museums: twoMuseums(ids), minutes, end };
+  };
+  const builtFacts = (data: V2Plan): Map<number, HolidayFacts & { j: Judged }> => {
+    const inTrip = new Set(data.days.flatMap((d) => d.stops.map((s) => s.id)));
+    const judged = judgeAll(data);
+    return new Map(data.days.map((day) => {
+      const j = judged.get(day.dayNumber)!;
+      const visits = (day.timeline?.stops ?? []).map((s) => ({ placeId: s.placeId, start: s.startMinutes, end: s.endMinutes }));
+      const holiday = holidayNumbers.has(day.dayNumber);
+      const food = (day.timeline?.meals ?? []).some((m) => !m.optional && m.placeId !== LUNCH_BREAK_ID);
+      const fails = holiday ? holidayDayFails(context, { dayNumber: day.dayNumber, iso: isoOf(day.dayNumber)!, visits, food, problems: j.problems, travel: j.q.travel }, relevance, inTrip) : [];
+      return [day.dayNumber, { holiday, fails, weak: !holiday && weakOf(j.q.visits, j.q.visitsEnd, j.q.stops), problems: j.problems, travel: j.q.travel, museums: twoMuseums(day.stops.map((s) => s.id)), minutes: j.q.visits, end: j.q.visitsEnd, j }];
+    }));
+  };
+  let current = input;
+  for (let round = 0; round < HOLIDAY_ROUNDS; round++) {
+    const base = builtFacts(current.data);
+    if ([...base.values()].every((f) => !f.holiday || f.fails.length === 0)) break;
+    const baseObjective = holidayObjective(base);
+    const plan = current.plan;
+    const inTrip = new Set(plan.days.flatMap((d) => d.stops.map((s) => s.placeId)));
+    const dayStops = new Map(plan.days.map((d) => [d.dayNumber, stopsInBuiltOrder(d, current.data.days.find((x) => x.dayNumber === d.dayNumber))]));
+    const baseClock = new Map([...dayStops].map(([n, stops]) => {
+      const ids = stops.map((s) => s.placeId);
+      const clock = onClock(ids, n, new Set(stops.filter((s) => s.visitMode === "outside").map((s) => s.placeId)));
+      return [n, clockFacts(n, clock, ids, inTrip)] as const;
+    }));
+    const baseClockObjective = holidayObjective(baseClock);
+    const pool = metadataIds.filter((id) => !inTrip.has(id) && relevant(id) && !HELD_OUT_PLACE_IDS.includes(id) && !exclusiveConflict(id, inTrip));
+    const open = (n: number) => !lockedDays.has(n);
+    const candidates: { changes: Map<number, DayStopList>; label: string }[] = [];
+    const nearest = (ids: readonly string[], n: number, without: ReadonlySet<string> = new Set()) =>
+      pool.filter((r) => !without.has(r) && eligible(r, n)).map((r) => ({ r, m: ids.length ? Math.min(...ids.map((id) => legMidMinutes(id, r))) : 60 })).filter((o) => o.m <= HOLIDAY_COMPENSATION_MINUTES).sort((a, b) => a.m - b.m).slice(0, HOLIDAY_COMPENSATIONS).map((o) => o.r);
+    for (const h of holidayNumbers) {
+      if (!open(h) || base.get(h)!.fails.length === 0) continue;
+      const H = dayStops.get(h)!;
+      for (const r of pool) if (eligible(r, h)) candidates.push({ changes: new Map([[h, [...H, stopOf(r)]]]), label: `add ${r} to day ${h}` });
+      for (const [a, A] of dayStops) {
+        if (a === h || !open(a)) continue;
+        for (const p of A) {
+          if (!eligible(p.placeId, h)) continue;
+          const aRest = A.filter((s) => s !== p);
+          if (aRest.length > 0) {
+            candidates.push({ changes: new Map([[a, aRest], [h, [...H, p]]]), label: `move ${p.placeId} day ${a} -> ${h}` });
+            for (const r of nearest(aRest.map((s) => s.placeId), a)) candidates.push({ changes: new Map([[a, [...aRest, stopOf(r)]], [h, [...H, p]]]), label: `move ${p.placeId} day ${a} -> ${h}, add ${r} to day ${a}` });
+          }
+          for (const q of H) if (eligible(q.placeId, a)) candidates.push({ changes: new Map([[a, [...aRest, q]], [h, [...H.filter((s) => s !== q), p]]]), label: `swap ${p.placeId} (day ${a}) <-> ${q.placeId} (day ${h})` });
+        }
+        if (A.every((s) => eligible(s.placeId, h)) && H.every((s) => eligible(s.placeId, a))) {
+          candidates.push({ changes: new Map([[a, H], [h, A]]), label: `exchange days ${a} <-> ${h}` });
+          for (const r of nearest(A.map((s) => s.placeId), h)) candidates.push({ changes: new Map([[a, H], [h, [...A, stopOf(r)]]]), label: `exchange days ${a} <-> ${h}, add ${r} to day ${h}` });
+        }
+      }
+      // Item 3: a group around a Christmas market rather than the market forced into a far day. The holiday day keeps its long visits
+      // and its places in areas linked to the market's; it takes the market and 1-3 places within HOLIDAY_MARKET_GROUP_MINUTES of it
+      // (from other days, or matching places not in the trip); its other short places go to the donor days (or another day where open
+      // and linked). Nothing leaves the trip; a candidate that cannot place everything is not tried.
+      for (const m of CHRISTMAS_MARKET_IDS) {
+        if (inTrip.has(m) || !relevant(m) || !eligible(m, h)) continue;
+        const mCluster = getBudapestPlannerMetadataById(m)?.cluster ?? "";
+        const linkedToMarket = (id: string) => { const c = getBudapestPlannerMetadataById(id)?.cluster ?? ""; return c === mCluster || ["strong", "medium"].includes(BUDAPEST_CLUSTER_COMPATIBILITY[mCluster]?.[c] ?? ""); };
+        const keep = H.filter((s) => linkedToMarket(s.placeId) || stopMinutes(s) >= HOLIDAY_LONG_MINUTES);
+        const far = H.filter((s) => !keep.includes(s));
+        const near = [
+          ...[...dayStops].filter(([a]) => a !== h && open(a)).flatMap(([a, stops]) => stops.map((s) => ({ stop: s, from: a as number | null }))),
+          ...pool.filter((r) => r !== m && !CHRISTMAS_MARKET_IDS.has(r)).map((r) => ({ stop: stopOf(r) as DayStopList[number], from: null as number | null })),
+        ]
+          .filter((x) => !isEveningPlace(x.stop.placeId) && eligible(x.stop.placeId, h) && legMidMinutes(m, x.stop.placeId) <= HOLIDAY_MARKET_GROUP_MINUTES)
+          .sort((x, y) => legMidMinutes(m, x.stop.placeId) - legMidMinutes(m, y.stop.placeId));
+        for (let k = 1; k <= Math.min(3, near.length); k++) {
+          const group = near.slice(0, k);
+          const changes = new Map<number, DayStopList>([[h, [...keep, stopOf(m), ...group.map((g) => g.stop)]]]);
+          for (const g of group) if (g.from !== null) changes.set(g.from, (changes.get(g.from) ?? dayStops.get(g.from)!).filter((s) => s.placeId !== g.stop.placeId));
+          let placed = true;
+          for (const s of far) {
+            // The closest day (by its nearest place) where it is open, within HOLIDAY_COMPENSATION_MINUTES.
+            const to = [...dayStops.keys()]
+              .filter((a) => a !== h && open(a) && eligible(s.placeId, a))
+              .map((a) => ({ a, m: Math.min(...(changes.get(a) ?? dayStops.get(a)!).map((x) => legMidMinutes(x.placeId, s.placeId))) }))
+              .filter((o) => o.m <= HOLIDAY_COMPENSATION_MINUTES)
+              .sort((x, y) => x.m - y.m)[0]?.a;
+            if (to === undefined) { placed = false; break; }
+            changes.set(to, [...(changes.get(to) ?? dayStops.get(to)!), s]);
+          }
+          if (!placed || [...changes.values()].some((stops) => stops.length === 0)) continue;
+          candidates.push({ changes, label: `${m} with ${group.map((g) => `${g.stop.placeId}${g.from !== null ? ` (day ${g.from})` : " (new)"}`).join(", ")} on day ${h}${far.length ? `; ${far.map((s) => s.placeId).join(", ")} to the closest day` : ""}` });
+        }
+      }
+      // One building, one visit (Fine Arts): the open exhibition on the holiday instead of the collections on another day.
+      for (const group of BUDAPEST_EXCLUSIVE_GROUPS) for (const p of group) for (const r of group) {
+        if (p === r || !inTrip.has(p) || inTrip.has(r) || !relevant(r) || !eligible(r, h)) continue;
+        const a = [...dayStops].find(([, stops]) => stops.some((s) => s.placeId === p))?.[0];
+        if (a === undefined || !open(a)) continue;
+        if (a === h) { candidates.push({ changes: new Map([[h, [...H.filter((s) => s.placeId !== p), stopOf(r)]]]), label: `${r} instead of ${p} on day ${h}` }); continue; }
+        const aRest = dayStops.get(a)!.filter((s) => s.placeId !== p);
+        if (aRest.length > 0) candidates.push({ changes: new Map([[a, aRest], [h, [...H, stopOf(r)]]]), label: `${r} on day ${h} instead of ${p} on day ${a}` });
+        for (const r2 of nearest(aRest.map((s) => s.placeId), a, new Set([r]))) candidates.push({ changes: new Map([[a, [...aRest, stopOf(r2)]], [h, [...H, stopOf(r)]]]), label: `${r} on day ${h} instead of ${p} on day ${a}, add ${r2} to day ${a}` });
+      }
+    }
+    // On the clock: each changed day in its best order (no nature walk after sunset); the trip's other days as they are.
+    const scored: { changes: Map<number, DayStopList>; label: string; objective: number[] }[] = [];
+    for (const cand of candidates) {
+      const ids = new Set([...dayStops].flatMap(([n, stops]) => (cand.changes.get(n) ?? stops).map((s) => s.placeId)));
+      if (BUDAPEST_EXCLUSIVE_GROUPS.some((group) => group.filter((id) => ids.has(id)).length > 1)) continue;
+      const facts = new Map(baseClock);
+      const ordered = new Map<number, DayStopList>();
+      let ok = true;
+      for (const [n, stops] of cand.changes) {
+        const best = orderFor(n, stops);
+        if (!best) { ok = false; break; }
+        ordered.set(n, best.stops);
+        facts.set(n, clockFacts(n, best.clock, best.stops.map((s) => s.placeId), ids));
+      }
+      if (!ok) continue;
+      // Screen: no ordinary day newly short on the clock, no passing holiday day failing, no new two-museum day, and a gain.
+      // The ordinary-day floor of the built check, on the clock too (so candidates it would refuse do not take the build slots).
+      const belowFloor = (f: HolidayFacts, b: HolidayFacts) => !f.holiday && ((f.minutes < HOLIDAY_ACTIVITY_MINUTES && f.minutes < b.minutes) || (f.end < NATURE_EARLY_END && b.end >= NATURE_EARLY_END));
+      if ([...facts].some(([n, f]) => belowFloor(f, baseClock.get(n)!) || (f.weak && !baseClock.get(n)!.weak) || (f.museums && !baseClock.get(n)!.museums) || (f.holiday && f.fails.length > 0 && baseClock.get(n)!.fails.length === 0))) continue;
+      const objective = holidayObjective(facts);
+      if (lexLess(objective, baseClockObjective)) scored.push({ changes: ordered, label: cand.label, objective });
+    }
+    scored.sort((a, b) => (lexLess(a.objective, b.objective) ? -1 : lexLess(b.objective, a.objective) ? 1 : 0));
+    let best: { reviewed: Reviewed; objective: number[]; label: string } | null = null;
+    for (const cand of scored.slice(0, HOLIDAY_BUILDS_PER_ROUND)) {
+      const trial = withDayStops(plan, cand.changes);
+      const data = build(trial.plan, trial.legsByDay);
+      const after = builtFacts(data);
+      const reasons: string[] = [];
+      for (const [n, f] of after) {
+        const b = base.get(n)!;
+        if (f.problems > b.problems) reasons.push(`day ${n}: schedule problem`);
+        if (f.museums && !b.museums) reasons.push(`day ${n}: two big museums`);
+        if (f.holiday) {
+          if (b.fails.length === 0 && f.fails.length > 0) reasons.push(`day ${n}: holiday day no longer passes (${f.fails.join(", ")})`);
+        } else {
+          if (f.weak && !b.weak) reasons.push(`day ${n}: becomes short`);
+          if (losesRestaurant(b.j, f.j)) reasons.push(`day ${n}: restaurant lunch lost`);
+          if (f.travel > HOLIDAY_MAX_TRAVEL && f.travel > b.travel) reasons.push(`day ${n}: travel ${f.travel}`);
+          if (f.j.q.longestWait >= LOST_TIME_MINUTES && f.j.q.longestWait > b.j.q.longestWait) reasons.push(`day ${n}: new wait ${f.j.q.longestWait} min`);
+          if (f.j.q.morningGap >= LOST_TIME_MINUTES && f.j.q.morningGap > b.j.q.morningGap) reasons.push(`day ${n}: starts ${f.j.q.morningGap} min after 09:00`);
+          if (f.j.q.visits < HOLIDAY_ACTIVITY_MINUTES && f.j.q.visits < b.j.q.visits) reasons.push(`day ${n}: visits ${b.j.q.visits} -> ${f.j.q.visits} min`);
+          if (f.j.q.stops > 0 && f.j.q.visitsEnd < NATURE_EARLY_END && b.j.q.visitsEnd >= NATURE_EARLY_END) reasons.push(`day ${n}: now ends ${Math.floor(f.j.q.visitsEnd / 60)}:${String(f.j.q.visitsEnd % 60).padStart(2, "0")}`);
+        }
+      }
+      const objective = holidayObjective(after);
+      if (!lexLess(objective.slice(0, 2), baseObjective.slice(0, 2))) reasons.push(`holiday days not better (${baseObjective.slice(0, 2).join("/")} -> ${objective.slice(0, 2).join("/")})`);
+      rules.report?.({ stage: "holiday-days", decision: reasons.length ? "rejected" : "accepted", reasons, detail: { round, change: cand.label, holidayFails: Object.fromEntries([...after].filter(([, f]) => f.holiday).map(([n, f]) => [n, f.fails])), changedDays: Object.fromEntries([...cand.changes.keys()].map((n) => { const d = data.days.find((x) => x.dayNumber === n); return [n, `${(d?.timeline?.stops ?? []).map((s) => `${s.startMinutes}-${s.endMinutes} ${s.placeId}`).join(", ")} | meals: ${(d?.timeline?.meals ?? []).map((m) => `${m.mealType}${m.optional ? "(opt)" : ""} ${m.placeId} ${m.startMinutes}`).join(", ")}`]; })) } });
+      if (reasons.length === 0 && (!best || lexLess(objective, best.objective))) best = { reviewed: { ...trial, data }, objective, label: cand.label };
+    }
+    if (!best) {
+      rules.report?.({ stage: "holiday-days", decision: "kept", reasons: [`round ${round}: ${candidates.length} candidates, ${scored.length} better on the clock, none accepted`], detail: { holidayFails: Object.fromEntries([...base].filter(([, f]) => f.holiday).map(([n, f]) => [n, f.fails])) } });
+      break;
+    }
+    current = best.reviewed;
   }
   return current;
 }

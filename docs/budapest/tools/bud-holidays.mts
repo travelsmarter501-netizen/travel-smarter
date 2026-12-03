@@ -116,7 +116,14 @@ for (const p of plans.filter((x) => x.label.startsWith("28 Dec"))) {
   const order = day.stops.map((s: any) => s.id);
   const early = applyPlanCustomizations(city, plan, { [n]: { startMinutes: 9 * 60 + 30, order } }).days[day.dayNumber - 1];
   const earlyFirst = early.timeline.stops[0]?.startMinutes ?? 0;
-  check(`${p.set}: customer start 09:30 kept`, earlyFirst < 660 && earlyFirst >= 570, hm(earlyFirst));
+  // The first visit starts at 09:30, or at the first place's opening that date when it opens later (round 3: the gallery, open from 12:00
+  // on 1 Jan, may now come first on that day).
+  const firstId = early.timeline.stops[0]?.placeId;
+  const firstHours = { ...(plan.placeDetails ?? {}), ...(plan.dayPlaceDetails?.[n] ?? {}) }[firstId]?.place?.hours;
+  const toMin = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
+  const dated = (firstHours?.dateExceptions ?? []).find((e: any) => e.from <= "2027-01-01" && "2027-01-01" <= e.to && e.hours?.length);
+  const opensAt = dated ? Math.min(...dated.hours.map((r: any) => toMin(r.open))) : firstHours?.type === "fixed" ? Math.min(...placeHoursOnDate(firstHours, "2027-01-01").intervals.map((r: any) => toMin(r.open))) : 570;
+  check(`${p.set}: customer start 09:30 kept (first visit at max(09:30, its opening))`, earlyFirst === Math.max(570, opensAt) || (earlyFirst >= 570 && earlyFirst < 660), `${hm(earlyFirst)} ${firstId} opens ${hm(opensAt)}`);
   check(`${p.set}: customer start earlier -> reminder, not the default note`, (early.notes ?? []).includes(H.NEW_YEARS_DAY_EARLY_START_NOTE_AR) && !(early.notes ?? []).includes(H.NEW_YEARS_DAY_START_NOTE_AR));
   // A later start the day can hold (12:00 may push a visit past closing, e.g. the Basilica market closes 18:00 on 1 Jan: such a start
   // is not applied at all, which is the edit rule, not this check's subject).

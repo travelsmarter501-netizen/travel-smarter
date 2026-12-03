@@ -304,6 +304,37 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   - **Remaining (owner):** the questionnaire's pre-payment notice for all-outdoor days (not built, so such days fail); holiday hours
     for the other indoor places and restaurants; an engine change that assigns holiday-scarce places (gallery, Gauguin) to the
     holidays (found by the trace, not changed); shopping suggestions on 24–26 Dec without a source.
+- **Budapest Christmas / New Year, round 3 (2026-12-03, same branch, not committed, not published):** details in
+  `docs/budapest/holiday-season-2026/README.md` section 11.
+  - **Built:**
+    - holiday days first: a review stage reassigns places toward holiday days (add, move, swap, day exchange, market group,
+      Gauguin for closed collections). It is judged on the final schedule and never makes an ordinary day short, late, under 180
+      min, or without its restaurant lunch;
+    - a late nature walk may go to another day (alone, swapped, or with its day filled) before becoming a suggestion
+      (12 Dec, all 7–13 Dec: no longer ends 13:00);
+    - Gundel and Spoon notes out of plans;
+    - shops not promised on holidays (streets as outdoor walks);
+    - conditional suggestions need a dated source.
+  - **Result:** holiday days passing 24 Dec 0→7/47, 25 Dec 36→44/56, 26 Dec 17→40/47, 31 Dec 27→34/38, 1 Jan 1→27/38; owner
+    trips 20→45/72. No date passes for every request. **The date block, trip-length limits and payment are unchanged.**
+  - **Checks:** 900 ordinary plans identical to 3af0d77; December trips identical except the 12 Dec fix; all suites, i18n, tsc,
+    eslint, and the build pass.
+  - **Remaining (owner):** the pre-payment notice for all-outdoor days (still not built, so 24 Dec cannot pass); documented
+    holiday food beyond the two markets (24–26 Dec has 2 markets for 3 days; 1 Jan only the Basilica market); whether to open
+    selected dates or requests.
+- **Budapest Christmas / New Year, round 4: Posner Bistro (2026-12-03, same branch, committed locally with round 3, not pushed):**
+  README section 12.
+  - **Built:**
+    - Posner Bistro as a season restaurant: lunch and dinner on 25–26 Dec 2026 only, 12:00–22:00, no price shown, booking via the
+      source page;
+    - its New Year's Eve dinner as an optional 31 Dec note with its own ticket (46,000 Ft adult);
+    - holiday stage: a season restaurant counts as food on the clock, and the ordinary-day floor is screened on the clock.
+  - **Result:**
+    - holiday days 24 Dec 4/47, 25 Dec 46/56, 26 Dec 42/47, 31 Dec 34/38, 1 Jan 27/38;
+    - requests with every holiday day passing: 59/127 (3af0d77: 26); owner trips fully passing 4/27 (28 Dec–3 Jan popular,
+      culture, mix, all).
+  - **No consistent scope; the block is unchanged.** 24 Dec still needs the pre-payment notice (all outdoor); 1 Jan still has only
+    the Basilica market.
 
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).

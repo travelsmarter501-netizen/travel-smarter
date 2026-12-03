@@ -328,3 +328,149 @@ Owner instructions of 2026-12-03 (night), items 1–5, plus: unconfirmed places 
 
 **Observations, not changed:** shopping suggestions (Andrássy, Gozsdu) on 24–26 Dec without a source for shop closures; Gundel's Christmas menu note on 25–26 Dec is kept as a documented activity with its booking instruction although its holiday opening hours are not published.
 
+## 11. Round 3: holiday days first, nature to another day, unconfirmed food out (2026-12-03, same branch, not committed)
+
+Owner instructions of 2026-12-03 (round 3), items 1–6. **The date block is unchanged; trip-length limits and payment unchanged.**
+
+**1–3. Holiday days first (`reviewHolidayDays`, `budapestCityModule.ts`):** a review stage that runs only for trips containing a
+holiday date. Places are assigned to days by the shared day builder (Prague and Barcelona use it too), so the reassignment is done
+after the fact, for Budapest only. Every holiday day is judged by the acceptance bar (A, B, C, D, F, H, I; E and G hold by
+construction). Bounded changes are then tried:
+- a matching place not in the trip added to the day;
+- a place of another day moved to it (alone, swapped with one of the holiday day's places, or with up to 3 nearby matching places
+  added to the donor day);
+- two whole days exchanged (optionally with one place added);
+- a Christmas market with 1–3 places within 15 min of it (from other days or not in the trip) as a group; places of the day that
+  are far from the market go to the nearest day within 25 min where they are open, nothing dropped (item 3: a compact group around
+  the market instead of forcing it into a far-away day; the area rules themselves are unchanged);
+- inside the Fine Arts building, the exhibition open that date (Gauguin) instead of the closed collections.
+
+Candidates are scored on the clock (the market stalls count as the meal only when lunch comes right after the market visit). The 4
+best are built and judged on the final schedule. A change is kept only when:
+- the holiday days improve (more days passing, otherwise fewer failures);
+- no day gets a new schedule problem and a passing holiday day still passes;
+- no new day has two big museums;
+- an ordinary day does not become short, keeps its restaurant lunch, and gets no travel above 90 min (or above its own), no new
+  wait or late start of 60+ min, no new end before 14:00, and no drop below 180 min of visits.
+
+Up to 6 rounds. The owner's examples (gallery on 1 Jan, Gauguin on 31 Dec) are what the stage may find, not rules: in the mix
+28 Dec–3 Jan trip the gallery moved from 29 Dec to 1 Jan and 29 Dec got Margaret Island in its place (item 2).
+
+**4. Unconfirmed food and shops out of plans (`budapestSeason.ts`, `withoutHolidayUnconfirmedOptional`):**
+- Gundel (25/26 Dec) and Spoon (31 Dec; no published end time) are no longer plan notes. The information stays in the research and
+  the guide, and the catalog keeps the texts for saved plans.
+- On holiday dates the shopping suggestions are dropped.
+- Andrássy, Váci utca and Gozsdu stay as outdoor walks, with the note «بالعيد منمشيه كجولة برّا: ما تأكدنا إنه المحلات فاتحة
+  بهاليوم» (en / he in the catalog).
+- A conditional suggestion (e.g. Hospital in the Rock) needs a dated source covering the date. It appeared 95 times on holiday days
+  before; it is now gone.
+
+**5. Nature after sunset to another day (`natureToAnotherDay`):** before a late walk becomes a suggestion, it may go to another day
+where it ends before sunset:
+- alone;
+- swapped with one place of that day;
+- with its own day filled by a matching place not in the trip, or by a place of another day within 45 min.
+
+The best 4 of each kind on the clock are built (the clock cannot see meal transfers). A candidate is kept only when no day gets a
+new problem, nature after sunset, a lost restaurant lunch, travel above 90 min (or above its own), or a new wait or late start of
+60+ min, and no other day newly ends before 14:00. The winner has the fewest short days, then the fewest days ending before 14:00,
+then the most visit time on the walk's day, then the least travel.
+
+All 7–13 Dec, 12 Dec: was Normafa + cave, ending 13:00. Now Normafa, cave, lunch, **Museum of Fine Arts 15:30–17:30**; Margaret
+Island moves to 11 Dec at 09:00.
+
+**6. Outdoor note:** unchanged rule. The note never replaces content (A, B) or a meal (C). An all-outdoor day still needs enough
+content, a documented meal and an indoor alternative, or the pre-payment notice (not built, so it fails).
+
+**Acceptance (`tools/bud-holiday-acceptance.mts`; before = 3af0d77):**
+
+| Date | Days | Passed before | Passed after |
+|---|---|---|---|
+| 24 Dec | 47 | 0 | 7 |
+| 25 Dec | 56 | 36 | 44 |
+| 26 Dec | 47 | 17 | 40 |
+| 31 Dec | 38 | 27 | 34 |
+| 1 Jan | 38 | 1 | 27 |
+
+Owner trips (20–26 Dec, 24–26 Dec, 28 Dec–3 Jan, every set): 20/72 holiday days before, 45/72 after. Full before/after plans with
+verdicts: `acceptance/plans-2026-12-03-round3-before-after.md`. No date passes for every request, so none opens.
+
+**Why days still fail:**
+- **24 Dec:**
+  - every indoor place is closed and every restaurant is unconfirmed;
+  - food exists only at the two markets (Vörösmarty until 14:00, Basilica until 15:00);
+  - a trip with 24, 25 and 26 Dec has 2 markets for 3 days, so at most 2 of them have a documented meal (the stage gives them to
+    the days that can pass);
+  - 24 Dec is all outdoor without an indoor alternative, and needs the pre-payment notice that is not built.
+- **1 Jan:** the only documented food is the Basilica market. When the trip uses it on another holiday (e.g. food 28 Dec–3 Jan:
+  both markets on 31 Dec), moving it was tried and no order fit on the clock.
+- **20–26 Dec, three holidays:** the zoo (the only long place open on 25 Dec) sits on 23 Dec. Taking it would leave 23 Dec under 180
+  min / ending 12:45, which the new floor refuses (item 2: no new short day).
+- **A failing holiday day may lose a place to a day that then passes** (e.g. culture 24–26 Dec: 24 Dec 145 → 85 min, 26 Dec
+  passes). It was failing already: reported, not hidden.
+
+**Checks:**
+- Ordinary dates (`tools/cities-300.mts`, 900 plans): identical to 3af0d77 for all three cities. Against `main` a90488e: Prague and
+  Barcelona identical, Budapest the same schedules.
+- Ordinary December trips (25): identical to 3af0d77 except all 7–13 Dec (item 5).
+- Suites: holidays 212/212 (the 1 Jan customer-start check now allows the first place's opening, the gallery from 12:00), closeout
+  260, mixed-dates 322, boundary, action-save 15/15, gate 23, i18n 0 untranslated (2627 plans).
+- tsc (only the existing `docs/prague` error), eslint on the changed files, and `next build --webpack` on a clean copy: exit 0.
+
+**Tools:** `tools/holiday-availability.mts` (what is confirmed open per holiday date) and `../tools/bud-holiday-stage-trace.mts`
+(every change the two stages tried for one request, with reasons; `TRACE_CHARS` for longer lists).
+
+## 12. Round 4: Posner Bistro, 25–26 Dec food and New Year's Eve option (2026-12-03, same branch)
+
+Owner instruction (2026-12-03): pause widening the engine; new official research covers the holiday food gap. Both official pages
+were read on 2026-12-03 (HTTP 200).
+
+**Data (`budapestSeason.ts`, `BUDAPEST_SEASON_RESTAURANTS`):**
+- **Posner Bistro & Bar:**
+  - lunch and dinner 12:00–22:00 on 25 and 26 Dec 2026 only (posnerbistro.hu, Christmas page); the bar to 23:00 is not planned;
+  - à la carte or a Christmas menu; no price published, so none is shown ("السعر حسب اللي بتطلبه");
+  - table booking (the card links to the source page with the booking options);
+  - Csengery utca 31, inside the Up Hotel (entrance through the hotel), Terézváros;
+  - point from Google Places, read 2026-12-03.
+- **Only those two dates are planned.** The site's footer lists everyday hours, but the owner's source for the plan is the Christmas
+  page. It is a planner meal place chosen by nearness like any restaurant. The existing rule may repeat it on another day when no
+  other restaurant fits (never twice the same day). A meal is never counted as an activity.
+- **New Year's Eve note (31 Dec):**
+  - an optional dinner with its own ticket, outside the schedule: buffet 20:00–23:00, published programme to 00:30 the next day;
+  - 46,000 Ft adult (32,000 Ft child up to 11, from the same page);
+  - booking on their page or at the hotel reception;
+  - "we cannot confirm seats";
+  - the existing return note stays: no night transport promised.
+- Catalog: en / he for the three new texts (AI-written, not reviewed).
+
+**Holiday stage (two bounded fixes, no widening):**
+- **On the clock**, a holiday day also has food when a season restaurant open that date is within 20 min of the stop before lunch.
+  The built day is still judged on its real meal. This is what lets a market and its stalls go to 24 Dec while 25/26 Dec eat at
+  Posner.
+- **The ordinary-day floor of the built check is now applied on the clock too** (visits not below 180 min, no new end before 14:00).
+  Before, candidates the build would refuse took all 4 build slots.
+
+**Result (`acceptance/acceptance-2026-12-03-round4.md`; plans `acceptance/plans-2026-12-03-round4-posner.md`):**
+
+| Date | Days | 3af0d77 | Round 3 | Round 4 |
+|---|---|---|---|---|
+| 24 Dec | 47 | 0 | 7 | 4 |
+| 25 Dec | 56 | 36 | 44 | 46 |
+| 26 Dec | 47 | 17 | 40 | 42 |
+| 31 Dec | 38 | 27 | 34 | 34 |
+| 1 Jan | 38 | 1 | 27 | 27 |
+
+- **Requests whose every holiday day passes:** 59 of 127 (3af0d77: 26). Owner trips: 4 of 27 fully pass (28 Dec–3 Jan popular,
+  culture, mix, all); holiday days 46/72.
+- **Posner** is used 9 times for lunch on 25 Dec, and on 26 Dec twice for lunch and 4 times as the optional dinner; never on another
+  date.
+- **24 Dec:** a market now gives it a documented meal more often (food failures 25 → 17 days), but the day stays all outdoor (the
+  markets are outdoor) without an indoor alternative. It needs the pre-payment notice, which is not built (D ×37). Fewer 24 Dec days
+  pass than in round 3 (7 → 4): the market moved to 24 Dec in trips where 24 Dec still fails on D, and the days that gave it up pass.
+- **1 Jan:** unchanged; only the Basilica market feeds that day.
+
+**Block:** no scope passes consistently.
+- Every interest set fails some trip that touches 24 Dec, and several fail 1 Jan (food, shopping, experiences, nightlife, surprise on
+  28 Dec–3 Jan).
+- The tested shapes (1 and 3 days around each date, the three owner trips) do not cover every length and start date.
+- **`tripLengthLimits.ts` is unchanged.**

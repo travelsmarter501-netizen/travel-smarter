@@ -54,6 +54,22 @@ export type SeasonMarket = Sourced & {
   food: { id: string; name: string; whyAr: string; sourceUrl: string };
 };
 
+/** A restaurant with published hours on given season dates only (planned on those dates, never on others: no weekly hours assumed). */
+export type SeasonRestaurant = Sourced & {
+  id: string;
+  name: string;
+  coordinates: { lat: number; lng: number };
+  area: string;
+  address: string;
+  /** Arabic card text. */
+  whyAr: string;
+  /** Arabic hours text for the card. */
+  displayAr: string;
+  /** The meal service window per date (the kitchen, not the bar). */
+  byDate: Record<string, Window>;
+  bookingUrl: string;
+};
+
 export type SeasonEvent = Sourced & {
   id: string;
   name: string;
@@ -166,13 +182,38 @@ export const BUDAPEST_SEASON_MARKETS: readonly SeasonMarket[] = [
   },
 ];
 
+// Owner 2026-12-03 (round 4): official page read the same day (HTTP 200). Lunch and dinner 12:00-22:00 on 25 and 26 Dec 2026 (bar to
+// 23:00, not planned), à la carte or a Christmas menu, no published price, table booking. Inside Up Hotel Budapest (entrance through the
+// hotel). Point: Google Places "Posner Bistro & Bar" (ChIJy9bedV_dQUcRsrap0XSIvGg), read 2026-12-03. Only these two dates are planned:
+// the site's footer lists everyday hours, but the owner's source for the plan is the Christmas page.
+const POSNER_URL = "https://posnerbistro.hu/termek/karacsony-a-posner-bisztroban-2026-12-25-26/";
+export const BUDAPEST_SEASON_RESTAURANTS: readonly SeasonRestaurant[] = [
+  {
+    id: "posner-bistro",
+    name: "Posner Bistro & Bar",
+    coordinates: { lat: 47.5051276, lng: 19.0672965 },
+    area: "Terézváros (Csengery utca, Up Hotel)",
+    address: "Csengery utca 31, 1067 Budapest",
+    whyAr: "بيسترو جوّا فندق Up Hotel Budapest (المدخل من باب الفندق الرئيسي). يومي 25 و26 ديسمبر بيقدّم غدا وعشا من 12:00 لـ22:00، من القائمة العادية أو قائمة الكريسماس. السعر حسب اللي بتطلبه، واحجز طاولة من صفحتهم قبل.",
+    displayAr: "25 و26 ديسمبر 2026: غدا وعشا 12:00–22:00 (حسب المطعم)",
+    byDate: { "2026-12-25": { open: "12:00", close: "22:00" }, "2026-12-26": { open: "12:00", close: "22:00" } },
+    bookingUrl: POSNER_URL,
+    sourceUrl: POSNER_URL,
+    checked: READ,
+  },
+];
+
 // Stage 1 (owner): no timed event is suggested on the clock or as an evening card this season. Silverline (a paid dinner cruise) is not
 // a default for every budget and the Vörösmarty programme has no published start, so both are New Year's Eve day notes below.
 export const BUDAPEST_SEASON_EVENTS: readonly SeasonEvent[] = [];
 
-const CITY_PARK_STOPS = ["budapest-zoo", "heroes-square", "vajdahunyad-castle", "museum-of-fine-arts", "mfab-gauguin"] as const;
 const TRAM_NOTE_AR = "الترام المضيء (خدمة BKK الموسمية) بيشتغل من 16:00 بأجرة عادية؛ الخط والمحطة بيتغيّروا حسب اليوم، فشوف جدول BKK قبل.";
-const GUNDEL_NOTE_AR = "Gundel (جنب حديقة الحيوانات) بيقدّم قائمة الكريسماس للغدا والعشا يوم 25 و26 ديسمبر، والحجز منصوح فيه (طبق رئيسي 11,900 فورنت، البديل النباتي 5,950، +15% خدمة). مواعيد العيد نفسها مش منشورة: احجز وتأكد قبل.";
+/**
+ * Shopping streets on a year-end holiday (owner 2026-12-03, round 3): a walk outside, never a promise of open shops (no source for the
+ * shops' holiday hours). Customer text: AI-written, not reviewed by the owner.
+ */
+export const HOLIDAY_STREET_STROLL_NOTE_AR = "بالعيد منمشيه كجولة برّا: ما تأكدنا إنه المحلات فاتحة بهاليوم.";
+const HOLIDAY_STROLL_STREETS: ReadonlySet<string> = new Set(["andrassy-avenue", "vaci-utca", "gozsdu-udvar"]);
 
 export const BUDAPEST_SEASON_DAY_NOTES: readonly SeasonDayNote[] = [
   {
@@ -184,8 +225,10 @@ export const BUDAPEST_SEASON_DAY_NOTES: readonly SeasonDayNote[] = [
   // The whole published season (research 2026-12-03: 27 Nov 2026 - 10 Jan 2027, from 16:00, except 24 and 31 Dec), ordinary days included
   // (owner 2026-12-03: a note may change on ordinary days of the season; the visits do not).
   { date: "2026-11-27", to: "2027-01-10", exceptDates: ["2026-12-24", "2026-12-31"], textAr: TRAM_NOTE_AR, sourceUrl: "https://bkk.hu/utazasi-informaciok/kozossegi-kozlekedes/unnepi-jaratok/", checked: READ },
-  { date: "2026-12-25", textAr: GUNDEL_NOTE_AR, whenStopIn: CITY_PARK_STOPS, sourceUrl: "https://gundel.hu/en/christmas-menu/", checked: READ },
-  { date: "2026-12-26", textAr: GUNDEL_NOTE_AR, whenStopIn: CITY_PARK_STOPS, sourceUrl: "https://gundel.hu/en/christmas-menu/", checked: READ },
+  // Gundel's Christmas menu (gundel.hu/en/christmas-menu/, 25-26 Dec) and Spoon's New Year's Eve dinner (spoonboat.hu, reception 18:30,
+  // no end time) are no longer day notes (owner 2026-12-03, round 3): their visiting hours that day are not confirmed, and unconfirmed
+  // information stays out of the plan without exception. Kept in the research (docs/budapest/holiday-season-2026) and in the guide; the
+  // catalog keeps both texts so plans saved earlier still translate.
   {
     date: "2026-12-31",
     // The owner's proposed text (research section 4a).
@@ -208,8 +251,11 @@ export const BUDAPEST_SEASON_DAY_NOTES: readonly SeasonDayNote[] = [
   },
   {
     date: "2026-12-31",
-    textAr: "بديل عشاء: Spoon (قارب راسي، مش رحلة إبحار) عنده عشاء رأس السنة، استقبال من 18:30، 90,000 فورنت +15% خدمة للشخص (عربون 50,000 بيتخصم من الحساب). وقت النهاية وشروط العمر مش منشورة.",
-    sourceUrl: "https://spoonboat.hu/en/new-years-eve-dinner-2026/",
+    // Owner 2026-12-03 (round 4); official page read the same day: buffet dinner 20:00-23:00, live music to 00:30, midnight buffet,
+    // 46,000 Ft adult / 32,000 Ft child to 11.99 years (service and VAT included), booking at the hotel reception, webshop or e-mail.
+    // Outside the schedule; no seat availability or night transport promised (the return note below stays).
+    textAr: "عشاء رأس السنة بـPosner Bistro (جوّا Up Hotel، Csengery utca 31) — تجربة اختيارية بتذكرة مستقلة: عشا بوفيه 20:00–23:00، والبرنامج المنشور مستمر لحد 00:30 باليوم التالي. 46,000 فورنت للبالغ (للطفل لحد 11 سنة 32,000). الحجز من صفحتهم أو استقبال الفندق، وما منقدر نأكد إنه في أماكن.",
+    sourceUrl: "https://posnerbistro.hu/termek/szilveszter-a-posner-bisztro-barban-2026/",
     checked: READ,
   },
   {
@@ -257,6 +303,7 @@ export const BUDAPEST_SEASON_EXHIBITIONS: readonly SeasonExhibition[] = [
 
 export const BUDAPEST_SEASON_PLACE_IDS: readonly string[] = [
   ...BUDAPEST_SEASON_MARKETS.flatMap((m) => [m.id, m.food.id]),
+  ...BUDAPEST_SEASON_RESTAURANTS.map((r) => r.id),
   ...BUDAPEST_SEASON_EXHIBITIONS.map((e) => e.id),
   ...BUDAPEST_SEASON_EVENTS.map((e) => e.id),
 ];
@@ -383,6 +430,25 @@ function marketFood(m: SeasonMarket): FoodPlace {
   } as FoodPlace;
 }
 
+function restaurantFood(r: SeasonRestaurant): FoodPlace {
+  const dates = Object.keys(r.byDate).sort();
+  return {
+    id: r.id,
+    name: r.name,
+    image: "",
+    categoryId: "restaurants",
+    area: r.area,
+    address: r.address,
+    why: r.whyAr,
+    mapsUrl: mapsUrl(r.name),
+    appleMapsUrl: `https://maps.apple.com/?q=${encodeURIComponent(`${r.name}, Budapest`)}`,
+    officialUrl: r.bookingUrl,
+    dietaryTags: ["meat", "pork-maybe"],
+    hours: seasonHours(r.displayAr, dates[0], dates[dates.length - 1], Object.entries(r.byDate).map(([date, w]) => planningException(date, w)), r.sourceUrl, r.checked),
+    lastVerified: r.checked,
+  } as FoodPlace;
+}
+
 function exhibitionExperience(e: SeasonExhibition): Experience {
   const dates = Object.keys(e.byDate).sort();
   return {
@@ -447,11 +513,12 @@ export function withBudapestSeasonPlaces(places: CityPlaceData, dates: readonly 
   const markets = BUDAPEST_SEASON_MARKETS.filter((m) => overlaps(m.from, m.to, first, last));
   const exhibitions = BUDAPEST_SEASON_EXHIBITIONS.filter((e) => { const d = Object.keys(e.byDate).sort(); return overlaps(d[0], d[d.length - 1], first, last); });
   const events = BUDAPEST_SEASON_EVENTS.filter((e) => first <= e.date && e.date <= last);
-  if (markets.length + exhibitions.length + events.length === 0) return places;
+  const restaurants = BUDAPEST_SEASON_RESTAURANTS.filter((r) => Object.keys(r.byDate).some((d) => first <= d && d <= last));
+  if (markets.length + exhibitions.length + events.length + restaurants.length === 0) return places;
   return {
     ...places,
     experiences: [...places.experiences, ...markets.map(marketExperience), ...exhibitions.map(exhibitionExperience), ...events.map(eventExperience)],
-    foodPlaces: markets.length ? [...places.foodPlaces, ...markets.map(marketFood)] : places.foodPlaces,
+    foodPlaces: markets.length + restaurants.length ? [...places.foodPlaces, ...markets.map(marketFood), ...restaurants.map(restaurantFood)] : places.foodPlaces,
   };
 }
 
@@ -459,6 +526,7 @@ export function withBudapestSeasonPlaces(places: CityPlaceData, dates: readonly 
 export const BUDAPEST_SEASON_PLACES: readonly (Experience | FoodPlace)[] = [
   ...BUDAPEST_SEASON_MARKETS.map(marketExperience),
   ...BUDAPEST_SEASON_MARKETS.map(marketFood),
+  ...BUDAPEST_SEASON_RESTAURANTS.map(restaurantFood),
   ...BUDAPEST_SEASON_EXHIBITIONS.map(exhibitionExperience),
   ...BUDAPEST_SEASON_EVENTS.map(eventExperience),
 ];
@@ -467,6 +535,7 @@ export const BUDAPEST_SEASON_PLACES: readonly (Experience | FoodPlace)[] = [
 export function budapestSeasonCoordinates(): Record<string, { lat: number; lng: number }> {
   const out: Record<string, { lat: number; lng: number }> = {};
   for (const m of BUDAPEST_SEASON_MARKETS) out[m.id] = out[m.food.id] = m.coordinates;
+  for (const r of BUDAPEST_SEASON_RESTAURANTS) out[r.id] = r.coordinates;
   for (const e of BUDAPEST_SEASON_EXHIBITIONS) out[e.id] = e.coordinates;
   for (const e of BUDAPEST_SEASON_EVENTS) out[e.id] = e.coordinates;
   return out;
@@ -503,6 +572,7 @@ export function budapestSeason(travelMinutes: (fromPlaceId: string, toPlaceId: s
     MARKET_HOURS_NOT_PUBLISHED_NOTE_AR,
     ...data.markets.flatMap((m) => windows(m).map(squareNote)),
     ...data.markets.flatMap((m) => (m.stopNoteUntil ? [m.stopNoteUntil.textAr] : [])),
+    HOLIDAY_STREET_STROLL_NOTE_AR,
   ];
   return {
     stopNote: (placeId, date) => {
@@ -513,6 +583,7 @@ export function budapestSeason(travelMinutes: (fromPlaceId: string, toPlaceId: s
         if (!hours || hours === "closed") continue;
         return hours === "unpublished" ? MARKET_HOURS_NOT_PUBLISHED_NOTE_AR : squareNote(hours);
       }
+      if (HOLIDAY_STROLL_STREETS.has(placeId) && isYearEndHoliday(date)) return HOLIDAY_STREET_STROLL_NOTE_AR;
       return null;
     },
     seasonNoteTexts: [...new Set(noteTexts)],
