@@ -516,3 +516,55 @@ The date block (`tripLengthLimits.ts`) is unchanged, so customers reach the new 
   opening), which the owner asked not to start.
 - **Pre-payment notice for an all-outdoor day: not built.** In this scope every all-outdoor day also fails another criterion, so no
   request would show it.
+
+## 14. Two errors from the scope sweep, traced (2026-12-03)
+
+**1. Vörösmarty market on 1 Jan 16:30–17:30 (popular and all, 1–3 Jan): an application error, fixed.**
+- **Data: correct.** The market's season ends 31 Dec (`to: "2026-12-31"`); the 31 Dec window `11:00–03:00 nextDay` is planned only
+  to 23:59 of 31 Dec (`planningException`), so no hours ever reach 1 Jan. A trip of 1–3 Jan does not get the market at all
+  (`withBudapestSeasonPlaces`: no overlap), and it is not in the request's place list (`datedOnlyPlaceIds` → `hasKnownDeparture`).
+- **Cause: day eligibility.** `buildDateEligibility` reads a place that is missing from the day's data as open ("absence of data is
+  not evidence"). The holiday stage's market group names the two markets directly (`CHRISTMAS_MARKET_IDS`), not from the request's
+  list, so `eligible("vorosmarty-xmas", 1 Jan)` was true and the stage put a place that does not exist that day on the clock (the
+  engine's own log: `main stop "vorosmarty-xmas" did not resolve`).
+- **Fix (`v2CityPipeline.ts`):** a `datedOnlyPlaceIds` place (Budapest only: the cruise, the two markets, Gauguin) is eligible on a
+  day only when that day's place data carries it, the same rule `hasKnownDeparture` already used for the request's list.
+- **Same path, other places:** the stages that name places directly are the market group (the two markets) and the rainy-day
+  alternative (`INDOOR_ALTERNATIVE_IDS`: the big museums, Gauguin, the House of Music). On the holiday dates the Basilica market
+  (to 1 Jan) and Gauguin (dated table 21 Dec–3 Jan) are always in the data and the museums are permanent places, so Vörösmarty on
+  1 Jan was the only reachable case; the fix covers all of them.
+
+**2. National Gallery on 1 Jan 11:00–11:15 (popular 31 Dec–1 Jan): not a planner error; the checks were wrong, fixed.**
+- The stop is an "outside only" look at the building (`visitMode: "outside"`, `OUTSIDE_STOP_MINUTES` 15, no ticket, no hours; the
+  plan shows «👀 من برا بس»). Castle Hill has no opening hours. No entry before the 12:00 opening exists in any sweep plan: every gallery
+  entry on 1 Jan starts at 12:00 or later.
+- The research test and the day check judged the stop by the museum's own roof and hours. `tools/holidayStopChecks.mts` now treats an
+  outside-only stop as outdoor without hours (`bud-holiday-acceptance.mts`, `bud-yearend-scope.mts`); a real entry before 12:00 is
+  still caught.
+
+**Tests (`tools/bud-yearend-fixes.mts`):**
+- Test 1, season places only on their dates (48 requests: 6 interest sets × 4 trips around 31 Dec / 1 Jan and 4 live trips across
+  the edges of Gauguin's table, 18–23 Dec and 2–8 Jan): FAIL before the fix (the two Vörösmarty stops), PASS after.
+- Test 2, gallery: PASS before and after (the planner was right); it checks that the stop is outside-only and that the check flags a
+  synthetic entry at 11:00 and not one at 12:00. It cannot fail on the old planner because the planner had no error; on the old
+  checks the same plan was reported as a failure (section 13).
+
+**Food failures, holiday days (`acceptance/food-failures-2026-12-03.md` / `.json`, `tools/bud-food-failures.mts`):** 18 days, not 17
+as section 13 said (the earlier count missed a 1 Jan culture day whose food failure came after other failures on the same line).
+- In all 18 days, the 10 regular restaurants have no confirmed hours for that date, so they are never planned; Posner has hours only
+  on 25–26 Dec.
+- The Basilica market (the only documented food open on both dates) was a visit of another trip day in 12 of the 18 (no market on
+  two days), and not a visit of the day in the other 6. The Vörösmarty stalls: season over on 1 Jan (10 days); on 31 Dec the market
+  was not a visit of the day (8 days).
+
+**Checks after the fix:**
+- Ordinary dates (`tools/cities-300.mts`, 900 plans, three cities) and ordinary December trips (`tools/ordinary-december.mts`, 25):
+  byte-identical to the build without the fix. Live trips across the edges of the season data (15–21, 18–22, 19–23, 21–23, 27–30 Dec,
+  2–5, 2–8, 3–8 Jan; 8 interest sets, 64 plans): byte-identical.
+- Plans that touch 31 Dec / 1 Jan change (behind the date block): e.g. food+shopping+experiences+nightlife 30 Dec–2 Jan now has the
+  Vörösmarty market on 31 Dec, its last season day, 11:00–12:00, and no longer offers it for 1 Jan.
+- Suites: holidays 218/218, closeout all pass (259: the conditional "museum on 31 Dec" check of culture 30 Dec–1 Jan no longer applies,
+  the museum is not on that day), mixed-dates 322/322 after the same outside-only correction in its check A (its section B already
+  skipped outside stops; 3 false failures on the new 1 Jan gallery look), boundary, action-save 15/15, gate 23/23, i18n 0 untranslated
+  (2215 plans).
+- tsc: only the existing `docs/prague` error; eslint on the changed files: clean.

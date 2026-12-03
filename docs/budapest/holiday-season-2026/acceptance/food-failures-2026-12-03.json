@@ -1,0 +1,1509 @@
+[
+ {
+  "date": "2026-12-31",
+  "request": {
+   "interests": "popular",
+   "arrival": "2026-12-28",
+   "days": 4
+  },
+  "lunch": "lunch-break 12:30-13:45",
+  "day": [
+   "09:00-11:30 budapest-zoo [city-park]",
+   "14:15-15:45 mfab-gauguin [city-park]",
+   "16:15-16:35 heroes-square [city-park]"
+  ],
+  "beforeLunch": "budapest-zoo [city-park]",
+  "afterLunch": "mfab-gauguin [city-park]",
+  "food": [
+   {
+    "id": "hungarikum-bisztro",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "menza",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "frici-papa",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "21-restaurant",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "pierrot",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "new-york-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gundel",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "varosliget-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "fakanal",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gerbeaud",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "advent-bazilika-food",
+    "reason": "market not a visit of this day (stalls count as lunch only right after the market visit)",
+    "kmFromBefore": 2.6
+   },
+   {
+    "id": "vorosmarty-xmas-food",
+    "reason": "market not a visit of this day (stalls count as lunch only right after the market visit)",
+    "kmFromBefore": 3.1
+   },
+   {
+    "id": "posner-bistro",
+    "reason": "dated hours only 25-26 Dec",
+    "kmFromBefore": 1.6
+   }
+  ]
+ },
+ {
+  "date": "2026-12-31",
+  "request": {
+   "interests": "popular",
+   "arrival": "2026-12-28",
+   "days": 5
+  },
+  "lunch": "lunch-break 12:30-13:45",
+  "day": [
+   "09:00-11:30 budapest-zoo [city-park]",
+   "14:15-15:45 mfab-gauguin [city-park]",
+   "15:55-16:15 heroes-square [city-park]"
+  ],
+  "beforeLunch": "budapest-zoo [city-park]",
+  "afterLunch": "mfab-gauguin [city-park]",
+  "food": [
+   {
+    "id": "hungarikum-bisztro",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "menza",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "frici-papa",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "21-restaurant",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "pierrot",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "new-york-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gundel",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "varosliget-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "fakanal",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gerbeaud",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "advent-bazilika-food",
+    "reason": "market not a visit of this day (stalls count as lunch only right after the market visit)",
+    "kmFromBefore": 2.6
+   },
+   {
+    "id": "vorosmarty-xmas-food",
+    "reason": "market not a visit of this day (stalls count as lunch only right after the market visit)",
+    "kmFromBefore": 3.1
+   },
+   {
+    "id": "posner-bistro",
+    "reason": "dated hours only 25-26 Dec",
+    "kmFromBefore": 1.6
+   }
+  ]
+ },
+ {
+  "date": "2027-01-01",
+  "request": {
+   "interests": "popular",
+   "arrival": "2026-12-28",
+   "days": 5
+  },
+  "lunch": "lunch-break 13:00-14:15",
+  "day": [
+   "11:00-11:20 liberty-square [lipotvaros]",
+   "11:35-11:55 parliament-exterior [lipotvaros]",
+   "12:05-12:15 shoes-on-the-danube [lipotvaros]",
+   "12:30-12:45 chain-bridge [lipotvaros]",
+   "15:00-17:00 hungarian-national-gallery [castle-hill]"
+  ],
+  "beforeLunch": "chain-bridge [lipotvaros]",
+  "afterLunch": "hungarian-national-gallery [castle-hill]",
+  "food": [
+   {
+    "id": "hungarikum-bisztro",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "menza",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "frici-papa",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "21-restaurant",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "pierrot",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "new-york-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gundel",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "varosliget-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "fakanal",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gerbeaud",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "advent-bazilika-food",
+    "reason": "market not a visit of this day (stalls count as lunch only right after the market visit)",
+    "kmFromBefore": 0.5
+   },
+   {
+    "id": "vorosmarty-xmas-food",
+    "reason": "market season over on this date",
+    "kmFromBefore": 0.5
+   },
+   {
+    "id": "posner-bistro",
+    "reason": "dated hours only 25-26 Dec",
+    "kmFromBefore": 1.6
+   }
+  ]
+ },
+ {
+  "date": "2026-12-31",
+  "request": {
+   "interests": "popular",
+   "arrival": "2026-12-28",
+   "days": 6
+  },
+  "lunch": "lunch-break 12:30-13:45",
+  "day": [
+   "09:00-11:30 budapest-zoo [city-park]",
+   "14:15-15:45 mfab-gauguin [city-park]",
+   "15:55-16:15 heroes-square [city-park]"
+  ],
+  "beforeLunch": "budapest-zoo [city-park]",
+  "afterLunch": "mfab-gauguin [city-park]",
+  "food": [
+   {
+    "id": "hungarikum-bisztro",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "menza",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "frici-papa",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "21-restaurant",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "pierrot",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "new-york-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gundel",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "varosliget-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "fakanal",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gerbeaud",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "advent-bazilika-food",
+    "reason": "market visited on 2027-01-01 (no market on two days)",
+    "kmFromBefore": 2.6
+   },
+   {
+    "id": "vorosmarty-xmas-food",
+    "reason": "market not a visit of this day (stalls count as lunch only right after the market visit)",
+    "kmFromBefore": 3.1
+   },
+   {
+    "id": "posner-bistro",
+    "reason": "dated hours only 25-26 Dec",
+    "kmFromBefore": 1.6
+   }
+  ]
+ },
+ {
+  "date": "2026-12-31",
+  "request": {
+   "interests": "popular",
+   "arrival": "2026-12-29",
+   "days": 3
+  },
+  "lunch": "lunch-break 12:30-13:45",
+  "day": [
+   "09:00-11:30 budapest-zoo [city-park]",
+   "14:15-15:45 mfab-gauguin [city-park]",
+   "16:15-16:35 heroes-square [city-park]",
+   "17:30-17:50 parliament-exterior [lipotvaros]"
+  ],
+  "beforeLunch": "budapest-zoo [city-park]",
+  "afterLunch": "mfab-gauguin [city-park]",
+  "food": [
+   {
+    "id": "hungarikum-bisztro",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "menza",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "frici-papa",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "21-restaurant",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "pierrot",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "new-york-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gundel",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "varosliget-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "fakanal",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gerbeaud",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "advent-bazilika-food",
+    "reason": "market not a visit of this day (stalls count as lunch only right after the market visit)",
+    "kmFromBefore": 2.6
+   },
+   {
+    "id": "vorosmarty-xmas-food",
+    "reason": "market not a visit of this day (stalls count as lunch only right after the market visit)",
+    "kmFromBefore": 3.1
+   },
+   {
+    "id": "posner-bistro",
+    "reason": "dated hours only 25-26 Dec",
+    "kmFromBefore": 1.6
+   }
+  ]
+ },
+ {
+  "date": "2026-12-31",
+  "request": {
+   "interests": "popular",
+   "arrival": "2026-12-29",
+   "days": 4
+  },
+  "lunch": "lunch-break 13:30-14:45",
+  "day": [
+   "09:00-09:20 heroes-square [city-park]",
+   "09:45-12:15 budapest-zoo [city-park]",
+   "12:45-13:05 vajdahunyad-castle [city-park]",
+   "15:45-16:05 parliament-exterior [lipotvaros]"
+  ],
+  "beforeLunch": "vajdahunyad-castle [city-park]",
+  "afterLunch": "parliament-exterior [lipotvaros]",
+  "food": [
+   {
+    "id": "hungarikum-bisztro",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "menza",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "frici-papa",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "21-restaurant",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "pierrot",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "new-york-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gundel",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "varosliget-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "fakanal",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gerbeaud",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "advent-bazilika-food",
+    "reason": "market visited on 2027-01-01 (no market on two days)",
+    "kmFromBefore": 2.7
+   },
+   {
+    "id": "vorosmarty-xmas-food",
+    "reason": "market not a visit of this day (stalls count as lunch only right after the market visit)",
+    "kmFromBefore": 3.1
+   },
+   {
+    "id": "posner-bistro",
+    "reason": "dated hours only 25-26 Dec",
+    "kmFromBefore": 1.6
+   }
+  ]
+ },
+ {
+  "date": "2027-01-01",
+  "request": {
+   "interests": "popular",
+   "arrival": "2026-12-29",
+   "days": 5
+  },
+  "lunch": "lunch-break 13:45-15:00",
+  "day": [
+   "11:00-13:30 budapest-zoo [city-park]",
+   "15:10-15:30 heroes-square [city-park]",
+   "15:50-16:10 vajdahunyad-castle [city-park]"
+  ],
+  "beforeLunch": "budapest-zoo [city-park]",
+  "afterLunch": "heroes-square [city-park]",
+  "food": [
+   {
+    "id": "hungarikum-bisztro",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "menza",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "frici-papa",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "21-restaurant",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "pierrot",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "new-york-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gundel",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "varosliget-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "fakanal",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gerbeaud",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "advent-bazilika-food",
+    "reason": "market visited on 2026-12-31 (no market on two days)",
+    "kmFromBefore": 2.6
+   },
+   {
+    "id": "vorosmarty-xmas-food",
+    "reason": "market season over on this date",
+    "kmFromBefore": 3.1
+   },
+   {
+    "id": "posner-bistro",
+    "reason": "dated hours only 25-26 Dec",
+    "kmFromBefore": 1.6
+   }
+  ]
+ },
+ {
+  "date": "2027-01-01",
+  "request": {
+   "interests": "popular",
+   "arrival": "2026-12-29",
+   "days": 6
+  },
+  "lunch": "lunch-break 14:15-15:30",
+  "day": [
+   "12:00-14:00 hungarian-national-gallery [castle-hill]",
+   "15:55-16:25 danube-promenade [belvaros]",
+   "16:40-16:55 chain-bridge [lipotvaros]",
+   "17:10-17:20 shoes-on-the-danube [lipotvaros]",
+   "17:30-17:50 parliament-exterior [lipotvaros]",
+   "18:05-18:25 liberty-square [lipotvaros]"
+  ],
+  "beforeLunch": "hungarian-national-gallery [castle-hill]",
+  "afterLunch": "danube-promenade [belvaros]",
+  "food": [
+   {
+    "id": "hungarikum-bisztro",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "menza",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "frici-papa",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "21-restaurant",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "pierrot",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "new-york-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gundel",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "varosliget-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "fakanal",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gerbeaud",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "advent-bazilika-food",
+    "reason": "market visited on 2026-12-31 (no market on two days)",
+    "kmFromBefore": 1.1
+   },
+   {
+    "id": "vorosmarty-xmas-food",
+    "reason": "market season over on this date",
+    "kmFromBefore": 0.8
+   },
+   {
+    "id": "posner-bistro",
+    "reason": "dated hours only 25-26 Dec",
+    "kmFromBefore": 2.3
+   }
+  ]
+ },
+ {
+  "date": "2027-01-01",
+  "request": {
+   "interests": "popular",
+   "arrival": "2026-12-30",
+   "days": 5
+  },
+  "lunch": "lunch-break 13:45-15:00",
+  "day": [
+   "11:00-13:30 budapest-zoo [city-park]",
+   "15:30-17:00 mfab-gauguin [city-park]",
+   "17:10-17:30 heroes-square [city-park]"
+  ],
+  "beforeLunch": "budapest-zoo [city-park]",
+  "afterLunch": "mfab-gauguin [city-park]",
+  "food": [
+   {
+    "id": "hungarikum-bisztro",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "menza",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "frici-papa",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "21-restaurant",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "pierrot",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "new-york-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gundel",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "varosliget-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "fakanal",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gerbeaud",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "advent-bazilika-food",
+    "reason": "market visited on 2026-12-31 (no market on two days)",
+    "kmFromBefore": 2.6
+   },
+   {
+    "id": "vorosmarty-xmas-food",
+    "reason": "market season over on this date",
+    "kmFromBefore": 3.1
+   },
+   {
+    "id": "posner-bistro",
+    "reason": "dated hours only 25-26 Dec",
+    "kmFromBefore": 1.6
+   }
+  ]
+ },
+ {
+  "date": "2027-01-01",
+  "request": {
+   "interests": "culture",
+   "arrival": "2026-12-30",
+   "days": 5
+  },
+  "lunch": "no lunch in the schedule",
+  "day": [
+   "11:00-11:20 vajdahunyad-castle [city-park]",
+   "11:40-12:00 heroes-square [city-park]"
+  ],
+  "beforeLunch": "heroes-square [city-park]",
+  "afterLunch": "none",
+  "food": [
+   {
+    "id": "hungarikum-bisztro",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "menza",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "frici-papa",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "21-restaurant",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "pierrot",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "new-york-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gundel",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "varosliget-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "fakanal",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gerbeaud",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "advent-bazilika-food",
+    "reason": "market visited on 2026-12-31 (no market on two days)",
+    "kmFromBefore": 2.4
+   },
+   {
+    "id": "vorosmarty-xmas-food",
+    "reason": "market season over on this date",
+    "kmFromBefore": 2.8
+   },
+   {
+    "id": "posner-bistro",
+    "reason": "dated hours only 25-26 Dec",
+    "kmFromBefore": 1.3
+   }
+  ]
+ },
+ {
+  "date": "2026-12-31",
+  "request": {
+   "interests": "mix",
+   "arrival": "2026-12-28",
+   "days": 5
+  },
+  "lunch": "no lunch in the schedule",
+  "day": [
+   "09:00-11:30 budapest-zoo [city-park]",
+   "11:40-12:00 heroes-square [city-park]",
+   "12:20-12:40 vajdahunyad-castle [city-park]"
+  ],
+  "beforeLunch": "vajdahunyad-castle [city-park]",
+  "afterLunch": "none",
+  "food": [
+   {
+    "id": "hungarikum-bisztro",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "menza",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "frici-papa",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "21-restaurant",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "pierrot",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "new-york-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gundel",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "varosliget-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "fakanal",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gerbeaud",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "advent-bazilika-food",
+    "reason": "market visited on 2027-01-01 (no market on two days)",
+    "kmFromBefore": 2.7
+   },
+   {
+    "id": "vorosmarty-xmas-food",
+    "reason": "market not a visit of this day (stalls count as lunch only right after the market visit)",
+    "kmFromBefore": 3.1
+   },
+   {
+    "id": "posner-bistro",
+    "reason": "dated hours only 25-26 Dec",
+    "kmFromBefore": 1.6
+   }
+  ]
+ },
+ {
+  "date": "2026-12-31",
+  "request": {
+   "interests": "mix",
+   "arrival": "2026-12-29",
+   "days": 3
+  },
+  "lunch": "lunch-break 12:45-14:00",
+  "day": [
+   "09:00-11:30 budapest-zoo [city-park]",
+   "12:00-12:20 heroes-square [city-park]",
+   "14:30-14:50 vajdahunyad-castle [city-park]"
+  ],
+  "beforeLunch": "heroes-square [city-park]",
+  "afterLunch": "vajdahunyad-castle [city-park]",
+  "food": [
+   {
+    "id": "hungarikum-bisztro",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "menza",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "frici-papa",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "21-restaurant",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "pierrot",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "new-york-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gundel",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "varosliget-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "fakanal",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gerbeaud",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "advent-bazilika-food",
+    "reason": "market not a visit of this day (stalls count as lunch only right after the market visit)",
+    "kmFromBefore": 2.4
+   },
+   {
+    "id": "vorosmarty-xmas-food",
+    "reason": "market not a visit of this day (stalls count as lunch only right after the market visit)",
+    "kmFromBefore": 2.8
+   },
+   {
+    "id": "posner-bistro",
+    "reason": "dated hours only 25-26 Dec",
+    "kmFromBefore": 1.3
+   }
+  ]
+ },
+ {
+  "date": "2027-01-01",
+  "request": {
+   "interests": "mix",
+   "arrival": "2026-12-29",
+   "days": 4
+  },
+  "lunch": "lunch-break 13:45-15:00",
+  "day": [
+   "11:00-13:30 budapest-zoo [city-park]",
+   "15:30-15:50 heroes-square [city-park]",
+   "16:15-17:45 mfab-gauguin [city-park]",
+   "18:45-19:00 chain-bridge [lipotvaros]"
+  ],
+  "beforeLunch": "budapest-zoo [city-park]",
+  "afterLunch": "heroes-square [city-park]",
+  "food": [
+   {
+    "id": "hungarikum-bisztro",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "menza",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "frici-papa",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "21-restaurant",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "pierrot",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "new-york-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gundel",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "varosliget-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "fakanal",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gerbeaud",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "advent-bazilika-food",
+    "reason": "market visited on 2026-12-31 (no market on two days)",
+    "kmFromBefore": 2.6
+   },
+   {
+    "id": "vorosmarty-xmas-food",
+    "reason": "market season over on this date",
+    "kmFromBefore": 3.1
+   },
+   {
+    "id": "posner-bistro",
+    "reason": "dated hours only 25-26 Dec",
+    "kmFromBefore": 1.6
+   }
+  ]
+ },
+ {
+  "date": "2027-01-01",
+  "request": {
+   "interests": "mix",
+   "arrival": "2026-12-30",
+   "days": 3
+  },
+  "lunch": "lunch-break 12:45-14:00",
+  "day": [
+   "11:00-12:30 margaret-island [margaret-island]",
+   "14:45-14:55 shoes-on-the-danube [lipotvaros]",
+   "15:15-15:35 parliament-exterior [lipotvaros]",
+   "16:15-17:00 andrassy-avenue [terezvaros]",
+   "17:30-18:00 gozsdu-udvar [erzsebetvaros]"
+  ],
+  "beforeLunch": "margaret-island [margaret-island]",
+  "afterLunch": "shoes-on-the-danube [lipotvaros]",
+  "food": [
+   {
+    "id": "hungarikum-bisztro",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "menza",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "frici-papa",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "21-restaurant",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "pierrot",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "new-york-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gundel",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "varosliget-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "fakanal",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gerbeaud",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "advent-bazilika-food",
+    "reason": "market visited on 2026-12-31 (no market on two days)",
+    "kmFromBefore": 2.1
+   },
+   {
+    "id": "vorosmarty-xmas-food",
+    "reason": "market season over on this date",
+    "kmFromBefore": 2.5
+   },
+   {
+    "id": "posner-bistro",
+    "reason": "dated hours only 25-26 Dec",
+    "kmFromBefore": 2.3
+   }
+  ]
+ },
+ {
+  "date": "2027-01-01",
+  "request": {
+   "interests": "mix",
+   "arrival": "2026-12-30",
+   "days": 4
+  },
+  "lunch": "lunch-break 13:45-15:00",
+  "day": [
+   "11:00-13:30 budapest-zoo [city-park]",
+   "15:30-15:50 vajdahunyad-castle [city-park]",
+   "16:30-16:50 heroes-square [city-park]"
+  ],
+  "beforeLunch": "budapest-zoo [city-park]",
+  "afterLunch": "vajdahunyad-castle [city-park]",
+  "food": [
+   {
+    "id": "hungarikum-bisztro",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "menza",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "frici-papa",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "21-restaurant",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "pierrot",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "new-york-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gundel",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "varosliget-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "fakanal",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gerbeaud",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "advent-bazilika-food",
+    "reason": "market visited on 2026-12-31 (no market on two days)",
+    "kmFromBefore": 2.6
+   },
+   {
+    "id": "vorosmarty-xmas-food",
+    "reason": "market season over on this date",
+    "kmFromBefore": 3.1
+   },
+   {
+    "id": "posner-bistro",
+    "reason": "dated hours only 25-26 Dec",
+    "kmFromBefore": 1.6
+   }
+  ]
+ },
+ {
+  "date": "2027-01-01",
+  "request": {
+   "interests": "mix",
+   "arrival": "2026-12-30",
+   "days": 5
+  },
+  "lunch": "lunch-break 13:30-14:45",
+  "day": [
+   "11:00-11:40 fishermans-bastion [castle-hill]",
+   "11:50-12:05 matthias-church-exterior [castle-hill]",
+   "12:25-13:05 buda-castle-terraces [castle-hill]",
+   "15:15-17:15 hungarian-national-gallery [castle-hill]"
+  ],
+  "beforeLunch": "buda-castle-terraces [castle-hill]",
+  "afterLunch": "hungarian-national-gallery [castle-hill]",
+  "food": [
+   {
+    "id": "hungarikum-bisztro",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "menza",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "frici-papa",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "21-restaurant",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "pierrot",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "new-york-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gundel",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "varosliget-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "fakanal",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gerbeaud",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "advent-bazilika-food",
+    "reason": "market visited on 2026-12-31 (no market on two days)",
+    "kmFromBefore": 1.1
+   },
+   {
+    "id": "vorosmarty-xmas-food",
+    "reason": "market season over on this date",
+    "kmFromBefore": 0.8
+   },
+   {
+    "id": "posner-bistro",
+    "reason": "dated hours only 25-26 Dec",
+    "kmFromBefore": 2.3
+   }
+  ]
+ },
+ {
+  "date": "2027-01-01",
+  "request": {
+   "interests": "mix",
+   "arrival": "2027-01-01",
+   "days": 3
+  },
+  "lunch": "lunch-break 12:30-13:45",
+  "day": [
+   "11:00-11:20 parliament-exterior [lipotvaros]",
+   "11:45-11:55 shoes-on-the-danube [lipotvaros]",
+   "14:30-16:30 hungarian-national-gallery [castle-hill]",
+   "17:00-17:40 fishermans-bastion [castle-hill]",
+   "18:00-18:15 matthias-church-exterior [castle-hill]"
+  ],
+  "beforeLunch": "shoes-on-the-danube [lipotvaros]",
+  "afterLunch": "hungarian-national-gallery [castle-hill]",
+  "food": [
+   {
+    "id": "hungarikum-bisztro",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "menza",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "frici-papa",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "21-restaurant",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "pierrot",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "new-york-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gundel",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "varosliget-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "fakanal",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gerbeaud",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "advent-bazilika-food",
+    "reason": "market not a visit of this day (stalls count as lunch only right after the market visit)",
+    "kmFromBefore": 0.7
+   },
+   {
+    "id": "vorosmarty-xmas-food",
+    "reason": "market season over on this date",
+    "kmFromBefore": 0.9
+   },
+   {
+    "id": "posner-bistro",
+    "reason": "dated hours only 25-26 Dec",
+    "kmFromBefore": 1.7
+   }
+  ]
+ },
+ {
+  "date": "2026-12-31",
+  "request": {
+   "interests": "all",
+   "arrival": "2026-12-30",
+   "days": 5
+  },
+  "lunch": "no lunch in the schedule",
+  "day": [
+   "09:00-09:40 fishermans-bastion [castle-hill]",
+   "09:50-10:05 matthias-church-exterior [castle-hill]",
+   "10:25-11:05 buda-castle-terraces [castle-hill]",
+   "11:30-13:30 hungarian-national-gallery [castle-hill]"
+  ],
+  "beforeLunch": "buda-castle-terraces [castle-hill]",
+  "afterLunch": "none",
+  "food": [
+   {
+    "id": "hungarikum-bisztro",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "menza",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "frici-papa",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "21-restaurant",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "pierrot",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "new-york-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gundel",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "varosliget-cafe",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "fakanal",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "gerbeaud",
+    "reason": "holiday hours not confirmed (no source): never planned that date",
+    "kmFromBefore": null
+   },
+   {
+    "id": "advent-bazilika-food",
+    "reason": "market visited on 2027-01-01 (no market on two days)",
+    "kmFromBefore": 1.1
+   },
+   {
+    "id": "vorosmarty-xmas-food",
+    "reason": "market not a visit of this day (stalls count as lunch only right after the market visit)",
+    "kmFromBefore": 0.8
+   },
+   {
+    "id": "posner-bistro",
+    "reason": "dated hours only 25-26 Dec",
+    "kmFromBefore": 2.3
+   }
+  ]
+ }
+]

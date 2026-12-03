@@ -50,7 +50,8 @@ function independentProblems(day: any): string[] {
     const reason = G.checkWindow(onDate(id, day.actualDate), day.weekday, start, end, need);
     if (reason) out.push(`${id} ${hm(start)}-${hm(end)} ${reason}`);
   };
-  day.timeline.stops.forEach((w: any, i: number) => check(w.placeId, w.startMinutes, w.endMinutes, day.stops[i].visitDurationMinutes));
+  // An "outside only" stop (👀 من برا بس) is a look at the building, not an entry: no hours to keep (as in B below; 2026-12-03).
+  day.timeline.stops.forEach((w: any, i: number) => { if (day.stops[i]?.visitMode !== "outside") check(w.placeId, w.startMinutes, w.endMinutes, day.stops[i].visitDurationMinutes); });
   for (const m of day.timeline.meals ?? []) if (m.placeId !== "lunch-break") check(m.placeId, m.startMinutes, m.endMinutes, TL.MEAL_ASSUMED_DURATION_MINUTES[m.mealType]);
   return out;
 }

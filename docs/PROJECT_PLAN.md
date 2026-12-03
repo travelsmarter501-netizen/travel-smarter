@@ -322,6 +322,15 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   - **Remaining (owner):** the pre-payment notice for all-outdoor days (still not built, so 24 Dec cannot pass); documented
     holiday food beyond the two markets (24–26 Dec has 2 markets for 3 days; 1 Jan only the Basilica market); whether to open
     selected dates or requests.
+- **Budapest Christmas / New Year, two sweep errors traced (2026-12-03):** README section 14.
+  - **Vörösmarty market on 1 Jan (application error, fixed in `v2CityPipeline.ts`):** a dated-only place missing from a day's data read
+    as open, so the holiday stage (which names the markets directly) put it on a date outside its season. Now not eligible that day.
+  - **National Gallery 1 Jan 11:00 (not a planner error):** an outside-only look at the building; the review checks now treat such a
+    stop as outdoor without hours (acceptance, scope sweep, mixed-dates).
+  - **Tests:** `bud-yearend-fixes.mts` (test 1 fails before, passes after; test 2 passes on both, the planner was right). Ordinary
+    plans byte-identical (900 + 25 + 64 live edge trips); suites pass. Date block unchanged.
+  - **Food failures:** 18 holiday days (not 17), `acceptance/food-failures-2026-12-03.md`: no regular restaurant has confirmed hours on
+    31 Dec / 1 Jan, and the Basilica market sits on another trip day in 12 of 18.
 - **Budapest Christmas / New Year, release and year-end scope sweep (2026-12-03):** README section 13.
   - **Published:** 54789ca on main, Production dpl_6TBrijdFUHgTxexrqpPoUTah8Kr7 READY (rollback dpl_9P4MnMx352q6aphPc9wF21tkdcjZ).
     Date block unchanged; post-deploy checks passed (core pages 200, block message on 30 Dec–1 Jan, 27–30 Dec accepted, no runtime errors).

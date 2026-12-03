@@ -156,6 +156,23 @@ async function generateCityPlanV2Once(baseCity: CityPlannerModule, input: Genera
       days = count;
       arrivalDateForResolution = input.arrivalDate;
       eligibilityFn = buildDateEligibility(input.arrivalDate, getHours);
+      // Opt-in (city.datedOnlyPlaceIds, Budapest; 2026-12-03): a dated-only place (season market, exhibition, timetabled cruise) exists
+      // only on the dates whose place data carries it. buildDateEligibility reads a missing place as open ("absence of data is not
+      // evidence"), so a stage that names such a place directly (the holiday stage's market group, the rainy-day alternative) could put
+      // it on a date outside its season (measured: the Vörösmarty market, season to 31 Dec, on 1 Jan 16:30). Here it is not eligible on
+      // a day whose data lacks it. Places present that day, and every other city (no datedOnlyPlaceIds), are unchanged.
+      const datedOnly = new Set(baseCity.datedOnlyPlaceIds ?? []);
+      const byDate = eligibilityFn;
+      const tripDays = datesOfTrip;
+      if (byDate && tripDays && datedOnly.size > 0) {
+        eligibilityFn = (placeId, dayNumber) => {
+          if (datedOnly.has(placeId)) {
+            const date = tripDays[dayNumber - 1];
+            if (!date || getHours(placeId, date) === undefined) return false;
+          }
+          return byDate(placeId, dayNumber);
+        };
+      }
     }
 
     // Opt-in (city.forTripDays): fields for a trip of this length (the per-date cities above are built from `city` when first used).

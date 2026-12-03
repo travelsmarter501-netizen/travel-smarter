@@ -41,6 +41,8 @@ const internalUnconfirmed: { request: string; dayNumber: number; date: string; p
 let currentRequest = "";
 CM.setBudapestHolidayUnconfirmedSink((e: any) => internalUnconfirmed.push({ request: currentRequest, ...e }));
 const NATURE_NO_DARK = new Set(["margaret-island", "normafa-loop"]);
+// An "outside only" stop is outdoor and has no hours to keep (holidayStopChecks.mts, 2026-12-03).
+const { outsideIdsOf, galleryEntryBreaksHolidayHours } = await import(pathToFileURL(process.env.ROOT + "/docs/budapest/tools/holidayStopChecks.mts").href);
 const { budapestTemplate } = await imp("lib/i18n/budapestCatalog.ts");
 
 const out = process.argv[2] ?? "bud-holiday-acceptance";
@@ -136,6 +138,9 @@ for (const p of plans) {
     const fails: string[] = [];
     const lines: string[] = [];
     const stops = day.timeline?.stops ?? [];
+    const outside = outsideIdsOf(day);
+    const roofHere = (id: string) => (outside.has(id) ? "outdoor" : roof(id));
+    const statusHere = (id: string) => (outside.has(id) ? "no-hours" : status(id, date));
     const meals = (day.timeline?.meals ?? []).filter((m: any) => !m.optional);
     const minutes = stops.reduce((sum: number, s: any) => sum + (s.endMinutes - s.startMinutes), 0);
     if (minutes < 180) fails.push(`A activities ${minutes} min < 180`);
@@ -144,7 +149,7 @@ for (const p of plans) {
     if (worth.length < 2 && long.length < 1) fails.push(`B worthwhile ${worth.length} (>=45 min, relevance >=5), long ${long.length}`);
     const foodOk = meals.filter((m: any) => m.placeId !== "lunch-break" && status(m.placeId, date) === "confirmed-open");
     if (foodOk.length === 0) fails.push(`C food: ${meals.map((m: any) => m.placeId).join(", ") || "no meal"}`);
-    if (stops.length > 0 && stops.every((s: any) => roof(s.placeId) === "outdoor")) {
+    if (stops.length > 0 && stops.every((s: any) => roofHere(s.placeId) === "outdoor")) {
       const areas = new Set(stops.map((s: any) => MD.getBudapestPlannerMetadataById(s.placeId)?.cluster));
       if (!(stops.length >= 3 || (stops.length >= 2 && areas.size >= 2))) fails.push(`D all-outdoor content: ${stops.length} stops in ${areas.size} areas`);
       const indoorAlt = (day.optionalNearby ?? []).filter((o: any) => roof(o.id) === "indoor" && status(o.id, date) === "confirmed-open");
@@ -153,7 +158,7 @@ for (const p of plans) {
       if (indoorAlt.length === 0) fails.push("D all-outdoor, no documented indoor alternative: pre-payment notice not built");
     }
     for (const x of [...stops, ...meals.filter((m: any) => m.placeId !== "lunch-break")]) {
-      const st = status(x.placeId, date);
+      const st = statusHere(x.placeId);
       if (st === "confirmed-closed" || st === "unconfirmed") fails.push(`E ${x.placeId} ${st}`);
     }
     const problems = [...scheduleProblems(day)];
@@ -170,7 +175,7 @@ for (const p of plans) {
     else if (afterDark > 30) fails.push(`H outdoor after dark ${afterDark} min`);
     const q: any = finalDayQuality(day);
     if (q.travel > 90) fails.push(`I transfers ${q.travel} min > 90`);
-    for (const s of stops) lines.push(`  ${hm(s.startMinutes)}–${hm(s.endMinutes)} ${s.placeId} (${s.endMinutes - s.startMinutes} min, relevance ${rel(s.placeId)}, ${roof(s.placeId)}, ${status(s.placeId, date)})`);
+    for (const s of stops) lines.push(`  ${hm(s.startMinutes)}–${hm(s.endMinutes)} ${s.placeId} (${s.endMinutes - s.startMinutes} min, relevance ${rel(s.placeId)}, ${roofHere(s.placeId)}, ${statusHere(s.placeId)})`);
     for (const m of meals) lines.push(`  meal ${m.mealType} ${hm(m.startMinutes)}–${hm(m.endMinutes)} ${m.placeId}${m.placeId === "lunch-break" ? " (no documented place)" : ` (${byId.get(m.placeId)?.hours?.sourceUrl ?? byId.get(m.placeId)?.officialUrl ?? "?"})`}`);
     lines.push(`  transfers ${q.travel} min, waits ${q.waits} min, after dark ${afterDark} min; extras: ${(day.optionalNearby ?? []).map((o: any) => o.id).join(", ") || "none"}; notes ${(day.notes ?? []).length}`);
     for (const n of day.notes ?? []) lines.push(`  note: ${n}`);
@@ -252,8 +257,8 @@ t("tram: note on ordinary season days (27 Nov, 20 Dec, 28 Dec, 10 Jan), none on 
 const ngHours = byId.get("hungarian-national-gallery").hours;
 const ngEx = (d: string) => (ngHours.dateExceptions ?? []).find((e: any) => e.from <= d && d <= e.to);
 t("gallery: closed 24-25 Dec, open Monday 28 Dec (override), 31 Dec planned to 15:30, 1 Jan from 12:00 (data)", ["2026-12-24", "2026-12-25"].every((d) => status("hungarian-national-gallery", d) === "confirmed-closed") && ngEx("2026-12-28")?.override === true && ngEx("2026-12-31")?.hours?.[0]?.close === "15:30" && ngEx("2027-01-01")?.hours?.[0]?.open === "12:00");
-const ngDays = plans.flatMap((p) => (p.plan?.days ?? []).flatMap((d: any) => (d.timeline?.stops ?? []).filter((s: any) => s.placeId === "hungarian-national-gallery").map((s: any) => ({ date: d.actualDate, s }))));
-const ngBad = ngDays.filter(({ date, s }) => ["2026-12-24", "2026-12-25"].includes(date) || (date === "2026-12-31" && s.endMinutes > 930) || (date === "2027-01-01" && s.startMinutes < 720)).map(({ date, s }) => `${date} ${hm(s.startMinutes)}-${hm(s.endMinutes)}`);
+const ngDays = plans.flatMap((p) => (p.plan?.days ?? []).flatMap((d: any) => (d.timeline?.stops ?? []).filter((s: any) => s.placeId === "hungarian-national-gallery").map((s: any) => ({ date: d.actualDate, s, outside: outsideIdsOf(d) }))));
+const ngBad = ngDays.filter(({ date, s, outside }) => galleryEntryBreaksHolidayHours(date, s, outside)).map(({ date, s }) => `${date} ${hm(s.startMinutes)}-${hm(s.endMinutes)}`);
 t("gallery: plans keep its holiday hours", ngBad.length === 0, `${ngDays.length} visits; bad: ${ngBad.join(", ")}`);
 t("gallery: 2027/28 holidays unconfirmed", status("hungarian-national-gallery", "2027-12-26") === "unconfirmed");
 const cmHours = byId.get("castle-museum").hours;
