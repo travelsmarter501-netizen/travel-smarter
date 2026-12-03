@@ -17,7 +17,7 @@ import { PLAN_PRICE_ILS } from "../home/homeOffer";
 import type { V2PlannerInterest } from "../../lib/planner/v2PlannerTypes";
 import { PLANNER_DESTINATIONS, DEFAULT_PLANNER_DESTINATION_ID, interestGroupLabelForDestination, isAvailablePlannerDestinationId, isPreviewPlannerDestinationId, isServedPlannerDestinationId, plannerDestinationName } from "../../lib/planner/plannerDestinations";
 import { MAX_ACCOMMODATION_TEXT_LENGTH, MAX_PERSONALIZED_PLAN_DAYS } from "../../lib/planner/personalizedPlanAnswers";
-import { tripDateMessages, tripLengthLimit, tripLengthNote, unavailableTripDates } from "../../lib/planner/tripLengthLimits";
+import { tripDateMessages, tripLengthLimit, unavailableTripDates } from "../../lib/planner/tripLengthLimits";
 
 type DateMode = "flexible" | "specific";
 
@@ -95,6 +95,10 @@ export default function PersonalizedPlanWizard({
   const lengthLimit = tripLengthLimit(destinationId, surpriseMe ? [] : interests, surpriseMe);
   const tripDays = dateMode === "flexible" ? durationDays : previewDays;
   const overLimit = !!lengthLimit && tripDays !== null && tripDays > lengthLimit.maxDays && !dateRangeError;
+  // A cap that only "every interest" lifts (Budapest 10 days, owner 2026-12-03): never greys out a length on the dates step and never
+  // stops it there; the interests step shows the reason and the options (choose every interest, or the shorter length).
+  const capLiftedByInterests = lengthLimit?.reason === "allInterests";
+  const overLimitOnDates = overLimit && !capLiftedByInterests;
   const daysPhrase = (n: number) => (n === 1 ? wizard.daysPhraseOne : n === 2 ? wizard.daysPhraseTwo : fillCopy(wizard.daysPhraseMany, { n }));
   const lengthLimitText = (() => {
     if (!lengthLimit) return null;
@@ -120,15 +124,13 @@ export default function PersonalizedPlanWizard({
 
   // Temporary launch scope by date (same function as the server): dated trips touching those dates are refused with the message; the
   // dates are never changed for the visitor. Undated plans get a short note instead.
-  // A destination whose long trips are judged before payment: one line on the length step, so no length reads as guaranteed.
-  const lengthNote = tripLengthNote(destinationId, language);
   const dateMessages = tripDateMessages(destinationId, language);
   const datesUnavailable = dateMode === "specific" && !!arrivalDate && !!departureDate && !dateRangeError && !!unavailableTripDates(destinationId, arrivalDate, departureDate);
 
   const accommodationTextRequired = accommodationStatus === "hotel" || accommodationStatus === "apartment";
   const stepValid: Record<Step, boolean> = {
     1: !!destinationId,
-    2: (dateMode === "flexible" ? true : !!arrivalDate && !!departureDate && !dateRangeError) && !overLimit && !datesUnavailable,
+    2: (dateMode === "flexible" ? true : !!arrivalDate && !!departureDate && !dateRangeError) && !overLimitOnDates && !datesUnavailable,
     3: (interests.length >= 1 || surpriseMe) && !overLimit,
     4: accommodationStatus !== null && (!accommodationTextRequired || accommodationText.trim().length > 0),
   };
@@ -314,7 +316,7 @@ export default function PersonalizedPlanWizard({
                     type="button"
                     aria-pressed={count === durationDays}
                     // Over this destination's limit: not selectable; the reason is shown under the buttons.
-                    disabled={!!lengthLimit && count > lengthLimit.maxDays}
+                    disabled={!!lengthLimit && !capLiftedByInterests && count > lengthLimit.maxDays}
                     onClick={() => {
                       if (count !== durationDays) quizHaptic();
                       setDurationDays(count);
@@ -325,9 +327,8 @@ export default function PersonalizedPlanWizard({
                   </button>
                 ))}
               </div>
-              {lengthLimit && !overLimit && (!lengthNote || lengthLimit.reason === "interests") && <p className="mt-2 text-xs text-slate-500">{lengthLimitText}</p>}
-              {lengthNote && !overLimit && <p className="mt-2 text-xs text-slate-500">{lengthNote}</p>}
-              {lengthLimitBlock}
+              {lengthLimit && !overLimit && !capLiftedByInterests && <p className="mt-2 text-xs text-slate-500">{lengthLimitText}</p>}
+              {overLimitOnDates && lengthLimitBlock}
               {/* 2026-11-21: no holiday note here any more (owner: no repeated list of dates in the questionnaire). The plan without
                   dates carries one short line; the date scope is explained only when chosen dates touch it (datesUnavailableBlock). */}
             </div>
@@ -365,9 +366,8 @@ export default function PersonalizedPlanWizard({
               ) : (
                 previewDays !== null && <p className="text-xs font-semibold text-teal-700">{fillCopy(wizard.tripLength, { n: previewDays })}</p>
               )}
-              {lengthLimit && !overLimit && (!lengthNote || lengthLimit.reason === "interests") && <p className="text-xs text-slate-500">{lengthLimitText}</p>}
-              {lengthNote && !overLimit && <p className="text-xs text-slate-500">{lengthNote}</p>}
-              {lengthLimitBlock}
+              {lengthLimit && !overLimit && !capLiftedByInterests && <p className="text-xs text-slate-500">{lengthLimitText}</p>}
+              {overLimitOnDates && lengthLimitBlock}
               {datesUnavailableBlock}
             </div>
           )}
