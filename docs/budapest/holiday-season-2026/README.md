@@ -690,3 +690,7 @@ its stalls at 13:00 and the day passes.
 aa41fd2. Suites: year-end fixes 2/2, holidays 220/220, closeout 259, mixed-dates 322/322, boundary, action-save 15/15, gate 23/23, i18n
 0 untranslated (2138 plans); research tests 34/34. The final code re-run gives the identical sweep. tsc (only the existing
 `docs/prague` error), eslint on the changed files clean. Date block unchanged.
+
+**Published:** `470301e` on main, Production `dpl_79tZUqbcHDAeiRRML9uEtx3bnWUP` READY (rollback `dpl_8pT6pkktCZ3nKpvybEjwVxg9raQf`,
+the bac58bd code). Read-only after deploy: home, `/guides/budapest`, `/guides/prague` 200, no runtime errors; the questionnaire was
+not clicked through again (the block files are unchanged since aa41fd2).

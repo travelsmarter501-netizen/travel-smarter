@@ -323,6 +323,8 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
     holiday food beyond the two markets (24–26 Dec has 2 markets for 3 days; 1 Jan only the Basilica market); whether to open
     selected dates or requests.
 - **Budapest Christmas / New Year, food round experiment (2026-12-03):** README section 16. Date block unchanged.
+  - **Published:** 470301e on main, Production dpl_79tZUqbcHDAeiRRML9uEtx3bnWUP READY (rollback dpl_8pT6pkktCZ3nKpvybEjwVxg9raQf =
+    142270e, the bac58bd code). After deploy (read-only): home and both guides 200, no runtime errors; block files unchanged.
   - **Change:** opt-in `planningFood` hook (pipeline + Budapest): the review (incl. the holiday stage) plans with the aa41fd2 food;
     the reviewed visits are then built once more with the new food (only meals and times within a day change). Other cities unchanged.
   - **Whole trips (scope sweep, 76, every day judged):** passing aa41fd2 40 / bac58bd 43 / experiment 49; failing days 60 / 48 / 40;
