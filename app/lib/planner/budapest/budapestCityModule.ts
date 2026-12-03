@@ -18,7 +18,7 @@ import { ENABLE_MUST_SEE_PRIORITY, FLAGSHIP_MUST_SEE_BOOST, FLAGSHIP_TIER_B_BOOS
 import { V2_PLANNER_INTERESTS, type V2PlannerInterest } from "../v2PlannerTypes";
 import { BUDAPEST_PLACES, BUDAPEST_PLACE_COORDINATES } from "./budapestPlaces";
 import { budapestDayStartFloor, budapestPlacesForDates, budapestRoof, holidayHoursUnconfirmed, isYearEndHoliday } from "./budapestHolidays";
-import { BUDAPEST_SEASON_PLACES, BUDAPEST_SEASON_RESTAURANTS, budapestSeason, withBudapestSeasonPlaces } from "./budapestSeason";
+import { BUDAPEST_SEASON_PLACES, budapestSeason, budapestSeasonFoodOn, withBudapestSeasonPlaces } from "./budapestSeason";
 import { BUDAPEST_PLANNER_METADATA, getBudapestPlannerMetadataById, budapestPlannerMetadataForInterests, budapestPlaceRelevance } from "./budapestMetadata";
 import type { CityPlannerModule } from "../cityPlannerModule";
 import type { PlannerPlaceMetadata } from "../plannerTypes";
@@ -57,6 +57,8 @@ const FOOD_PLACE_CLUSTER: Record<string, string> = {
   "vorosmarty-xmas-food": "belvaros",
   // Posner Bistro (budapestSeason.ts, 25-26 Dec 2026 only), Csengery utca 31.
   "posner-bistro": "terezvaros",
+  // VarázsLiget's food stalls (budapestSeason.ts, 31 Dec 2026 and 1 Jan 2027 only), City Park next to Vajdahunyad Castle.
+  "varazsliget-food": "city-park",
 };
 
 /** On top of Castle Hill there is no useful public transport between two places: walking only. */
@@ -2297,12 +2299,13 @@ function reviewHolidayDays(input: Reviewed, context: DayGeographyRepairContext, 
     const i = ids.findIndex((id) => CHRISTMAS_MARKET_IDS.has(id));
     return i >= 0 && clock.lunchAfterIndex === i;
   };
-  // A restaurant with published hours that date (BUDAPEST_SEASON_RESTAURANTS, e.g. Posner on 25-26 Dec) near the stop before lunch:
-  // on the clock it stands for the meal the builder would plan there (the built day is judged on its real meal).
+  // Season food with planned hours that date (budapestSeasonFoodOn: restaurants such as Posner on 25-26 Dec, VarázsLiget's stalls on
+  // 31 Dec / 1 Jan, the markets' stalls on their holiday dates) near the stop before lunch: on the clock it stands for the meal the
+  // builder would plan there (the built day is judged on its real meal).
   const restaurantLunch = (n: number, clock: DayOnClock, ids: readonly string[]) => {
     const iso = isoOf(n);
     const before = clock.lunchAfterIndex === null ? null : ids[clock.lunchAfterIndex];
-    return !!iso && !!before && BUDAPEST_SEASON_RESTAURANTS.some((r) => r.byDate[iso] && legMidMinutes(before, r.id) <= HOLIDAY_RESTAURANT_NEAR_MINUTES);
+    return !!iso && !!before && budapestSeasonFoodOn(iso).some((id) => legMidMinutes(before, id) <= HOLIDAY_RESTAURANT_NEAR_MINUTES);
   };
   const orderFor = (n: number, stops: DayStopList) => {
     const daylight = natureInDaylight(context, n);
@@ -2643,8 +2646,9 @@ function budapestMealRules(options: BudapestQualityOptions): CityPlannerModule["
     // Fakanál is on the Great Market Hall's gallery: not the lunch of a day that visits the hall AFTER lunch (measured 2026-11-21: lunch
     // there first pushed the hall's visit past its Saturday 15:00 closing and the timing guard dropped the visit).
     onlyAfterStop: { fakanal: "great-market-hall" },
-    // 2026-12-03 (research: no repeated market): a Christmas market's food stalls are a meal only on the day that visits that market.
-    insideStop: { "advent-bazilika-food": "advent-bazilika", "vorosmarty-xmas-food": "vorosmarty-xmas" },
+    // A Christmas market's food stalls are a meal of their own (owner 2026-12-03, food round): on any day their dated hours cover, also
+    // when the market is not a visit of that day or was visited on another day. Only the visit is never repeated; a meal is not a visit
+    // and never counts as activity time. (Before: insideStop, a meal only on the day that visits that market.)
     eveningSpecialCategory: null,
     dinnerCategories: ["local", "restaurants"],
   };

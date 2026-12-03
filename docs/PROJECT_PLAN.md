@@ -322,6 +322,17 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   - **Remaining (owner):** the pre-payment notice for all-outdoor days (still not built, so 24 Dec cannot pass); documented
     holiday food beyond the two markets (24–26 Dec has 2 markets for 3 days; 1 Jan only the Basilica market); whether to open
     selected dates or requests.
+- **Budapest Christmas / New Year, food round (2026-12-03):** README section 15. Date block unchanged.
+  - **Change:** market stalls are a meal of their own (any day their dated holiday hours cover; a market is still visited at most
+    once); VarázsLiget food stalls (City Park, `varazsliget-food`) planned on 31 Dec 2026 and 1 Jan 2027 only; the holiday stage's food
+    screen reads all season food with hours that date. Acceptance G counts market visits only (owner).
+  - **18 food cases:** food solved 18/18, whole day passes 16/18 (case 10: 40 min of activities; case 16: now all outdoor, no
+    pre-payment notice). `acceptance/food-cases-2026-12-03.md`.
+  - **Side effects (blocked trips only):** scope sweep: holiday days 102 → 113 of 124, requests 39 → 43 of 76, 24 days fixed and 18
+    newly failing (day distribution: A/B, all-outdoor, 7 lunch breaks); acceptance: holiday days 151 → 173 of 226, 26 fixed, 4 newly
+    failing. Ordinary plans byte-identical (900 + 25 + 64); all suites pass.
+  - **Remaining (owner):** the pre-payment notice for all-outdoor days; day distribution on holiday trips (not in this step); whether
+    to open dates.
 - **Budapest Christmas / New Year, two sweep errors traced (2026-12-03):** README section 14.
   - **Vörösmarty market on 1 Jan (application error, fixed in `v2CityPipeline.ts`):** a dated-only place missing from a day's data read
     as open, so the holiday stage (which names the markets directly) put it on a date outside its season. Now not eligible that day.

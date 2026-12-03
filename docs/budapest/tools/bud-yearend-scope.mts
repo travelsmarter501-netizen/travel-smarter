@@ -14,7 +14,8 @@
 //      statement BEFORE PAYMENT (the questionnaire notice is not built yet, so such a day fails here) and the plan's note;
 //   E. every stop and meal is confirmed open that date (or has no hours: outdoor), none confirmed closed;
 //   F. timing guard clean (closing / last entry / meal windows);
-//   G. no repetition in the trip: no stop twice, a market once (stop or its stalls, any day), Fine Arts building once;
+//   G. no repetition in the trip: no stop twice, a market VISITED once (its stalls as a meal on another day are allowed: owner
+//      2026-12-03, food round), Fine Arts building once;
 //   H. a nature walk (Margaret Island, Normafa) never ends after the sunset estimate; other daylight places: > 30 min after dark fails;
 //   I. transfers reasonable: at most 90 min of travel in the day;
 //   J. a day without any visit never exists: such a plan must be refused before payment (counted as a refusal of its date).
@@ -102,6 +103,8 @@ const plans: any[] = [];
 for (const [set, spec] of Object.entries(SETS)) {
   for (const t of TRIPS) {
     if (spec.oneDay && t.a !== t.d) continue;
+    // SCOPE_ONLY="<set> <a>..<d>|..." regenerates only those requests (a targeted re-check, e.g. the food cases).
+    if (process.env.SCOPE_ONLY && !process.env.SCOPE_ONLY.split("|").includes(`${set} ${t.label}`)) continue;
     const input: any = { destinationId: "budapest", dateMode: "specific", arrivalDate: t.a, departureDate: t.d, interests: spec.interests, accommodation: { booked: false } };
     if (spec.surpriseMe) input.surpriseMe = true;
     currentRequest = `${set} ${t.label}`;
@@ -130,7 +133,8 @@ for (const p of plans) {
       stopSeen.set(s.placeId, [...(stopSeen.get(s.placeId) ?? []), day.actualDate]);
       if (MFA.has(s.placeId)) mfaVisits++;
     }
-    for (const id of [...(day.timeline?.stops ?? []).map((s: any) => s.placeId), ...(day.timeline?.meals ?? []).filter((m: any) => !m.optional).map((m: any) => m.placeId), ...(day.optionalNearby ?? []).map((o: any) => o.id)]) {
+    // A market's stalls as a meal are not a visit (owner 2026-12-03, food round): only visits and suggestions count as "market on two days".
+    for (const id of [...(day.timeline?.stops ?? []).map((s: any) => s.placeId), ...(day.optionalNearby ?? []).map((o: any) => o.id)]) {
       const market = MARKET_OF[id];
       if (market) marketDays.set(market, new Set([...(marketDays.get(market) ?? []), day.actualDate]));
     }
@@ -170,7 +174,7 @@ for (const p of plans) {
     if (problems.length) fails.push(`F timing ${problems.join(", ")}`);
     const repeatedHere = stops.filter((s: any) => repeated.includes(s.placeId)).map((s: any) => s.placeId);
     if (repeatedHere.length) fails.push(`G stop repeated in trip: ${repeatedHere.join(", ")}`);
-    const marketHere = marketTwice.filter((m) => stops.concat(meals).some((x: any) => m.startsWith(MARKET_OF[x.placeId] ?? "-")));
+    const marketHere = marketTwice.filter((m) => stops.some((x: any) => m.startsWith(MARKET_OF[x.placeId] ?? "-")));
     if (marketHere.length) fails.push(`G market on two days: ${marketHere.join("; ")}`);
     if (mfaVisits > 1 && stops.some((s: any) => MFA.has(s.placeId))) fails.push("G Fine Arts building twice in trip");
     const sunset = SUNSET_ESTIMATE_BY_MONTH[Number(date.slice(5, 7))];
@@ -226,12 +230,12 @@ t("tram: no running-tram note on 24/31 Dec (plans)", plans.every((p) => !(p.plan
 // Markets.
 const marketRepeats = plans.flatMap((p) => {
   const seen = new Map<string, Set<string>>();
-  for (const d of p.plan?.days ?? []) for (const id of [...(d.timeline?.stops ?? []).map((s: any) => s.placeId), ...(d.timeline?.meals ?? []).filter((m: any) => !m.optional).map((m: any) => m.placeId), ...(d.optionalNearby ?? []).map((o: any) => o.id)]) {
+  for (const d of p.plan?.days ?? []) for (const id of [...(d.timeline?.stops ?? []).map((s: any) => s.placeId), ...(d.optionalNearby ?? []).map((o: any) => o.id)]) {
     const m = MARKET_OF[id]; if (m) seen.set(m, new Set([...(seen.get(m) ?? []), d.actualDate]));
   }
   return [...seen].filter(([, s]) => s.size > 1).map(([m, s]) => `${p.set} ${p.trip}: ${m} on ${[...s].join(", ")}`);
 });
-t("markets: no market on two days of a trip (stop, stalls or suggestion)", marketRepeats.length === 0, marketRepeats.slice(0, 12).join(" | "));
+t("markets: no market visited on two days of a trip (visit or suggestion; a stall meal is not a visit)", marketRepeats.length === 0, marketRepeats.slice(0, 12).join(" | "));
 // Nothing unconfirmed shown as open now: seasonal places carry text hours (no open-now badge); unconfirmed fixed places read "not confirmed".
 t("open-now: every seasonal place has text hours (no open-now badge)", S.BUDAPEST_SEASON_PLACES.every((p: any) => p.hours?.type === "variable"));
 const unconfirmedShownOpen = plans.flatMap((p) => (p.plan?.days ?? []).filter((d: any) => H.isYearEndHoliday(d.actualDate)).flatMap((d: any) => {

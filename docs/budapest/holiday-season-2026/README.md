@@ -568,3 +568,61 @@ as section 13 said (the earlier count missed a 1 Jan culture day whose food fail
   skipped outside stops; 3 false failures on the new 1 Jan gallery look), boundary, action-save 15/15, gate 23/23, i18n 0 untranslated
   (2215 plans).
 - tsc: only the existing `docs/prague` error; eslint on the changed files: clean.
+
+## 15. Food round: market stalls as a meal of their own, VarázsLiget on 31 Dec / 1 Jan (2026-12-03)
+
+Owner's task (2026-12-03): solve the 18 food failures of section 14 with the smallest change, no engine rebuild, no new distribution
+of the trip, the date block unchanged.
+
+**Changes:**
+- **Market stalls are a meal of their own** (`budapestCityModule.ts`, meal rules): the `insideStop` rule (the Basilica / Vörösmarty
+  stalls were a meal only on the day that visits that market) is removed. The stalls are now a lunch on any date their own dated hours
+  cover (holiday dates only, `marketPlannedDates`), also when the market was visited on another day or is not a visit of the day. The
+  meal passes the existing travel, hours and lunch checks like any meal; it is never a visit and never counts as activity time. A
+  market is still VISITED at most once in a trip.
+- **VarázsLiget food stalls** (`budapestSeason.ts`, `BUDAPEST_SEASON_RESTAURANTS`, id `varazsliget-food`, category "local"): source
+  the organiser's page https://varazs-liget.hu/en ("Food at VarázsLiget", "Opening hours"), read 2026-12-03: City Park, Vajdahunyad
+  sétány, 1146 Budapest, next to Vajdahunyad Castle; season 4 Dec 2026 - 1 Jan 2027; 31 Dec and 1 Jan 11:00-19:00; free entry;
+  pizza, burger, BBQ, lángos and more, ordered on the spot. Planned only on 31 Dec 2026 and 1 Jan 2027 (`byDate`), nothing on any
+  other day. The text promises no stall or dish, gives no last order or meal price, and makes no halal / kosher claim. Coordinates
+  47.5159137, 19.0806742 (the event's ground on Vajdahunyad sétány; Google's listing of the old event name reads "permanently
+  closed", so the organiser's 2026 page is the source). Catalog texts `budapest/season/varazsliget-why` / `-display` (ar, en, he).
+- **Holiday stage screen** (`reviewHolidayDays`): "documented food near the stop before lunch" now reads every season food with
+  hours that date (`budapestSeasonFoodOn`: Posner 25-26 Dec, VarázsLiget 31 Dec / 1 Jan, the markets' stalls on their holiday
+  dates), same 20-minute rule as before. The built day is still judged on its real meal.
+- **Review checks:** acceptance G "market on two days" counts visits and suggestions only, not a stall meal (owner's decision).
+  `bud-yearend-scope.mts` takes `SCOPE_ONLY` to regenerate chosen requests. New `tools/bud-food-cases.mts` (before / after per case).
+
+**The 18 food cases** (`acceptance/food-cases-2026-12-03.md`, the plans' own legs; walking times checked on Google Maps for the
+longest ones): food solved in **18 of 18**; the whole day passes in **16 of 18**.
+- City Park days (1, 2, 4, 5, 6, 9, 11, 12, 15): lunch at VarázsLiget, 2-6 min walk from the zoo / Vajdahunyad / Heroes' Square,
+  about 8 min more travel than the direct leg or less. Google Maps: zoo → VarázsLiget → Gauguin exhibition 729 m, 11 min.
+  Visits and times unchanged in 1, 2, 4, 5, 11, 12; moved by 15 min in 9 and 15; day 6 was rebuilt by the holiday stage.
+- Basilica stalls without the market visit (3, 7, 8, 13, 14, 16, 17): 7-17 min walk from Liberty Square / Parliament / Chain
+  Bridge. In 14 and 16 the walk from Margaret Island is 33-42 min (Google: Margaret Island → stalls → Parliament 3.6 km, 50 min;
+  inside the 90-minute day rule). In 7 and 8 the 1 Jan day changed (the zoo moved to 31 Dec; the Hungarian National Gallery,
+  `hungarian-national-gallery` in Buda Castle, from 15:30, after its 12:00 opening).
+- Case 18 (all, 31 Dec): Vörösmarty stalls 14:00 after the Gallery (Google: 1.6 km, 22 min; the planner estimates 13-16);
+  visits unchanged.
+- Not passing: **case 10** (culture, 1 Jan): food solved (Basilica stalls 12:45), the day still has 40 minutes of activities (A, B),
+  as the owner expected. **Case 16** (mix 30 Dec - 3 Jan, 1 Jan): food solved; the day is now all outdoor (Margaret Island,
+  Parliament, Chain Bridge, the Basilica market) and fails D (no pre-payment notice built).
+
+**Side effects (all inside trips that touch the blocked dates):** the holiday stage starts from a different plan and moves visits
+between days.
+- Year-end scope sweep (`acceptance/scope-2026-12-03-food.md`, 76 requests, 280 days): requests passing on every day 39 → 43;
+  holiday days passing 102/124 → 113/124 (31 Dec 63/64, 1 Jan 50/60); food failures on holiday days 18 → 2. Day by day: 24 days
+  fixed, 18 days newly failing: A < 180 min or B worthwhile on ordinary days 29-30 Dec / 2 Jan (6) and on two holiday days
+  (culture 28 Dec - 1 Jan on 1 Jan, 140 min; culture 29 Dec - 2 Jan on 31 Dec, 40 min), D all-outdoor on 1 Jan (3), C food on
+  ordinary days 28-30 Dec (5: the stage left those days a lunch break) and on 1 Jan (2: mix 29 Dec - 2 Jan and 29 Dec - 3 Jan; the
+  Basilica market moved to 31 Dec, and 1 Jan keeps Liberty Square, Buda Castle terraces and the Gallery with no documented food
+  within reach at lunch; the stage tried 66 changes and accepted none).
+- Holiday acceptance (`acceptance/acceptance-2026-12-03-food.md`, 132 requests, 226 holiday days, same checks on aa41fd2 and after):
+  passing days 151 → 173 (24 Dec 4 → 13, 25 Dec 46 → 49, 26 Dec 42 → 43, 31 Dec 34 → 36, 1 Jan 25 → 32); food failures 36 → 4;
+  26 days fixed, 4 newly failing (24 / 25 Dec all outdoor in 2 owner 20-26 Dec trips; 26 Dec lunch break in 2 "all" trips).
+- Not fixed here: those are the day-distribution limits the owner left out of this step.
+
+**Checks:** ordinary dates (cities-300, 900 plans, three cities), ordinary December (25), live trips across the edges of the season
+data (64): byte-identical to aa41fd2. Suites: year-end fixes 2/2, holidays 225/225, closeout 259, mixed-dates 323/323, boundary,
+action-save 15/15, gate 23/23, i18n 0 untranslated (928 plans). tsc (only the existing `docs/prague` error), eslint on the changed
+files clean. Date block unchanged (`UNAVAILABLE_DATES.budapest`).

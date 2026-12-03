@@ -65,9 +65,12 @@ export type SeasonRestaurant = Sourced & {
   whyAr: string;
   /** Arabic hours text for the card. */
   displayAr: string;
-  /** The meal service window per date (the kitchen, not the bar). */
+  /** The meal service window per date (the kitchen, not the bar; for food stalls, the event's own hours). */
   byDate: Record<string, Window>;
-  bookingUrl: string;
+  /** A table booking page; none for food stalls (the card links the source). */
+  bookingUrl?: string;
+  /** Food stalls of a free seasonal event (no booking, no hours per stall): a "local" meal like the markets' stalls. */
+  stalls?: true;
 };
 
 export type SeasonEvent = Sourced & {
@@ -201,7 +204,33 @@ export const BUDAPEST_SEASON_RESTAURANTS: readonly SeasonRestaurant[] = [
     sourceUrl: POSNER_URL,
     checked: READ,
   },
+  // Owner 2026-12-03: VarázsLiget (City Park, next to Vajdahunyad Castle), official page read the same day (sections "Food at
+  // VarázsLiget" and "Opening hours"): season 4 Dec 2026 - 1 Jan 2027, free entry, food stalls (lángos, BBQ, smash burgers, pizza and
+  // more). Planned ONLY on 31 Dec and 1 Jan, 11:00-19:00 (the event's hours; no hours per stall, so no last order and no stall or dish
+  // is promised; the page's fixed-price menus are not repeated). Point: Google Places "Varázs-Liget" (ChIJcUQVPvvbQUcRtabB2irLwOY),
+  // read 2026-12-03; that listing says "permanently closed" (last season's entry), the organiser's 2026 page is the source for the dates.
+  {
+    id: "varazsliget-food",
+    name: "VarázsLiget food stalls (City Park)",
+    coordinates: { lat: 47.5159137, lng: 19.0806742 },
+    area: "Városliget (Vajdahunyad sétány)",
+    address: "Vajdahunyad sétány, 1146 Budapest",
+    whyAr: "وجبة من أكشاك أكل VarázsLiget بحديقة المدينة، جنب قلعة Vajdahunyad (الدخول مجاني). المنظّمين بيذكروا لانغوش وBBQ وبرغر وبيتزا وغيرها، والأكل حسب الطلب. الساعات هي ساعات الفعالية، فما منوعد بكشك أو طبق معيّن، وما في ادعاء حلال أو كوشير.",
+    displayAr: "31 ديسمبر 2026 و1 يناير 2027: 11:00–19:00 (ساعات الفعالية حسب المنظّمين)",
+    byDate: { "2026-12-31": { open: "11:00", close: "19:00" }, "2027-01-01": { open: "11:00", close: "19:00" } },
+    stalls: true,
+    sourceUrl: "https://varazs-liget.hu/en",
+    checked: READ,
+  },
 ];
+
+/** Season food with planned hours on that date (restaurants and event stalls by their dates; market stalls on holiday dates). */
+export function budapestSeasonFoodOn(isoDate: string): string[] {
+  return [
+    ...BUDAPEST_SEASON_RESTAURANTS.filter((r) => r.byDate[isoDate]).map((r) => r.id),
+    ...BUDAPEST_SEASON_MARKETS.filter((m) => isYearEndHoliday(isoDate) && marketHoursOn(m, isoDate) !== null && m.byDate?.[isoDate] && m.byDate[isoDate] !== "closed").map((m) => m.food.id),
+  ];
+}
 
 // Stage 1 (owner): no timed event is suggested on the clock or as an evening card this season. Silverline (a paid dinner cruise) is not
 // a default for every budget and the Vörösmarty programme has no published start, so both are New Year's Eve day notes below.
@@ -436,13 +465,13 @@ function restaurantFood(r: SeasonRestaurant): FoodPlace {
     id: r.id,
     name: r.name,
     image: "",
-    categoryId: "restaurants",
+    categoryId: r.stalls ? "local" : "restaurants",
     area: r.area,
     address: r.address,
     why: r.whyAr,
     mapsUrl: mapsUrl(r.name),
     appleMapsUrl: `https://maps.apple.com/?q=${encodeURIComponent(`${r.name}, Budapest`)}`,
-    officialUrl: r.bookingUrl,
+    officialUrl: r.bookingUrl ?? r.sourceUrl,
     dietaryTags: ["meat", "pork-maybe"],
     hours: seasonHours(r.displayAr, dates[0], dates[dates.length - 1], Object.entries(r.byDate).map(([date, w]) => planningException(date, w)), r.sourceUrl, r.checked),
     lastVerified: r.checked,
