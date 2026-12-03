@@ -13,7 +13,7 @@ import { randomUUID } from "crypto";
 import { normalizePersonalizedAnswers } from "../planner/personalizedPlanAnswers";
 import { isServedPlannerDestinationId } from "../planner/plannerDestinations";
 import { getCityPlannerModule } from "../planner/cityPlannerRegistry";
-import { acceptanceRequired, personalizedAnswersHash, preflightPersonalizedPlan, refusedDay, type AcceptedPlan } from "../planner/planPreflight";
+import { acceptanceRequired, personalizedAnswersHash, preflightPersonalizedPlan, refusedDay, type AcceptedPlan, type PlanDayRefusal } from "../planner/planPreflight";
 import type { V2Plan } from "../planner/barcelonaV2Resolve";
 
 /** Multi-city foundation: the planner can build this city (it has an engine module) AND it is served (publicly available, open or
@@ -359,7 +359,8 @@ export async function ownsPersonalizedPlan(userId: string): Promise<boolean> {
 }
 
 export type OwnerPlanErrorCode = "login_required" | "not_owner" | "invalid_answers" | "limit" | "in_progress" | "not_found" | "unsupported_destination" | "generation_failed" | "save_failed" | "plan_not_accepted";
-export type OwnerPlanResult = { ok: true; planId: string } | { ok: false; code: OwnerPlanErrorCode };
+/** `dayRefusal` (plan_not_accepted): the first day that did not pass and why, so the customer is told which day and the reason. */
+export type OwnerPlanResult = { ok: true; planId: string } | { ok: false; code: OwnerPlanErrorCode; dayRefusal?: PlanDayRefusal };
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -448,7 +449,8 @@ export async function generateOwnerPersonalizedPlan(input: { destinationId?: unk
     }
     // Owners create plans without a payment step, but a plan in the acceptance scope (budapestPlanAcceptance.ts) is saved only when
     // every day passes, like a bought one.
-    if (refusedDay(normalized.destinationId, answers, generated.data)) return { ok: false, code: "plan_not_accepted" };
+    const refusal = refusedDay(normalized.destinationId, answers, generated.data);
+    if (refusal) return { ok: false, code: "plan_not_accepted", dayRefusal: refusal };
 
     const preferences = normalizeSmartPlannerV2Preferences(buildSavedPreferences(answers, normalized.destinationId));
 

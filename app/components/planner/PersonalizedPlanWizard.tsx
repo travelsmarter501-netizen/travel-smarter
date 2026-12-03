@@ -18,6 +18,14 @@ import type { V2PlannerInterest } from "../../lib/planner/v2PlannerTypes";
 import { PLANNER_DESTINATIONS, DEFAULT_PLANNER_DESTINATION_ID, interestGroupLabelForDestination, isAvailablePlannerDestinationId, isPreviewPlannerDestinationId, isServedPlannerDestinationId, plannerDestinationName } from "../../lib/planner/plannerDestinations";
 import { MAX_ACCOMMODATION_TEXT_LENGTH, MAX_PERSONALIZED_PLAN_DAYS } from "../../lib/planner/personalizedPlanAnswers";
 import { tripDateMessages, tripLengthLimit, unavailableTripDates } from "../../lib/planner/tripLengthLimits";
+import type { PlanDayRefusal } from "../../lib/planner/planPreflight";
+
+/** " (26 December)" in the interface language, or "" for an undated plan (same as the checkout's). */
+function refusedDayDate(iso: string | null, language: string): string {
+  if (!iso) return "";
+  const locale = language === "ar" ? "ar-u-nu-latn" : language === "he" ? "he" : "en-GB";
+  return ` (${new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", timeZone: "UTC" })})`;
+}
 
 type DateMode = "flexible" | "specific";
 
@@ -76,7 +84,7 @@ export default function PersonalizedPlanWizard({
   const [creating, setCreating] = useState(false);
   // The server's answer to the last "create" and the answers it was for (answersKey below): it is cleared as soon as one of those answers
   // changes, and stays while the visitor only moves between steps (owner 2026-12-03). The next "create" asks the server again.
-  const [createError, setCreateError] = useState<{ code: PlannerGenerateErrorCode; answersKey: string } | null>(null);
+  const [createError, setCreateError] = useState<{ code: PlannerGenerateErrorCode; answersKey: string; dayRefusal?: PlanDayRefusal } | null>(null);
 
   const inputDir = language === "en" ? "ltr" : "rtl";
 
@@ -171,7 +179,7 @@ export default function PersonalizedPlanWizard({
         router.push(`/smart-planner/barcelona-v2/saved/${result.planId}`);
         return;
       }
-      setCreateError({ code: result.code, answersKey });
+      setCreateError({ code: result.code, answersKey, dayRefusal: result.dayRefusal });
     } catch {
       setCreateError({ code: "unexpected", answersKey });
     }
@@ -458,7 +466,13 @@ export default function PersonalizedPlanWizard({
 
       {createError && (
         <p role="alert" className="text-center text-sm font-semibold text-rose-600">
-          {generateErrors[createError.code]}
+          {createError.code === "plan_not_accepted" && createError.dayRefusal
+            ? fillCopy(plannerCopy.acceptance.ownerDayRefused, {
+                day: createError.dayRefusal.dayNumber,
+                date: refusedDayDate(createError.dayRefusal.date, language),
+                reason: plannerCopy.acceptance.reasons[createError.dayRefusal.reason],
+              })
+            : generateErrors[createError.code]}
         </p>
       )}
 

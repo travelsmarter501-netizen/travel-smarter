@@ -176,6 +176,8 @@ export type PlannerCopy = {
   complimentaryErrors: Record<PlannerComplimentaryErrorCode, string>;
   acceptance: {
     dayRefused: string;
+    /** A customer who already bought (creating or editing a plan from the account): the day and the reason, never "the standard we sell". */
+    ownerDayRefused: string;
     reasons: Record<"content" | "closed" | "food" | "schedule" | "daylight", string>;
     noticeTitle: string;
     noticeDay: string;
@@ -336,7 +338,8 @@ export const plannerCopyAr: PlannerCopy = {
     unsupported_destination: "هذه الوجهة غير مدعومة بعد. تواصل معنا وبنساعدك.",
     generation_failed: "تعذّر بناء الخطة حاليًا. دفعتك محفوظة، وتقدر تحاول مرة ثانية بدون أي رسوم إضافية.",
     save_failed: "بنينا الخطة بس ما قدرنا نحفظها. حاول مرة ثانية بدون أي رسوم إضافية.",
-    plan_not_accepted: "ما قدرنا نبني خطة بتوصل للمستوى المطلوب بكل أيامها لهالتواريخ والاهتمامات. جرّب تواريخ أو اهتمامات أو مدة ثانية.",
+    // Shown to a customer who already bought (owner 2026-12-03: never "we couldn't reach the standard"); the day and its reason when known.
+    plan_not_accepted: "هالتواريخ والاهتمامات ما بتزبط مع بعض بكل أيام الرحلة. اختار تواريخ أو اهتمامات أو مدة تانية وجرّب كمان مرة؛ ما في أي دفع إضافي.",
     plan_check_pending: "دفعتك محفوظة. خطتك لازم تنفحص قبل ما نسلّمها، وما منسلّم خطة مش مفحوصة. جرّب كمان شوي؛ وإذا ضلّت هالرسالة تواصل معنا وبنكمّلها بدون أي دفع إضافي.",
     unexpected: "صار خطأ غير متوقع. حاول مرة أخرى.",
   },
@@ -352,8 +355,9 @@ export const plannerCopyAr: PlannerCopy = {
   // Before payment (2026-12-03): the day the server's check refused, or the all-outdoor day's notice. AI-written, not reviewed by the owner.
   acceptance: {
     dayRefused: "اليوم {day}{date} من خطتك ما بيوصل للمستوى اللي منبيعه: {reason}. ما انطلب منك أي دفع. عدّل التواريخ أو الاهتمامات أو مدة الرحلة وجرّب مرة ثانية.",
+    ownerDayRefused: "اليوم {day}{date}: {reason}. اختار تواريخ أو اهتمامات أو مدة تانية وجرّب كمان مرة؛ ما في أي دفع إضافي.",
     reasons: {
-      content: "ما فيه برنامج كافي بيستاهل يوم كامل",
+      content: "ما لقينا أماكن كفاية لاهتماماتك بهاليوم",
       closed: "أماكنه مسكّرة أو مواعيدها بالأعياد مش مؤكدة",
       food: "ما لقينا مطعم غدا مؤكد قريب من برنامج هاليوم",
       schedule: "توقيت اليوم ما بيزبط (مواعيد فتح، تنقلات أو انتظار طويل)",
@@ -507,7 +511,7 @@ export const plannerCopyEn: PlannerCopy = {
     unsupported_destination: "This destination isn’t supported yet. Contact us and we’ll help.",
     generation_failed: "We couldn’t build the plan right now. Your payment is safe, and you can try again at no extra charge.",
     save_failed: "We built the plan but couldn’t save it. Please try again at no extra charge.",
-    plan_not_accepted: "We couldn’t build a plan that meets our standard on every day for these dates and interests. Try other dates, interests or trip length.",
+    plan_not_accepted: "These dates and interests don’t work together on every day of the trip. Choose other dates, interests or trip length and try again; there’s no extra charge.",
     plan_check_pending: "Your payment is safe. Your plan has to pass our check before we deliver it, and we never deliver an unchecked plan. Try again shortly; if this message stays, contact us and we’ll finish it at no extra charge.",
     unexpected: "Something went wrong. Please try again.",
   },
@@ -522,8 +526,9 @@ export const plannerCopyEn: PlannerCopy = {
   },
   acceptance: {
     dayRefused: "Day {day}{date} of your plan doesn’t meet the standard we sell: {reason}. You haven’t been charged. Change the dates, interests or trip length and try again.",
+    ownerDayRefused: "Day {day}{date}: {reason}. Choose other dates, interests or trip length and try again; there’s no extra charge.",
     reasons: {
-      content: "there isn’t enough worthwhile to do for a full day",
+      content: "we didn’t find enough places for your interests on that day",
       closed: "its places are closed or their holiday hours aren’t confirmed",
       food: "we found no confirmed lunch place near that day’s route",
       schedule: "the day’s timing doesn’t work (opening hours, transfers or a long wait)",
@@ -677,7 +682,7 @@ export const plannerCopyHe: PlannerCopy = {
     unsupported_destination: "היעד הזה עוד לא נתמך. צרו איתנו קשר ונעזור.",
     generation_failed: "לא הצלחנו לבנות את התוכנית כרגע. התשלום שלכם שמור, ואפשר לנסות שוב בלי תשלום נוסף.",
     save_failed: "בנינו את התוכנית אבל לא הצלחנו לשמור אותה. נסו שוב בלי תשלום נוסף.",
-    plan_not_accepted: "לא הצלחנו לבנות תוכנית שעומדת ברמה הנדרשת בכל הימים לתאריכים ולתחומי העניין האלה. נסו תאריכים, תחומי עניין או משך טיול אחרים.",
+    plan_not_accepted: "התאריכים ותחומי העניין האלה לא מסתדרים יחד בכל ימי הטיול. בחרו תאריכים, תחומי עניין או משך טיול אחרים ונסו שוב; אין שום תשלום נוסף.",
     plan_check_pending: "התשלום שלכם שמור. התוכנית חייבת לעבור את הבדיקה שלנו לפני שנמסור אותה, ואנחנו לא מוסרים תוכנית שלא נבדקה. נסו שוב בעוד רגע; אם ההודעה נשארת, צרו קשר ונשלים אותה בלי תשלום נוסף.",
     unexpected: "משהו השתבש. נסו שוב.",
   },
@@ -692,8 +697,9 @@ export const plannerCopyHe: PlannerCopy = {
   },
   acceptance: {
     dayRefused: "יום {day}{date} בתוכנית שלכם לא עומד ברמה שאנחנו מוכרים: {reason}. לא חויבתם. שנו את התאריכים, תחומי העניין או משך הטיול ונסו שוב.",
+    ownerDayRefused: "יום {day}{date}: {reason}. בחרו תאריכים, תחומי עניין או משך טיול אחרים ונסו שוב; אין שום תשלום נוסף.",
     reasons: {
-      content: "אין בו מספיק תוכן ששווה יום שלם",
+      content: "לא מצאנו מספיק מקומות לתחומי העניין שלכם ביום הזה",
       closed: "המקומות שלו סגורים או ששעות החג שלהם לא מאושרות",
       food: "לא מצאנו מקום מאושר לארוחת צהריים ליד המסלול של אותו יום",
       schedule: "לוח הזמנים של היום לא מסתדר (שעות פתיחה, מעברים או המתנה ארוכה)",
