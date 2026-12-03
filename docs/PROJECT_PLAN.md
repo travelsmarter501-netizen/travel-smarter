@@ -322,7 +322,16 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   - **Remaining (owner):** the pre-payment notice for all-outdoor days (still not built, so 24 Dec cannot pass); documented
     holiday food beyond the two markets (24–26 Dec has 2 markets for 3 days; 1 Jan only the Basilica market); whether to open
     selected dates or requests.
-- **Budapest Christmas / New Year, round 4: Posner Bistro (2026-12-03, same branch, committed locally with round 3, not pushed):**
+- **Budapest Christmas / New Year, release and year-end scope sweep (2026-12-03):** README section 13.
+  - **Published:** 54789ca on main, Production dpl_6TBrijdFUHgTxexrqpPoUTah8Kr7 READY (rollback dpl_9P4MnMx352q6aphPc9wF21tkdcjZ).
+    Date block unchanged; post-deploy checks passed (core pages 200, block message on 30 Dec–1 Jan, 27–30 Dec accepted, no runtime errors).
+  - **Sweep:** 76 requests (every start and length touching 31 Dec / 1 Jan inside 28 Dec–3 Jan; popular, culture, mix, all): 55 pass on
+    both holiday days, 39 on every day. No set passes every start and length.
+  - **Not opened:** a list of passing requests is no proof (plans depend on the hotel area), and a runtime gate means moving the review
+    bar into production code. The all-outdoor pre-payment notice is not built (no request in the scope would show it).
+  - **Remaining:** food on 31 Dec / 1 Jan, Vörösmarty market planned on 1 Jan (closed), the National Gallery before its 12:00 opening on
+    1 Jan, thin 1 Jan culture days. Engine and data work; owner decision.
+- **Budapest Christmas / New Year, round 4: Posner Bistro (2026-12-03, same branch, published in 54789ca):**
   README section 12.
   - **Built:**
     - Posner Bistro as a season restaurant: lunch and dinner on 25–26 Dec 2026 only, 12:00–22:00, no price shown, booking via the

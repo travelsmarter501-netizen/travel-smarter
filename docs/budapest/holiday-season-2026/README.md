@@ -474,3 +474,45 @@ were read on 2026-12-03 (HTTP 200).
   28 Dec–3 Jan).
 - The tested shapes (1 and 3 days around each date, the three owner trips) do not cover every length and start date.
 - **`tripLengthLimits.ts` is unchanged.**
+
+## 13. Release of rounds 3–4 and the year-end scope sweep (2026-12-03)
+
+**Published:** `54789ca` (rounds 3–4: season data, Posner Bistro 25–26 Dec, the 31 Dec Posner note, holiday review stage) went live on
+`main`. Production deployment dpl_6TBrijdFUHgTxexrqpPoUTah8Kr7 READY; rollback target dpl_9P4MnMx352q6aphPc9wF21tkdcjZ (a90488e).
+The date block (`tripLengthLimits.ts`) is unchanged, so customers reach the new season data only on the ordinary days of the season
+(markets, tram note, street-stroll note); Posner and the holiday days stay behind the block.
+
+**Post-deploy checks (read-only, no purchase):**
+- Home, questionnaire, Barcelona / Prague / Budapest guide pages and photo credits answer 200.
+- Questionnaire on travelsmarters.com: Budapest 30 Dec–1 Jan shows the block message and «التالي» stays disabled; 27–30 Dec accepted.
+- No runtime errors in the 2 hours after the deploy.
+
+**Scope sweep (`tools/bud-yearend-scope.mts`, results `acceptance/scope-2026-12-03-yearend.md`; the 16 MB plans JSON stays local, untracked):**
+- Requests: every start and length (1–7 days) inside 28 Dec 2026 – 3 Jan 2027 that touches 31 Dec or 1 Jan (19 trips), for popular,
+  culture, mix and all (76 requests, no hotel entered). Every day of each trip judged with the acceptance bar, ordinary days included.
+
+| Set | Requests | Holiday days (31 Dec, 1 Jan) all pass | Every day passes |
+|---|---|---|---|
+| popular | 19 | 10 | 9 |
+| culture | 19 | 16 | 12 |
+| mix | 19 | 12 | 8 |
+| all | 19 | 17 | 10 |
+| **Total** | **76** | **55** | **39** |
+
+- Holiday days: 31 Dec 56/64, 1 Jan 46/60.
+- Holiday-day failures: no documented food (31 Dec ×8, 1 Jan ×9: a lunch break without a place, or no meal), a thin 1 Jan
+  (culture: 40, 120, 160 min of visits ×3), and a closed place on the clock (Vörösmarty market on 1 Jan ×2; its season ends 31 Dec,
+  the 03:00 close belongs to the night of 31 Dec).
+- A research test also fails: the National Gallery is planned on 1 Jan 11:00–11:15, before its 12:00 opening (popular 31 Dec–1 Jan,
+  a request the day bar passes; the bar's timing check does not see it).
+- Ordinary days of the same trips also fail the bar (lunch break without a documented place, days under 180 min, one worthwhile place).
+
+**Decision: nothing opened.**
+- No interest set passes every start and length; the owner's rule was to open only what is proven.
+- A list of the exact passing requests is not a proof: plans depend on the hotel's area (`resolveAccommodationLocation` → cluster), and
+  the sweep entered no hotel. The safe gate would be judging the built plan at the pre-payment check (`planPreflight.ts`), which means
+  moving the review bar into production code, a large change, beyond this step.
+- The failures above are engine and data work (food on 31 Dec / 1 Jan, the season end of the Vörösmarty market, the gallery's 1 Jan
+  opening), which the owner asked not to start.
+- **Pre-payment notice for an all-outdoor day: not built.** In this scope every all-outdoor day also fails another criterion, so no
+  request would show it.
