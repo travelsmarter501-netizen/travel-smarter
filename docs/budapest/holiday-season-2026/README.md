@@ -626,3 +626,7 @@ between days.
 data (64): byte-identical to aa41fd2. Suites: year-end fixes 2/2, holidays 225/225, closeout 259, mixed-dates 323/323, boundary,
 action-save 15/15, gate 23/23, i18n 0 untranslated (928 plans). tsc (only the existing `docs/prague` error), eslint on the changed
 files clean. Date block unchanged (`UNAVAILABLE_DATES.budapest`).
+
+**Published:** `bac58bd` on main, Production `dpl_AWw6461UjcAFTQ5mCTxu9u1cG2ZS` READY (rollback `dpl_8ATdfwRN6JHt3onJNPfD6Tpv3HTo`,
+aa41fd2). Read-only after deploy: home and `/guides/budapest` 200, no runtime errors; the questionnaire was not clicked through
+again (the block code is unchanged by this commit).

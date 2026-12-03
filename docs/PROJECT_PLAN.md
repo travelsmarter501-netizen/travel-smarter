@@ -323,6 +323,9 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
     holiday food beyond the two markets (24–26 Dec has 2 markets for 3 days; 1 Jan only the Basilica market); whether to open
     selected dates or requests.
 - **Budapest Christmas / New Year, food round (2026-12-03):** README section 15. Date block unchanged.
+  - **Published:** bac58bd on main, Production dpl_AWw6461UjcAFTQ5mCTxu9u1cG2ZS READY on travelsmarters.com (rollback
+    dpl_8ATdfwRN6JHt3onJNPfD6Tpv3HTo = aa41fd2). After deploy (read-only): home and Budapest guide 200, no runtime errors in the
+    last hour; the block files (`tripLengthLimits.ts`, `plannerDestinations.ts`) are unchanged by this commit.
   - **Change:** market stalls are a meal of their own (any day their dated holiday hours cover; a market is still visited at most
     once); VarázsLiget food stalls (City Park, `varazsliget-food`) planned on 31 Dec 2026 and 1 Jan 2027 only; the holiday stage's food
     screen reads all season food with hours that date. Acceptance G counts market visits only (owner).
