@@ -9,11 +9,12 @@ import { mapV2InterestsToLegacy, SURPRISE_ME_LEGACY_INTERESTS } from "../v2Inter
  *
  * Interest mapping (same as Prague): `beachRelax` = relaxed outdoor time (island, parks); `footballExperiences` = the "experiences"
  * group (river cruise, guided Opera tour, zoo, House of Music); `foodShoppingNightlife` = shopping, adjusted per request below.
- * Conditional activities (thermal baths, Hospital in the Rock, Matthias interior, Parliament interior, Dohány) have NO metadata on
- * purpose: they are never scheduled and never offered by the "add" button (see budapestPlaces.ts).
+ * Conditional activities (thermal baths, Hospital in the Rock, Matthias interior, Parliament interior) have NO metadata on purpose: they
+ * are never scheduled and never offered by the "add" button (see budapestPlaces.ts). The Dohány Street Synagogue has metadata since
+ * 2026-12-03 (owner's 10-day structure; dated hours to 31 Dec 2026), for trips of 8+ days only.
  *
  * Clusters: lipotvaros, belvaros, castle-hill, gellert-hill, terezvaros, erzsebetvaros, palotanegyed, city-park, margaret-island, kerepes,
- * ferencvaros (added 2026-11-21: Holocaust Memorial Center, ELTE Botanical Garden).
+ * ferencvaros (added 2026-11-21: Holocaust Memorial Center, ELTE Botanical Garden), ujlipotvaros and obuda (2026-12-03: Pinball Museum, Aquincum).
  */
 
 type W = [popular: number, cultureLocal: number, viewsNature: number, relax: number, experiences: number, shopping: number];
@@ -76,6 +77,13 @@ export const BUDAPEST_PLANNER_METADATA: PlannerPlaceMetadata[] = [
   // started on the hour (10:00-16:00), like the Opera tour slots.
   place("normafa-loop", "buda-hills", [5, 1, 10, 7, 1, 0], 6, "morning", 120),
   { ...place("szemlo-hegyi-cave", "szemlohegy", [4, 2, 8, 3, 6, 0], 5, "daytime", 60), showWindow: { everyMinutes: 60, minutes: 1, maxWaitMinutes: 59, missNoteAr: "الجولات كل ساعة من 10:00 لـ16:00.", listSessions: true } },
+  // ── 2026-12-03 (owner: up to 10 days; trips of 8+ days only, TEN_DAY_PLACE_IDS). Lengths: the guide's estimate (Dohány, about 1 h), the
+  // shorter end of the owner's planning estimates (Ludwig 90-120, Pinball 90-120), Aquincum museum and park (no published suggestion: 2 h).
+  // The Pinball Museum is an experience, not culture (owner); its weekday opening is 16:00.
+  place("dohany-street-synagogue", "erzsebetvaros", [7, 9, 0, 0, 1, 0], 7, "morning", 60),
+  place("ludwig-museum", "ferencvaros", [3, 8, 0, 0, 2, 0], 5, "daytime", 90),
+  place("pinball-museum", "ujlipotvaros", [3, 1, 0, 2, 8, 0], 5, "afternoon", 90),
+  place("aquincum", "obuda", [4, 9, 3, 2, 2, 0], 5, "morning", 120),
 ];
 
 /**

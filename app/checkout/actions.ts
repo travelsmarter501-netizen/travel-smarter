@@ -7,11 +7,20 @@ import { createCustomPlanPendingOrder } from "../lib/customPlanCommerce";
 import { createAllpayRedirectCheckout } from "../lib/allpay/createPayment";
 import { finishAttribution, recordOrderAttribution } from "../lib/commerce/orderAttribution";
 import { resolveCheckoutProductSlugs, PRODUCT_SLUGS } from "../lib/commerce/catalog";
-import type { CheckoutErrorCode } from "../lib/commerce/checkoutErrors";
+import type { CheckoutErrorCode, CheckoutPlanDayRefusal, CheckoutPlanNotice } from "../lib/commerce/checkoutErrors";
 
 export type StartCheckoutResult =
   | { ok: true; paymentUrl: string; orderId: string }
-  | { ok: false; error: string; /** Stable code the page maps to the visitor's language; `error` stays as the Arabic fallback. */ code?: CheckoutErrorCode; requiresLogin?: boolean };
+  | {
+      ok: false;
+      error: string;
+      /** Stable code the page maps to the visitor's language; `error` stays as the Arabic fallback. */ code?: CheckoutErrorCode;
+      requiresLogin?: boolean;
+      /** plan_day_refused (Personalized Plan, 2026-12-03): the day the server's check refused and its customer reason. */
+      dayRefusal?: CheckoutPlanDayRefusal;
+      /** plan_notice_required: the notices to acknowledge before paying (the verdict stays on the server). */
+      notices?: CheckoutPlanNotice[];
+    };
 
 function clientProfile(user: { email?: string | null; user_metadata?: Record<string, unknown> }) {
   const name = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : null;

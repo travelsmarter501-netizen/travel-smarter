@@ -58,11 +58,14 @@ export const BUDAPEST_AREAS: Area[] = [
   { id: "terezvaros", name: "Terézváros", description: "شارع Andrássy ودار الأوبرا.", image: "", ...maps("Terézváros"), attractionIds: ["opera-house-tour", "house-of-terror"] },
   { id: "buda-hills", name: "Budai-hegység (Normafa)", description: "تلال Buda الحرجية: Normafa وتلة János.", image: "", ...maps("Normafa"), attractionIds: ["normafa-loop"] },
   { id: "szemlohegy", name: "Szemlőhegy", description: "تلة Szemlő بضفة Buda: مغارة Szemlő-hegyi.", image: "", ...maps("Szemlőhegy"), attractionIds: ["szemlo-hegyi-cave"] },
-  { id: "ferencvaros", name: "Ferencváros – Józsefváros", description: "جنوب شرق وسط Pest: مركز ذكرى الهولوكوست والحديقة النباتية.", image: "", ...maps("Ferencváros"), attractionIds: ["holocaust-memorial-center", "fuveszkert"] },
-  { id: "erzsebetvaros", name: "Erzsébetváros", description: "الحي اليهودي التاريخي.", image: "", ...maps("Erzsébetváros"), attractionIds: [] },
+  { id: "ferencvaros", name: "Ferencváros – Józsefváros", description: "جنوب شرق وسط Pest: مركز ذكرى الهولوكوست والحديقة النباتية.", image: "", ...maps("Ferencváros"), attractionIds: ["holocaust-memorial-center", "fuveszkert", "ludwig-museum"] },
+  { id: "erzsebetvaros", name: "Erzsébetváros", description: "الحي اليهودي التاريخي.", image: "", ...maps("Erzsébetváros"), attractionIds: ["dohany-street-synagogue"] },
   { id: "palotanegyed", name: "Palotanegyed", description: "حي المتحف الوطني.", image: "", ...maps("Palotanegyed"), attractionIds: ["hungarian-national-museum"] },
   { id: "city-park", name: "Városliget", description: "حديقة المدينة وساحة الأبطال.", image: "", ...maps("Városliget"), attractionIds: ["heroes-square", "vajdahunyad-castle", "budapest-zoo", "house-of-music", "museum-of-fine-arts", "museum-of-ethnography"] },
   { id: "margaret-island", name: "Margitsziget", description: "الجزيرة الخضرا بنص الدانوب.", image: "", ...maps("Margaret Island"), attractionIds: ["margaret-island"] },
+  // 2026-12-03 (up to 10 days): two areas for the places added for trips of 8+ days.
+  { id: "ujlipotvaros", name: "Újlipótváros", description: "حي سكني بـPest قدّام جزيرة مارغريت: متحف الفليبر.", image: "", ...maps("Újlipótváros"), attractionIds: ["pinball-museum"] },
+  { id: "obuda", name: "Óbuda", description: "شمال Buda: آثار Aquincum الرومانية.", image: "", ...maps("Óbuda"), attractionIds: ["aquincum"] },
 ];
 
 type AttractionInput = Omit<Attraction, "image" | "mapsUrl" | "appleMapsUrl" | "lastVerified"> & { mapsQuery: string };
@@ -653,6 +656,96 @@ export const BUDAPEST_ATTRACTIONS: Attraction[] = [
     hours: fixed(days(["monday", "wednesday", "thursday", "friday", "saturday", "sunday"], ["10:00", "17:00"]), "https://www.dunaipoly.hu/en/places/interpretation-sites/szemlo-hegyi-cave", "dunaipoly.hu (official, Duna-Ipoly National Park): every day except Tuesday; tours on the hour 10:00-16:00, about 1 hour"),
     coordinates: { lat: 47.5284842, lng: 19.0257467 }, // OSM node/871138885 natural=cave_entrance, Pusztaszeri út 35
   }),
+
+  // ── 2026-12-03 (owner: Budapest up to 10 days). Planned on trips of TEN_DAY_FROM_DAYS+ days only (budapestCityModule.ts), so trips of
+  // 1-7 days are built exactly as before; the "add" button may still offer them. Dohány moved here from the guide's own list (same id,
+  // photo and source), so the guide shows this one entry. Sources read 2026-12-03 (docs/budapest/ten-days-2026-12-03.md).
+  attraction({
+    id: "dohany-street-synagogue",
+    name: "Dohány Street Synagogue",
+    mapsQuery: "Dohány Street Synagogue",
+    description: "الكنيس الكبير بشارع Dohány، مع المتحف اليهودي جنبه، بالحي السابع.",
+    whyRecommend: "معلم تاريخي وديني أساسي بالحي اليهودي القديم.",
+    areaId: "erzsebetvaros",
+    duration: "1 ساعة تقريبًا (تقدير)",
+    priceType: "paid",
+    bookingStatus: "يفضل مسبقًا",
+    bestTime: "الصبح، ومش يوم السبت",
+    tip: "السبت مسكّر دايمًا، ومسكّر 24–25 ديسمبر. آخر دخول قبل الإغلاق بساعة. لازم لبس محتشم (بدون شورت أو بلوزة بلا أكمام)، والرجال بيغطّوا راسهم، وفي تفتيش أمني على الباب.",
+    officialUrl: "https://jewishtourhungary.com/en/opening",
+    mustSee: false,
+    address: "Dohány utca 2, 1074 Budapest",
+    priceText: "السعر حسب التذكرة — شوف الموقع الرسمي",
+    // jewishtourhungary.com/en/opening (read 2026-12-03): 2 Nov-31 Dec 2026 Sun-Thu 10:00-16:00, Fri 10:00-14:00, last entry one hour
+    // before closing; closed every Saturday; closed 24-25 Dec. 2027 hours not published (exclusions in PLANNING_HOURS).
+    hours: fixed({ ...days(["sunday", "monday", "tuesday", "wednesday", "thursday"], ["10:00", "16:00"]), friday: [{ open: "10:00", close: "14:00" }] }, "https://jewishtourhungary.com/en/opening", "jewishtourhungary.com (official)"),
+    coordinates: { lat: 47.4959071, lng: 19.0606139 }, // Google Maps place, 2026-11-30 (the guide's point)
+  }),
+  attraction({
+    id: "ludwig-museum",
+    name: "Ludwig Museum (Müpa)",
+    mapsQuery: "Ludwig Museum Komor Marcell utca 1",
+    description: "متحف الفن المعاصر بمبنى Müpa على ضفة الدانوب بجنوب Pest: فن البوب الأمريكي وفن أوروبا الوسطى والشرقية.",
+    whyRecommend: "فن حديث بعيد عن المتاحف الكلاسيكية، بمبنى حديث على النهر.",
+    areaId: "ferencvaros",
+    duration: "ساعة ونص تقريبًا (تقدير)",
+    priceType: "paid",
+    bookingStatus: "بدون حجز",
+    bestTime: "أي يوم من الثلاثاء للأحد",
+    tip: "مسكّر الإثنين. المجموعة الدائمة لحد 18:00 والمعارض المؤقتة لحد 20:00، والمعارض بتتغيّر: شوف شو معروض بتاريخك. مواعيد الأعياد مش مأكدة.",
+    officialUrl: "https://www.ludwigmuseum.hu/en/opening-hours-and-ticket-prices",
+    mustSee: false,
+    address: "Komor Marcell utca 1, 1095 Budapest",
+    priceText: "من 3,300 HUF (معرض واحد) — شوف الموقع الرسمي",
+    // ludwigmuseum.hu/en/opening-hours-and-ticket-prices (owner research read 2026-12-03): Monday closed; temporary exhibitions to 20:00,
+    // permanent collection to 18:00. Planned on the narrower 10:00-18:00. The special-opening-hours page names weekdays that do not match
+    // the 2026 dates: not used (holidays unconfirmed, PLANNING_HOURS).
+    hours: fixed(days(TUE_TO_SUN, ["10:00", "18:00"]), "https://www.ludwigmuseum.hu/en/opening-hours-and-ticket-prices", "ludwigmuseum.hu (official)"),
+    coordinates: { lat: 47.4696514, lng: 19.0709855 }, // Google Maps place "Ludwig Museum", 2026-12-03
+  }),
+  attraction({
+    id: "pinball-museum",
+    name: "Budapest Pinball Museum (Flippermúzeum)",
+    mapsQuery: "Flippermúzeum Radnóti Miklós utca 18",
+    description: "قبو فيه أكتر من 140 آلة فليبر وألعاب أركيد قديمة، والتذكرة بتشمل اللعب.",
+    whyRecommend: "تجربة مرحة وتفاعلية، مش متحف تتفرج فيه بس.",
+    areaId: "ujlipotvaros",
+    duration: "ساعة ونص تقريبًا (تقدير)",
+    priceType: "paid",
+    bookingStatus: "بدون حجز",
+    bestTime: "العصر أو المسا",
+    tip: "مسكّر الإثنين والثلاثاء. الأربعاء–الجمعة من 16:00، السبت من 13:00، الأحد من 11:00. تحت 14 سنة مع الأهل. مواعيد الأعياد مش مأكدة.",
+    officialUrl: "https://flippermuzeum.hu/en/contact-prices/",
+    mustSee: false,
+    address: "Radnóti Miklós utca 18, 1137 Budapest",
+    priceText: "5,500 HUF (بالغ، مع اللعب)",
+    // flippermuzeum.hu/en/contact-prices/ and /en/house-rules/ (owner research read 2026-12-03): Wed-Fri 16:00-24:00, Sat 13:00-24:00,
+    // Sun 11:00-22:00, Mon-Tue closed; adult 5,500 HUF with play; under 14 with parents. Holiday hours not published.
+    hours: fixed({ ...days(["wednesday", "thursday", "friday"], ["16:00", "24:00"]), saturday: [{ open: "13:00", close: "24:00" }], sunday: [{ open: "11:00", close: "22:00" }] }, "https://flippermuzeum.hu/en/contact-prices/", "flippermuzeum.hu (official)"),
+    coordinates: { lat: 47.5146449, lng: 19.0544052 }, // Google Maps place "Flippermúzeum", 2026-12-03
+  }),
+  attraction({
+    id: "aquincum",
+    name: "Aquincum Museum and Archaeological Park",
+    mapsQuery: "Aquincum Museum Szentendrei út 135",
+    description: "آثار مدينة Aquincum الرومانية بـÓbuda: حديقة أثرية كبيرة ومتحف.",
+    whyRecommend: "أقدم تاريخ بودابست، من أيام الرومان.",
+    areaId: "obuda",
+    duration: "ساعتين تقريبًا (تقدير)",
+    priceType: "paid",
+    bookingStatus: "بدون حجز",
+    bestTime: "الصبح، بيوم ناشف",
+    tip: "مسكّر الإثنين. بالشتا 10:00–16:00 وآخر دخول 15:30، والحديقة الأثرية بتفتح إذا الطقس ناشف ومش زلق. مسكّر من 1 لـ31 يناير 2027 للصيانة، ومسكّر 24–26 و28 و31 ديسمبر.",
+    officialUrl: "https://www.aquincum.hu/en/latogatoknak/hasznos-informaciok/nyitva-tartas/",
+    mustSee: false,
+    address: "Szentendrei út 135, 1031 Budapest",
+    priceText: "3,000 HUF (بالغ)",
+    // aquincum.hu/en/latogatoknak/hasznos-informaciok/nyitva-tartas/ (read 2026-12-03): Monday closed; 1 Nov-31 Mar exhibitions and park
+    // Tue-Sun 10:00-16:00, last entry 15:30 (park only if dry and not slippery). Summer (1 Apr-31 Oct): museum 10:00-18:00, last entry 17:30
+    // (same site, read 2026-11-29). Dated closures in PLANNING_HOURS. Price: /jegyarak/ (read 2026-12-03) adult 3,000 HUF.
+    hours: fixed(days(TUE_TO_SUN, ["10:00", "16:00"]), "https://www.aquincum.hu/en/latogatoknak/hasznos-informaciok/nyitva-tartas/", "aquincum.hu (official)"),
+    coordinates: { lat: 47.5627729, lng: 19.0487021 }, // Google Maps place "Aquincum Museum", 2026-12-03
+  }),
 ];
 
 // ── Experiences ────────────────────────────────────────────────────────────────────────────────────
@@ -715,7 +808,24 @@ export const BUDAPEST_FOOD_PLACES: FoodPlace[] = [
   // Arabic "why" NOT yet reviewed by the owner.
   food({ id: "fakanal", name: "Fakanál", categoryId: "local", area: "Belváros (Great Market Hall, gallery)", address: "Vámház krt. 1-3, 1093 Budapest", why: "مطعم هنغاري تقليدي بطابق المعرض فوق السوق المركزي، بأكل بيتي وموسيقى حيّة.", officialUrl: "https://fakanaletterem.hu", dietaryTags: ["meat", "pork-maybe"], hoursSchedule: { monday: [{ open: "09:00", close: "16:30" }], ...days(["tuesday", "wednesday", "thursday", "friday"], ["09:00", "17:30"]), saturday: [{ open: "09:00", close: "14:30" }] }, sourceUrl: "https://fakanaletterem.hu/", hoursSource: "fakanaletterem.hu (official): Hétfő 9:00-16:30, Kedd-Péntek 9:00-17:30, Szombat 9:00-14:30, Vasárnap zárva", verified: "2026-11-21" }),
   food({ id: "gerbeaud", name: "Gerbeaud", categoryId: "cafes", area: "Belváros (Vörösmarty tér)", address: "Vörösmarty tér 7-8, 1051 Budapest", why: "مقهى وحلويات تاريخي من القرن 19.", officialUrl: "https://gerbeaud.hu/en/", dietaryTags: ["coffee", "dessert"], hoursSchedule: { ...days(["monday", "tuesday", "wednesday", "thursday", "sunday"], ["09:00", "20:00"]), ...days(["friday", "saturday"], ["09:00", "21:00"]) }, sourceUrl: "https://gerbeaud.hu/en/", hoursSource: "gerbeaud.hu (official)" }),
+  // Up to 10 days (2026-12-03): lunch near the 8+-day places (Pinball Museum / Margaret Island, Aquincum, Ferencváros / the market
+  // hall end of Belváros), whose days took a lunch break. Planned only in trips of TEN_DAY_FROM_DAYS+ days (budapestCityModule.ts
+  // TEN_DAY_FOOD_IDS); shorter trips plan exactly as before. Official sites read 2026-12-03; none publishes year-end hours, so the
+  // holiday rule (budapestHolidays.ts) never plans them on 24-26 Dec, 31 Dec or 1 Jan. Arabic "why" NOT yet reviewed by the owner.
+  // Kiskakukk: kiskakukk.hu/elerhetosegek: Pozsonyi út 12, every day 12:00-23:00 (no separate kitchen hours published, so meals are
+  // planned to end by 22:00, never shown as its closing time).
+  food({ id: "kiskakukk", name: "Kiskakukk", categoryId: "local", area: "Újlipótváros (Pozsonyi út, near Margaret Island)", address: "Pozsonyi út 12, 1137 Budapest", why: "مطعم هنغاري عريق بشارع Pozsonyi قرب جزيرة مارغريت، بمطبخ هنغاري كلاسيكي.", officialUrl: "https://kiskakukk.hu", dietaryTags: ["meat", "pork-maybe"], hoursSchedule: everyDay(["12:00", "23:00"]), planningSchedule: everyDay(["12:00", "22:00"]), sourceUrl: "https://kiskakukk.hu/elerhetosegek", hoursSource: "kiskakukk.hu (official): every day 12:00-23:00; 13% service charge", verified: "2026-12-03" }),
+  // Kéhli Vendéglő: kehli.hu: Mon-Fri 12:00-23:00 (kitchen to 22:00), Sat 12:00-22:30 (kitchen closed 16:00-17:30, to 22:00), Sun
+  // 12:00-22:00 (kitchen to 21:30). The official page shows no street address; Mókus u. 22 (Google Maps, 2026-12-03).
+  food({ id: "kehli", name: "Kéhli Vendéglő", categoryId: "local", area: "Óbuda (Mókus utca)", address: "Mókus u. 22, 1036 Budapest", why: "مطعم هنغاري تقليدي قديم في Óbuda، على طريق Aquincum، بموسيقى حيّة مساءً.", officialUrl: "https://kehli.hu", dietaryTags: ["meat", "pork-maybe"], hoursSchedule: { ...days(["monday", "tuesday", "wednesday", "thursday", "friday"], ["12:00", "23:00"]), saturday: [{ open: "12:00", close: "22:30" }], sunday: [{ open: "12:00", close: "22:00" }] }, planningSchedule: { ...days(["monday", "tuesday", "wednesday", "thursday", "friday"], ["12:00", "22:00"]), saturday: [{ open: "12:00", close: "16:00" }, { open: "17:30", close: "22:00" }], sunday: [{ open: "12:00", close: "21:30" }] }, sourceUrl: "https://kehli.hu", hoursSource: "kehli.hu (official): Mon-Fri 12-23 (kitchen to 22), Sat 12-22:30 (kitchen 12-16, 17:30-22), Sun 12-22 (kitchen to 21:30)", verified: "2026-12-03" }),
+  // Púder Bárszínház: puderbar.hu: Ráday u. 8; open Mon, Tue, Sun 12:00-00:00, Wed-Thu 12:00-01:00, Fri-Sat 12:00-02:00. Kitchen hours
+  // are not published; the only published food time is the weekday lunch menu (puderbar.hu/programok/ebedmenu/: every weekday except
+  // public holidays, 12:00-15:00, from 3,490 HUF, 15% service charge). Meals are planned only inside that window.
+  food({ id: "puder", name: "Púder Bárszínház", categoryId: "restaurants", area: "Ferencváros (Ráday utca, near Kálvin tér)", address: "Ráday u. 8, 1092 Budapest", why: "مطعم وبار فني بشارع Ráday قرب السوق المركزي، بقائمة غداء أيام الأسبوع.", officialUrl: "https://puderbar.hu", dietaryTags: ["meat", "pork-maybe"], hoursSchedule: { ...days(["monday", "tuesday", "sunday"], ["12:00", "00:00"]), ...days(["wednesday", "thursday"], ["12:00", "01:00"]), ...days(["friday", "saturday"], ["12:00", "02:00"]) }, planningSchedule: days(["monday", "tuesday", "wednesday", "thursday", "friday"], ["12:00", "15:00"]), sourceUrl: "https://puderbar.hu/", hoursSource: "puderbar.hu (official): opening hours; lunch menu weekdays 12:00-15:00 except public holidays (puderbar.hu/programok/ebedmenu/)", verified: "2026-12-03" }),
 ];
+// Púder serves its published lunch menu on weekdays except public holidays: those dates are planning exclusions (not closures; the bar
+// itself may open), so no meal there is planned on a Hungarian public holiday.
+for (const place of BUDAPEST_FOOD_PLACES) if (place.id === "puder" && place.hours?.type === "fixed") place.hours = { ...place.hours, dateExceptions: hungarianPublicHolidaysClosed(2026, 2040, "PLANNING EXCLUSION (not a closure): the lunch menu is not served on public holidays (puderbar.hu/programok/ebedmenu/)") };
 
 // ── Shopping ─────────────────────────────────────────────────────────────────────────────────────────
 /**
@@ -947,6 +1057,37 @@ const PLANNING_HOURS: Record<string, PlanningHours> = {
     conflict: "Upper garden (Ménesi út 44) weekdays only; the planner uses the lower garden's hours. No year-end closure published (the page lists holidays as open for the lower garden).",
   },
   "szechenyi-bath": { conflict: "Suggestion only (age 14+). Pools vacated 20 min before closing." },
+  // ── 2026-12-03 (up to 10 days; sources in the places' own comments above) ──
+  "dohany-street-synagogue": {
+    // Last entry one hour before closing (15:00 Sun-Thu; on Friday a visit has to end by 14:00 anyway). Closed 24-25 Dec. 26 and 31 Dec,
+    // 1 Jan: no entry on the page, so the holiday rule keeps them unconfirmed. "Extended hours from 27 Dec to 6 Jan, details soon": the
+    // regular hours are inside them. No 2027 table is published: not planned on 2027 dates.
+    lastEntry: "15:00",
+    dateExceptions: [
+      { from: "2026-12-24", to: "2026-12-25", closed: true, note: "official jewishtourhungary.com/en/opening (read 2026-12-03): closed 24-25 December" },
+      { from: "2027-01-01", to: "2099-12-31", closed: true, note: "PLANNING EXCLUSION (not a closure): no opening table published for 2027 (jewishtourhungary.com, checked 2026-12-03)" },
+    ],
+    conflict: "Closed every Saturday and on Jewish holidays (the 2026 list on the page). Dress code and security check at the entrance.",
+  },
+  "ludwig-museum": {
+    dateExceptions: [...yearEndHolidaysUnconfirmed(2026, "ludwigmuseum.hu special-opening-hours: the weekday names next to 24-26 Dec do not match 2026, not used; checked 2026-12-03")],
+    conflict: "Temporary exhibitions change; planned on the permanent collection's hours (to 18:00).",
+  },
+  "pinball-museum": {
+    dateExceptions: [...yearEndHolidaysUnconfirmed(2026, "flippermuzeum.hu publishes no holiday hours, checked 2026-12-03")],
+  },
+  aquincum: {
+    seasonalSchedules: [season("11-01", "03-31", days(TUE_TO_SUN, ["10:00", "16:00"]), "15:30"), season("04-01", "10-31", days(TUE_TO_SUN, ["10:00", "18:00"]), "17:30")],
+    dateExceptions: [
+      { from: "2026-12-24", to: "2026-12-26", closed: true, note: "official aquincum.hu holiday hours 2026 (read 2026-12-03): closed" },
+      { from: "2026-12-27", to: "2026-12-27", closed: true, note: "PLANNING EXCLUSION (not a closure): listed OPEN without hours (aquincum.hu, read 2026-12-03)" },
+      { from: "2026-12-28", to: "2026-12-28", closed: true, note: "official aquincum.hu holiday hours 2026: closed" },
+      { from: "2026-12-29", to: "2026-12-30", closed: true, note: "PLANNING EXCLUSION (not a closure): listed OPEN without hours (aquincum.hu, read 2026-12-03)" },
+      { from: "2026-12-31", to: "2027-01-31", closed: true, note: "official aquincum.hu: closed 31 Dec, 1 Jan, and 1-31 January 2027 for maintenance; winter hours again from 2 February" },
+      ...yearEndHolidaysUnconfirmed(2027, "aquincum.hu publishes the 2026 holidays only, checked 2026-12-03"),
+    ],
+    conflict: "The archaeological park opens only when it is dry and not slippery (official page).",
+  },
   // STAGE 2 -- legenda.hu/en/timetable, Danube Legend evening cruise, timetable for the year 2026 (read 2026-11-13/14). Every published
   // departure is stored as it is (including :20 / :40 and the irregular summer list); each departure is one interval [departure, +60 min]
   // and `startsAtOpening` makes the plan start the cruise EXACTLY at one of them (never moved by the quarter-hour rounding, never between).
@@ -993,6 +1134,9 @@ function withPlanningHours<T extends { id: string; hours?: HoursInfo }>(items: T
   }
   return items;
 }
+/** The places added on 2026-12-03 were read that day (the shared VERIFIED date is the first research round's). */
+const TEN_DAY_PLACES_CHECKED = "2026-12-03";
+for (const item of BUDAPEST_ATTRACTIONS) if (["dohany-street-synagogue", "ludwig-museum", "pinball-museum", "aquincum"].includes(item.id)) { item.lastVerified = TEN_DAY_PLACES_CHECKED; if (item.hours && "lastVerified" in item.hours) item.hours = { ...item.hours, lastVerified: TEN_DAY_PLACES_CHECKED }; }
 withPlanningHours(BUDAPEST_ATTRACTIONS);
 withPlanningHours(BUDAPEST_EXPERIENCES);
 
@@ -1060,6 +1204,9 @@ export const BUDAPEST_PLACE_COORDINATES: Record<string, { lat: number; lng: numb
   gerbeaud: { lat: 47.4972059, lng: 19.0505484 }, // OSM address node Vörösmarty tér 7
   gundel: { lat: 47.5174498, lng: 19.0770866 }, // OSM way/25227262 "Gundel Restaurant" (Nominatim 2026-11-15)
   "varosliget-cafe": { lat: 47.5144894, lng: 19.0801818 }, // OSM node/3409063948 "Városliget Cafe & Restaurant" (Nominatim 2026-11-15; OSM address no. 6, official site no. 5)
+  kiskakukk: { lat: 47.5152935, lng: 19.049213 }, // Google Maps (Places API) "Kiskakukk Étterem", Pozsonyi út 12 (2026-12-03)
+  kehli: { lat: 47.5378851, lng: 19.0434356 }, // Google Maps (Places API) "Kéhli Vendéglő", Mókus u. 22 (2026-12-03)
+  puder: { lat: 47.4883904, lng: 19.0625173 }, // Google Maps (Places API) "Púder Bárszínház", Ráday u. 8 (2026-12-03)
   "great-market-hall": { lat: 47.487212, lng: 19.058966 }, // OSM node/2508882191 entrance=main (Fővám tér side)
   "vaci-utca": { lat: 47.4921923, lng: 19.0534903 }, // OSM way/246920614 (a point on the street)
   "andrassy-avenue": { lat: 47.50287, lng: 19.05816 }, // the Opera end of the avenue (OSM, Andrássy út 22)

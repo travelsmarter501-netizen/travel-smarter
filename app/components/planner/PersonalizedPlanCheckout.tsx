@@ -17,10 +17,17 @@ import { readAttribution } from "../../lib/attribution";
 import { destinationIncludesGuide } from "../../lib/planner/personalizedPlanAnswers";
 import { interestGroupLabelForDestination } from "../../lib/planner/plannerDestinations";
 import { V2_INTEREST_DISPLAY_GROUPS, isV2DisplayGroupActive } from "../../lib/planner/v2PlannerTypes";
-import type { CheckoutErrorCode } from "../../lib/commerce/checkoutErrors";
+import type { CheckoutErrorCode, CheckoutPlanDayRefusal, CheckoutPlanNotice } from "../../lib/commerce/checkoutErrors";
 import type { ComplimentaryErrorCode } from "../../lib/commerce/personalizedPlan";
 
 const noopSubscribe = () => () => {};
+
+/** " (24 December)" in the page's language, or "" without a date (display only). */
+function dayDate(iso: string | null, language: string): string {
+  if (!iso) return "";
+  const locale = language === "ar" ? "ar-u-nu-latn" : language === "he" ? "he" : "en-GB";
+  return ` (${new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", timeZone: "UTC" })})`;
+}
 
 /**
  * /checkout for a Personalized Plan (/checkout?plan=personalized): a compact summary of what is being bought, the
@@ -58,7 +65,9 @@ export default function PersonalizedPlanCheckout({
 
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<{ code?: CheckoutErrorCode; message: string } | null>(null);
+  const [error, setError] = useState<{ code?: CheckoutErrorCode; message: string; dayRefusal?: CheckoutPlanDayRefusal } | null>(null);
+  // Before payment (2026-12-03): the server's notices about the plan (an all-outdoor day). Paying needs one more press after reading them.
+  const [notices, setNotices] = useState<CheckoutPlanNotice[] | null>(null);
   const [complimentaryError, setComplimentaryError] = useState<ComplimentaryErrorCode | null>(null);
   const [generateError, setGenerateError] = useState<PlannerGenerateErrorCode | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -69,15 +78,20 @@ export default function PersonalizedPlanCheckout({
   const resetLoading = useCallback(() => setLoading(false), []);
   useResetOnPageShow(resetLoading);
 
-  async function handlePay() {
+  async function handlePay(acknowledgeNotices = false) {
     if (!draft) return;
     setLoading(true);
     setError(null);
     try {
-      const result = await startPersonalizedPlanCheckout({ destinationId: draft.destinationId, answers: draft.rawAnswers, email: signedIn ? undefined : email, attribution: readAttribution() });
+      const result = await startPersonalizedPlanCheckout({ destinationId: draft.destinationId, answers: draft.rawAnswers, email: signedIn ? undefined : email, attribution: readAttribution(), acknowledgeNotices });
       if (!result.ok) {
         setLoading(false);
-        setError({ code: result.code, message: result.error });
+        if (result.code === "plan_notice_required" && result.notices?.length) {
+          setNotices(result.notices);
+          return;
+        }
+        setNotices(null);
+        setError({ code: result.code, message: result.error, dayRefusal: result.dayRefusal });
         return;
       }
       window.location.href = result.paymentUrl;
@@ -248,7 +262,18 @@ export default function PersonalizedPlanCheckout({
 
             {error && (
               <div role="alert" className="mt-4 text-sm font-semibold text-rose-600">
-                <p>{error.code ? t.checkout.errors[error.code] : error.message}</p>
+                <p>
+                  {error.code === "plan_day_refused" && error.dayRefusal
+                    ? fillCopy(copy.acceptance.dayRefused, { day: error.dayRefusal.dayNumber, date: dayDate(error.dayRefusal.date, language), reason: copy.acceptance.reasons[error.dayRefusal.reason] })
+                    : error.code
+                      ? t.checkout.errors[error.code]
+                      : error.message}
+                </p>
+                {(error.code === "plan_day_refused" || error.code === "plan_not_buildable") && (
+                  <Link href="/planner?edit=1" className="mt-2 inline-block text-teal-700 hover:underline">
+                    {summary.editAnswers}
+                  </Link>
+                )}
                 {error.code === "planner_already_unlocked" && (
                   <Link href="/planner" className="mt-2 inline-block text-teal-700 hover:underline">
                     {copy.mine.title}
@@ -257,13 +282,27 @@ export default function PersonalizedPlanCheckout({
               </div>
             )}
 
+            {notices && (
+              <div role="status" className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                <p className="font-bold">{copy.acceptance.noticeTitle}</p>
+                <ul className="mt-2 space-y-1.5">
+                  {notices.map((notice) => (
+                    <li key={notice.dayNumber}>
+                      {fillCopy(copy.acceptance.noticeDay, { day: notice.dayNumber, date: dayDate(notice.date, language) })}
+                      {notice.indoorAlternative ? ` ${copy.acceptance.noticeIndoor}` : ""}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             <button
               type="button"
-              onClick={handlePay}
+              onClick={() => handlePay(notices !== null)}
               disabled={loading || (!signedIn && email.trim().length === 0)}
               className="mt-6 flex w-full items-center justify-center rounded-full bg-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-teal-800 disabled:opacity-60"
             >
-              {loading ? t.checkout.redirecting : testMode ? t.checkout.payButtonTest : t.checkout.payButton}
+              {loading ? t.checkout.redirecting : notices ? copy.acceptance.noticeConfirm : testMode ? t.checkout.payButtonTest : t.checkout.payButton}
             </button>
 
             </>

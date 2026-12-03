@@ -13,6 +13,8 @@ import { randomUUID } from "crypto";
 import { normalizePersonalizedAnswers } from "../planner/personalizedPlanAnswers";
 import { isServedPlannerDestinationId } from "../planner/plannerDestinations";
 import { getCityPlannerModule } from "../planner/cityPlannerRegistry";
+import { acceptanceRequired, personalizedAnswersHash, refusedDay, type AcceptedPlan } from "../planner/planPreflight";
+import type { V2Plan } from "../planner/barcelonaV2Resolve";
 
 /** Multi-city foundation: the planner can build this city (it has an engine module) AND it is served (publicly available, open or
  * closed to new requests, or the local-only preview switch -- see plannerDestinations.ts). Barcelona: always true. New requests for a
@@ -87,7 +89,7 @@ export async function createPersonalizedPlanOrder(params: {
 }
 
 // ── complimentary (demo) requests ────────────────────────────────────────────────────────────────────────
-export type ComplimentaryErrorCode = "login_required" | "not_available" | "invalid_planner_answers" | "create_failed" | "plan_not_buildable";
+export type ComplimentaryErrorCode = "login_required" | "not_available" | "invalid_planner_answers" | "create_failed" | "plan_not_buildable" | "plan_day_refused" | "plan_check_unavailable";
 export type CreateComplimentaryRequestResult = { ok: true; requestId: string } | { ok: false; code: ComplimentaryErrorCode };
 
 /**
@@ -114,6 +116,45 @@ export async function createComplimentaryPlanRequest(params: { destinationId: st
     return { ok: false, code: "create_failed" };
   }
   return { ok: true, requestId: data };
+}
+
+// ── the accepted plan (owner, 2026-12-03): judged before payment, delivered as is after it ──────────────────────────────────────
+/**
+ * Stores the plan a request was accepted with, right after its order (or complimentary request) exists and BEFORE any payment page.
+ * The request is found from the order on the server (service role); the browser never sends a plan or a verdict. Returns false when it
+ * could not be stored (e.g. migration 20261203120000 not applied yet): the caller then refuses a request that needs acceptance.
+ */
+export async function storeAcceptedPlan(target: { orderId: string } | { requestId: string }, accepted: AcceptedPlan): Promise<boolean> {
+  const serviceRole = createServiceRoleClient();
+  let requestId = "requestId" in target ? target.requestId : null;
+  if (!requestId && "orderId" in target) {
+    const { data } = await serviceRole.from("personalized_plan_requests").select("id").eq("order_id", target.orderId).maybeSingle<{ id: string }>();
+    requestId = data?.id ?? null;
+  }
+  if (!requestId) return false;
+  const { error } = await serviceRole
+    .from("personalized_plan_accepted_plans")
+    .insert({ request_id: requestId, answers_hash: accepted.answersHash, check_version: accepted.checkVersion, plan_json: { plan: accepted.plan } });
+  if (error) {
+    console.error("[planner] storing the accepted plan failed:", error.code ?? "no-code");
+    return false;
+  }
+  return true;
+}
+
+/** The accepted plan of a request, only when it was accepted for exactly these stored inputs (same destination and answers). */
+async function loadAcceptedPlan(serviceRole: ServiceRole, requestId: string, destinationId: string, answers: PersonalizedPlanAnswers): Promise<V2Plan | null> {
+  const { data, error } = await serviceRole
+    .from("personalized_plan_accepted_plans")
+    .select("answers_hash, plan_json")
+    .eq("request_id", requestId)
+    .maybeSingle<{ answers_hash: string; plan_json: { plan?: V2Plan } }>();
+  if (error || !data) return null;
+  if (data.answers_hash !== personalizedAnswersHash(destinationId, answers)) {
+    console.error("[planner] accepted plan does not match the stored answers; not used");
+    return null;
+  }
+  return data.plan_json?.plan && Array.isArray(data.plan_json.plan.days) ? data.plan_json.plan : null;
 }
 
 // ── generation ────────────────────────────────────────────────────────────────────────────────────────────
@@ -196,7 +237,11 @@ export async function generatePersonalizedPlanForRequest(requestId: unknown): Pr
   }
 
   const answers = begin.request_answers;
-  const generated = await generateBarcelonaPlanV2({
+  // The plan accepted before payment (same inputs) is the plan delivered: no new build. Requests without one (other cities, older
+  // requests, or a 1-7-day request whose plan could not be stored) are built as before.
+  const acceptedPlan = await loadAcceptedPlan(serviceRole, requestId, begin.request_destination, answers);
+  if (!acceptedPlan && acceptanceRequired(begin.request_destination, answers)) console.error("[planner] a request that needs acceptance has no accepted plan; building it");
+  const generated: { ok: true; data: V2Plan } | { ok: false } = acceptedPlan ? { ok: true, data: acceptedPlan } : await generateBarcelonaPlanV2({
     destinationId: begin.request_destination,
     dateMode: answers.dateMode,
     durationDays: answers.durationDays,
@@ -282,7 +327,7 @@ export async function ownsPersonalizedPlan(userId: string): Promise<boolean> {
   return data === true;
 }
 
-export type OwnerPlanErrorCode = "login_required" | "not_owner" | "invalid_answers" | "limit" | "in_progress" | "not_found" | "unsupported_destination" | "generation_failed" | "save_failed";
+export type OwnerPlanErrorCode = "login_required" | "not_owner" | "invalid_answers" | "limit" | "in_progress" | "not_found" | "unsupported_destination" | "generation_failed" | "save_failed" | "plan_not_accepted";
 export type OwnerPlanResult = { ok: true; planId: string } | { ok: false; code: OwnerPlanErrorCode };
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -370,6 +415,9 @@ export async function generateOwnerPersonalizedPlan(input: { destinationId?: unk
       console.error("[planner] owner plan generation failed");
       return { ok: false, code: "generation_failed" };
     }
+    // Owners create plans without a payment step, but a plan in the acceptance scope (budapestPlanAcceptance.ts) is saved only when
+    // every day passes, like a bought one.
+    if (refusedDay(normalized.destinationId, answers, generated.data)) return { ok: false, code: "plan_not_accepted" };
 
     const preferences = normalizeSmartPlannerV2Preferences(buildSavedPreferences(answers, normalized.destinationId));
 

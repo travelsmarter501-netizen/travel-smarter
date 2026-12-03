@@ -126,8 +126,11 @@ export function budapestDayStartFloor(isoDate: string): { minutes: number; noteD
 export const BUDAPEST_INDOOR_PLACE_IDS: ReadonlySet<string> = new Set([
   "st-stephens-basilica", "hungarian-national-gallery", "opera-house-tour", "great-market-hall", "hungarian-national-museum", "arena-mall", "museum-of-fine-arts",
   "mfab-gauguin", "house-of-music", "house-of-terror", "castle-museum", "holocaust-memorial-center", "museum-of-ethnography", "szemlo-hegyi-cave",
+  // 2026-12-03 (up to 10 days).
+  "dohany-street-synagogue", "ludwig-museum", "pinball-museum",
 ]);
-export const BUDAPEST_MIXED_PLACE_IDS: ReadonlySet<string> = new Set(["budapest-zoo", "danube-legend-cruise"]);
+/** Aquincum (2026-12-03): a museum building and an open-air archaeological park (open only when dry). */
+export const BUDAPEST_MIXED_PLACE_IDS: ReadonlySet<string> = new Set(["budapest-zoo", "danube-legend-cruise", "aquincum"]);
 export function budapestRoof(placeId: string): "indoor" | "mixed" | "outdoor" {
   return BUDAPEST_INDOOR_PLACE_IDS.has(placeId) ? "indoor" : BUDAPEST_MIXED_PLACE_IDS.has(placeId) ? "mixed" : "outdoor";
 }

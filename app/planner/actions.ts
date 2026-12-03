@@ -11,17 +11,42 @@ import {
   generateOwnerPersonalizedPlan,
   generatePersonalizedPlanForRequest,
   ownsPersonalizedPlan,
+  storeAcceptedPlan,
   type CreateComplimentaryRequestResult,
   type DeleteSavedPlanResult,
   type GeneratePersonalizedPlanResult,
   type OwnerPlanResult,
 } from "../lib/commerce/personalizedPlan";
 import { normalizePersonalizedAnswers } from "../lib/planner/personalizedPlanAnswers";
-import { preflightPersonalizedPlan } from "../lib/planner/planPreflight";
+import { preflightPersonalizedPlan, type AcceptedPlan } from "../lib/planner/planPreflight";
+import type { PersonalizedPlanAnswers } from "../lib/planner/personalizedPlanAnswers";
 import type { StartCheckoutResult } from "../checkout/actions";
 
 /** Customer text (2026-12-03), AI-written, not reviewed by the owner. The page shows its own translation of the code. */
 const PLAN_NOT_BUILDABLE_AR = "ما قدرنا نبني خطة كاملة لهالتواريخ والاهتمامات (في يوم ما إله برنامج). جرّب تغيّر التواريخ أو تضيف اهتمامات. ما انطلب منك أي دفع.";
+const PLAN_DAY_REFUSED_AR = "خطتك ما بتوصل للمستوى اللي منبيعه بأحد الأيام. عدّل التواريخ أو الاهتمامات وجرّب مرة ثانية. ما انطلب منك أي دفع.";
+const PLAN_NOTICE_AR = "في ملاحظة عن خطتك لازم تشوفها قبل الدفع.";
+const PLAN_CHECK_UNAVAILABLE_AR = "ما قدرنا نجهّز فحص خطتك هلق. جرّب بعد شوي. ما انطلب منك أي دفع.";
+
+/**
+ * The check before any order (owner, 2026-12-03; planPreflight.ts): the server builds the request's actual plan and, in the acceptance
+ * scope, judges every day. A refusal never creates an order or a payment page. `acknowledgedNotices` is only the customer's consent to a
+ * notice the server itself produced; it never turns a refused plan into an accepted one.
+ */
+async function checkBeforeOrder(destinationId: string, answers: PersonalizedPlanAnswers, acknowledgedNotices: boolean): Promise<{ ok: true; accepted: AcceptedPlan | null } | { ok: false; result: StartCheckoutResult }> {
+  const check = await preflightPersonalizedPlan(destinationId, answers, { acknowledgedNotices });
+  if (check.ok) return { ok: true, accepted: check.accepted };
+  if (check.code === "plan_day_refused") return { ok: false, result: { ok: false, error: PLAN_DAY_REFUSED_AR, code: "plan_day_refused", dayRefusal: check.day } };
+  if (check.code === "plan_notice_required") return { ok: false, result: { ok: false, error: PLAN_NOTICE_AR, code: "plan_notice_required", notices: check.notices } };
+  return { ok: false, result: { ok: false, error: PLAN_NOT_BUILDABLE_AR, code: "plan_not_buildable" } };
+}
+
+/** After the order exists, before the payment page: the accepted plan is bound to the order's request. Required plans must be stored. */
+async function bindAcceptedPlan(orderId: string, accepted: AcceptedPlan | null): Promise<boolean> {
+  if (!accepted) return true;
+  const stored = await storeAcceptedPlan({ orderId }, accepted);
+  return stored || !accepted.required;
+}
 
 /**
  * Personalized Plan purchase, step 2 of the flow:
@@ -33,7 +58,7 @@ const PLAN_NOT_BUILDABLE_AR = "ما قدرنا نبني خطة كاملة لها
  * stored answers are created in one SQL transaction. Nothing is granted by this action; entitlements still come
  * only from the verified Allpay webhook (signed-in) or the guest claim.
  */
-export async function startPersonalizedPlanCheckout(input: { destinationId?: unknown; answers?: unknown; email?: unknown; attribution?: unknown }): Promise<StartCheckoutResult> {
+export async function startPersonalizedPlanCheckout(input: { destinationId?: unknown; answers?: unknown; email?: unknown; attribution?: unknown; acknowledgeNotices?: unknown }): Promise<StartCheckoutResult> {
   const normalized = normalizePersonalizedAnswers(input?.answers, input?.destinationId);
   if (!normalized.ok) {
     return { ok: false, error: "بيانات الخطة غير صالحة. راجع إجاباتك وحاول مرة أخرى.", code: "invalid_planner_answers" };
@@ -50,10 +75,12 @@ export async function startPersonalizedPlanCheckout(input: { destinationId?: unk
     if (await ownsPersonalizedPlan(user.id)) {
       return { ok: false, error: "مخطط الرحلات المخصص مفتوح لك مسبقًا — أنشئ خطتك بدون أي دفع جديد.", code: "planner_already_unlocked" };
     }
-    // Before any order (owner, 2026-12-03): a request whose plan cannot be built (a day without any visit) is refused here.
-    if (!(await preflightPersonalizedPlan(normalized.destinationId, normalized.answers)).ok) return { ok: false, error: PLAN_NOT_BUILDABLE_AR, code: "plan_not_buildable" };
+    // Before any order (owner, 2026-12-03): a request whose actual plan is not buildable, or fails the check, is refused here.
+    const check = await checkBeforeOrder(normalized.destinationId, normalized.answers, input?.acknowledgeNotices === true);
+    if (!check.ok) return check.result;
     const order = await createPersonalizedPlanOrder({ userId: user.id, destinationId: normalized.destinationId, answers: normalized.answers });
     if (!order.ok) return { ok: false, error: order.error, code: order.code };
+    if (!(await bindAcceptedPlan(order.orderId, check.accepted))) return { ok: false, error: PLAN_CHECK_UNAVAILABLE_AR, code: "plan_check_unavailable" };
 
     const name = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : null;
     // Campaign attribution: best effort, bounded, alongside the payment-page request (see lib/commerce/orderAttribution.ts).
@@ -69,7 +96,8 @@ export async function startPersonalizedPlanCheckout(input: { destinationId?: unk
     return { ok: false, error: "أدخل بريدًا إلكترونيًا صحيحًا — بنرسل عليه تأكيد الدفع.", code: "invalid_email" };
   }
 
-  if (!(await preflightPersonalizedPlan(normalized.destinationId, normalized.answers)).ok) return { ok: false, error: PLAN_NOT_BUILDABLE_AR, code: "plan_not_buildable" };
+  const check = await checkBeforeOrder(normalized.destinationId, normalized.answers, input?.acknowledgeNotices === true);
+  if (!check.ok) return check.result;
 
   const claimToken = generateClaimToken();
   const order = await createPersonalizedPlanOrder({
@@ -80,6 +108,7 @@ export async function startPersonalizedPlanCheckout(input: { destinationId?: unk
     guestEmail: email,
   });
   if (!order.ok) return { ok: false, error: order.error, code: order.code };
+  if (!(await bindAcceptedPlan(order.orderId, check.accepted))) return { ok: false, error: PLAN_CHECK_UNAVAILABLE_AR, code: "plan_check_unavailable" };
 
   const attribution = recordOrderAttribution(order.orderId, input?.attribution);
   const result = await createAllpayRedirectCheckout(order.orderId, { email }, { claimToken });
@@ -106,8 +135,12 @@ export async function generatePersonalizedPlanAction(requestId: string): Promise
 export async function startComplimentaryPlan(input: { destinationId?: unknown; answers?: unknown }): Promise<CreateComplimentaryRequestResult> {
   const normalized = normalizePersonalizedAnswers(input?.answers, input?.destinationId);
   if (!normalized.ok) return { ok: false, code: "invalid_planner_answers" };
-  if (!(await preflightPersonalizedPlan(normalized.destinationId, normalized.answers)).ok) return { ok: false, code: "plan_not_buildable" };
-  return createComplimentaryPlanRequest({ destinationId: normalized.destinationId, answers: normalized.answers });
+  // Demo accounts see the same check; an outdoor-day notice needs no extra click here (nothing is paid).
+  const check = await preflightPersonalizedPlan(normalized.destinationId, normalized.answers, { acknowledgedNotices: true });
+  if (!check.ok) return { ok: false, code: check.code === "plan_day_refused" ? "plan_day_refused" : "plan_not_buildable" };
+  const created = await createComplimentaryPlanRequest({ destinationId: normalized.destinationId, answers: normalized.answers });
+  if (created.ok && check.accepted && !(await storeAcceptedPlan({ requestId: created.requestId }, check.accepted)) && check.accepted.required) return { ok: false, code: "plan_check_unavailable" };
+  return created;
 }
 
 /**

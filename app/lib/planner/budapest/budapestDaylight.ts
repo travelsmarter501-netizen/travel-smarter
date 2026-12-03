@@ -64,6 +64,11 @@ export const BUDAPEST_DAYLIGHT: Record<string, { class: DaylightClass; evidence:
   "normafa-loop": { class: "needs", evidence: "A forest walk of about 2 hours with no opening hours: its planning window ends at the monthly sunset ESTIMATE (budapestPlaces.ts PLANNING_HOURS), so it is planned in daylight only." },
   "szemlo-hegyi-cave": { class: "evening", evidence: "Underground, guided tour; nothing depends on daylight (its official tour times apply)." },
   "buda-arboretum": { class: "needs", evidence: "An open-air garden with official hours (budaiarboretum.uni-mate.hu): the lower garden closes at 16:00 in winter and 18:00 in summer, so the hours keep it in daylight." },
+  // 2026-12-03 (up to 10 days).
+  "dohany-street-synagogue": { class: "evening", evidence: "Indoors; its official hours apply." },
+  "ludwig-museum": { class: "evening", evidence: "Indoors; its official hours apply." },
+  "pinball-museum": { class: "evening", evidence: "Indoors (a basement arcade), open into the evening; its official hours apply." },
+  aquincum: { class: "needs", evidence: "An open-air archaeological park with official hours (aquincum.hu): winter 10:00-16:00, last entry 15:30; the park only when dry." },
   fuveszkert: { class: "needs", evidence: "A garden with official hours (fuveszkert.org): it closes at 16:00 in winter and 17:00 in summer, so the hours keep it in daylight. No rule beyond the hours." },
 };
 

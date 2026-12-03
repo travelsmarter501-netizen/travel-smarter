@@ -1,0 +1,61 @@
+local database: PostgreSQL 19.0 (PGlite 0.6.1); 23 earlier migrations applied
+candidates: 9d food+shopping+footballExperiences+nightlife: accepted; 8d shopping: accepted; 9d surprise: accepted; 9d popular+cultureHistory+natureViews+beachRelax+food+shopping+footballExperiences+nightlife: plan_day_refused
+
+A. deploy order and the table
+[planner] storing the accepted plan failed: 42P01
+PASS  A1 code before the migration, a request that needs acceptance: refused before the payment page: plan_check_unavailable
+PASS  A1 no payment page: 0
+PASS  A1 its order stays pending and unpaid (no payment page was created): ["pending"]
+[planner] storing the accepted plan failed: 42P01
+PASS  A2 code before the migration, a 3-day request (no acceptance needed): reaches the payment page: true
+PASS  A3 migration applied: applied
+PASS  A3 migration applied a second time: applied
+PASS  A4 row level security on: true
+PASS  A4 anon cannot read: permission denied
+PASS  A4 anon cannot write: permission denied
+PASS  A4 authenticated cannot read: permission denied
+PASS  A4 authenticated cannot write: permission denied
+PASS  A4 service_role: select and insert only: ["INSERT","SELECT"]
+
+B. checkout
+PASS  B1 a request with a failing day: refused: plan_day_refused
+PASS  B1 the refusal names a day and a customer reason: true
+      (refused day 2, reason content)
+PASS  B1 no order, no payment page: [0,0]
+PASS  B1 over the length limits (8 days, cultureHistory): refused, no order: [false,0,0]
+PASS  B1 over the length limits (10 days, popular+cultureHistory+natureViews+beachRelax+food+shopping+footballExperiences+nightlife): refused, no order: [false,0,0]
+PASS  B1 over the length limits (2 days, natureViews+beachRelax): refused, no order: [false,0,0]
+      (23-27 Dec 2026, popular + shopping: plan_day_refused, day 2 2026-12-24 (food))
+PASS  B1 23-27 Dec: checked, not blocked by date (accepted, or refused with a day): true
+PASS  B2 the same request with browser flags (acknowledge, accepted, a plan): still refused, no order: ["plan_day_refused",0]
+PASS  B3 an accepted request reaches the payment page: [true,1]
+PASS  B3 its plan is stored against its request before payment: true
+PASS  B3 bound to its inputs (hash of the destination and the stored answers): feef033ad50a9cdb75406af3b9c2ef1787963b8c9c0c2f0470d021ce52115880
+PASS  B3 the same hash as the answers the server normalized: feef033ad50a9cdb75406af3b9c2ef1787963b8c9c0c2f0470d021ce52115880
+PASS  B3 check version: budapest-accept-2026-12-03
+PASS  B3 the stored plan has the request's length: 9
+PASS  B3 an accepted plan cannot be changed: refused
+PASS  B4 hotel changed (Budavár): the check runs again for the new inputs: new check, new binding
+      (hotel change: accepted; plan differs from the first)
+      (dates 4 March 2027: accepted)
+PASS  B5 dates changed: checked again (accepted with a new binding, or refused with its day): true
+PASS  B6 an all-outdoor day: the notice first, no order yet: ["plan_notice_required",true,0]
+PASS  B6 after the customer's acknowledgment: the payment page: true
+PASS  B7 guest: accepted request reaches the payment page with its plan stored: [true,true]
+PASS  B8 barcelona 10 days: payment page as before, nothing stored, no plan built (4 ms): [true,0]
+PASS  B8 prague 10 days: payment page as before, nothing stored, no plan built (6 ms): [true,0]
+
+C. after payment
+PASS  C1 before the payment is confirmed: no plan: not_paid
+PASS  C1 no saved plan: 0
+PASS  C2 paid: the plan is built: true
+PASS  C2 the delivered plan is exactly the accepted plan: true
+PASS  C3 asked again: the same plan, never a second one: true
+PASS  C4 a stored plan for other inputs is ignored: a fresh 3-day plan is built instead: [true,true,3]
+
+D. owners' free plans
+PASS  D1 owner, an 8-day request with a failing day: not saved: plan_not_accepted
+PASS  D2 owner, an accepted request: saved: true
+PASS  D3 owner, 4 days (no acceptance needed): saved as before: true
+
+43 passed, 0 failed

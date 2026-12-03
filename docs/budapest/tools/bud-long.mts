@@ -25,12 +25,14 @@ export const SETS: Record<string, string[]> = {
 };
 // Date cases: flexible, a winter weekday start (Thu), a summer weekend start (Sat). Lengths up to 10 stay clear of the year-end dates.
 const DATES: [string, string | null][] = [["flex", null], ["feb", "2027-02-11"], ["jul", "2027-07-17"]];
+// 2026-12-03 (up to 10 days): BUD_DATES="tag:YYYY-MM-DD,..." (tag "flex" = no dates) replaces the cases above; BUD_HOTEL="text" books a stay.
+const DATE_CASES: [string, string | null][] = process.env.BUD_DATES ? process.env.BUD_DATES.split(",").map((x) => { const [tag, d] = x.split(":"); return [tag, tag === "flex" ? null : d]; }) : DATES;
 const lengths = lengthsArg.split(",").map(Number);
 const sets = setsArg ? setsArg.split(",") : Object.keys(SETS);
 const addDays = (iso: string, n: number) => { const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const out: any[] = []; const failed: any[] = []; const t0 = Date.now();
-for (const s of sets) for (const len of lengths) for (const [tag, start] of DATES) {
-  const base: any = { destinationId: city, interests: SETS[s], surpriseMe: s === "surprise", accommodation: { booked: false } };
+for (const s of sets) for (const len of lengths) for (const [tag, start] of DATE_CASES) {
+  const base: any = { destinationId: city, interests: SETS[s], surpriseMe: s === "surprise", accommodation: process.env.BUD_HOTEL ? { booked: true, text: process.env.BUD_HOTEL } : { booked: false } };
   const input = start ? { ...base, dateMode: "specific", arrivalDate: start, departureDate: addDays(start, len - 1) } : { ...base, dateMode: "flexible", durationDays: len };
   const id = `${s}-${len}-${tag}`;
   const t = Date.now();

@@ -1,0 +1,779 @@
+Plans accepted / plans (failing days / days) by interest set and length.
+
+| set | 8 | 9 | 10 |
+|---|---|---|---|
+| mixed | 0/6 (7/48) | 3/6 (4/54) | 1/6 (8/60) |
+| culture | 0/6 (16/48) | 0/6 (22/54) | 0/6 (31/60) |
+| popular | 3/6 (4/48) | 0/6 (10/54) | 0/6 (16/60) |
+| nature | 0/6 (43/48) | 0/6 (46/54) | 0/6 (53/60) |
+| food | 4/6 (3/48) | 2/6 (14/54) | 0/6 (21/60) |
+| shopping | 5/6 (1/48) | 3/6 (8/54) | 0/6 (13/60) |
+| experiences | 4/6 (2/48) | 3/6 (5/54) | 1/6 (9/60) |
+| fse | 4/6 (2/48) | 5/6 (1/54) | 0/6 (12/60) |
+| surprise | 3/6 (3/48) | 4/6 (3/54) | 1/6 (14/60) |
+| all | 2/6 (4/48) | 3/6 (3/54) | 5/6 (3/60) |
+
+Failure reasons (days): activities 292, worthwhile 217, food 172, outdoorContent 83, wait 56, transfers 1
+
+mixed-8-flex day 2: worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:40 buda-castle-terraces · 10:00-11:30 castle-museum · 12:00-12:40 fishermans-bastion · 12:50-13:05 matthias-church-exterior; lunch 21-restaurant 13:30; activity 185 min, transfers 21 min
+mixed-8-flex day 8: activities: 120 min < 180 | food: no meal
+    10:00-12:00 aquincum; no meal; activity 120 min, transfers 0 min
+mixed-8-dec day 6 2026-12-12: activities: 165 min < 180
+    09:00-11:00 normafa-loop · 11:55-12:25 varkert-bazar · 12:45-13:00 chain-bridge; lunch 21-restaurant 13:30; activity 165 min, transfers 76 min
+mixed-8-xmas day 4 2026-12-26: food: lunch-break
+    09:00-09:40 buda-castle-terraces · 10:00-12:00 hungarian-national-gallery · 12:25-12:40 chain-bridge · 12:55-13:05 shoes-on-the-danube · 14:55-15:15 parliament-exterior; lunch lunch-break 13:30; activity 205 min, transfers 30 min
+mixed-8-jan day 3 2027-01-04: food: lunch-break
+    09:00-10:00 great-market-hall · 10:15-10:30 liberty-bridge · 10:50-11:35 vaci-utca · 11:50-12:20 danube-promenade · 14:25-15:10 citadella; lunch lunch-break 12:45; activity 195 min, transfers 44 min
+mixed-8-feb day 6 2027-02-16: food: lunch-break
+    09:00-11:00 normafa-loop · 11:55-12:25 varkert-bazar · 12:45-13:00 chain-bridge · 14:45-14:55 shoes-on-the-danube · 15:05-15:25 parliament-exterior; lunch lunch-break 13:15; activity 195 min, transfers 73 min
+mixed-8-jul day 4 2027-07-20: food: lunch-break
+    09:00-11:00 normafa-loop · 11:55-12:25 varkert-bazar · 12:45-13:00 chain-bridge · 14:45-14:55 shoes-on-the-danube · 15:05-15:25 parliament-exterior; lunch lunch-break 13:15; activity 195 min, transfers 73 min
+mixed-9-xmas day 2 2026-12-24: activities: 150 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:40 fishermans-bastion · 09:50-10:05 matthias-church-exterior · 10:35-10:55 liberty-square · 11:10-12:10 advent-bazilika · 12:25-12:40 chain-bridge; lunch advent-bazilika-food 13:15; activity 150 min, transfers 48 min
+mixed-9-xmas day 6 2026-12-28: activities: 170 min < 180
+    09:00-11:30 budapest-zoo · 11:40-12:00 heroes-square; lunch gundel 12:30; activity 170 min, transfers 8 min
+mixed-9-jan day 3 2027-01-04: food: lunch-break
+    09:00-10:00 great-market-hall · 10:15-10:30 liberty-bridge · 10:50-11:35 vaci-utca · 11:50-12:20 danube-promenade · 14:25-15:10 citadella; lunch lunch-break 12:45; activity 195 min, transfers 44 min
+mixed-9-jul day 4 2027-07-20: food: lunch-break
+    09:00-11:00 normafa-loop · 11:55-12:25 varkert-bazar · 12:45-13:00 chain-bridge · 14:45-14:55 shoes-on-the-danube · 15:05-15:25 parliament-exterior; lunch lunch-break 13:15; activity 195 min, transfers 73 min
+mixed-10-flex day 8: activities: 120 min < 180 | food: no meal
+    10:00-12:00 aquincum; no meal; activity 120 min, transfers 0 min
+mixed-10-dec day 8 2026-12-14: food: lunch-break
+    10:15-11:15 dohany-street-synagogue · 11:35-12:20 vaci-utca · 12:35-13:05 danube-promenade · 15:40-16:40 danube-legend-cruise; lunch lunch-break 13:30; activity 195 min, transfers 24 min
+mixed-10-xmas day 2 2026-12-24: activities: 95 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:40 fishermans-bastion · 09:50-10:05 matthias-church-exterior · 10:25-11:05 buda-castle-terraces; lunch advent-bazilika-food 12:30; activity 95 min, transfers 35 min
+mixed-10-xmas day 9 2026-12-31: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    10:00-11:30 hungarian-national-museum; lunch vorosmarty-xmas-food 12:30; activity 90 min, transfers 19 min
+mixed-10-xmas day 10 2027-01-01: activities: 120 min < 180
+    12:00-14:00 hungarian-national-gallery; lunch advent-bazilika-food 14:45; activity 120 min, transfers 20 min
+mixed-10-jan day 6 2027-01-07: activities: 120 min < 180
+    10:00-12:00 museum-of-fine-arts; lunch varosliget-cafe 12:30; activity 120 min, transfers 5 min
+mixed-10-jan day 10 2027-01-11: food: lunch-break
+    09:00-10:00 fuveszkert · 11:00-12:30 castle-museum · 14:10-14:50 buda-castle-terraces; lunch lunch-break 12:45; activity 190 min, transfers 35 min
+mixed-10-jul day 4 2027-07-20: activities: 120 min < 180 | food: no meal
+    10:00-12:00 aquincum; no meal; activity 120 min, transfers 0 min
+culture-8-flex day 6: activities: 120 min < 180 | food: no meal
+    10:00-12:00 aquincum; no meal; activity 120 min, transfers 0 min
+culture-8-dec day 2 2026-12-08: food: lunch-break
+    09:00-09:40 fishermans-bastion · 09:50-10:05 matthias-church-exterior · 10:45-12:45 hungarian-national-gallery · 14:25-15:05 buda-castle-terraces; lunch lunch-break 13:00; activity 215 min, transfers 16 min
+culture-8-dec day 7 2026-12-13: food: lunch-break
+    09:00-09:20 parliament-exterior · 09:30-09:40 shoes-on-the-danube · 09:55-10:10 chain-bridge · 10:45-12:15 castle-museum · 14:10-14:55 citadella; lunch lunch-break 12:30; activity 180 min, transfers 48 min
+culture-8-dec day 8 2026-12-14: worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:30 danube-promenade · 09:55-10:25 varkert-bazar · 11:15-12:15 great-market-hall · 14:10-14:25 liberty-bridge · 15:40-16:40 danube-legend-cruise; lunch fakanal 12:45; activity 195 min, transfers 62 min
+culture-8-xmas day 1 2026-12-23: food: lunch-break
+    09:00-09:30 varkert-bazar · 10:00-12:00 hungarian-national-gallery · 14:15-15:45 castle-museum; lunch lunch-break 12:30; activity 240 min, transfers 9 min
+culture-8-xmas day 2 2026-12-24: activities: 95 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:40 fishermans-bastion · 09:50-10:05 matthias-church-exterior · 10:25-11:05 buda-castle-terraces; lunch advent-bazilika-food 12:30; activity 95 min, transfers 35 min
+culture-8-xmas day 3 2026-12-25: worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    10:00-10:15 chain-bridge · 10:30-10:40 shoes-on-the-danube · 10:50-11:10 parliament-exterior · 11:25-11:45 liberty-square · 12:00-13:00 advent-bazilika · 15:40-16:40 danube-legend-cruise; lunch vorosmarty-xmas-food 13:30; activity 185 min, transfers 41 min
+culture-8-jan day 2 2027-01-03: food: lunch-break
+    09:00-09:40 fishermans-bastion · 09:50-10:05 matthias-church-exterior · 10:45-12:45 hungarian-national-gallery · 14:25-15:05 buda-castle-terraces; lunch lunch-break 13:00; activity 215 min, transfers 16 min
+culture-8-jan day 5 2027-01-06: activities: 165 min < 180
+    10:00-11:15 holocaust-memorial-center · 14:30-16:00 ludwig-museum; lunch puder 12:30; activity 165 min, transfers 43 min
+culture-8-jan day 7 2027-01-08: activities: 105 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:15 liberty-bridge · 09:40-10:10 danube-promenade · 10:45-11:45 great-market-hall; lunch fakanal 12:30; activity 105 min, transfers 35 min
+culture-8-jan day 8 2027-01-09: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    10:00-11:30 hungarian-national-museum; lunch new-york-cafe 12:30; activity 90 min, transfers 20 min
+culture-8-feb day 4 2027-02-14: food: lunch-break
+    09:00-09:15 matthias-church-exterior · 10:00-11:30 hungarian-national-museum · 14:30-15:45 holocaust-memorial-center; lunch lunch-break 12:30; activity 180 min, transfers 47 min
+culture-8-feb day 5 2027-02-15: worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:20 liberty-square · 09:45-11:00 st-stephens-basilica · 11:20-11:50 danube-promenade · 12:15-12:30 liberty-bridge · 14:45-15:45 great-market-hall; lunch puder 13:00; activity 200 min, transfers 56 min
+culture-8-feb day 6 2027-02-16: food: lunch-break
+    09:00-09:45 citadella · 10:10-10:40 varkert-bazar · 11:00-12:30 castle-museum · 12:55-13:05 shoes-on-the-danube · 15:00-15:15 chain-bridge; lunch lunch-break 13:30; activity 190 min, transfers 51 min
+culture-8-feb day 8 2027-02-18: activities: 120 min < 180 | food: no meal
+    10:00-12:00 aquincum; no meal; activity 120 min, transfers 0 min
+culture-8-jul day 8 2027-07-24: activities: 120 min < 180 | food: no meal
+    10:00-12:00 aquincum; no meal; activity 120 min, transfers 0 min
+culture-9-flex day 6: activities: 120 min < 180 | food: no meal
+    10:00-12:00 aquincum; no meal; activity 120 min, transfers 0 min
+culture-9-flex day 8: activities: 135 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:15 chain-bridge · 09:35-10:05 varkert-bazar · 10:30-12:00 castle-museum; lunch pierrot 12:45; activity 135 min, transfers 38 min
+culture-9-dec day 7 2026-12-13: worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:30-10:00 danube-promenade · 10:45-11:45 great-market-hall · 12:00-12:15 liberty-bridge · 12:50-13:05 matthias-church-exterior · 15:40-16:40 danube-legend-cruise; lunch pierrot 13:30; activity 180 min, transfers 81 min
+culture-9-dec day 8 2026-12-14: activities: 65 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 106 min
+    09:00-09:45 andrassy-avenue · 10:05-10:25 liberty-square; lunch hungarikum-bisztro 12:30; activity 65 min, transfers 16 min
+culture-9-xmas day 2 2026-12-24: activities: 95 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:40 fishermans-bastion · 09:50-10:05 matthias-church-exterior · 10:25-11:05 buda-castle-terraces; lunch advent-bazilika-food 12:30; activity 95 min, transfers 35 min
+culture-9-xmas day 3 2026-12-25: activities: 50 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 90 min
+    09:00-09:10 shoes-on-the-danube · 09:30-09:50 liberty-square · 10:05-10:25 parliament-exterior; lunch vorosmarty-xmas-food 12:30; activity 50 min, transfers 39 min
+culture-9-jan day 1 2027-01-02: activities: 140 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-10:15 st-stephens-basilica · 10:30-10:50 liberty-square · 11:05-11:25 parliament-exterior · 11:35-11:45 shoes-on-the-danube · 12:00-12:15 chain-bridge; lunch hungarikum-bisztro 12:45; activity 140 min, transfers 34 min
+culture-9-jan day 2 2027-01-03: activities: 175 min < 180
+    09:00-09:40 fishermans-bastion · 09:50-10:05 matthias-church-exterior · 10:45-12:45 hungarian-national-gallery; lunch 21-restaurant 13:30; activity 175 min, transfers 31 min
+culture-9-jan day 3 2027-01-04: activities: 105 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 143 min
+    09:00-09:45 andrassy-avenue · 15:00-16:00 opera-house-tour; lunch menza 12:30; activity 105 min, transfers 13 min
+culture-9-jan day 5 2027-01-06: activities: 165 min < 180
+    10:00-11:15 holocaust-memorial-center · 14:30-16:00 ludwig-museum; lunch puder 12:30; activity 165 min, transfers 43 min
+culture-9-jan day 7 2027-01-08: activities: 150 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    09:00-09:15 liberty-bridge · 09:45-10:45 great-market-hall · 11:10-11:40 danube-promenade · 12:05-12:50 citadella; no meal; activity 150 min, transfers 41 min
+culture-9-jan day 8 2027-01-09: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    10:00-11:30 hungarian-national-museum; lunch fakanal 12:30; activity 90 min, transfers 9 min
+culture-9-jan day 9 2027-01-10: activities: 160 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:30 varkert-bazar · 10:00-11:30 castle-museum · 11:40-12:20 buda-castle-terraces; lunch pierrot 13:00; activity 160 min, transfers 22 min
+culture-9-feb day 4 2027-02-14: activities: 165 min < 180 | food: lunch-break | wait: longest wait 60 min
+    10:00-11:15 holocaust-memorial-center · 14:30-16:00 ludwig-museum; lunch lunch-break 12:30; activity 165 min, transfers 23 min
+culture-9-feb day 5 2027-02-15: activities: 85 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 60 min
+    09:00-09:45 andrassy-avenue · 10:15-10:55 buda-castle-terraces; lunch hungarikum-bisztro 12:30; activity 85 min, transfers 43 min
+culture-9-feb day 8 2027-02-18: activities: 120 min < 180 | food: no meal
+    10:00-12:00 aquincum; no meal; activity 120 min, transfers 0 min
+culture-9-jul day 1 2027-07-17: activities: 140 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-10:15 st-stephens-basilica · 10:30-10:45 chain-bridge · 11:00-11:10 shoes-on-the-danube · 11:20-11:40 parliament-exterior · 11:55-12:15 liberty-square; lunch hungarikum-bisztro 12:45; activity 140 min, transfers 31 min
+culture-9-jul day 3 2027-07-19: activities: 120 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:30 varkert-bazar · 10:00-11:30 castle-museum; lunch 21-restaurant 12:30; activity 120 min, transfers 23 min
+culture-9-jul day 4 2027-07-20: activities: 160 min < 180
+    09:00-09:20 heroes-square · 09:40-10:00 vajdahunyad-castle · 10:30-12:30 museum-of-fine-arts; lunch varosliget-cafe 13:00; activity 160 min, transfers 31 min
+culture-9-jul day 5 2027-07-21: activities: 165 min < 180
+    10:00-11:15 holocaust-memorial-center · 14:30-16:00 ludwig-museum; lunch puder 12:30; activity 165 min, transfers 43 min
+culture-9-jul day 8 2027-07-24: activities: 120 min < 180 | food: no meal
+    10:00-12:00 aquincum; no meal; activity 120 min, transfers 0 min
+culture-9-jul day 9 2027-07-25: food: lunch-break
+    09:00-09:45 citadella · 10:10-10:40 danube-promenade · 11:15-12:15 great-market-hall · 14:00-14:15 liberty-bridge · 14:45-16:15 hungarian-national-museum; lunch lunch-break 12:30; activity 240 min, transfers 54 min
+culture-10-flex day 3: activities: 140 min < 180
+    09:20-09:40 heroes-square · 10:00-12:00 museum-of-fine-arts; lunch gundel 12:30; activity 140 min, transfers 6 min
+culture-10-flex day 6: activities: 120 min < 180 | food: no meal
+    10:00-12:00 aquincum; no meal; activity 120 min, transfers 0 min
+culture-10-flex day 7: activities: 90 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:15 chain-bridge · 09:30-09:40 shoes-on-the-danube · 09:50-10:10 parliament-exterior · 10:35-11:05 danube-promenade · 11:30-11:45 liberty-bridge; lunch fakanal 12:30; activity 90 min, transfers 51 min
+culture-10-flex day 8: activities: 120 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:30 varkert-bazar · 10:00-11:30 castle-museum; lunch pierrot 12:30; activity 120 min, transfers 23 min
+culture-10-flex day 10: activities: 165 min < 180
+    10:00-11:30 ludwig-museum · 14:30-15:45 holocaust-memorial-center; lunch puder 12:30; activity 165 min, transfers 43 min
+culture-10-dec day 1 2026-12-07: activities: 65 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 98 min
+    09:00-09:20 parliament-exterior · 09:45-10:30 andrassy-avenue; lunch menza 12:30; activity 65 min, transfers 27 min
+culture-10-dec day 5 2026-12-11: activities: 165 min < 180
+    10:00-11:15 holocaust-memorial-center · 14:30-16:00 ludwig-museum; lunch puder 12:30; activity 165 min, transfers 43 min
+culture-10-dec day 6 2026-12-12: activities: 120 min < 180 | food: no meal
+    10:00-12:00 aquincum; no meal; activity 120 min, transfers 0 min
+culture-10-dec day 7 2026-12-13: activities: 150 min < 180
+    10:00-11:30 hungarian-national-museum · 12:00-13:00 dohany-street-synagogue; lunch new-york-cafe 13:30; activity 150 min, transfers 27 min
+culture-10-dec day 8 2026-12-14: activities: 120 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:20 liberty-square · 09:40-09:50 shoes-on-the-danube · 10:05-10:20 chain-bridge · 10:45-12:00 st-stephens-basilica; lunch hungarikum-bisztro 12:30; activity 120 min, transfers 37 min
+culture-10-xmas day 2 2026-12-24: activities: 95 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:40 fishermans-bastion · 09:50-10:05 matthias-church-exterior · 10:25-11:05 buda-castle-terraces; lunch advent-bazilika-food 12:30; activity 95 min, transfers 35 min
+culture-10-xmas day 3 2026-12-25: activities: 50 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 93 min
+    09:00-09:20 parliament-exterior · 09:35-09:55 liberty-square · 10:15-10:25 shoes-on-the-danube; lunch vorosmarty-xmas-food 12:30; activity 50 min, transfers 36 min
+culture-10-xmas day 9 2026-12-31: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    10:00-11:30 hungarian-national-museum; lunch vorosmarty-xmas-food 12:30; activity 90 min, transfers 19 min
+culture-10-jan day 1 2027-01-02: activities: 115 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:10 shoes-on-the-danube · 09:25-09:40 chain-bridge · 10:15-11:45 castle-museum; lunch 21-restaurant 12:30; activity 115 min, transfers 43 min
+culture-10-jan day 2 2027-01-03: activities: 125 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:30 varkert-bazar · 09:45-10:25 buda-castle-terraces · 11:00-11:40 fishermans-bastion · 11:50-12:05 matthias-church-exterior; lunch pierrot 12:30; activity 125 min, transfers 25 min
+culture-10-jan day 3 2027-01-04: activities: 105 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 143 min
+    09:00-09:45 andrassy-avenue · 15:00-16:00 opera-house-tour; lunch menza 12:30; activity 105 min, transfers 13 min
+culture-10-jan day 5 2027-01-06: activities: 165 min < 180
+    10:00-11:15 holocaust-memorial-center · 14:30-16:00 ludwig-museum; lunch puder 12:30; activity 165 min, transfers 43 min
+culture-10-jan day 7 2027-01-08: activities: 150 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    09:00-09:15 liberty-bridge · 09:45-10:45 great-market-hall · 11:10-11:40 danube-promenade · 12:05-12:50 citadella; no meal; activity 150 min, transfers 41 min
+culture-10-jan day 8 2027-01-09: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    10:00-11:30 hungarian-national-museum; lunch fakanal 12:30; activity 90 min, transfers 9 min
+culture-10-jan day 9 2027-01-10: activities: 120 min < 180
+    10:00-12:00 hungarian-national-gallery; lunch hungarikum-bisztro 12:45; activity 120 min, transfers 20 min
+culture-10-jan day 10 2027-01-11: activities: 115 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-10:15 st-stephens-basilica · 10:30-10:50 liberty-square · 11:05-11:25 parliament-exterior; lunch kiskakukk 12:30; activity 115 min, transfers 32 min
+culture-10-feb day 5 2027-02-15: activities: 65 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 96 min
+    09:00-09:20 parliament-exterior · 09:45-10:30 andrassy-avenue; lunch frici-papa 12:30; activity 65 min, transfers 29 min
+culture-10-feb day 8 2027-02-18: activities: 120 min < 180 | food: no meal
+    10:00-12:00 aquincum; no meal; activity 120 min, transfers 0 min
+culture-10-feb day 9 2027-02-19: activities: 105 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:15 liberty-bridge · 09:40-10:10 danube-promenade · 10:45-11:45 great-market-hall; lunch fakanal 12:30; activity 105 min, transfers 35 min
+culture-10-feb day 10 2027-02-20: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    10:00-11:30 hungarian-national-museum; lunch new-york-cafe 12:30; activity 90 min, transfers 20 min
+culture-10-jul day 1 2027-07-17: activities: 80 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:20 liberty-square · 09:45-10:25 buda-castle-terraces · 10:55-11:15 parliament-exterior; lunch hungarikum-bisztro 12:30; activity 80 min, transfers 48 min
+culture-10-jul day 2 2027-07-18: activities: 120 min < 180
+    10:00-12:00 hungarian-national-gallery; lunch 21-restaurant 12:45; activity 120 min, transfers 16 min
+culture-10-jul day 3 2027-07-19: activities: 70 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:15 matthias-church-exterior · 09:45-10:25 fishermans-bastion · 10:55-11:10 chain-bridge; lunch hungarikum-bisztro 12:30; activity 70 min, transfers 30 min
+culture-10-jul day 5 2027-07-21: activities: 165 min < 180
+    10:00-11:15 holocaust-memorial-center · 14:30-16:00 ludwig-museum; lunch puder 12:30; activity 165 min, transfers 43 min
+culture-10-jul day 8 2027-07-24: activities: 120 min < 180 | food: no meal
+    10:00-12:00 aquincum; no meal; activity 120 min, transfers 0 min
+culture-10-jul day 9 2027-07-25: food: lunch-break
+    09:00-09:45 citadella · 10:10-10:40 danube-promenade · 11:15-12:45 hungarian-national-museum · 14:35-14:50 liberty-bridge; lunch lunch-break 13:00; activity 180 min, transfers 51 min
+popular-8-xmas day 3 2026-12-25: food: no meal
+    09:00-11:30 budapest-zoo · 11:50-12:10 vajdahunyad-castle · 12:30-12:50 heroes-square; no meal; activity 190 min, transfers 27 min
+popular-8-xmas day 8 2026-12-30: food: lunch-break
+    09:00-11:00 normafa-loop · 11:55-12:35 buda-castle-terraces · 14:45-15:00 hungarian-national-gallery · 15:15-15:45 varkert-bazar; lunch lunch-break 13:00; activity 205 min, transfers 55 min
+popular-8-jan day 4 2027-01-05: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    10:00-11:30 hungarian-national-museum; lunch puder 12:30; activity 90 min, transfers 6 min
+popular-8-jul day 4 2027-07-20: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    10:00-11:30 hungarian-national-museum; lunch puder 12:30; activity 90 min, transfers 6 min
+popular-9-flex day 7: activities: 150 min < 180
+    10:00-11:00 dohany-street-synagogue · 11:30-13:00 hungarian-national-museum; lunch puder 13:30; activity 150 min, transfers 18 min
+popular-9-dec day 4 2026-12-10: activities: 135 min < 180 | food: lunch-break | wait: longest wait 95 min
+    10:30-11:15 vaci-utca · 11:30-12:00 danube-promenade · 15:40-16:40 danube-legend-cruise; lunch lunch-break 12:30; activity 135 min, transfers 12 min
+popular-9-xmas day 3 2026-12-25: food: no meal
+    09:00-11:30 budapest-zoo · 11:50-12:10 vajdahunyad-castle · 12:30-12:50 heroes-square; no meal; activity 190 min, transfers 27 min
+popular-9-xmas day 9 2026-12-31: food: lunch-break
+    09:00-09:40 buda-castle-terraces · 10:00-12:00 hungarian-national-gallery · 14:15-14:55 fishermans-bastion · 15:05-15:20 matthias-church-exterior; lunch lunch-break 12:30; activity 215 min, transfers 15 min
+popular-9-jan day 4 2027-01-05: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    10:00-11:30 hungarian-national-museum; lunch puder 12:30; activity 90 min, transfers 6 min
+popular-9-jan day 6 2027-01-07: activities: 75 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:20 parliament-exterior · 09:30-09:40 shoes-on-the-danube · 10:10-10:40 varkert-bazar · 11:00-11:15 chain-bridge; lunch hungarikum-bisztro 12:30; activity 75 min, transfers 48 min
+popular-9-feb day 4 2027-02-14: activities: 60 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+popular-9-feb day 5 2027-02-15: activities: 140 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-10:15 st-stephens-basilica · 10:30-10:50 liberty-square · 11:10-11:20 shoes-on-the-danube · 11:30-11:50 parliament-exterior · 12:05-12:20 chain-bridge; lunch hungarikum-bisztro 12:45; activity 140 min, transfers 39 min
+popular-9-jul day 4 2027-07-20: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    10:00-11:30 hungarian-national-museum; lunch puder 12:30; activity 90 min, transfers 6 min
+popular-9-jul day 6 2027-07-22: activities: 75 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:20 parliament-exterior · 09:30-09:40 shoes-on-the-danube · 10:10-10:40 varkert-bazar · 11:00-11:15 chain-bridge; lunch hungarikum-bisztro 12:30; activity 75 min, transfers 48 min
+popular-10-flex day 6: worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    12:00-13:30 margaret-island · 16:00-17:30 pinball-museum; lunch kiskakukk 14:00; activity 180 min, transfers 22 min
+popular-10-flex day 9: activities: 150 min < 180
+    09:00-11:30 budapest-zoo; lunch gundel 12:30; activity 150 min, transfers 1 min
+popular-10-dec day 1 2026-12-07: food: lunch-break
+    09:00-11:00 normafa-loop · 11:55-12:15 parliament-exterior · 12:25-12:35 shoes-on-the-danube · 12:50-13:05 chain-bridge · 15:00-15:20 liberty-square; lunch lunch-break 13:30; activity 185 min, transfers 67 min
+popular-10-dec day 10 2026-12-16: activities: 150 min < 180
+    09:00-11:30 budapest-zoo; lunch gundel 12:30; activity 150 min, transfers 1 min
+popular-10-xmas day 2 2026-12-24: activities: 95 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:40 fishermans-bastion · 09:50-10:05 matthias-church-exterior · 10:25-11:05 buda-castle-terraces; lunch advent-bazilika-food 12:30; activity 95 min, transfers 35 min
+popular-10-xmas day 3 2026-12-25: food: no meal
+    09:00-11:30 budapest-zoo · 11:50-12:10 vajdahunyad-castle · 12:30-12:50 heroes-square; no meal; activity 190 min, transfers 27 min
+popular-10-xmas day 5 2026-12-27: food: lunch-break
+    09:00-09:45 citadella · 10:30-12:00 hungarian-national-museum · 14:15-15:15 great-market-hall; lunch lunch-break 12:30; activity 195 min, transfers 31 min
+popular-10-jan day 1 2027-01-02: activities: 80 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:15 chain-bridge · 09:30-09:40 shoes-on-the-danube · 09:50-10:10 parliament-exterior · 10:25-10:45 liberty-square · 11:15-11:30 matthias-church-exterior; lunch 21-restaurant 12:30; activity 80 min, transfers 44 min
+popular-10-jan day 8 2027-01-09: activities: 120 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    12:00-12:30 gozsdu-udvar · 15:00-16:30 pinball-museum; lunch frici-papa 13:00; activity 120 min, transfers 33 min
+popular-10-jan day 10 2027-01-11: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+popular-10-feb day 4 2027-02-14: food: lunch-break
+    09:00-09:30 danube-promenade · 09:45-10:30 vaci-utca · 11:00-12:00 great-market-hall · 14:00-14:15 liberty-bridge · 14:40-15:25 citadella; lunch lunch-break 12:30; activity 195 min, transfers 41 min
+popular-10-feb day 6 2027-02-16: activities: 120 min < 180
+    10:00-12:00 hungarian-national-gallery; lunch 21-restaurant 12:45; activity 120 min, transfers 16 min
+popular-10-feb day 8 2027-02-18: activities: 110 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:20 vajdahunyad-castle · 10:15-11:45 margaret-island; lunch kiskakukk 12:30; activity 110 min, transfers 46 min
+popular-10-jul day 1 2027-07-17: activities: 80 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:15 chain-bridge · 09:30-09:40 shoes-on-the-danube · 09:50-10:10 parliament-exterior · 10:25-10:45 liberty-square · 11:15-11:30 matthias-church-exterior; lunch 21-restaurant 12:30; activity 80 min, transfers 44 min
+popular-10-jul day 8 2027-07-24: activities: 120 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    12:00-12:30 gozsdu-udvar · 15:00-16:30 pinball-museum; lunch frici-papa 13:00; activity 120 min, transfers 33 min
+popular-10-jul day 10 2027-07-26: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+nature-8-flex day 1: activities: 110 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 137 min
+    09:00-09:20 parliament-exterior · 09:35-09:50 chain-bridge · 14:15-15:30 st-stephens-basilica; lunch hungarikum-bisztro 12:30; activity 110 min, transfers 27 min
+nature-8-flex day 2: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-13:30 margaret-island; lunch kiskakukk 14:00; activity 90 min, transfers 15 min
+nature-8-flex day 3: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-10:00 fuveszkert; no meal; activity 60 min, transfers 0 min
+nature-8-flex day 4: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:45 citadella · 10:10-10:25 liberty-bridge · 10:50-11:20 danube-promenade; lunch fakanal 12:30; activity 90 min, transfers 50 min
+nature-8-flex day 6: activities: 125 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:30 varkert-bazar · 09:45-10:25 buda-castle-terraces · 11:00-11:40 fishermans-bastion · 11:50-12:05 matthias-church-exterior; lunch 21-restaurant 12:30; activity 125 min, transfers 25 min
+nature-8-flex day 7: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+nature-8-flex day 8: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+nature-8-dec day 1 2026-12-07: activities: 110 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-10:15 st-stephens-basilica · 10:30-10:45 chain-bridge · 11:00-11:20 parliament-exterior; lunch hungarikum-bisztro 12:30; activity 110 min, transfers 25 min
+nature-8-dec day 2 2026-12-08: activities: 125 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:40 buda-castle-terraces · 09:55-10:25 varkert-bazar · 11:00-11:40 fishermans-bastion · 11:50-12:05 matthias-church-exterior; lunch 21-restaurant 12:30; activity 125 min, transfers 32 min
+nature-8-dec day 3 2026-12-09: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+nature-8-dec day 4 2026-12-10: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-10:00 fuveszkert; no meal; activity 60 min, transfers 0 min
+nature-8-dec day 6 2026-12-12: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-13:30 margaret-island; lunch kiskakukk 14:00; activity 90 min, transfers 15 min
+nature-8-dec day 7 2026-12-13: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+nature-8-dec day 8 2026-12-14: activities: 150 min < 180
+    10:30-11:00 danube-promenade · 11:25-11:40 liberty-bridge · 12:05-12:50 citadella · 15:40-16:40 danube-legend-cruise; lunch fakanal 13:30; activity 150 min, transfers 74 min
+nature-8-xmas day 1 2026-12-23: activities: 140 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:30 varkert-bazar · 09:50-10:05 chain-bridge · 10:30-11:45 st-stephens-basilica · 12:10-12:30 parliament-exterior; lunch hungarikum-bisztro 13:00; activity 140 min, transfers 47 min
+nature-8-xmas day 2 2026-12-24: activities: 95 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:40 fishermans-bastion · 09:50-10:05 matthias-church-exterior · 10:25-11:05 buda-castle-terraces; lunch advent-bazilika-food 12:30; activity 95 min, transfers 35 min
+nature-8-xmas day 3 2026-12-25: activities: 150 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    10:00-10:30 danube-promenade · 11:00-12:00 advent-bazilika · 13:55-14:55 vorosmarty-xmas; lunch vorosmarty-xmas-food 12:30; activity 150 min, transfers 24 min
+nature-8-xmas day 4 2026-12-26: food: no meal
+    09:00-11:30 budapest-zoo · 11:40-12:00 heroes-square · 12:20-12:40 vajdahunyad-castle; no meal; activity 190 min, transfers 17 min
+nature-8-xmas day 5 2026-12-27: activities: 120 min < 180 | food: lunch-break | wait: longest wait 83 min
+    10:30-11:15 citadella · 11:40-11:55 liberty-bridge · 15:40-16:40 danube-legend-cruise; lunch lunch-break 12:30; activity 120 min, transfers 34 min
+nature-8-xmas day 6 2026-12-28: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+nature-8-xmas day 7 2026-12-29: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-13:30 margaret-island; lunch kiskakukk 14:00; activity 90 min, transfers 15 min
+nature-8-xmas day 8 2026-12-30: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+nature-8-jan day 1 2027-01-02: activities: 110 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-10:15 st-stephens-basilica · 10:40-11:00 parliament-exterior · 11:15-11:30 chain-bridge; lunch hungarikum-bisztro 12:30; activity 110 min, transfers 33 min
+nature-8-jan day 2 2027-01-03: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-13:30 margaret-island; lunch kiskakukk 14:00; activity 90 min, transfers 15 min
+nature-8-jan day 3 2027-01-04: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-10:00 fuveszkert; no meal; activity 60 min, transfers 0 min
+nature-8-jan day 4 2027-01-05: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:45 citadella · 10:10-10:25 liberty-bridge · 10:50-11:20 danube-promenade; lunch fakanal 12:30; activity 90 min, transfers 50 min
+nature-8-jan day 6 2027-01-07: activities: 125 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:30 varkert-bazar · 09:45-10:25 buda-castle-terraces · 11:00-11:40 fishermans-bastion · 11:50-12:05 matthias-church-exterior; lunch 21-restaurant 12:30; activity 125 min, transfers 25 min
+nature-8-jan day 7 2027-01-08: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+nature-8-jan day 8 2027-01-09: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+nature-8-feb day 1 2027-02-11: activities: 110 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-10:15 st-stephens-basilica · 10:40-11:00 parliament-exterior · 11:15-11:30 chain-bridge; lunch hungarikum-bisztro 12:30; activity 110 min, transfers 33 min
+nature-8-feb day 2 2027-02-12: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-13:30 margaret-island; lunch kiskakukk 14:00; activity 90 min, transfers 15 min
+nature-8-feb day 3 2027-02-13: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-10:00 fuveszkert; no meal; activity 60 min, transfers 0 min
+nature-8-feb day 4 2027-02-14: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:45 citadella · 10:10-10:25 liberty-bridge · 10:50-11:20 danube-promenade; lunch hungarikum-bisztro 12:30; activity 90 min, transfers 52 min
+nature-8-feb day 6 2027-02-16: activities: 125 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:30 varkert-bazar · 09:45-10:25 buda-castle-terraces · 11:00-11:40 fishermans-bastion · 11:50-12:05 matthias-church-exterior; lunch 21-restaurant 12:30; activity 125 min, transfers 25 min
+nature-8-feb day 7 2027-02-17: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+nature-8-feb day 8 2027-02-18: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+nature-8-jul day 1 2027-07-17: activities: 110 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-10:15 st-stephens-basilica · 10:40-11:00 parliament-exterior · 11:15-11:30 chain-bridge; lunch hungarikum-bisztro 12:30; activity 110 min, transfers 33 min
+nature-8-jul day 2 2027-07-18: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-13:30 margaret-island; lunch kiskakukk 14:00; activity 90 min, transfers 15 min
+nature-8-jul day 3 2027-07-19: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-10:00 fuveszkert; no meal; activity 60 min, transfers 0 min
+nature-8-jul day 4 2027-07-20: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:45 citadella · 10:10-10:25 liberty-bridge · 10:50-11:20 danube-promenade; lunch fakanal 12:30; activity 90 min, transfers 50 min
+nature-8-jul day 6 2027-07-22: activities: 125 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:30 varkert-bazar · 09:45-10:25 buda-castle-terraces · 11:00-11:40 fishermans-bastion · 11:50-12:05 matthias-church-exterior; lunch 21-restaurant 12:30; activity 125 min, transfers 25 min
+nature-8-jul day 7 2027-07-23: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+nature-8-jul day 8 2027-07-24: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+nature-9-flex day 1: activities: 95 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 168 min
+    09:00-09:20 parliament-exterior · 14:15-15:30 st-stephens-basilica; lunch hungarikum-bisztro 12:30; activity 95 min, transfers 17 min
+nature-9-flex day 2: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-13:30 margaret-island; lunch kiskakukk 14:00; activity 90 min, transfers 15 min
+nature-9-flex day 3: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-10:00 fuveszkert; no meal; activity 60 min, transfers 0 min
+nature-9-flex day 4: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:45 citadella · 10:10-10:25 liberty-bridge · 10:50-11:20 danube-promenade; lunch fakanal 12:30; activity 90 min, transfers 50 min
+nature-9-flex day 6: activities: 60 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 80 min
+    09:00-09:15 chain-bridge · 09:35-10:05 varkert-bazar · 10:35-10:50 matthias-church-exterior; lunch 21-restaurant 12:30; activity 60 min, transfers 41 min
+nature-9-flex day 7: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+nature-9-flex day 8: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+nature-9-flex day 9: activities: 80 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 2 outdoor visit(s) in 1 area(s) | wait: longest wait 74 min
+    09:00-09:40 buda-castle-terraces · 10:15-10:55 fishermans-bastion; lunch pierrot 12:30; activity 80 min, transfers 19 min
+nature-9-dec day 1 2026-12-07: activities: 95 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 68 min
+    09:00-10:15 st-stephens-basilica · 10:40-11:00 parliament-exterior; lunch hungarikum-bisztro 12:30; activity 95 min, transfers 23 min
+nature-9-dec day 3 2026-12-09: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+nature-9-dec day 4 2026-12-10: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-10:00 fuveszkert; no meal; activity 60 min, transfers 0 min
+nature-9-dec day 6 2026-12-12: activities: 60 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 77 min
+    09:00-09:15 matthias-church-exterior · 09:45-10:15 varkert-bazar · 10:35-10:50 chain-bridge; lunch hungarikum-bisztro 12:30; activity 60 min, transfers 44 min
+nature-9-dec day 7 2026-12-13: activities: 15 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-09:15 liberty-bridge; no meal; activity 15 min, transfers 0 min
+nature-9-dec day 9 2026-12-15: activities: 45 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-12:45 citadella; no meal; activity 45 min, transfers 0 min
+nature-9-xmas day 2 2026-12-24: activities: 95 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:40 fishermans-bastion · 09:50-10:05 matthias-church-exterior · 10:25-11:05 buda-castle-terraces; lunch advent-bazilika-food 12:30; activity 95 min, transfers 35 min
+nature-9-xmas day 3 2026-12-25: activities: 120 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 94 min
+    11:00-12:00 vorosmarty-xmas · 15:40-16:40 danube-legend-cruise; lunch vorosmarty-xmas-food 12:30; activity 120 min, transfers 7 min
+nature-9-xmas day 4 2026-12-26: food: no meal
+    09:00-11:30 budapest-zoo · 11:40-12:00 heroes-square · 12:20-12:40 vajdahunyad-castle; no meal; activity 190 min, transfers 17 min
+nature-9-xmas day 5 2026-12-27: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:45 citadella · 10:10-10:25 liberty-bridge · 10:50-11:20 danube-promenade; lunch hungarikum-bisztro 12:30; activity 90 min, transfers 52 min
+nature-9-xmas day 6 2026-12-28: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+nature-9-xmas day 7 2026-12-29: activities: 30 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-09:30 varkert-bazar; no meal; activity 30 min, transfers 0 min
+nature-9-xmas day 8 2026-12-30: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+nature-9-xmas day 9 2026-12-31: activities: 80 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 2 outdoor visit(s) in 1 area(s)
+    10:00-10:20 parliament-exterior · 11:00-12:00 advent-bazilika; lunch advent-bazilika-food 12:30; activity 80 min, transfers 16 min
+nature-9-jan day 1 2027-01-02: activities: 95 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 68 min
+    09:00-10:15 st-stephens-basilica · 10:40-11:00 parliament-exterior; lunch hungarikum-bisztro 12:30; activity 95 min, transfers 23 min
+nature-9-jan day 2 2027-01-03: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-13:30 margaret-island; lunch kiskakukk 14:00; activity 90 min, transfers 15 min
+nature-9-jan day 3 2027-01-04: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-10:00 fuveszkert; no meal; activity 60 min, transfers 0 min
+nature-9-jan day 4 2027-01-05: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:45 citadella · 10:10-10:25 liberty-bridge · 10:50-11:20 danube-promenade; lunch fakanal 12:30; activity 90 min, transfers 50 min
+nature-9-jan day 6 2027-01-07: activities: 60 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 80 min
+    09:00-09:15 chain-bridge · 09:35-10:05 varkert-bazar · 10:35-10:50 matthias-church-exterior; lunch 21-restaurant 12:30; activity 60 min, transfers 41 min
+nature-9-jan day 7 2027-01-08: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+nature-9-jan day 8 2027-01-09: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+nature-9-jan day 9 2027-01-10: activities: 80 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 2 outdoor visit(s) in 1 area(s) | wait: longest wait 74 min
+    09:00-09:40 buda-castle-terraces · 10:15-10:55 fishermans-bastion; lunch pierrot 12:30; activity 80 min, transfers 19 min
+nature-9-feb day 1 2027-02-11: activities: 95 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 68 min
+    09:00-10:15 st-stephens-basilica · 10:40-11:00 parliament-exterior; lunch hungarikum-bisztro 12:30; activity 95 min, transfers 23 min
+nature-9-feb day 2 2027-02-12: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-13:30 margaret-island; lunch kiskakukk 14:00; activity 90 min, transfers 15 min
+nature-9-feb day 3 2027-02-13: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-10:00 fuveszkert; no meal; activity 60 min, transfers 0 min
+nature-9-feb day 4 2027-02-14: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:45 citadella · 10:10-10:25 liberty-bridge · 10:50-11:20 danube-promenade; lunch hungarikum-bisztro 12:30; activity 90 min, transfers 52 min
+nature-9-feb day 6 2027-02-16: activities: 60 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 80 min
+    09:00-09:15 chain-bridge · 09:35-10:05 varkert-bazar · 10:35-10:50 matthias-church-exterior; lunch 21-restaurant 12:30; activity 60 min, transfers 41 min
+nature-9-feb day 7 2027-02-17: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+nature-9-feb day 8 2027-02-18: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+nature-9-feb day 9 2027-02-19: activities: 80 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 2 outdoor visit(s) in 1 area(s) | wait: longest wait 74 min
+    09:00-09:40 buda-castle-terraces · 10:15-10:55 fishermans-bastion; lunch pierrot 12:30; activity 80 min, transfers 19 min
+nature-9-jul day 1 2027-07-17: activities: 95 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 68 min
+    09:00-10:15 st-stephens-basilica · 10:40-11:00 parliament-exterior; lunch hungarikum-bisztro 12:30; activity 95 min, transfers 23 min
+nature-9-jul day 2 2027-07-18: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-13:30 margaret-island; lunch kiskakukk 14:00; activity 90 min, transfers 15 min
+nature-9-jul day 3 2027-07-19: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-10:00 fuveszkert; no meal; activity 60 min, transfers 0 min
+nature-9-jul day 4 2027-07-20: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:45 citadella · 10:10-10:25 liberty-bridge · 10:50-11:20 danube-promenade; lunch fakanal 12:30; activity 90 min, transfers 50 min
+nature-9-jul day 6 2027-07-22: activities: 60 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 80 min
+    09:00-09:15 chain-bridge · 09:35-10:05 varkert-bazar · 10:35-10:50 matthias-church-exterior; lunch 21-restaurant 12:30; activity 60 min, transfers 41 min
+nature-9-jul day 7 2027-07-23: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+nature-9-jul day 8 2027-07-24: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+nature-9-jul day 9 2027-07-25: activities: 80 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 2 outdoor visit(s) in 1 area(s) | wait: longest wait 74 min
+    09:00-09:40 buda-castle-terraces · 10:15-10:55 fishermans-bastion; lunch pierrot 12:30; activity 80 min, transfers 19 min
+nature-10-flex day 1: activities: 95 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 168 min
+    09:00-09:20 parliament-exterior · 14:15-15:30 st-stephens-basilica; lunch hungarikum-bisztro 12:30; activity 95 min, transfers 17 min
+nature-10-flex day 2: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-13:30 margaret-island; lunch kiskakukk 14:00; activity 90 min, transfers 15 min
+nature-10-flex day 3: activities: 80 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 2 outdoor visit(s) in 1 area(s) | wait: longest wait 74 min
+    09:00-09:40 buda-castle-terraces · 10:15-10:55 fishermans-bastion; lunch 21-restaurant 12:30; activity 80 min, transfers 19 min
+nature-10-flex day 4: activities: 45 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 2 outdoor visit(s) in 1 area(s) | wait: longest wait 120 min
+    09:00-09:30 danube-promenade · 09:55-10:10 liberty-bridge; lunch fakanal 12:30; activity 45 min, transfers 22 min
+nature-10-flex day 6: activities: 60 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 80 min
+    09:00-09:15 chain-bridge · 09:35-10:05 varkert-bazar · 10:35-10:50 matthias-church-exterior; lunch pierrot 12:30; activity 60 min, transfers 41 min
+nature-10-flex day 7: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+nature-10-flex day 8: activities: 45 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-12:45 citadella; no meal; activity 45 min, transfers 0 min
+nature-10-flex day 9: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+nature-10-flex day 10: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-10:00 fuveszkert; no meal; activity 60 min, transfers 0 min
+nature-10-dec day 1 2026-12-07: activities: 95 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 68 min
+    09:00-10:15 st-stephens-basilica · 10:40-11:00 parliament-exterior; lunch hungarikum-bisztro 12:30; activity 95 min, transfers 23 min
+nature-10-dec day 2 2026-12-08: activities: 45 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-12:45 citadella; no meal; activity 45 min, transfers 0 min
+nature-10-dec day 3 2026-12-09: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+nature-10-dec day 4 2026-12-10: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-10:00 fuveszkert; no meal; activity 60 min, transfers 0 min
+nature-10-dec day 6 2026-12-12: activities: 60 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 72 min
+    09:00-09:15 matthias-church-exterior · 09:45-10:15 varkert-bazar · 10:35-10:50 chain-bridge; lunch 21-restaurant 12:30; activity 60 min, transfers 49 min
+nature-10-dec day 7 2026-12-13: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+nature-10-dec day 8 2026-12-14: activities: 105 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 83 min
+    10:30-11:00 danube-promenade · 11:25-11:40 liberty-bridge · 15:40-16:40 danube-legend-cruise; lunch fakanal 12:30; activity 105 min, transfers 39 min
+nature-10-dec day 9 2026-12-15: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-13:30 margaret-island; lunch kiskakukk 14:00; activity 90 min, transfers 15 min
+nature-10-dec day 10 2026-12-16: activities: 80 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 2 outdoor visit(s) in 1 area(s) | wait: longest wait 79 min
+    09:00-09:40 fishermans-bastion · 10:00-10:40 buda-castle-terraces; lunch pierrot 12:30; activity 80 min, transfers 29 min
+nature-10-xmas day 2 2026-12-24: activities: 95 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:40 fishermans-bastion · 09:50-10:05 matthias-church-exterior · 10:25-11:05 buda-castle-terraces; lunch advent-bazilika-food 12:30; activity 95 min, transfers 35 min
+nature-10-xmas day 3 2026-12-25: activities: 120 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 94 min
+    11:00-12:00 vorosmarty-xmas · 15:40-16:40 danube-legend-cruise; lunch vorosmarty-xmas-food 12:30; activity 120 min, transfers 7 min
+nature-10-xmas day 4 2026-12-26: activities: 40 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 2 outdoor visit(s) in 1 area(s)
+    09:00-09:20 heroes-square · 09:40-10:00 vajdahunyad-castle; no meal; activity 40 min, transfers 13 min
+nature-10-xmas day 5 2026-12-27: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:45 citadella · 10:10-10:25 liberty-bridge · 10:50-11:20 danube-promenade; lunch hungarikum-bisztro 12:30; activity 90 min, transfers 52 min
+nature-10-xmas day 6 2026-12-28: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+nature-10-xmas day 7 2026-12-29: activities: 30 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-09:30 varkert-bazar; no meal; activity 30 min, transfers 0 min
+nature-10-xmas day 8 2026-12-30: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+nature-10-xmas day 10 2027-01-01: activities: 20 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    11:00-11:20 parliament-exterior; lunch advent-bazilika-food 12:30; activity 20 min, transfers 15 min
+nature-10-jan day 1 2027-01-02: activities: 95 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 68 min
+    09:00-10:15 st-stephens-basilica · 10:40-11:00 parliament-exterior; lunch hungarikum-bisztro 12:30; activity 95 min, transfers 23 min
+nature-10-jan day 2 2027-01-03: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-13:30 margaret-island; lunch kiskakukk 14:00; activity 90 min, transfers 15 min
+nature-10-jan day 3 2027-01-04: activities: 80 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 2 outdoor visit(s) in 1 area(s) | wait: longest wait 74 min
+    09:00-09:40 buda-castle-terraces · 10:15-10:55 fishermans-bastion; lunch 21-restaurant 12:30; activity 80 min, transfers 19 min
+nature-10-jan day 4 2027-01-05: activities: 45 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 2 outdoor visit(s) in 1 area(s) | wait: longest wait 120 min
+    09:00-09:30 danube-promenade · 09:55-10:10 liberty-bridge; lunch fakanal 12:30; activity 45 min, transfers 22 min
+nature-10-jan day 6 2027-01-07: activities: 60 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 80 min
+    09:00-09:15 chain-bridge · 09:35-10:05 varkert-bazar · 10:35-10:50 matthias-church-exterior; lunch pierrot 12:30; activity 60 min, transfers 41 min
+nature-10-jan day 7 2027-01-08: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+nature-10-jan day 8 2027-01-09: activities: 45 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-12:45 citadella; no meal; activity 45 min, transfers 0 min
+nature-10-jan day 9 2027-01-10: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+nature-10-jan day 10 2027-01-11: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-10:00 fuveszkert; no meal; activity 60 min, transfers 0 min
+nature-10-feb day 1 2027-02-11: activities: 95 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 68 min
+    09:00-10:15 st-stephens-basilica · 10:40-11:00 parliament-exterior; lunch hungarikum-bisztro 12:30; activity 95 min, transfers 23 min
+nature-10-feb day 2 2027-02-12: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-13:30 margaret-island; lunch kiskakukk 14:00; activity 90 min, transfers 15 min
+nature-10-feb day 3 2027-02-13: activities: 80 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 2 outdoor visit(s) in 1 area(s) | wait: longest wait 74 min
+    09:00-09:40 buda-castle-terraces · 10:15-10:55 fishermans-bastion; lunch 21-restaurant 12:30; activity 80 min, transfers 19 min
+nature-10-feb day 4 2027-02-14: activities: 45 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 2 outdoor visit(s) in 1 area(s)
+    09:00-09:30 danube-promenade · 09:55-10:10 liberty-bridge; no meal; activity 45 min, transfers 17 min
+nature-10-feb day 6 2027-02-16: activities: 60 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 80 min
+    09:00-09:15 chain-bridge · 09:35-10:05 varkert-bazar · 10:35-10:50 matthias-church-exterior; lunch 21-restaurant 12:30; activity 60 min, transfers 41 min
+nature-10-feb day 7 2027-02-17: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+nature-10-feb day 8 2027-02-18: activities: 45 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-12:45 citadella; no meal; activity 45 min, transfers 0 min
+nature-10-feb day 9 2027-02-19: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+nature-10-feb day 10 2027-02-20: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-10:00 fuveszkert; no meal; activity 60 min, transfers 0 min
+nature-10-jul day 1 2027-07-17: activities: 95 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 68 min
+    09:00-10:15 st-stephens-basilica · 10:40-11:00 parliament-exterior; lunch hungarikum-bisztro 12:30; activity 95 min, transfers 23 min
+nature-10-jul day 2 2027-07-18: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-13:30 margaret-island; lunch kiskakukk 14:00; activity 90 min, transfers 15 min
+nature-10-jul day 3 2027-07-19: activities: 80 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 2 outdoor visit(s) in 1 area(s) | wait: longest wait 74 min
+    09:00-09:40 buda-castle-terraces · 10:15-10:55 fishermans-bastion; lunch 21-restaurant 12:30; activity 80 min, transfers 19 min
+nature-10-jul day 4 2027-07-20: activities: 45 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 2 outdoor visit(s) in 1 area(s) | wait: longest wait 120 min
+    09:00-09:30 danube-promenade · 09:55-10:10 liberty-bridge; lunch fakanal 12:30; activity 45 min, transfers 22 min
+nature-10-jul day 6 2027-07-22: activities: 60 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 80 min
+    09:00-09:15 chain-bridge · 09:35-10:05 varkert-bazar · 10:35-10:50 matthias-church-exterior; lunch pierrot 12:30; activity 60 min, transfers 41 min
+nature-10-jul day 7 2027-07-23: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+nature-10-jul day 8 2027-07-24: activities: 45 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-12:45 citadella; no meal; activity 45 min, transfers 0 min
+nature-10-jul day 9 2027-07-25: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+nature-10-jul day 10 2027-07-26: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-10:00 fuveszkert; no meal; activity 60 min, transfers 0 min
+food-8-dec day 1 2026-12-07: food: lunch-break
+    09:00-11:00 normafa-loop · 11:55-12:15 parliament-exterior · 12:25-12:35 shoes-on-the-danube · 12:50-13:05 chain-bridge · 15:00-15:20 liberty-square; lunch lunch-break 13:30; activity 185 min, transfers 67 min
+food-8-xmas day 3 2026-12-25: activities: 65 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 81 min
+    09:00-09:20 liberty-square · 09:35-09:55 parliament-exterior · 10:05-10:15 shoes-on-the-danube · 10:30-10:45 chain-bridge; lunch vorosmarty-xmas-food 12:30; activity 65 min, transfers 27 min
+food-8-xmas day 7 2026-12-29: food: lunch-break
+    09:00-09:40 buda-castle-terraces · 09:55-10:25 varkert-bazar · 10:45-12:15 castle-museum · 14:15-16:15 hungarian-national-gallery; lunch lunch-break 12:30; activity 280 min, transfers 13 min
+food-9-xmas day 2 2026-12-24: activities: 95 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:40 fishermans-bastion · 09:50-10:05 matthias-church-exterior · 10:25-11:05 buda-castle-terraces; lunch advent-bazilika-food 12:30; activity 95 min, transfers 35 min
+food-9-xmas day 3 2026-12-25: food: lunch-break
+    09:00-10:30 margaret-island · 11:05-11:50 andrassy-avenue · 12:10-12:30 liberty-square · 12:45-13:05 parliament-exterior · 14:55-15:05 shoes-on-the-danube; lunch lunch-break 13:30; activity 185 min, transfers 49 min
+food-9-jan day 1 2027-01-02: activities: 165 min < 180
+    09:00-10:15 st-stephens-basilica · 10:30-10:45 chain-bridge · 11:00-11:30 danube-promenade · 11:45-12:30 vaci-utca; lunch fakanal 13:00; activity 165 min, transfers 36 min
+food-9-jan day 2 2027-01-03: activities: 175 min < 180
+    09:00-09:40 fishermans-bastion · 09:50-10:05 matthias-church-exterior · 10:45-12:45 hungarian-national-gallery; lunch 21-restaurant 13:30; activity 175 min, transfers 31 min
+food-9-jan day 3 2027-01-04: activities: 170 min < 180
+    09:00-11:30 budapest-zoo · 11:40-12:00 heroes-square; lunch varosliget-cafe 12:30; activity 170 min, transfers 10 min
+food-9-jan day 6 2027-01-07: worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:30 varkert-bazar · 09:45-10:25 buda-castle-terraces · 10:45-12:15 castle-museum · 15:00-16:00 szemlo-hegyi-cave; lunch pierrot 13:00; activity 220 min, transfers 55 min
+food-9-jan day 9 2027-01-10: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+food-9-feb day 4 2027-02-14: activities: 60 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+food-9-feb day 5 2027-02-15: activities: 140 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-10:15 st-stephens-basilica · 10:30-10:50 liberty-square · 11:10-11:20 shoes-on-the-danube · 11:30-11:50 parliament-exterior · 12:05-12:20 chain-bridge; lunch hungarikum-bisztro 12:45; activity 140 min, transfers 39 min
+food-9-jul day 1 2027-07-17: activities: 165 min < 180
+    09:00-10:15 st-stephens-basilica · 10:30-10:45 chain-bridge · 11:00-11:30 danube-promenade · 11:45-12:30 vaci-utca; lunch fakanal 13:00; activity 165 min, transfers 36 min
+food-9-jul day 2 2027-07-18: activities: 175 min < 180
+    09:00-09:40 fishermans-bastion · 09:50-10:05 matthias-church-exterior · 10:45-12:45 hungarian-national-gallery; lunch 21-restaurant 13:30; activity 175 min, transfers 31 min
+food-9-jul day 3 2027-07-19: activities: 170 min < 180
+    09:00-11:30 budapest-zoo · 11:40-12:00 heroes-square; lunch varosliget-cafe 12:30; activity 170 min, transfers 10 min
+food-9-jul day 6 2027-07-22: worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:30 varkert-bazar · 09:45-10:25 buda-castle-terraces · 10:45-12:15 castle-museum · 15:00-16:00 szemlo-hegyi-cave; lunch pierrot 13:00; activity 220 min, transfers 55 min
+food-9-jul day 9 2027-07-25: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+food-10-flex day 7: worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    12:00-13:30 margaret-island · 16:00-17:30 pinball-museum; lunch kiskakukk 14:00; activity 180 min, transfers 22 min
+food-10-flex day 9: activities: 80 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    09:00-09:20 liberty-square · 11:00-12:00 szemlo-hegyi-cave; no meal; activity 80 min, transfers 33 min
+food-10-dec day 7 2026-12-13: worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    12:00-13:30 margaret-island · 15:45-17:15 pinball-museum; lunch kiskakukk 14:00; activity 180 min, transfers 22 min
+food-10-xmas day 2 2026-12-24: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-13:30 margaret-island; no meal; activity 90 min, transfers 0 min
+food-10-xmas day 3 2026-12-25: activities: 75 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 92 min
+    09:00-09:45 andrassy-avenue · 10:00-10:30 gozsdu-udvar; lunch vorosmarty-xmas-food 12:30; activity 75 min, transfers 23 min
+food-10-xmas day 6 2026-12-28: activities: 170 min < 180
+    09:00-11:30 budapest-zoo · 11:40-12:00 heroes-square; lunch gundel 12:30; activity 170 min, transfers 8 min
+food-10-xmas day 7 2026-12-29: food: lunch-break
+    09:00-09:45 vaci-utca · 10:10-10:40 varkert-bazar · 11:00-12:30 castle-museum · 14:10-14:50 buda-castle-terraces; lunch lunch-break 12:45; activity 205 min, transfers 24 min
+food-10-xmas day 10 2027-01-01: activities: 175 min < 180 | food: lunch-break
+    11:00-11:40 fishermans-bastion · 11:50-12:05 matthias-church-exterior · 14:15-16:15 hungarian-national-gallery; lunch lunch-break 12:30; activity 175 min, transfers 15 min
+food-10-jan day 7 2027-01-08: food: lunch-break
+    09:00-09:45 andrassy-avenue · 10:30-12:00 castle-museum · 12:10-12:50 buda-castle-terraces · 14:45-15:15 varkert-bazar; lunch lunch-break 13:15; activity 205 min, transfers 30 min
+food-10-jan day 8 2027-01-09: activities: 90 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    14:15-15:45 pinball-museum; lunch kiskakukk 12:30; activity 90 min, transfers 7 min
+food-10-jan day 10 2027-01-11: food: lunch-break
+    09:00-11:30 budapest-zoo · 12:05-12:25 liberty-square · 12:40-13:00 parliament-exterior · 14:40-14:50 shoes-on-the-danube · 15:05-15:20 chain-bridge; lunch lunch-break 13:15; activity 215 min, transfers 47 min
+food-10-feb day 1 2027-02-11: activities: 160 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:30 varkert-bazar · 10:00-11:30 castle-museum · 11:40-12:20 buda-castle-terraces; lunch 21-restaurant 13:00; activity 160 min, transfers 22 min
+food-10-feb day 2 2027-02-12: activities: 175 min < 180
+    09:00-09:40 fishermans-bastion · 09:50-10:05 matthias-church-exterior · 10:45-12:45 hungarian-national-gallery; lunch pierrot 13:30; activity 175 min, transfers 31 min
+food-10-feb day 3 2027-02-13: food: lunch-break
+    10:00-11:30 hungarian-national-museum · 12:00-13:00 great-market-hall · 14:45-15:00 liberty-bridge · 15:25-16:10 citadella; lunch lunch-break 13:15; activity 210 min, transfers 32 min
+food-10-feb day 5 2027-02-15: activities: 105 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:30 gozsdu-udvar · 09:50-10:35 vaci-utca · 10:50-11:20 danube-promenade; lunch fakanal 12:30; activity 105 min, transfers 38 min
+food-10-feb day 8 2027-02-18: worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    12:00-13:30 margaret-island · 16:00-17:30 pinball-museum; lunch kiskakukk 14:00; activity 180 min, transfers 22 min
+food-10-feb day 9 2027-02-19: food: no meal
+    09:00-11:00 normafa-loop · 12:00-13:00 szemlo-hegyi-cave; no meal; activity 180 min, transfers 45 min
+food-10-feb day 10 2027-02-20: activities: 140 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-10:15 st-stephens-basilica · 10:30-10:50 liberty-square · 11:10-11:20 shoes-on-the-danube · 11:30-11:50 parliament-exterior · 12:05-12:20 chain-bridge; lunch hungarikum-bisztro 12:45; activity 140 min, transfers 39 min
+food-10-jul day 7 2027-07-23: food: lunch-break
+    09:00-09:45 andrassy-avenue · 10:30-12:00 castle-museum · 12:10-12:50 buda-castle-terraces · 14:45-15:15 varkert-bazar; lunch lunch-break 13:15; activity 205 min, transfers 30 min
+food-10-jul day 8 2027-07-24: activities: 90 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    14:15-15:45 pinball-museum; lunch kiskakukk 12:30; activity 90 min, transfers 7 min
+food-10-jul day 10 2027-07-26: food: lunch-break
+    09:00-11:30 budapest-zoo · 12:05-12:25 liberty-square · 12:40-13:00 parliament-exterior · 14:40-14:50 shoes-on-the-danube · 15:05-15:20 chain-bridge; lunch lunch-break 13:15; activity 215 min, transfers 47 min
+shopping-8-xmas day 4 2026-12-26: food: lunch-break
+    09:00-10:30 margaret-island · 11:15-12:45 mfab-gauguin · 14:25-14:45 heroes-square; lunch lunch-break 13:00; activity 200 min, transfers 29 min
+shopping-9-xmas day 3 2026-12-25: activities: 80 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:15 matthias-church-exterior · 09:45-10:25 fishermans-bastion · 10:55-11:10 chain-bridge · 11:25-11:35 shoes-on-the-danube; lunch vorosmarty-xmas-food 12:30; activity 80 min, transfers 46 min
+shopping-9-xmas day 4 2026-12-26: food: lunch-break
+    09:00-10:30 margaret-island · 11:15-12:45 mfab-gauguin · 14:25-14:45 heroes-square · 15:05-15:25 vajdahunyad-castle; lunch lunch-break 13:00; activity 220 min, transfers 42 min
+shopping-9-jan day 3 2027-01-04: worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:30 varkert-bazar · 10:00-11:30 castle-museum · 12:00-12:40 fishermans-bastion · 12:50-13:05 matthias-church-exterior · 15:10-15:50 buda-castle-terraces; lunch 21-restaurant 13:30; activity 215 min, transfers 41 min
+shopping-9-jan day 7 2027-01-08: activities: 150 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    10:00-11:00 szemlo-hegyi-cave · 11:45-13:15 margaret-island; lunch kiskakukk 13:45; activity 150 min, transfers 40 min
+shopping-9-jan day 9 2027-01-10: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+shopping-9-jul day 3 2027-07-19: worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:30 varkert-bazar · 10:00-11:30 castle-museum · 12:00-12:40 fishermans-bastion · 12:50-13:05 matthias-church-exterior · 15:10-15:50 buda-castle-terraces; lunch 21-restaurant 13:30; activity 215 min, transfers 41 min
+shopping-9-jul day 7 2027-07-23: activities: 150 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    10:00-11:00 szemlo-hegyi-cave · 11:45-13:15 margaret-island; lunch kiskakukk 13:45; activity 150 min, transfers 40 min
+shopping-9-jul day 9 2027-07-25: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+shopping-10-flex day 8: activities: 150 min < 180
+    09:00-11:30 budapest-zoo; lunch gundel 12:30; activity 150 min, transfers 1 min
+shopping-10-dec day 10 2026-12-16: food: lunch-break
+    09:00-11:00 normafa-loop · 11:55-12:35 buda-castle-terraces · 14:30-15:00 varkert-bazar; lunch lunch-break 13:00; activity 190 min, transfers 53 min
+shopping-10-xmas day 2 2026-12-24: activities: 50 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 97 min
+    09:00-09:20 parliament-exterior · 09:35-09:55 liberty-square · 10:15-10:25 shoes-on-the-danube; lunch advent-bazilika-food 12:30; activity 50 min, transfers 32 min
+shopping-10-xmas day 3 2026-12-25: activities: 95 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    09:00-09:40 buda-castle-terraces · 10:15-10:55 fishermans-bastion · 11:05-11:20 matthias-church-exterior; no meal; activity 95 min, transfers 14 min
+shopping-10-xmas day 4 2026-12-26: food: no meal
+    09:00-10:30 margaret-island · 11:15-12:45 mfab-gauguin; no meal; activity 180 min, transfers 28 min
+shopping-10-xmas day 7 2026-12-29: food: lunch-break
+    09:00-09:30 varkert-bazar · 10:00-12:00 hungarian-national-gallery · 14:15-15:45 castle-museum; lunch lunch-break 12:30; activity 240 min, transfers 9 min
+shopping-10-jan day 2 2027-01-03: food: lunch-break
+    09:00-09:30 danube-promenade · 09:45-10:30 vaci-utca · 11:00-12:00 great-market-hall · 14:00-14:15 liberty-bridge · 15:00-15:40 fishermans-bastion; lunch lunch-break 12:30; activity 190 min, transfers 52 min
+shopping-10-jan day 9 2027-01-10: food: no meal
+    09:00-11:00 normafa-loop · 12:00-13:00 szemlo-hegyi-cave; no meal; activity 180 min, transfers 45 min
+shopping-10-jan day 10 2027-01-11: activities: 30 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-12:30 gozsdu-udvar; lunch frici-papa 13:00; activity 30 min, transfers 10 min
+shopping-10-feb day 5 2027-02-15: activities: 45 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-12:45 citadella; no meal; activity 45 min, transfers 0 min
+shopping-10-jul day 2 2027-07-18: food: lunch-break
+    09:00-09:30 danube-promenade · 09:45-10:30 vaci-utca · 11:00-12:00 great-market-hall · 14:00-14:15 liberty-bridge · 15:00-15:40 fishermans-bastion; lunch lunch-break 12:30; activity 190 min, transfers 52 min
+shopping-10-jul day 9 2027-07-25: food: no meal
+    09:00-11:00 normafa-loop · 12:00-13:00 szemlo-hegyi-cave; no meal; activity 180 min, transfers 45 min
+shopping-10-jul day 10 2027-07-26: activities: 30 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    12:00-12:30 gozsdu-udvar; lunch frici-papa 13:00; activity 30 min, transfers 10 min
+experiences-8-dec day 7 2026-12-13: food: lunch-break
+    10:15-11:00 citadella · 11:45-13:15 hungarian-national-museum · 15:40-16:40 danube-legend-cruise; lunch lunch-break 13:30; activity 195 min, transfers 44 min
+experiences-8-xmas day 3 2026-12-25: food: no meal
+    09:00-11:30 budapest-zoo · 11:50-12:10 vajdahunyad-castle · 12:30-12:50 heroes-square; no meal; activity 190 min, transfers 27 min
+experiences-9-dec day 6 2026-12-12: activities: 165 min < 180
+    09:00-10:00 great-market-hall · 10:30-12:00 hungarian-national-museum · 12:20-12:35 liberty-bridge; lunch fakanal 13:00; activity 165 min, transfers 27 min
+experiences-9-dec day 7 2026-12-13: activities: 160 min < 180
+    09:00-11:00 normafa-loop · 11:55-12:35 buda-castle-terraces; lunch pierrot 13:15; activity 160 min, transfers 63 min
+experiences-9-xmas day 1 2026-12-23: wait: longest wait 68 min
+    09:00-10:15 st-stephens-basilica · 11:00-12:30 house-of-terror · 16:00-17:30 pinball-museum; lunch kiskakukk 13:15; activity 255 min, transfers 48 min
+experiences-9-xmas day 4 2026-12-26: food: lunch-break
+    09:00-10:30 margaret-island · 11:15-12:45 mfab-gauguin · 14:25-14:45 heroes-square · 15:05-15:25 vajdahunyad-castle; lunch lunch-break 13:00; activity 220 min, transfers 42 min
+experiences-9-jan day 3 2027-01-04: food: no meal
+    09:00-11:00 normafa-loop · 12:00-13:00 szemlo-hegyi-cave; no meal; activity 180 min, transfers 45 min
+experiences-10-flex day 1: food: lunch-break
+    09:00-11:00 normafa-loop · 11:55-12:15 parliament-exterior · 12:25-12:35 shoes-on-the-danube · 12:50-13:05 chain-bridge · 15:00-15:20 liberty-square; lunch lunch-break 13:30; activity 185 min, transfers 67 min
+experiences-10-flex day 9: activities: 150 min < 180
+    09:00-11:30 budapest-zoo; lunch gundel 12:30; activity 150 min, transfers 1 min
+experiences-10-xmas day 1 2026-12-23: wait: longest wait 68 min
+    09:00-10:15 st-stephens-basilica · 11:00-12:30 house-of-terror · 16:00-17:30 pinball-museum; lunch kiskakukk 13:15; activity 255 min, transfers 48 min
+experiences-10-xmas day 10 2027-01-01: activities: 130 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    11:00-11:20 heroes-square · 11:40-12:00 vajdahunyad-castle · 14:15-15:45 mfab-gauguin; lunch varazsliget-food 12:30; activity 130 min, transfers 20 min
+experiences-10-jan day 5 2027-01-06: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+experiences-10-jan day 8 2027-01-09: wait: longest wait 81 min
+    09:00-10:15 st-stephens-basilica · 10:30-10:50 liberty-square · 14:30-16:00 pinball-museum; lunch hungarikum-bisztro 12:30; activity 185 min, transfers 33 min
+experiences-10-feb day 9 2027-02-19: activities: 105 min < 180
+    09:00-09:45 vaci-utca · 10:15-11:15 great-market-hall; lunch fakanal 12:30; activity 105 min, transfers 12 min
+experiences-10-jul day 5 2027-07-21: activities: 60 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:00 szemlo-hegyi-cave; no meal; activity 60 min, transfers 0 min
+experiences-10-jul day 8 2027-07-24: wait: longest wait 81 min
+    09:00-10:15 st-stephens-basilica · 10:30-10:50 liberty-square · 14:30-16:00 pinball-museum; lunch hungarikum-bisztro 12:30; activity 185 min, transfers 33 min
+fse-8-flex day 1: wait: longest wait 77 min
+    09:00-09:20 liberty-square · 09:40-09:50 shoes-on-the-danube · 10:00-10:20 parliament-exterior · 10:35-10:50 chain-bridge · 15:00-16:00 opera-house-tour · 16:30-17:45 st-stephens-basilica; lunch hungarikum-bisztro 12:30; activity 200 min, transfers 54 min
+fse-8-xmas day 2 2026-12-24: food: no meal
+    09:00-11:30 budapest-zoo · 11:50-12:10 vajdahunyad-castle · 12:30-12:50 heroes-square; no meal; activity 190 min, transfers 27 min
+fse-9-xmas day 2 2026-12-24: activities: 65 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | wait: longest wait 82 min
+    09:00-09:15 chain-bridge · 09:30-09:40 shoes-on-the-danube · 09:50-10:10 parliament-exterior · 10:25-10:45 liberty-square; lunch advent-bazilika-food 12:30; activity 65 min, transfers 26 min
+fse-10-flex day 3: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    10:00-11:30 arena-mall; no meal; activity 90 min, transfers 0 min
+fse-10-flex day 5: activities: 150 min < 180
+    09:00-11:30 budapest-zoo; lunch gundel 12:30; activity 150 min, transfers 1 min
+fse-10-dec day 1 2026-12-07: activities: 165 min < 180
+    10:30-10:50 parliament-exterior · 11:00-11:10 shoes-on-the-danube · 11:35-12:05 danube-promenade · 12:20-13:05 vaci-utca · 15:40-16:40 danube-legend-cruise; lunch fakanal 13:30; activity 165 min, transfers 54 min
+fse-10-xmas day 2 2026-12-24: food: no meal
+    09:00-11:30 budapest-zoo · 12:05-12:35 gozsdu-udvar; no meal; activity 180 min, transfers 29 min
+fse-10-xmas day 4 2026-12-26: activities: 130 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    09:00-09:20 heroes-square · 09:45-11:15 mfab-gauguin · 11:30-11:50 vajdahunyad-castle; no meal; activity 130 min, transfers 8 min
+fse-10-xmas day 10 2027-01-01: food: lunch-break
+    11:00-11:40 fishermans-bastion · 11:50-12:05 matthias-church-exterior · 12:25-13:05 buda-castle-terraces · 15:15-17:15 hungarian-national-gallery; lunch lunch-break 13:30; activity 215 min, transfers 16 min
+fse-10-jan day 9 2027-01-10: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:30 danube-promenade · 09:45-10:30 vaci-utca · 10:55-11:10 chain-bridge; lunch hungarikum-bisztro 12:30; activity 90 min, transfers 31 min
+fse-10-jan day 10 2027-01-11: activities: 160 min < 180
+    09:00-11:00 normafa-loop · 11:55-12:35 buda-castle-terraces; lunch 21-restaurant 13:15; activity 160 min, transfers 63 min
+fse-10-feb day 1 2027-02-11: food: lunch-break
+    09:00-11:00 normafa-loop · 11:55-12:15 parliament-exterior · 12:25-12:35 shoes-on-the-danube · 12:50-13:05 chain-bridge · 15:00-15:20 liberty-square; lunch lunch-break 13:30; activity 185 min, transfers 67 min
+fse-10-feb day 5 2027-02-15: activities: 150 min < 180
+    09:00-11:30 budapest-zoo; lunch varosliget-cafe 12:30; activity 150 min, transfers 6 min
+fse-10-jul day 9 2027-07-25: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:30 danube-promenade · 09:45-10:30 vaci-utca · 10:55-11:10 chain-bridge; lunch hungarikum-bisztro 12:30; activity 90 min, transfers 31 min
+fse-10-jul day 10 2027-07-26: activities: 160 min < 180
+    09:00-11:00 normafa-loop · 11:55-12:35 buda-castle-terraces; lunch 21-restaurant 13:15; activity 160 min, transfers 63 min
+surprise-8-xmas day 2 2026-12-24: food: lunch-break
+    09:00-10:30 margaret-island · 11:05-12:05 advent-bazilika · 12:20-12:35 chain-bridge · 12:50-13:00 shoes-on-the-danube · 14:40-15:00 parliament-exterior · 15:25-15:40 matthias-church-exterior; lunch lunch-break 13:15; activity 210 min, transfers 64 min
+surprise-8-jan day 3 2027-01-04: food: lunch-break
+    09:00-10:00 great-market-hall · 10:15-10:30 liberty-bridge · 10:50-11:35 vaci-utca · 11:50-12:20 danube-promenade · 14:25-15:10 citadella; lunch lunch-break 12:45; activity 195 min, transfers 44 min
+surprise-8-jul day 3 2027-07-19: food: lunch-break
+    09:00-10:00 great-market-hall · 10:15-10:30 liberty-bridge · 10:50-11:35 vaci-utca · 11:50-12:20 danube-promenade · 14:25-15:10 citadella; lunch lunch-break 12:45; activity 195 min, transfers 44 min
+surprise-9-xmas day 2 2026-12-24: activities: 150 min < 180
+    09:00-09:15 chain-bridge · 10:00-11:30 margaret-island · 12:05-12:50 andrassy-avenue; lunch advent-bazilika-food 13:15; activity 150 min, transfers 60 min
+surprise-9-xmas day 9 2026-12-31: food: lunch-break
+    09:00-09:20 liberty-square · 10:00-12:00 hungarian-national-gallery · 14:15-14:55 fishermans-bastion · 15:05-15:20 matthias-church-exterior; lunch lunch-break 12:30; activity 195 min, transfers 35 min
+surprise-9-jan day 3 2027-01-04: food: lunch-break
+    09:00-10:00 great-market-hall · 10:15-10:30 liberty-bridge · 10:50-11:35 vaci-utca · 11:50-12:20 danube-promenade · 14:25-15:10 citadella; lunch lunch-break 12:45; activity 195 min, transfers 44 min
+surprise-10-flex day 8: activities: 120 min < 180 | food: no meal
+    10:00-12:00 aquincum; no meal; activity 120 min, transfers 0 min
+surprise-10-dec day 1 2026-12-07: worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:30 varkert-bazar · 10:00-11:30 castle-museum · 12:00-12:40 fishermans-bastion · 12:50-13:05 matthias-church-exterior · 15:10-15:50 buda-castle-terraces; lunch 21-restaurant 13:30; activity 215 min, transfers 41 min
+surprise-10-dec day 4 2026-12-10: activities: 150 min < 180
+    10:00-11:00 szemlo-hegyi-cave · 11:45-13:15 margaret-island; lunch kiskakukk 13:45; activity 150 min, transfers 40 min
+surprise-10-dec day 6 2026-12-12: activities: 120 min < 180 | food: no meal | outdoorContent: 1 outdoor visit(s) in 1 area(s)
+    09:00-11:00 normafa-loop; no meal; activity 120 min, transfers 0 min
+surprise-10-dec day 8 2026-12-14: food: lunch-break
+    10:15-11:15 dohany-street-synagogue · 11:35-12:20 vaci-utca · 12:35-13:05 danube-promenade · 15:40-16:40 danube-legend-cruise; lunch lunch-break 13:30; activity 195 min, transfers 24 min
+surprise-10-dec day 9 2026-12-15: activities: 120 min < 180 | food: no meal
+    10:00-12:00 aquincum; no meal; activity 120 min, transfers 0 min
+surprise-10-xmas day 2 2026-12-24: activities: 95 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    09:00-09:15 matthias-church-exterior · 09:35-10:15 buda-castle-terraces · 10:45-11:25 fishermans-bastion; no meal; activity 95 min, transfers 27 min
+surprise-10-xmas day 10 2027-01-01: activities: 120 min < 180
+    12:00-14:00 hungarian-national-gallery; lunch advent-bazilika-food 14:45; activity 120 min, transfers 20 min
+surprise-10-jan day 4 2027-01-05: activities: 120 min < 180
+    10:00-12:00 museum-of-fine-arts; lunch varosliget-cafe 12:30; activity 120 min, transfers 5 min
+surprise-10-jan day 10 2027-01-11: food: lunch-break
+    09:00-10:15 st-stephens-basilica · 11:00-12:30 castle-museum · 14:10-14:40 varkert-bazar; lunch lunch-break 12:45; activity 195 min, transfers 26 min
+surprise-10-jul day 3 2027-07-19: food: lunch-break
+    09:00-10:00 great-market-hall · 10:15-10:30 liberty-bridge · 10:55-11:40 citadella · 14:30-16:00 castle-museum; lunch lunch-break 12:30; activity 210 min, transfers 43 min
+surprise-10-jul day 4 2027-07-20: activities: 120 min < 180 | food: no meal
+    10:00-12:00 aquincum; no meal; activity 120 min, transfers 0 min
+surprise-10-jul day 6 2027-07-22: food: no meal
+    09:00-11:00 normafa-loop · 12:00-13:00 szemlo-hegyi-cave; no meal; activity 180 min, transfers 45 min
+surprise-10-jul day 10 2027-07-26: food: lunch-break
+    09:00-10:30 margaret-island · 11:15-12:30 st-stephens-basilica · 12:45-13:05 liberty-square · 15:00-15:15 chain-bridge; lunch lunch-break 13:30; activity 200 min, transfers 43 min
+all-8-dec day 1 2026-12-07: food: lunch-break
+    10:30-12:00 castle-museum · 12:25-12:55 danube-promenade · 15:40-16:40 danube-legend-cruise · 17:00-17:15 chain-bridge · 17:30-17:40 shoes-on-the-danube; lunch lunch-break 13:15; activity 205 min, transfers 41 min
+all-8-xmas day 4 2026-12-26: food: no meal
+    09:00-11:30 budapest-zoo · 11:50-12:10 vajdahunyad-castle · 12:30-12:50 heroes-square; no meal; activity 190 min, transfers 27 min
+all-8-jan day 8 2027-01-09: food: lunch-break
+    09:00-10:00 fuveszkert · 10:45-12:00 holocaust-memorial-center · 14:30-16:00 ludwig-museum; lunch lunch-break 12:30; activity 225 min, transfers 41 min
+all-8-jul day 4 2027-07-20: transfers: 96 min > 90
+    10:00-12:00 aquincum · 15:15-16:30 st-stephens-basilica · 17:15-18:45 margaret-island; lunch kehli 13:00; activity 285 min, transfers 96 min
+all-9-flex day 9: activities: 120 min < 180 | food: no meal
+    10:00-12:00 aquincum; no meal; activity 120 min, transfers 0 min
+all-9-xmas day 2 2026-12-24: activities: 95 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:40 fishermans-bastion · 09:50-10:05 matthias-church-exterior · 10:25-11:05 buda-castle-terraces; lunch advent-bazilika-food 12:30; activity 95 min, transfers 35 min
+all-9-jul day 7 2027-07-23: food: lunch-break
+    10:00-11:00 szemlo-hegyi-cave · 11:45-12:25 buda-castle-terraces · 14:30-16:00 castle-museum · 16:10-16:40 varkert-bazar · 17:00-17:15 chain-bridge; lunch lunch-break 12:45; activity 235 min, transfers 57 min
+all-10-xmas day 2 2026-12-24: activities: 95 min < 180 | worthwhile: 0 visit(s) of 45+ min with relevance 5+, 0 of 120+
+    09:00-09:40 fishermans-bastion · 09:50-10:05 matthias-church-exterior · 10:25-11:05 buda-castle-terraces; lunch advent-bazilika-food 12:30; activity 95 min, transfers 35 min
+all-10-xmas day 4 2026-12-26: food: no meal
+    09:00-11:30 budapest-zoo · 11:50-12:10 vajdahunyad-castle · 12:30-12:50 heroes-square; no meal; activity 190 min, transfers 27 min
+all-10-xmas day 10 2027-01-01: activities: 90 min < 180 | worthwhile: 1 visit(s) of 45+ min with relevance 5+, 0 of 120+ | food: no meal
+    11:00-11:30 danube-promenade · 11:45-12:30 vaci-utca · 12:50-13:05 liberty-bridge; no meal; activity 90 min, transfers 20 min

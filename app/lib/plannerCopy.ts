@@ -10,7 +10,7 @@
  * comes from the planner engine and the Barcelona guide data in Arabic and is out of scope for this flow.
  */
 
-export type PlannerComplimentaryErrorCode = "login_required" | "not_available" | "invalid_planner_answers" | "create_failed" | "plan_not_buildable";
+export type PlannerComplimentaryErrorCode = "login_required" | "not_available" | "invalid_planner_answers" | "create_failed" | "plan_not_buildable" | "plan_day_refused" | "plan_check_unavailable";
 
 export type PlannerGenerateErrorCode =
   | "login_required"
@@ -26,6 +26,8 @@ export type PlannerGenerateErrorCode =
   | "unsupported_destination"
   | "generation_failed"
   | "save_failed"
+  /** An owner's plan in the acceptance scope (Budapest 8+ days or year-end dates) has a day below the bar: not saved. */
+  | "plan_not_accepted"
   | "unexpected";
 
 export type PlannerCopy = {
@@ -166,6 +168,14 @@ export type PlannerCopy = {
   };
   generateErrors: Record<PlannerGenerateErrorCode, string>;
   complimentaryErrors: Record<PlannerComplimentaryErrorCode, string>;
+  acceptance: {
+    dayRefused: string;
+    reasons: Record<"content" | "closed" | "food" | "schedule" | "daylight", string>;
+    noticeTitle: string;
+    noticeDay: string;
+    noticeIndoor: string;
+    noticeConfirm: string;
+  };
 };
 
 import { hebrewPrefixed } from "./i18n/hebrew";
@@ -317,6 +327,7 @@ export const plannerCopyAr: PlannerCopy = {
     unsupported_destination: "هذه الوجهة غير مدعومة بعد. تواصل معنا وبنساعدك.",
     generation_failed: "تعذّر بناء الخطة حاليًا. دفعتك محفوظة، وتقدر تحاول مرة ثانية بدون أي رسوم إضافية.",
     save_failed: "بنينا الخطة بس ما قدرنا نحفظها. حاول مرة ثانية بدون أي رسوم إضافية.",
+    plan_not_accepted: "ما قدرنا نبني خطة بتوصل للمستوى المطلوب بكل أيامها لهالتواريخ والاهتمامات. جرّب تواريخ أو اهتمامات أو مدة ثانية.",
     unexpected: "صار خطأ غير متوقع. حاول مرة أخرى.",
   },
   complimentaryErrors: {
@@ -325,6 +336,23 @@ export const plannerCopyAr: PlannerCopy = {
     invalid_planner_answers: "بيانات الخطة غير صالحة. راجع إجاباتك وحاول مرة أخرى.",
     plan_not_buildable: "ما قدرنا نبني خطة كاملة لهالتواريخ والاهتمامات (في يوم ما إله برنامج). جرّب تغيّر التواريخ أو تضيف اهتمامات. ما انطلب منك أي دفع.",
     create_failed: "تعذّر تجهيز الطلب. حاول مرة أخرى.",
+    plan_day_refused: "خطتك ما بتوصل للمستوى اللي منبيعه بأحد الأيام. عدّل التواريخ أو الاهتمامات وجرّب مرة ثانية.",
+    plan_check_unavailable: "ما قدرنا نجهّز فحص خطتك هلق. جرّب بعد شوي.",
+  },
+  // Before payment (2026-12-03): the day the server's check refused, or the all-outdoor day's notice. AI-written, not reviewed by the owner.
+  acceptance: {
+    dayRefused: "اليوم {day}{date} من خطتك ما بيوصل للمستوى اللي منبيعه: {reason}. ما انطلب منك أي دفع. عدّل التواريخ أو الاهتمامات أو مدة الرحلة وجرّب مرة ثانية.",
+    reasons: {
+      content: "ما فيه برنامج كافي بيستاهل يوم كامل",
+      closed: "أماكنه مسكّرة أو مواعيدها بالأعياد مش مؤكدة",
+      food: "ما لقينا مطعم غدا مؤكد قريب من برنامج هاليوم",
+      schedule: "توقيت اليوم ما بيزبط (مواعيد فتح، تنقلات أو انتظار طويل)",
+      daylight: "نشاط برّا رح يخلص بعد العتمة",
+    },
+    noticeTitle: "قبل الدفع، انتبه:",
+    noticeDay: "اليوم {day}{date} كله برّا (مشي وإطلالات)، وبيتأثر بالطقس.",
+    noticeIndoor: "وبالخطة اقتراح داخلي بنفس اليوم إذا الطقس سيء.",
+    noticeConfirm: "فهمت، كمّل للدفع",
   },
 };
 
@@ -466,6 +494,7 @@ export const plannerCopyEn: PlannerCopy = {
     unsupported_destination: "This destination isn’t supported yet. Contact us and we’ll help.",
     generation_failed: "We couldn’t build the plan right now. Your payment is safe, and you can try again at no extra charge.",
     save_failed: "We built the plan but couldn’t save it. Please try again at no extra charge.",
+    plan_not_accepted: "We couldn’t build a plan that meets our standard on every day for these dates and interests. Try other dates, interests or trip length.",
     unexpected: "Something went wrong. Please try again.",
   },
   complimentaryErrors: {
@@ -474,6 +503,22 @@ export const plannerCopyEn: PlannerCopy = {
     invalid_planner_answers: "Your plan details aren’t valid. Please review your answers and try again.",
     plan_not_buildable: "We couldn’t build a complete plan for these dates and interests (one day would have no program). Try other dates or add interests. You haven’t been charged.",
     create_failed: "We couldn’t prepare the request. Please try again.",
+    plan_day_refused: "One day of your plan doesn’t meet the standard we sell. Change the dates or interests and try again.",
+    plan_check_unavailable: "We couldn’t check your plan right now. Please try again shortly.",
+  },
+  acceptance: {
+    dayRefused: "Day {day}{date} of your plan doesn’t meet the standard we sell: {reason}. You haven’t been charged. Change the dates, interests or trip length and try again.",
+    reasons: {
+      content: "there isn’t enough worthwhile to do for a full day",
+      closed: "its places are closed or their holiday hours aren’t confirmed",
+      food: "we found no confirmed lunch place near that day’s route",
+      schedule: "the day’s timing doesn’t work (opening hours, transfers or a long wait)",
+      daylight: "an outdoor visit would end after dark",
+    },
+    noticeTitle: "Before you pay, please note:",
+    noticeDay: "Day {day}{date} is all outdoors (walks and views) and depends on the weather.",
+    noticeIndoor: "The plan suggests an indoor option that day if the weather is bad.",
+    noticeConfirm: "I understand, continue to payment",
   },
 };
 
@@ -615,6 +660,7 @@ export const plannerCopyHe: PlannerCopy = {
     unsupported_destination: "היעד הזה עוד לא נתמך. צרו איתנו קשר ונעזור.",
     generation_failed: "לא הצלחנו לבנות את התוכנית כרגע. התשלום שלכם שמור, ואפשר לנסות שוב בלי תשלום נוסף.",
     save_failed: "בנינו את התוכנית אבל לא הצלחנו לשמור אותה. נסו שוב בלי תשלום נוסף.",
+    plan_not_accepted: "לא הצלחנו לבנות תוכנית שעומדת ברמה הנדרשת בכל הימים לתאריכים ולתחומי העניין האלה. נסו תאריכים, תחומי עניין או משך טיול אחרים.",
     unexpected: "משהו השתבש. נסו שוב.",
   },
   complimentaryErrors: {
@@ -623,6 +669,22 @@ export const plannerCopyHe: PlannerCopy = {
     invalid_planner_answers: "פרטי התוכנית לא תקינים. בדקו את התשובות ונסו שוב.",
     plan_not_buildable: "לא הצלחנו לבנות תוכנית מלאה לתאריכים ולתחומי העניין האלה (יום אחד יישאר בלי תוכנית). נסו תאריכים אחרים או הוסיפו תחומי עניין. לא חויבתם.",
     create_failed: "לא הצלחנו להכין את הבקשה. נסו שוב.",
+    plan_day_refused: "יום אחד בתוכנית שלכם לא עומד ברמה שאנחנו מוכרים. שנו את התאריכים או תחומי העניין ונסו שוב.",
+    plan_check_unavailable: "לא הצלחנו לבדוק את התוכנית כרגע. נסו שוב בעוד רגע.",
+  },
+  acceptance: {
+    dayRefused: "יום {day}{date} בתוכנית שלכם לא עומד ברמה שאנחנו מוכרים: {reason}. לא חויבתם. שנו את התאריכים, תחומי העניין או משך הטיול ונסו שוב.",
+    reasons: {
+      content: "אין בו מספיק תוכן ששווה יום שלם",
+      closed: "המקומות שלו סגורים או ששעות החג שלהם לא מאושרות",
+      food: "לא מצאנו מקום מאושר לארוחת צהריים ליד המסלול של אותו יום",
+      schedule: "לוח הזמנים של היום לא מסתדר (שעות פתיחה, מעברים או המתנה ארוכה)",
+      daylight: "ביקור בחוץ יסתיים אחרי החשכה",
+    },
+    noticeTitle: "לפני התשלום, שימו לב:",
+    noticeDay: "יום {day}{date} כולו בחוץ (הליכות ותצפיות) ותלוי במזג האוויר.",
+    noticeIndoor: "בתוכנית יש הצעה לפעילות בפנים באותו יום אם מזג האוויר רע.",
+    noticeConfirm: "הבנתי, להמשיך לתשלום",
   },
 };
 

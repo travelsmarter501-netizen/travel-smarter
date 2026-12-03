@@ -194,7 +194,7 @@ export const BUDAPEST_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
 ];
 
 // ── Guide-only: attractions (owner research 2026-11-30; each page re-read 2026-11-30) ─────────────────────────────────────────
-// The Museum of Ethnography moved to the planner (2026-12-02, same id and photo). Memento Park is also PROPOSED for the planner (docs/budapest/long-trips-8-10.md, not approved). If the
+// The Museum of Ethnography (2026-12-02) and the Dohány Street Synagogue (2026-12-03, up to 10 days) moved to the planner (same ids, texts and photos). Memento Park is also PROPOSED for the planner (docs/budapest/long-trips-8-10.md, not approved). If the
 // planner adds them, it must use these ids and these entries are removed (the data check fails while both exist), so nothing is duplicated.
 type GuideAttractionInput = Omit<Attraction, "mapsUrl" | "appleMapsUrl" | "lastVerified"> & { mapsQuery: string };
 function guideAttraction(a: GuideAttractionInput): Attraction {
@@ -202,27 +202,6 @@ function guideAttraction(a: GuideAttractionInput): Attraction {
   return { ...rest, ...maps(mapsQuery), lastVerified: CHECKED_30 };
 }
 export const BUDAPEST_GUIDE_ATTRACTIONS: Attraction[] = [
-  guideAttraction({
-    id: "dohany-street-synagogue",
-    image: "/images-budapest/guide/attr-dohany.jpg",
-    ...commons("Dohany-Street-Synagogue-Budapest.jpg", "Acediscovery", "CC BY 4.0", "https://creativecommons.org/licenses/by/4.0"),
-    name: "Dohány Street Synagogue",
-    description: "الكنيس الكبير بشارع Dohány، مع المتحف اليهودي جنبه، بالحي السابع.",
-    whyRecommend: "معلم تاريخي وديني أساسي بالحي اليهودي القديم.",
-    areaId: "erzsebetvaros",
-    duration: "1 ساعة تقريبًا (تقدير)",
-    priceType: "paid",
-    priceText: "السعر حسب التذكرة — شوف الموقع الرسمي",
-    bookingStatus: "يفضل مسبقًا",
-    bestTime: "الصبح، ومش يوم السبت",
-    tip: "السبت مسكّر دايمًا، ومسكّر 24–25 ديسمبر. من 27 ديسمبر لـ6 يناير في تمديد للساعات لسا ما انعلنت تفاصيله.",
-    mustSee: false,
-    address: "Dohány utca 2, 1074 Budapest",
-    coordinates: { lat: 47.4959071, lng: 19.0606139 }, // Google Maps place, 2026-11-30
-    officialUrl: "https://jewishtourhungary.com/en/opening",
-    hours: statedHours("2 نوفمبر–31 ديسمبر 2026: الأحد–الخميس 10:00–16:00 (آخر دخول 15:00) · الجمعة 10:00–14:00 (آخر دخول 13:00) · السبت مسكّر", "https://jewishtourhungary.com/en/opening", "jewishtourhungary.com (official)", CHECKED_30),
-    mapsQuery: "Dohány Street Synagogue",
-  }),
   guideAttraction({
     id: "memento-park",
     image: "/images-budapest/guide/attr-memento.jpg",
@@ -530,6 +509,9 @@ const AREA_PHOTO_FROM: Record<string, string> = {
   "buda-hills": "normafa-loop",
   szemlohegy: "szemlo-hegyi-cave",
   ferencvaros: "fuveszkert",
+  // 2026-12-03 (up to 10 days): the two areas of the places added for 8+-day trips.
+  ujlipotvaros: "pinball-museum",
+  obuda: "aquincum",
 };
 
 /** A guide-only area for Memento Park (district XXII), which lies outside every planner area. */

@@ -250,7 +250,7 @@ export type CityPlannerModule = {
    * (savedPlanCity), so an edit is timed like the plan was built. Lets a city change timing for longer trips without changing the plans of
    * the lengths it already sells. Unset = the module as it is.
    */
-  forTripDays?: (days: number) => Partial<Pick<CityPlannerModule, "metadataById">>;
+  forTripDays?: (days: number) => Partial<Pick<CityPlannerModule, "metadataById" | "mealStops">>;
   /**
    * Optional (2026-11-21, Budapest): a previous, valid planning variant of this city, tried only when the plan shows the quality signal
    * `when` (e.g. a long wait). The plan with the lower `cost` is returned; the variant must beat this plan by `minGain`. The variant itself

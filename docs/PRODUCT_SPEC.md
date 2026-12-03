@@ -139,6 +139,17 @@ Public once the launch commit reaches `main` (`available: true`); research and c
   suggestion and does not take a later day's lunch restaurant. No filling with sights outside the chosen interests (not approved, removed);
   no later start before a museum (removed). Still blocking longer lengths: nature-only content, lunch restaurants, 8–10 days
   (`docs/budapest/long-trips.md` section 7).
+- **Up to 10 days and the check before payment (2026-12-03, `docs/budapest/ten-days-2026-12-03.md`):**
+  - Step 1 (published): 4 places (Dohány Street Synagogue moved from the guide, Ludwig Museum, Pinball Museum, Aquincum) and 3 lunch
+    restaurants (Kiskakukk, Kéhli, Púder) used by 8+-day trips only; 1–7-day plans unchanged. The server builds and judges the
+    customer's actual plan before the order for Budapest requests of 8+ days or dated trips touching 24–26 Dec / 31 Dec / 1 Jan: a
+    failing day refuses the request before any order or payment page (day, date, reason, edit link that keeps the answers); an
+    all-outdoor day shows a notice first. The accepted plan is stored against the request (table `personalized_plan_accepted_plans`,
+    migration `20261203120000_personalized_plan_accepted_plans.sql`, applied by the owner) and delivered as is after payment when the
+    request's answers still match. Limits and date block unchanged in step 1.
+  - Step 2 (after the owner applies the migration in production project `glxdwkcsngpvlmdkiklr`): 9 days in general, culture only 7,
+    popular only 8, food only 8, nature only 1; the year-end date block replaced by the check. 10 days stays closed (passes reliably
+    only with all interests).
 - **Dates:** dated trips touching **24–26 Dec 2026, 31 Dec 2026 or 1 Jan 2027** are refused, before any order or plan, with the message «خطط بودابست مش متاحة حاليًا لهالتواريخ بسبب تغيّر مواعيد الأماكن بالأعياد. اختار تواريخ ثانية أو مدينة ثانية.».
   - This is a limit on our readiness, not a claim that places are closed.
   - Only these dates; other dates are not claimed to be checked.
