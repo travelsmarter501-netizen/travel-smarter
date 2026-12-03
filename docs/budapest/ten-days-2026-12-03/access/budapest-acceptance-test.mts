@@ -118,7 +118,8 @@ const CANDIDATES = [
 // Allowed by the length limits (9 days in general) but failing a day in the measurements (popular + culture + nature, 8 days).
 const REFUSED = raw({ durationDays: 8, interests: ["popular", "cultureHistory", "natureViews", "beachRelax"] });
 // Over the limits: refused by the answers check itself, before any plan is built.
-const OVER_LIMIT = [raw({ durationDays: 8, interests: ["cultureHistory"] }), raw({ durationDays: 10, interests: ALL }), raw({ durationDays: 2, interests: ["natureViews", "beachRelax"] })];
+// 10 days only with every interest chosen: 10 days with fewer interests, or with "surprise me", is over the limits; 11 days always.
+const OVER_LIMIT = [raw({ durationDays: 8, interests: ["cultureHistory"] }), raw({ durationDays: 10, interests: ["food", "shopping", "footballExperiences", "nightlife"] }), raw({ durationDays: 10, surpriseMe: true }), raw({ durationDays: 11, interests: ALL }), raw({ durationDays: 2, interests: ["natureViews", "beachRelax"] })];
 let accepted: any = null;
 const verdicts: string[] = [];
 for (const c of CANDIDATES) {
@@ -142,6 +143,26 @@ expect("A1 no payment page", G.__payCalls.length - pay0, 0);
 expect("A1 its order stays pending and unpaid (no payment page was created)", (await q("select status from public.orders where user_id = $1", [uA.id])).map((r) => r.status), ["pending"]);
 const shortBefore = await checkout("budapest", raw({ durationDays: 3, interests: ["popular"] }));
 expect("A2 code before the migration, a 3-day request (no acceptance needed): reaches the payment page", shortBefore.ok, true);
+// The deployed path before the migration: a 1-7-day Budapest purchase is paid and delivered as before (no table to read or write).
+const markPaid = (orderId: string) => q("update public.orders set status = 'paid', provider = 'allpay', provider_order_id = id::text, paid_at = now() where id = $1", [orderId]);
+const directOrder = async (u: any, answers: any) => {
+  const o = (await q("select * from public.create_personalized_plan_order($1, $2, $3::jsonb, null, null)", [u.id, "budapest", JSON.stringify(normalized("budapest", answers).answers)]))[0];
+  return { orderId: o.id, requestId: (await q("select id from public.personalized_plan_requests where order_id = $1", [o.id]))[0].id };
+};
+const savedCount = async (u: any) => (await q("select count(*)::int as n from public.smart_planner_saved_plans where user_id = $1", [u.id]))[0].n;
+const leaseFree = async (requestId: string) => (await q("select generating_started_at is null and generated_at is null as ok from public.personalized_plan_requests where id = $1", [requestId]))[0].ok;
+await markPaid(shortBefore.orderId);
+const shortReq = (await q("select id from public.personalized_plan_requests where order_id = $1", [shortBefore.orderId]))[0].id;
+const shortDelivered = await actions.generatePersonalizedPlanAction(shortReq);
+const shortSaved = shortDelivered.ok ? (await q("select generated_plan_json from public.smart_planner_saved_plans where id = $1", [shortDelivered.planId]))[0] : null;
+expect("A2 before the migration, the paid 3-day request: delivered as before (3 days)", [shortDelivered.ok, shortSaved?.generated_plan_json?.plan?.days?.length], [true, 3]);
+// A paid request that needs acceptance but has no stored plan (here made directly), with no table: never an unchecked plan.
+const lost = await directOrder(uA, accepted);
+await markPaid(lost.orderId);
+const lostBefore = await actions.generatePersonalizedPlanAction(lost.requestId);
+expect("A2 before the migration, a paid 8+-day request without an accepted plan: not delivered, retry possible", [lostBefore.code ?? "ok", await leaseFree(lost.requestId)], ["plan_check_pending", true]);
+// Supabase's own default privileges (every new public table: ALL to anon, authenticated, service_role), as in a Supabase project.
+await pg.exec("alter default privileges in schema public grant all on tables to anon, authenticated, service_role;");
 expect("A3 migration applied", await applyMigration(), "applied");
 expect("A3 migration applied a second time", await applyMigration(), "applied");
 const rls = await q("select relrowsecurity from pg_class where oid = 'public.personalized_plan_accepted_plans'::regclass");
@@ -175,6 +196,11 @@ for (const o of OVER_LIMIT) {
 const xmas = await checkout("budapest", raw({ dateMode: "specific", arrivalDate: "2026-12-23", departureDate: "2026-12-27", interests: ["popular", "shopping"] }), { acknowledgeNotices: true });
 console.log(`      (23-27 Dec 2026, popular + shopping: ${xmas.ok ? "accepted" : `${xmas.code}, day ${xmas.dayRefusal?.dayNumber} ${xmas.dayRefusal?.date} (${xmas.dayRefusal?.reason})`})`);
 expect("B1 23-27 Dec: checked, not blocked by date (accepted, or refused with a day)", xmas.ok || (xmas.code === "plan_day_refused" && !!xmas.dayRefusal?.date), true);
+// 10 days with every interest: inside the limits, so its ACTUAL plan is judged (accepted -> payment page with the plan stored; refused -> a day).
+const ten = await checkout("budapest", raw({ durationDays: 10, interests: ALL }), { acknowledgeNotices: true });
+const tenReq = ten.ok ? (await q("select r.id from public.personalized_plan_requests r where r.order_id = $1", [ten.orderId]))[0] : null;
+console.log(`      (10 days, all interests, no dates: ${ten.ok ? "accepted" : `${ten.code}, day ${ten.dayRefusal?.dayNumber}`})`);
+expect("B1 10 days with all interests: judged on its plan (accepted with its plan stored, or refused with a day)", ten.ok ? !!tenReq && (await q("select 1 from public.personalized_plan_accepted_plans where request_id = $1", [tenReq.id])).length === 1 : ten.code === "plan_day_refused", true);
 orders0 = await count("orders");
 pay0 = G.__payCalls.length;
 const forced = await checkout("budapest", REFUSED, { acknowledgeNotices: true, accepted: true, plan: { days: [] }, verdict: { ok: true } });
@@ -239,7 +265,6 @@ for (const [city, answers] of [["barcelona", raw({ durationDays: 10, interests: 
 
 // ── C. after payment ─────────────────────────────────────────────────────────────────────────────────
 console.log("\nC. after payment");
-const markPaid = (orderId: string) => q("update public.orders set status = 'paid', provider = 'allpay', provider_order_id = id::text, paid_at = now() where id = $1", [orderId]);
 const notPaid = await actions.generatePersonalizedPlanAction(req1.id);
 expect("C1 before the payment is confirmed: no plan", notPaid.code ?? "ok", "not_paid");
 expect("C1 no saved plan", (await q("select count(*)::int as n from public.smart_planner_saved_plans where user_id = $1", [uB.id]))[0].n, 0);
@@ -260,7 +285,35 @@ await markPaid(order.id);
 signIn(uC);
 const rebuilt = await actions.generatePersonalizedPlanAction(reqC.id);
 const savedC = rebuilt.ok ? (await q("select generated_plan_json from public.smart_planner_saved_plans where id = $1", [rebuilt.planId]))[0] : null;
-expect("C4 a stored plan for other inputs is ignored: a fresh 3-day plan is built instead", [rebuilt.ok, savedC?.generated_plan_json?.plan?.title !== "NOT THIS PLAN", savedC?.generated_plan_json?.plan?.days?.length], [true, true, 3]);
+expect("C4 a 1-7-day request (no acceptance needed) whose stored plan is for other inputs: a fresh 3-day plan, as before", [rebuilt.ok, savedC?.generated_plan_json?.plan?.title !== "NOT THIS PLAN", savedC?.generated_plan_json?.plan?.days?.length], [true, true, 3]);
+
+// Requests that need acceptance (8+ days): never an unchecked plan after payment.
+signIn(uA);
+const lostAfter = await actions.generatePersonalizedPlanAction(lost.requestId);
+const lostRow = (await q("select answers_hash, plan_json from public.personalized_plan_accepted_plans where request_id = $1", [lost.requestId]))[0];
+const lostSaved = lostAfter.ok ? (await q("select generated_plan_json from public.smart_planner_saved_plans where id = $1", [lostAfter.planId]))[0] : null;
+expect("C5 the same paid request retried after the migration (no new purchase): judged again, stored, delivered", [lostAfter.ok, !!lostRow], [true, true]);
+expect("C5 the delivered plan is the plan stored as accepted", JSON.stringify(lostSaved?.generated_plan_json?.plan) === JSON.stringify(lostRow?.plan_json?.plan), true);
+const lostAgain = await actions.generatePersonalizedPlanAction(lost.requestId);
+expect("C5 asked again: the same plan", lostAgain.ok && lostAgain.planId === (lostAfter as any).planId, true);
+
+const uE = await user("missing-refused");
+signIn(uE);
+const missingRefused = await directOrder(uE, REFUSED);
+await markPaid(missingRefused.orderId);
+const mr1 = await actions.generatePersonalizedPlanAction(missingRefused.requestId);
+const mr2 = await actions.generatePersonalizedPlanAction(missingRefused.requestId);
+expect("C6 paid 8+-day request, no stored plan, fails when judged again: not delivered (twice), nothing saved, retry possible", [mr1.code, mr2.code, await savedCount(uE), await leaseFree(missingRefused.requestId)], ["plan_check_pending", "plan_check_pending", 0, true]);
+expect("C6 nothing stored as accepted for it", (await q("select count(*)::int as n from public.personalized_plan_accepted_plans where request_id = $1", [missingRefused.requestId]))[0].n, 0);
+
+const uF = await user("required-mismatch");
+signIn(uF);
+const mism = await directOrder(uF, accepted);
+await q("insert into public.personalized_plan_accepted_plans (request_id, answers_hash, check_version, plan_json) values ($1, $2, 'test', $3::jsonb)", [mism.requestId, "0".repeat(64), JSON.stringify({ plan: { ...row1.plan_json.plan, title: "NOT THIS PLAN" } })]);
+await markPaid(mism.orderId);
+const mm1 = await actions.generatePersonalizedPlanAction(mism.requestId);
+const mm2 = await actions.generatePersonalizedPlanAction(mism.requestId);
+expect("C7 paid 8+-day request whose stored plan has another hash: not delivered (twice), nothing saved, retry possible", [mm1.code, mm2.code, await savedCount(uF), await leaseFree(mism.requestId)], ["plan_check_pending", "plan_check_pending", 0, true]);
 
 // ── D. owners ────────────────────────────────────────────────────────────────────────────────────────
 console.log("\nD. owners' free plans");

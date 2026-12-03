@@ -13,7 +13,7 @@ import { randomUUID } from "crypto";
 import { normalizePersonalizedAnswers } from "../planner/personalizedPlanAnswers";
 import { isServedPlannerDestinationId } from "../planner/plannerDestinations";
 import { getCityPlannerModule } from "../planner/cityPlannerRegistry";
-import { acceptanceRequired, personalizedAnswersHash, refusedDay, type AcceptedPlan } from "../planner/planPreflight";
+import { acceptanceRequired, personalizedAnswersHash, preflightPersonalizedPlan, refusedDay, type AcceptedPlan } from "../planner/planPreflight";
 import type { V2Plan } from "../planner/barcelonaV2Resolve";
 
 /** Multi-city foundation: the planner can build this city (it has an engine module) AND it is served (publicly available, open or
@@ -142,19 +142,40 @@ export async function storeAcceptedPlan(target: { orderId: string } | { requestI
   return true;
 }
 
+type AcceptedLookup = { status: "ok"; plan: V2Plan } | { status: "missing" } | { status: "mismatch" } | { status: "unreadable" };
+
 /** The accepted plan of a request, only when it was accepted for exactly these stored inputs (same destination and answers). */
-async function loadAcceptedPlan(serviceRole: ServiceRole, requestId: string, destinationId: string, answers: PersonalizedPlanAnswers): Promise<V2Plan | null> {
+async function loadAcceptedPlan(serviceRole: ServiceRole, requestId: string, destinationId: string, answers: PersonalizedPlanAnswers): Promise<AcceptedLookup> {
   const { data, error } = await serviceRole
     .from("personalized_plan_accepted_plans")
     .select("answers_hash, plan_json")
     .eq("request_id", requestId)
     .maybeSingle<{ answers_hash: string; plan_json: { plan?: V2Plan } }>();
-  if (error || !data) return null;
+  if (error) return { status: "unreadable" };
+  if (!data) return { status: "missing" };
   if (data.answers_hash !== personalizedAnswersHash(destinationId, answers)) {
     console.error("[planner] accepted plan does not match the stored answers; not used");
+    return { status: "mismatch" };
+  }
+  return data.plan_json?.plan && Array.isArray(data.plan_json.plan.days) ? { status: "ok", plan: data.plan_json.plan } : { status: "mismatch" };
+}
+
+/**
+ * The plan to deliver for a request that needs acceptance (Budapest 8+ days or year-end dates), or null when none may be delivered.
+ * Never an unchecked build: the stored accepted plan when it matches; when none was stored (or could not be read), the request is
+ * judged again from its stored answers and delivered only if it passes AND is stored now (so every later delivery is the same plan).
+ * A stored plan for other inputs is never replaced or bypassed: the request waits (recoverable, no new purchase), for support.
+ */
+async function checkedPlanForRequiredRequest(serviceRole: ServiceRole, requestId: string, destinationId: string, answers: PersonalizedPlanAnswers, lookup: AcceptedLookup): Promise<V2Plan | null> {
+  if (lookup.status === "ok") return lookup.plan;
+  if (lookup.status === "mismatch") return null;
+  const judged = await preflightPersonalizedPlan(destinationId, answers, { acknowledgedNotices: true });
+  if (!judged.ok || !judged.accepted) {
+    console.error("[planner] a paid request that needs acceptance did not pass when judged again; not delivered:", judged.ok ? "no-plan" : judged.code);
     return null;
   }
-  return data.plan_json?.plan && Array.isArray(data.plan_json.plan.days) ? data.plan_json.plan : null;
+  if (!(await storeAcceptedPlan({ requestId }, judged.accepted))) return null;
+  return judged.accepted.plan;
 }
 
 // ── generation ────────────────────────────────────────────────────────────────────────────────────────────
@@ -162,7 +183,9 @@ export type GeneratePersonalizedPlanResult =
   | { ok: true; planId: string }
   | {
       ok: false;
-      code: "login_required" | "not_found" | "not_paid" | "in_progress" | "plan_deleted" | "unsupported_destination" | "generation_failed" | "save_failed";
+      code: "login_required" | "not_found" | "not_paid" | "in_progress" | "plan_deleted" | "unsupported_destination" | "generation_failed" | "save_failed"
+        /** A request that needs acceptance has no deliverable checked plan yet (2026-12-03): nothing delivered, the lease released, retry or support. */
+        | "plan_check_pending";
     };
 
 type BeginRow = { state: string; request_destination: string | null; request_answers: PersonalizedPlanAnswers | null };
@@ -237,10 +260,18 @@ export async function generatePersonalizedPlanForRequest(requestId: unknown): Pr
   }
 
   const answers = begin.request_answers;
-  // The plan accepted before payment (same inputs) is the plan delivered: no new build. Requests without one (other cities, older
-  // requests, or a 1-7-day request whose plan could not be stored) are built as before.
-  const acceptedPlan = await loadAcceptedPlan(serviceRole, requestId, begin.request_destination, answers);
-  if (!acceptedPlan && acceptanceRequired(begin.request_destination, answers)) console.error("[planner] a request that needs acceptance has no accepted plan; building it");
+  // The plan accepted before payment (same inputs) is the plan delivered: no new build. A request that needs acceptance is never
+  // delivered an unchecked plan (checkedPlanForRequiredRequest). Other requests (other cities, older requests, a 1-7-day Budapest
+  // request whose plan was not stored) are built as before.
+  const lookup = await loadAcceptedPlan(serviceRole, requestId, begin.request_destination, answers);
+  let acceptedPlan: V2Plan | null = lookup.status === "ok" ? lookup.plan : null;
+  if (acceptanceRequired(begin.request_destination, answers)) {
+    acceptedPlan = await checkedPlanForRequiredRequest(serviceRole, requestId, begin.request_destination, answers, lookup);
+    if (!acceptedPlan) {
+      await releaseLease(serviceRole, requestId);
+      return { ok: false, code: "plan_check_pending" };
+    }
+  }
   const generated: { ok: true; data: V2Plan } | { ok: false } = acceptedPlan ? { ok: true, data: acceptedPlan } : await generateBarcelonaPlanV2({
     destinationId: begin.request_destination,
     dateMode: answers.dateMode,

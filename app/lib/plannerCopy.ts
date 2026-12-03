@@ -28,6 +28,8 @@ export type PlannerGenerateErrorCode =
   | "save_failed"
   /** An owner's plan in the acceptance scope (Budapest 8+ days or year-end dates) has a day below the bar: not saved. */
   | "plan_not_accepted"
+  /** A paid request that needs acceptance has no deliverable checked plan yet: nothing delivered, retry or support (no new purchase). */
+  | "plan_check_pending"
   | "unexpected";
 
 export type PlannerCopy = {
@@ -76,6 +78,10 @@ export type PlannerCopy = {
     limitFixOneDayOrInterest: string;
     limitFixOneDate: string;
     limitFixOneDateOrInterest: string;
+    /** Longer only with every interest chosen (Budapest 10 days, 2026-12-03). {city} {days} */
+    limitAllInterests: string;
+    limitFixDaysOrAll: string;
+    limitFixDatesOrAll: string;
     /** Button (flexible dates): set the trip to the allowed length. Placeholder: {days} */
     limitUseMax: string;
     /** Button (specific dates): back to the dates step. */
@@ -239,6 +245,9 @@ export const plannerCopyAr: PlannerCopy = {
     limitFixOneDayOrInterest: "اختار يوم واحد أو ضيف اهتمام تاني.",
     limitFixOneDate: "خلّي الوصول والمغادرة بنفس اليوم.",
     limitFixOneDateOrInterest: "خلّي الوصول والمغادرة بنفس اليوم، أو ضيف اهتمام تاني.",
+    limitAllInterests: "خطط {city} لحد {days}، و10 أيام بس إذا اخترت كل الاهتمامات.",
+    limitFixDaysOrAll: "اختار {days} أو أقل، أو اختار كل الاهتمامات.",
+    limitFixDatesOrAll: "قصّر التواريخ لحد {days}، أو اختار كل الاهتمامات.",
     limitUseMax: "خلّيها {days}",
     limitChangeDates: "غيّر التواريخ",
     daysPhraseOne: "يوم واحد",
@@ -328,6 +337,7 @@ export const plannerCopyAr: PlannerCopy = {
     generation_failed: "تعذّر بناء الخطة حاليًا. دفعتك محفوظة، وتقدر تحاول مرة ثانية بدون أي رسوم إضافية.",
     save_failed: "بنينا الخطة بس ما قدرنا نحفظها. حاول مرة ثانية بدون أي رسوم إضافية.",
     plan_not_accepted: "ما قدرنا نبني خطة بتوصل للمستوى المطلوب بكل أيامها لهالتواريخ والاهتمامات. جرّب تواريخ أو اهتمامات أو مدة ثانية.",
+    plan_check_pending: "دفعتك محفوظة. خطتك لازم تنفحص قبل ما نسلّمها، وما منسلّم خطة مش مفحوصة. جرّب كمان شوي؛ وإذا ضلّت هالرسالة تواصل معنا وبنكمّلها بدون أي دفع إضافي.",
     unexpected: "صار خطأ غير متوقع. حاول مرة أخرى.",
   },
   complimentaryErrors: {
@@ -406,6 +416,9 @@ export const plannerCopyEn: PlannerCopy = {
     limitFixOneDayOrInterest: "Choose 1 day, or add another interest.",
     limitFixOneDate: "Make arrival and departure the same day.",
     limitFixOneDateOrInterest: "Make arrival and departure the same day, or add another interest.",
+    limitAllInterests: "{city} plans are up to {days}, and 10 days only with every interest chosen.",
+    limitFixDaysOrAll: "Choose {days} or fewer, or choose every interest.",
+    limitFixDatesOrAll: "Shorten your dates to {days} or fewer, or choose every interest.",
     limitUseMax: "Make it {days}",
     limitChangeDates: "Change dates",
     daysPhraseOne: "1 day",
@@ -495,6 +508,7 @@ export const plannerCopyEn: PlannerCopy = {
     generation_failed: "We couldn’t build the plan right now. Your payment is safe, and you can try again at no extra charge.",
     save_failed: "We built the plan but couldn’t save it. Please try again at no extra charge.",
     plan_not_accepted: "We couldn’t build a plan that meets our standard on every day for these dates and interests. Try other dates, interests or trip length.",
+    plan_check_pending: "Your payment is safe. Your plan has to pass our check before we deliver it, and we never deliver an unchecked plan. Try again shortly; if this message stays, contact us and we’ll finish it at no extra charge.",
     unexpected: "Something went wrong. Please try again.",
   },
   complimentaryErrors: {
@@ -572,6 +586,9 @@ export const plannerCopyHe: PlannerCopy = {
     limitFixOneDayOrInterest: "בחרו יום אחד, או הוסיפו תחום עניין נוסף.",
     limitFixOneDate: "קבעו הגעה ועזיבה באותו יום.",
     limitFixOneDateOrInterest: "קבעו הגעה ועזיבה באותו יום, או הוסיפו תחום עניין נוסף.",
+    limitAllInterests: "התוכניות ל{city} הן עד {days}, ו־10 ימים רק אם בוחרים את כל תחומי העניין.",
+    limitFixDaysOrAll: "בחרו {days} או פחות, או בחרו את כל תחומי העניין.",
+    limitFixDatesOrAll: "קצרו את התאריכים ל־{days} או פחות, או בחרו את כל תחומי העניין.",
     limitUseMax: "לקבוע {days}",
     limitChangeDates: "שינוי תאריכים",
     daysPhraseOne: "יום אחד",
@@ -661,6 +678,7 @@ export const plannerCopyHe: PlannerCopy = {
     generation_failed: "לא הצלחנו לבנות את התוכנית כרגע. התשלום שלכם שמור, ואפשר לנסות שוב בלי תשלום נוסף.",
     save_failed: "בנינו את התוכנית אבל לא הצלחנו לשמור אותה. נסו שוב בלי תשלום נוסף.",
     plan_not_accepted: "לא הצלחנו לבנות תוכנית שעומדת ברמה הנדרשת בכל הימים לתאריכים ולתחומי העניין האלה. נסו תאריכים, תחומי עניין או משך טיול אחרים.",
+    plan_check_pending: "התשלום שלכם שמור. התוכנית חייבת לעבור את הבדיקה שלנו לפני שנמסור אותה, ואנחנו לא מוסרים תוכנית שלא נבדקה. נסו שוב בעוד רגע; אם ההודעה נשארת, צרו קשר ונשלים אותה בלי תשלום נוסף.",
     unexpected: "משהו השתבש. נסו שוב.",
   },
   complimentaryErrors: {

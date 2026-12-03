@@ -147,9 +147,11 @@ Public once the launch commit reaches `main` (`available: true`); research and c
     all-outdoor day shows a notice first. The accepted plan is stored against the request (table `personalized_plan_accepted_plans`,
     migration `20261203120000_personalized_plan_accepted_plans.sql`, applied by the owner) and delivered as is after payment when the
     request's answers still match. Limits and date block unchanged in step 1.
-  - Step 2 (after the owner applies the migration in production project `glxdwkcsngpvlmdkiklr`): 9 days in general, culture only 7,
-    popular only 8, food only 8, nature only 1; the year-end date block replaced by the check. 10 days stays closed (passes reliably
-    only with all interests).
+  - Step 2 (branch `feat/budapest-ten-days-open`, after the owner applies the migration in production project `glxdwkcsngpvlmdkiklr`):
+    9 days in general, **10 days only when every interest is chosen**, culture only 7, popular only 8, food only 8, nature only 1; the
+    year-end date block replaced by the check. Eligibility is per request (the questionnaire says so; never "10 days for everyone").
+    A paid request that needs the check is never delivered with an unchecked plan: no stored plan → judged again and stored, or
+    `plan_check_pending` (payment kept, retry without a new purchase); a stored plan for other answers → `plan_check_pending` (support).
 - **Dates:** dated trips touching **24–26 Dec 2026, 31 Dec 2026 or 1 Jan 2027** are refused, before any order or plan, with the message «خطط بودابست مش متاحة حاليًا لهالتواريخ بسبب تغيّر مواعيد الأماكن بالأعياد. اختار تواريخ ثانية أو مدينة ثانية.».
   - This is a limit on our readiness, not a claim that places are closed.
   - Only these dates; other dates are not claimed to be checked.

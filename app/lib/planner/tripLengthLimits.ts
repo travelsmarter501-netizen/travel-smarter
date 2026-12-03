@@ -1,4 +1,4 @@
-import type { V2PlannerInterest } from "./v2PlannerTypes";
+import { V2_PLANNER_INTERESTS, type V2PlannerInterest } from "./v2PlannerTypes";
 
 /**
  * Per-destination trip-length limits for the Personalized Plan questionnaire (browser) and its server check
@@ -18,21 +18,25 @@ import type { V2PlannerInterest } from "./v2PlannerTypes";
  * Up to 10 days (owner task 2026-12-03): 8+-day Budapest requests are judged day by day by the server BEFORE payment
  * (budapestPlanAcceptance.ts) and refused with the day and the reason when a day fails. The limits below open the lengths where that
  * check passes for most requests, measured on 150 plans (8, 9 and 10 days x 10 interest sets x 5 date cases: no dates, 7 Dec, 2 Jan,
- * 11 Feb, 17 Jul; docs/budapest/ten-days-2026-12-03.md): 9 days in general; culture only 7 (0 of 15 long plans passed), popular only and
- * food only 8 (9 days: 0 and 2 of 5), nature only 1. 10 days stays closed: it passed for 5 of 5 all-interest plans and at most 2 of 5
- * for every other set. A request the limits allow can still be refused by the check (for example most trips over 24-26 Dec).
+ * 11 Feb, 17 Jul; docs/budapest/ten-days-2026-12-03.md): 9 days in general; 10 days only when EVERY interest is chosen (5 of 5 such
+ * plans passed; every other set at most 2 of 5; owner 2026-12-03: open it for "all interests", with the check); culture only 7 (0 of 15
+ * long plans passed), popular only and food only 8 (9 days: 0 and 2 of 5), nature only 1. Eligibility is per request: a request the
+ * limits allow can still be refused by the check (for example most trips over 24-26 Dec), which the questionnaire says (tripLengthNote).
  * An interest rule applies only when EVERY chosen interest is inside its list. "Surprise me" has no interest rule.
  */
 export type TripLengthLimit =
   | { maxDays: number; reason: "destination" }
+  /** Longer only when every interest is chosen (Budapest: 10 days with all interests, 9 otherwise). */
+  | { maxDays: number; reason: "allInterests" }
   /** `groupIds`: the questionnaire's interest groups the rule is about (V2_INTEREST_DISPLAY_GROUPS ids), for the message. */
   | { maxDays: number; reason: "interests"; groupIds: string[] };
 
-type TripLengthRule = { maxDays: number; onlyInterests?: readonly V2PlannerInterest[]; groupIds?: string[] };
+/** `unlessAllInterests`: applies once interests are chosen (or "surprise me"), unless every interest is chosen. */
+type TripLengthRule = { maxDays: number; onlyInterests?: readonly V2PlannerInterest[]; groupIds?: string[]; unlessAllInterests?: boolean };
 
 const TRIP_LENGTH_RULES: Record<string, TripLengthRule[]> = {
   budapest: [
-    { maxDays: 9 },
+    { maxDays: 9, unlessAllInterests: true },
     { maxDays: 7, onlyInterests: ["cultureHistory"], groupIds: ["cultureHistory"] },
     { maxDays: 8, onlyInterests: ["popular"], groupIds: ["popular"] },
     { maxDays: 8, onlyInterests: ["food"], groupIds: ["food"] },
@@ -100,6 +104,11 @@ export function tripLengthLimit(destinationId: string | null | undefined, intere
   if (!rules) return null;
   let best: TripLengthRule | null = null;
   for (const rule of rules) {
+    if (rule.unlessAllInterests) {
+      const chosen = surpriseMe || interests.length > 0;
+      const all = !surpriseMe && V2_PLANNER_INTERESTS.every((interest) => interests.includes(interest));
+      if (!chosen || all) continue;
+    }
     if (rule.onlyInterests) {
       const only = rule.onlyInterests;
       if (surpriseMe || interests.length === 0 || !interests.every((interest) => only.includes(interest))) continue;
@@ -107,5 +116,22 @@ export function tripLengthLimit(destinationId: string | null | undefined, intere
     if (!best || rule.maxDays < best.maxDays) best = rule;
   }
   if (!best) return null;
-  return best.onlyInterests ? { maxDays: best.maxDays, reason: "interests", groupIds: best.groupIds ?? [] } : { maxDays: best.maxDays, reason: "destination" };
+  if (best.onlyInterests) return { maxDays: best.maxDays, reason: "interests", groupIds: best.groupIds ?? [] };
+  return best.unlessAllInterests ? { maxDays: best.maxDays, reason: "allInterests" } : { maxDays: best.maxDays, reason: "destination" };
+}
+
+/**
+ * A destination whose long trips are judged before payment: the line the questionnaire shows on the length step (null elsewhere), so
+ * no length reads as guaranteed for every request. Arabic and English/Hebrew by Claude, not reviewed.
+ */
+const TRIP_LENGTH_NOTES: Record<string, Record<Lang, string>> = {
+  budapest: {
+    ar: "بودابست: لحد 9 أيام، و10 أيام بس إذا اخترت كل الاهتمامات. من 8 أيام وأكثر، وبتواريخ الأعياد، منفحص خطتك يوم بيوم قبل الدفع، وإذا في يوم ما بيوصل للمستوى منحكيلك قبل ما تدفع.",
+    en: "Budapest: up to 9 days, and 10 days only with every interest chosen. For 8 days or more, and on holiday dates, we check your plan day by day before payment and tell you before you pay if a day falls short.",
+    he: "בודפשט: עד 9 ימים, ו־10 ימים רק אם בוחרים את כל תחומי העניין. מ־8 ימים ומעלה, ובתאריכי החגים, אנחנו בודקים את התוכנית יום אחר יום לפני התשלום, ואם יום לא עומד ברמה נגיד לכם לפני שתשלמו.",
+  },
+};
+
+export function tripLengthNote(destinationId: string | null | undefined, language: Lang): string | null {
+  return destinationId ? (TRIP_LENGTH_NOTES[destinationId]?.[language] ?? null) : null;
 }

@@ -43,12 +43,27 @@ execute function public.personalized_plan_accepted_plans_guard();
 
 alter table public.personalized_plan_accepted_plans enable row level security;
 
--- Supabase grants new public tables to anon/authenticated by default: remove all of it. No policy: no client access at all.
+-- Supabase's default privileges grant ALL on new public tables to anon, authenticated AND service_role: remove all of it, then give
+-- service_role only what the server uses (select, insert). No policy: no client access at all. (Round 2, 2026-12-03: service_role's
+-- default ALL is now revoked too; before it kept update/delete/truncate in Supabase. Re-running this file applies the same end state.)
 revoke all on table public.personalized_plan_accepted_plans from public;
 revoke all on table public.personalized_plan_accepted_plans from anon;
 revoke all on table public.personalized_plan_accepted_plans from authenticated;
+revoke all on table public.personalized_plan_accepted_plans from service_role;
 grant select, insert on table public.personalized_plan_accepted_plans to service_role;
 
--- Read-only check after applying (expected: one row, rls_enabled = true, 0 rows in the table):
---   select c.relname, c.relrowsecurity as rls_enabled, (select count(*) from public.personalized_plan_accepted_plans) as rows
+-- Read-only check after applying. Expected: one row; rls_enabled true; rows 0; policies 0; service_role_select true;
+-- service_role_insert true; every other column false.
+--   select c.relname,
+--     c.relrowsecurity as rls_enabled,
+--     (select count(*) from public.personalized_plan_accepted_plans) as rows,
+--     (select count(*) from pg_policies p where p.schemaname = 'public' and p.tablename = 'personalized_plan_accepted_plans') as policies,
+--     has_table_privilege('service_role', c.oid, 'SELECT') as service_role_select,
+--     has_table_privilege('service_role', c.oid, 'INSERT') as service_role_insert,
+--     has_table_privilege('service_role', c.oid, 'UPDATE') as service_role_update,
+--     has_table_privilege('service_role', c.oid, 'DELETE') as service_role_delete,
+--     has_table_privilege('service_role', c.oid, 'TRUNCATE') as service_role_truncate,
+--     has_table_privilege('anon', c.oid, 'SELECT') or has_table_privilege('anon', c.oid, 'INSERT') as anon_access,
+--     has_table_privilege('authenticated', c.oid, 'SELECT') or has_table_privilege('authenticated', c.oid, 'INSERT') as authenticated_access,
+--     not exists (select 1 from pg_trigger t where t.tgrelid = c.oid and t.tgname = 'personalized_plan_accepted_plans_guard' and not t.tgisinternal) as guard_trigger_missing
 --   from pg_class c where c.oid = 'public.personalized_plan_accepted_plans'::regclass;
