@@ -18,7 +18,7 @@ Paths are relative to the repo root. Prefer function and file names over line nu
 - Price stays **₪39, one-time** (Allpay, ILS).
 - One purchase should give access to **all supported cities**. There is no per-city charge.
 - Customers keep the ability to **create and edit multiple plans**, with the current maximum of **30 saved plans per customer**. Never describe this as unlimited.
-- **Supported destinations: Barcelona, Prague and Budapest** (Prague public since 2026-11-08; Budapest from its launch commit, with a limited scope: at most 4 days and no dated trips touching 24–26 Dec 2026, 31 Dec 2026 or 1 Jan 2027, see 2.6c). The city guide is included only with a purchase for that city's plan: Barcelona → Barcelona guide, Prague → Prague guide, Budapest → Budapest guide (the Budapest guide since 2026-11-29). No guide is sold on its own except the Barcelona guide.
+- **Supported destinations: Barcelona, Prague and Budapest** (Prague public since 2026-11-08; Budapest from its launch commit, with a limited scope: since 2026-12-03 1–7 days for every interest except nature only (1 day), and no dated trips touching 24–26 Dec 2026, 31 Dec 2026 or 1 Jan 2027, see 2.6c). The city guide is included only with a purchase for that city's plan: Barcelona → Barcelona guide, Prague → Prague guide, Budapest → Budapest guide (the Budapest guide since 2026-11-29). No guide is sold on its own except the Barcelona guide.
 - Target destinations: Barcelona, Rome, Prague, Budapest, Dubai, Batumi, Istanbul, Vienna, Paris, London. These are targets, not a claim of support.
 - A destination stays unavailable until its data, generation, saving, viewing and quality checks are ready.
 - Priority: a simple **mobile-first** experience. A visitor should quickly understand the product, what they receive, the price, and the next step.
@@ -123,10 +123,14 @@ The saved-plan URL stays `/smart-planner/barcelona-v2/saved/<id>` for every city
 ### 2.6c Budapest (public with a limited launch scope; launch commit on `feature/budapest`, 2026-11-16)
 Public once the launch commit reaches `main` (`available: true`); research and checks in `docs/budapest/`.
 - **Trip length** (questionnaire and server, `app/lib/planner/tripLengthLimits.ts`):
-  - Production (`main` a48592b): at most 4 days; culture only or popular only: at most 3; nature only: 1 day.
-  - Branch `fix/budapest-experience` (2026-11-21, not merged): **1–7 days for every interest**, no interest rule; days 8–10 disabled with one
-    line in the duration step (never at the interests step). 8 days measured borderline, 9–10 thin: the owner decides (more places, or lighter
-    days with free time). Measurements and examples: `docs/budapest/long-trips.md`.
+  - Production since 2026-12-03 (`fix/budapest-experience` released): **1–7 days for every interest except nature only, which stays at
+    1 day** (owner, 2026-12-02/03: about 4 days of real nature content for 7). Days 8–10 disabled with one line in the duration step. 8 days
+    measured borderline, 9–10 thin: the owner decides (more places, or lighter days with free time). Measurements: `docs/budapest/long-trips.md`
+    and `docs/budapest/review-samples-2026-12-01/` (rounds 2–4), `docs/budapest/review-samples-2026-12-02-area-allocation/`.
+  - Before (launch, `main` a48592b, 2026-11-16): at most 4 days; culture only or popular only: at most 3; nature only: 1 day.
+  - Held out of automatic plans (2026-12-02): the Museum of Ethnography and the Buda Arboretum (data, guide and photos complete; the add
+    button offers them like any place). A last review stage may append one to a really short day of a linked area on a 5+-day trip, when the
+    whole plan passes the owner's checks (first case: culture 7 days, the Ethnography Museum after the House of Music day's lunch).
   - The visitor sees the reason and the options; nothing is shortened automatically.
 - **Longer trips (branch, 2026-11-21, round 3, under review):** places added for longer trips (9 city places + 2 nature places inside the
   city) plan only trips of 5+ days (a TEMPORARY protection of the published 1–4-day plans, not the final selection rule), so 1–4-day

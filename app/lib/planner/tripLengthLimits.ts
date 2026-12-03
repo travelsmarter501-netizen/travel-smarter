@@ -13,6 +13,8 @@ import type { V2PlannerInterest } from "./v2PlannerTypes";
  * Measured on 216 plans (docs/budapest/long-trips.md): 1-7 days meet the quality bar for every interest set; 8 days is borderline and
  * 9-10 days are thin (half of the days end their visits before 15:00). So Budapest stays at 7 days for every interest until the owner
  * decides on 8-10 days (more places, or lighter days with free time); changing `maxDays` here is the whole switch.
+ * Release 2026-12-03 (owner): 1-7 days for every interest EXCEPT nature only, which keeps the launch rule of 1 day (the owner kept
+ * nature-only 5-7 days closed on 2026-12-02: about 4 days of nature content for 7).
  * An interest rule applies only when EVERY chosen interest is inside its list. "Surprise me" has no interest rule.
  */
 export type TripLengthLimit =
@@ -23,7 +25,10 @@ export type TripLengthLimit =
 type TripLengthRule = { maxDays: number; onlyInterests?: readonly V2PlannerInterest[]; groupIds?: string[] };
 
 const TRIP_LENGTH_RULES: Record<string, TripLengthRule[]> = {
-  budapest: [{ maxDays: 7 }],
+  budapest: [
+    { maxDays: 7 },
+    { maxDays: 1, onlyInterests: ["natureViews", "beachRelax"], groupIds: ["natureBeaches"] },
+  ],
 };
 
 type Lang = "ar" | "en" | "he";

@@ -241,6 +241,13 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
       - No real iPhone or Safari.
       - Rollback: promote `dpl_AwgJWZ72…` (`03f3cfc`).
 
+- **Budapest 1–7 days released (2026-12-03, owner: "احفظ وانشر").** `fix/budapest-experience` (rounds 1–4, places batch 1, the held-out
+  short-day stage `85ae8d3`) fast-forwarded into `main`; day limits: 1–7 days for every interest, nature only stays 1 day. Measured before
+  release: Prague and Barcelona 300/300 plans identical to `main`; Budapest 1–4 days as in round 4 (12/300 days worse than the launch build,
+  8 of them a lunch break that became a restaurant). Checks: Budapest suite, guide, photos, i18n, independent schedule check (0 problems),
+  tsc, eslint, `next build --webpack`. Deployment and live check: see the follow-up entry. Open: the add button's offer list (separate
+  session), nature content for 5–7 days, 8–10 days.
+
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).
 - **Image rights:** confirm the source and licence of `bunkers-del-carmel.jpg` and `sagrada-familia.jpg`, and add the attribution that the Wikimedia Commons photos (Mercat de la Sagrada Família, Recinte de Sant Pau) require, or replace them.
