@@ -15,6 +15,12 @@ import type { V2PlannerInterest } from "./v2PlannerTypes";
  * decides on 8-10 days (more places, or lighter days with free time); changing `maxDays` here is the whole switch.
  * Release 2026-12-03 (owner): 1-7 days for every interest EXCEPT nature only, which keeps the launch rule of 1 day (the owner kept
  * nature-only 5-7 days closed on 2026-12-02: about 4 days of nature content for 7).
+ * Up to 10 days (owner task 2026-12-03): 8+-day Budapest requests are judged day by day by the server BEFORE payment
+ * (budapestPlanAcceptance.ts) and refused with the day and the reason when a day fails. The limits below open the lengths where that
+ * check passes for most requests, measured on 150 plans (8, 9 and 10 days x 10 interest sets x 5 date cases: no dates, 7 Dec, 2 Jan,
+ * 11 Feb, 17 Jul; docs/budapest/ten-days-2026-12-03.md): 9 days in general; culture only 7 (0 of 15 long plans passed), popular only and
+ * food only 8 (9 days: 0 and 2 of 5), nature only 1. 10 days stays closed: it passed for 5 of 5 all-interest plans and at most 2 of 5
+ * for every other set. A request the limits allow can still be refused by the check (for example most trips over 24-26 Dec).
  * An interest rule applies only when EVERY chosen interest is inside its list. "Surprise me" has no interest rule.
  */
 export type TripLengthLimit =
@@ -26,7 +32,10 @@ type TripLengthRule = { maxDays: number; onlyInterests?: readonly V2PlannerInter
 
 const TRIP_LENGTH_RULES: Record<string, TripLengthRule[]> = {
   budapest: [
-    { maxDays: 7 },
+    { maxDays: 9 },
+    { maxDays: 7, onlyInterests: ["cultureHistory"], groupIds: ["cultureHistory"] },
+    { maxDays: 8, onlyInterests: ["popular"], groupIds: ["popular"] },
+    { maxDays: 8, onlyInterests: ["food"], groupIds: ["food"] },
     { maxDays: 1, onlyInterests: ["natureViews", "beachRelax"], groupIds: ["natureBeaches"] },
   ],
 };
@@ -34,13 +43,13 @@ const TRIP_LENGTH_RULES: Record<string, TripLengthRule[]> = {
 type Lang = "ar" | "en" | "he";
 
 /**
- * Temporary launch scope by DATE (owner decision 2026-11-16): dated trips that touch these dates are not offered, because our plans do
- * not yet handle the opening-hour changes of these holidays well enough (a limit on our product's readiness, NOT a claim that the city or
- * every place is closed). Only these exact dates; not generalised to other years. Plans without dates get a short note instead.
+ * Scope by DATE: dated trips that touch these dates are not offered. Budapest's 2026/27 year-end dates (blocked since the owner decision of
+ * 2026-11-16) were replaced on 2026-12-03 by the server's check of the actual plan before payment (budapestPlanAcceptance.ts): a trip over
+ * those dates is offered when every day passes, refused with its day and reason otherwise. Plans without dates get a short note instead.
  */
 const UNAVAILABLE_DATES: Record<string, { dates: readonly string[]; unavailable: Record<Lang, string>; undatedNote: Record<Lang, string> }> = {
   budapest: {
-    dates: ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-31", "2027-01-01"],
+    dates: [],
     // Arabic: the owner's wording. English / Hebrew: AI-written, not reviewed.
     unavailable: {
       ar: "خطط بودابست مش متاحة حاليًا لهالتواريخ بسبب تغيّر مواعيد الأماكن بالأعياد. اختار تواريخ ثانية أو مدينة ثانية.",
