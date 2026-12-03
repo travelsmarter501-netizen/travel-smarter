@@ -1,6 +1,8 @@
 # Budapest 8–10 days: what blocks them, and the places proposed (2026-11-29)
 
-**Status: step 1 done (measurements) and step 2 PROPOSED. Waiting for the owner's approval of the place list. No place added, no limit
+**Superseded 2026-12-03 by `ten-days-2026-12-03.md`** (4 places and 3 restaurants added, check before payment, opening to 9 days).
+
+**Status (2026-11-29): step 1 done (measurements) and step 2 PROPOSED. Waiting for the owner's approval of the place list. No place added, no limit
 changed, nothing committed, pushed or deployed.** Owner request: «بدي تكون عادي 10 ايام» (Budapest 1–10 days like Barcelona).
 
 Read with `long-trips.md` (round 4, section 8). Data: `data/long-trips/8-10-2026-11-29/`. New tool: `tools/bud-long-depth.mts`.
