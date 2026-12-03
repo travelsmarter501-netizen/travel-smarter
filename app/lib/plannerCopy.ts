@@ -10,7 +10,7 @@
  * comes from the planner engine and the Barcelona guide data in Arabic and is out of scope for this flow.
  */
 
-export type PlannerComplimentaryErrorCode = "login_required" | "not_available" | "invalid_planner_answers" | "create_failed";
+export type PlannerComplimentaryErrorCode = "login_required" | "not_available" | "invalid_planner_answers" | "create_failed" | "plan_not_buildable";
 
 export type PlannerGenerateErrorCode =
   | "login_required"
@@ -323,6 +323,7 @@ export const plannerCopyAr: PlannerCopy = {
     login_required: "لازم تسجّل الدخول.",
     not_available: "تعذّر إنشاء الخطة لهذا الحساب.",
     invalid_planner_answers: "بيانات الخطة غير صالحة. راجع إجاباتك وحاول مرة أخرى.",
+    plan_not_buildable: "ما قدرنا نبني خطة كاملة لهالتواريخ والاهتمامات (في يوم ما إله برنامج). جرّب تغيّر التواريخ أو تضيف اهتمامات. ما انطلب منك أي دفع.",
     create_failed: "تعذّر تجهيز الطلب. حاول مرة أخرى.",
   },
 };
@@ -471,6 +472,7 @@ export const plannerCopyEn: PlannerCopy = {
     login_required: "Please sign in.",
     not_available: "We couldn’t create the plan for this account.",
     invalid_planner_answers: "Your plan details aren’t valid. Please review your answers and try again.",
+    plan_not_buildable: "We couldn’t build a complete plan for these dates and interests (one day would have no program). Try other dates or add interests. You haven’t been charged.",
     create_failed: "We couldn’t prepare the request. Please try again.",
   },
 };
@@ -619,6 +621,7 @@ export const plannerCopyHe: PlannerCopy = {
     login_required: "התחברו בבקשה.",
     not_available: "לא הצלחנו ליצור את התוכנית לחשבון הזה.",
     invalid_planner_answers: "פרטי התוכנית לא תקינים. בדקו את התשובות ונסו שוב.",
+    plan_not_buildable: "לא הצלחנו לבנות תוכנית מלאה לתאריכים ולתחומי העניין האלה (יום אחד יישאר בלי תוכנית). נסו תאריכים אחרים או הוסיפו תחומי עניין. לא חויבתם.",
     create_failed: "לא הצלחנו להכין את הבקשה. נסו שוב.",
   },
 };

@@ -11,12 +11,14 @@ import { buildBarcelonaDayTimeline, lunchPlacementFromTimeline, LUNCH_BREAK_ID, 
 import { checkWindow, scheduleProblems, TIMING_WARNING_AR } from "../plannerTimingGuard";
 import { DAY_REFERENCE_START, DAYLIGHT_PLACES, finalDayQuality, SUNSET_ESTIMATE_BY_MONTH, type DayQualityMeasure, type FinalDayQuality } from "./budapestDayQuality";
 import { budapestReviewExperimentsEnabled } from "./reviewExperiments";
-import { budapestDaylightLateMinutes, budapestDaylightNoteAr } from "./budapestDaylight";
+import { budapestDaylightLateMinutes, budapestDaylightNoteAr, budapestSunsetEstimate } from "./budapestDaylight";
 import type { V2Day, V2Plan } from "../barcelonaV2Resolve";
 import type { DayGeographyRepairContext } from "../cityPlannerModule";
 import { ENABLE_MUST_SEE_PRIORITY, FLAGSHIP_MUST_SEE_BOOST, FLAGSHIP_TIER_B_BOOST, FLAGSHIP_TIER_B_SURPRISE_ME_BOOST } from "../barcelonaMustSeePolicy";
 import { V2_PLANNER_INTERESTS, type V2PlannerInterest } from "../v2PlannerTypes";
 import { BUDAPEST_PLACES, BUDAPEST_PLACE_COORDINATES } from "./budapestPlaces";
+import { budapestDayStartFloor, budapestPlacesForDates, budapestRoof, holidayHoursUnconfirmed, isYearEndHoliday } from "./budapestHolidays";
+import { BUDAPEST_SEASON_PLACES, budapestSeason, withBudapestSeasonPlaces } from "./budapestSeason";
 import { BUDAPEST_PLANNER_METADATA, getBudapestPlannerMetadataById, budapestPlannerMetadataForInterests, budapestPlaceRelevance } from "./budapestMetadata";
 import type { CityPlannerModule } from "../cityPlannerModule";
 import type { PlannerPlaceMetadata } from "../plannerTypes";
@@ -50,6 +52,9 @@ const FOOD_PLACE_CLUSTER: Record<string, string> = {
   gerbeaud: "belvaros",
   gundel: "city-park",
   "varosliget-cafe": "city-park",
+  // The Christmas markets' food stalls (budapestSeason.ts), on the market's own square.
+  "advent-bazilika-food": "lipotvaros",
+  "vorosmarty-xmas-food": "belvaros",
 };
 
 /** On top of Castle Hill there is no useful public transport between two places: walking only. */
@@ -236,9 +241,14 @@ function withKindMismatchSuggestions(result: { plan: GeneratedPlannerPlan; legsB
 
 const BIG_MUSEUMS = ["hungarian-national-gallery", "hungarian-national-museum", "museum-of-fine-arts", "castle-museum", "house-of-terror", "holocaust-memorial-center"];
 const SHOPPING_PLACES = ["vaci-utca", "andrassy-avenue", "arena-mall", "gozsdu-udvar"];
+/** The Gauguin exhibition is inside the Museum of Fine Arts (research 2026-12-03): one visit to the building per trip, never both. */
+const MFA_BUILDING: SimilarityGroup = { id: "mfa-building", placeIds: ["museum-of-fine-arts", "mfab-gauguin"], maxByDefault: 1 };
+/** The same rule for the later stages (day balance) and the customer's "add a place" list. */
+const BUDAPEST_EXCLUSIVE_GROUPS: readonly (readonly string[])[] = [MFA_BUILDING.placeIds];
 const SIMILARITY_GROUPS: SimilarityGroup[] = [
   { id: "big-museums", placeIds: BIG_MUSEUMS, maxByDefault: 1, unlockedByInterest: "cultureLocal", maxWithInterest: 3 },
   { id: "shopping", placeIds: SHOPPING_PLACES, maxByDefault: 1, unlockedByInterest: "foodShoppingNightlife", maxWithInterest: 4 },
+  MFA_BUILDING,
 ];
 
 /**
@@ -253,6 +263,7 @@ function similarityGroupsFor(days: number): SimilarityGroup[] {
   return [
     { id: "big-museums", placeIds: BIG_MUSEUMS, maxByDefault: 1 + extra, unlockedByInterest: "cultureLocal", maxWithInterest: BIG_MUSEUMS.length },
     { id: "shopping", placeIds: SHOPPING_PLACES, maxByDefault: 1 + extra, unlockedByInterest: "foodShoppingNightlife", maxWithInterest: SHOPPING_PLACES.length },
+    MFA_BUILDING,
   ];
 }
 
@@ -387,9 +398,11 @@ export function budapestDayOnClock(context: DayGeographyRepairContext, lunchAfte
       };
     });
     const legs = ids.slice(0, -1).map((id, i) => leg(id, ids[i + 1]));
-    const lunch = ids.length > 1 ? lunchPlacementFromTimeline(stops, legs, weekday, month, false, null, legBetween, lunchAfterLastStop) : null;
+    const isoDate = context.isoDateForDayNumber?.(dayNumber);
+    const startFloor = isoDate ? (budapestDayStartFloor(isoDate)?.minutes ?? null) : null;
+    const lunch = ids.length > 1 ? lunchPlacementFromTimeline(stops, legs, weekday, month, false, null, legBetween, lunchAfterLastStop, startFloor) : null;
     const meals: TimelineMealInput[] = lunch ? [{ placeId: LUNCH_BREAK_ID, mealType: "lunch", afterStopIndex: lunch.afterIndex, earliestStart: lunch.estimatedStart }] : [];
-    const timeline = buildBarcelonaDayTimeline(stops, legs, meals, weekday, month, null, legBetween);
+    const timeline = buildBarcelonaDayTimeline(stops, legs, meals, weekday, month, null, legBetween, startFloor);
     const failing: string[] = [];
     const windows: DayOnClock["windows"] = [];
     let programEnd = 0;
@@ -535,7 +548,7 @@ const CONDITIONAL_BY_CLUSTER: Record<string, { placeId: string; reason: string }
 };
 
 function placeName(placeId: string): string {
-  return resolvePlannerPlace(placeId, BUDAPEST_PLACES)?.place.name ?? placeId;
+  return resolvePlannerPlace(placeId, BUDAPEST_PLACES)?.place.name ?? BUDAPEST_SEASON_PLACES.find((p) => p.id === placeId)?.name ?? placeId;
 }
 
 function dayClustersByWeight(placeIds: readonly string[]): string[] {
@@ -586,11 +599,11 @@ function presentBudapestPlan(plan: GeneratedPlannerPlan): PresentedPlannerPlan {
       ...(day.optionalPlaceIds ?? []).map((placeId) => ({
         placeId,
         type: "experience" as const,
-        reason: day.optionalReasons?.[placeId] === "unpublished" ? CRUISE_UNPUBLISHED_REASON_AR : day.optionalReasons?.[placeId] === "holidayUnconfirmed" ? HOLIDAY_UNCONFIRMED_REASON_AR : day.optionalReasons?.[placeId] === "rainAlternative" ? RAIN_ALTERNATIVE_REASON_AR : day.optionalReasons?.[placeId] === "greenBreak" ? GREEN_BREAK_REASON_AR :getBudapestPlannerMetadataById(placeId)?.preferredTime === "evening" && !day.optionalReasons?.[placeId] ? "اختياري: رحلة مسائية، مواعيدها حسب فترة سفرك؛ احجز موعد لما تعرف تاريخك" : day.optionalReasons?.[placeId] === "closing" ? "اختياري: بيسكّر قبل ما توصله بهاليوم" : "اختياري: اليوم مليان، زوره إذا ضل عندك وقت",
+        reason: day.optionalReasons?.[placeId] === "unpublished" ? CRUISE_UNPUBLISHED_REASON_AR : day.optionalReasons?.[placeId] === "holidayUnconfirmed" ? HOLIDAY_UNCONFIRMED_REASON_AR : day.optionalReasons?.[placeId] === "rainAlternative" ? RAIN_ALTERNATIVE_REASON_AR : day.optionalReasons?.[placeId] === "greenBreak" ? GREEN_BREAK_REASON_AR : day.optionalReasons?.[placeId] === "daylight" ? NATURE_DAYLIGHT_REASON_AR :getBudapestPlannerMetadataById(placeId)?.preferredTime === "evening" && !day.optionalReasons?.[placeId] ? "اختياري: رحلة مسائية، مواعيدها حسب فترة سفرك؛ احجز موعد لما تعرف تاريخك" : day.optionalReasons?.[placeId] === "closing" ? "اختياري: بيسكّر قبل ما توصله بهاليوم" : "اختياري: اليوم مليان، زوره إذا ضل عندك وقت",
       })),
       ...(day.goalSuggestionPlaceIds ?? []).map((placeId) => ({ placeId, type: "experience" as const, reason: "تسوّق قريب من مسارك إذا حابب" })),
       ...(day.freeTimePlaceIds ?? []).map((placeId) => ({ placeId, type: "experience" as const, reason: "قريب من مسارك إذا حابب" })),
-      ...clusterIds.flatMap((cluster) => CONDITIONAL_BY_CLUSTER[cluster] ?? []).map((c) => ({ placeId: c.placeId, type: "experience" as const, reason: c.reason })),
+      ...clusterIds.flatMap((cluster) => CONDITIONAL_BY_CLUSTER[cluster] ?? []).filter((c) => !day.hiddenSuggestionIds?.includes(c.placeId)).map((c) => ({ placeId: c.placeId, type: "experience" as const, reason: c.reason })),
     ];
     return { title, summary, optionalNearby };
   });
@@ -665,8 +678,10 @@ function warningsFor(placeId: string, weekday?: Weekday | null): PlannerOperatio
 
 // ── Entry ticket estimates (HUF; an amount in another currency counts as "price not available in HUF") ──
 function budapestTicketEstimate(placeId: string): number | null | undefined {
-  const experience = BUDAPEST_PLACES.experiences.some((p) => p.id === placeId);
-  const place = [...BUDAPEST_PLACES.attractions, ...BUDAPEST_PLACES.experiences].find((p) => p.id === placeId) as { priceType?: string; priceText?: string } | undefined;
+  // The season's experiences (markets: free; the exhibition: no single HUF price) count like the city's own.
+  const experiences = [...BUDAPEST_PLACES.experiences, ...BUDAPEST_SEASON_PLACES.filter((p) => "priceType" in p)];
+  const experience = experiences.some((p) => p.id === placeId);
+  const place = [...BUDAPEST_PLACES.attractions, ...experiences].find((p) => p.id === placeId) as { priceType?: string; priceText?: string } | undefined;
   if (!place) return undefined;
   if (place.priceType === "free") return 0;
   if (!place.priceType && !experience) return undefined;
@@ -720,18 +735,62 @@ function cruiseTimetableUnpublished(isoDate: string): boolean {
  * a reason that says the hours are not published -- never that it is closed. Plans without dates and other dates are not affected.
  */
 const HOLIDAY_UNCONFIRMED_PLACE_IDS = ["hungarian-national-museum", "hungarian-national-gallery", "opera-house-tour", "house-of-music"];
-/** Customer text (2026-11-16), NOT yet reviewed by the owner. */
+/**
+ * Year-end holidays without a source (budapestHolidays.ts, owner 2026-12-03): every other planner place with hours whose 24-26 Dec,
+ * 31 Dec or 1 Jan has no dated entry is off the clock too, and may be offered the same way, as an optional extra only. The museums above
+ * come first, unchanged and uncapped; then by the place's priority, each only while its day has fewer than HOLIDAY_UNCONFIRMED_PER_DAY
+ * such extras (the list stays short). The
+ * cruise has its own suggestion, and the held-out places stay out. A place confirmed closed that day is never offered.
+ */
+const HOLIDAY_UNCONFIRMED_PER_DAY = 2;
+function holidayUnconfirmedCandidateIds(): string[] {
+  const first = HOLIDAY_UNCONFIRMED_PLACE_IDS;
+  const rest = BUDAPEST_PLANNER_METADATA.filter((m) => !first.includes(m.placeId) && m.placeId !== CRUISE_ID && !HELD_OUT_PLACE_IDS.includes(m.placeId))
+    .filter((m) => !BUDAPEST_PLACES.foodPlaces.some((f) => f.id === m.placeId))
+    .sort((a, b) => b.priority - a.priority || a.placeId.localeCompare(b.placeId))
+    .map((m) => m.placeId);
+  return [...first, ...rest];
+}
+/** Not on the clock that day because its hours that day are not confirmed (a planning exclusion, or a holiday without a source). */
+function unconfirmedOn(placeId: string, isoDate: string): boolean {
+  if (planningExcludedOn(placeId, isoDate)) return true;
+  const hours = (resolvePlannerPlace(placeId, BUDAPEST_PLACES)?.place as { hours?: HoursInfo } | undefined)?.hours;
+  return holidayHoursUnconfirmed(hours, isoDate, placeId);
+}
+/**
+ * Customer text (2026-11-16) of the former suggestion. Since 2026-12-03 (owner) no new plan carries it: kept only so that a plan saved
+ * before then, whose day still has a "holidayUnconfirmed" reason, reads the same.
+ */
 const HOLIDAY_UNCONFIRMED_REASON_AR = "اختياري: مواعيد العطلة لهاليوم مش مؤكدة. تأكّد من الموقع الرسمي قبل ما تروح.";
+
+/**
+ * 2026-12-03 (owner): a place whose holiday hours are not confirmed is no longer suggested in the customer's plan (no item, no text), and
+ * it never counts as day content or food. The places the earlier rule would have offered are kept in an INTERNAL list only, for our own
+ * research and checking tools (docs/budapest/tools): a tool sets the sink, the product never does, and nothing reaches the plan.
+ */
+export type BudapestHolidayUnconfirmedEntry = { dayNumber: number; date: string; placeId: string };
+let holidayUnconfirmedSink: ((entry: BudapestHolidayUnconfirmedEntry) => void) | null = null;
+export function setBudapestHolidayUnconfirmedSink(sink: ((entry: BudapestHolidayUnconfirmedEntry) => void) | null): void {
+  holidayUnconfirmedSink = sink;
+}
 
 function withHolidayUnconfirmedSuggestions(result: { plan: GeneratedPlannerPlan; legsByDay: PlannerRouteLeg[][] }, context: DayGeographyRepairContext): { plan: GeneratedPlannerPlan; legsByDay: PlannerRouteLeg[][] } {
   if (context.weekdayForDayNumber?.(1) == null) return result;
+  const sink = holidayUnconfirmedSink;
+  if (!sink) return result;
+  // The same selection as the former suggestion, on a private copy of the days: the plan itself is returned unchanged.
   let days = result.plan.days;
-  for (const placeId of HOLIDAY_UNCONFIRMED_PLACE_IDS) {
+  const extrasOn = (day: PlannerDay) => Object.values(day.optionalReasons ?? {}).filter((reason) => reason === "holidayUnconfirmed").length;
+  for (const placeId of holidayUnconfirmedCandidateIds()) {
     if (days.some((day) => day.stops.some((stop) => stop.placeId === placeId) || day.optionalPlaceIds?.includes(placeId))) continue;
     if (!context.config.dayBuilderConfig.isPlaceRelevant?.(placeId)) continue;
+    const original = HOLIDAY_UNCONFIRMED_PLACE_IDS.includes(placeId);
     const candidates = days.filter((day) => {
       const iso = context.isoDateForDayNumber?.(day.dayNumber);
-      return !!iso && planningExcludedOn(placeId, iso);
+      if (!iso) return false;
+      // The four museums keep their earlier behaviour (no cap); the places added by the holiday rule fill a day up to the cap only.
+      if (original) return planningExcludedOn(placeId, iso);
+      return extrasOn(day) < HOLIDAY_UNCONFIRMED_PER_DAY && isYearEndHoliday(iso) && unconfirmedOn(placeId, iso);
     });
     if (candidates.length === 0) continue;
     const cluster = getBudapestPlannerMetadataById(placeId)?.cluster;
@@ -740,8 +799,40 @@ function withHolidayUnconfirmedSuggestions(result: { plan: GeneratedPlannerPlan;
     days = days.map((day) =>
       day !== target ? day : { ...day, optionalPlaceIds: [...(day.optionalPlaceIds ?? []), placeId], optionalReasons: { ...day.optionalReasons, [placeId]: "holidayUnconfirmed" as const } }
     );
+    sink({ dayNumber: target.dayNumber, date: context.isoDateForDayNumber?.(target.dayNumber) ?? "", placeId });
   }
-  return days === result.plan.days ? result : { plan: { ...result.plan, days }, legsByDay: result.legsByDay };
+  return result;
+}
+
+/**
+ * 2026-12-03 (owner): on a year-end holiday date, no suggestion of the customer's plan names a place whose hours that date are not
+ * confirmed, whatever stage proposed it (a full day, closing, a kind mismatch, the cruise). Removed with its text. Other dates: unchanged.
+ */
+function withoutHolidayUnconfirmedOptional(result: { plan: GeneratedPlannerPlan; legsByDay: PlannerRouteLeg[][] }, context: DayGeographyRepairContext): { plan: GeneratedPlannerPlan; legsByDay: PlannerRouteLeg[][] } {
+  if (context.weekdayForDayNumber?.(1) == null) return result;
+  let changed = false;
+  const conditionalIds = [...new Set(Object.values(CONDITIONAL_BY_CLUSTER).flatMap((list) => list.map((c) => c.placeId)))];
+  const days = result.plan.days.map((day) => {
+    const iso = context.isoDateForDayNumber?.(day.dayNumber);
+    if (!iso || !isYearEndHoliday(iso)) return day;
+    const unconfirmed = (placeId: string) => unconfirmedOn(placeId, iso);
+    const drop = (day.optionalPlaceIds ?? []).filter(unconfirmed);
+    const goals = (day.goalSuggestionPlaceIds ?? []).filter(unconfirmed);
+    const free = (day.freeTimePlaceIds ?? []).filter(unconfirmed);
+    const hidden = conditionalIds.filter(unconfirmed).filter((id) => !day.hiddenSuggestionIds?.includes(id));
+    if (drop.length + goals.length + free.length + hidden.length === 0) return day;
+    changed = true;
+    const optionalReasons = { ...day.optionalReasons };
+    for (const placeId of drop) delete optionalReasons[placeId];
+    return {
+      ...day,
+      ...(day.optionalPlaceIds ? { optionalPlaceIds: day.optionalPlaceIds.filter((placeId) => !drop.includes(placeId)), optionalReasons } : {}),
+      ...(day.goalSuggestionPlaceIds ? { goalSuggestionPlaceIds: day.goalSuggestionPlaceIds.filter((placeId) => !goals.includes(placeId)) } : {}),
+      ...(day.freeTimePlaceIds ? { freeTimePlaceIds: day.freeTimePlaceIds.filter((placeId) => !free.includes(placeId)) } : {}),
+      ...(hidden.length ? { hiddenSuggestionIds: [...(day.hiddenSuggestionIds ?? []), ...hidden] } : {}),
+    };
+  });
+  return changed ? { plan: { ...result.plan, days }, legsByDay: result.legsByDay } : result;
 }
 
 /**
@@ -916,7 +1007,7 @@ const LOST_TIME_MINUTES = 60;
 const MEAL_WALK_MORE_AT_MOST = 10;
 const NEW_WAIT_AT_MOST = 30;
 const UNCHANGED_DAY_IDLE_MORE_AT_MOST = 10;
-export type ReviewReportEntry = { stage: "order" | "move" | "areas" | "lunch" | "long-wait" | "cohesion" | "held-out"; decision: "accepted" | "rejected" | "kept" | "skipped"; day?: number; reasons: string[]; detail?: Record<string, unknown> };
+export type ReviewReportEntry = { stage: "order" | "move" | "areas" | "lunch" | "long-wait" | "cohesion" | "held-out" | "nature-after-sunset"; decision: "accepted" | "rejected" | "kept" | "skipped"; day?: number; reasons: string[]; detail?: Record<string, unknown> };
 type ReviewRules = { travel: TravelRuleName; meals: "tolerance" | "explicit"; report?: (entry: ReviewReportEntry) => void; baseline?: ReadonlyMap<number, Judged>; tripLevelLongWaits?: boolean; lostTimeFromBaseline?: boolean };
 const DEFAULT_RULES: ReviewRules = { travel: "A", meals: "tolerance" };
 
@@ -1834,7 +1925,115 @@ function reviewWithMeasure(input: ReviewInput, options: BudapestQualityOptions):
   if (options.cohesion !== false) reviewed = reviewCohesion(reviewed, input.context, input.build, options.lunchAfterLastStop, locked, rules);
   if (options.lunchRestaurants) reviewed = reviewLunchBreaks(reviewed, input.context, input.build, options.lunchAfterLastStop, locked, rules, options.lunchBreakDetourAllowance !== false);
   if (options.cohesion !== false && options.heldOut !== false) reviewed = reviewHeldOutPlaces(reviewed, input.context, input.build, locked, rules);
+  // Last, after every stage that can move or add a place.
+  reviewed = reviewNatureAfterSunset(reviewed, input.context, input.build, rules);
+  reviewed = withHolidayIndoorAlternative(reviewed, input.context, input.build);
+  // Again after every stage (a move between days changes a day's areas and so its conditional suggestions).
+  const cleaned = withoutHolidayUnconfirmedOptional(reviewed, input.context);
+  if (cleaned !== reviewed) reviewed = { ...cleaned, data: input.build(cleaned.plan, cleaned.legsByDay) };
   return reviewed;
+}
+
+// ── All-outdoor holiday days: a documented indoor alternative (2026-12-03, owner) ─────────────────────────────────────
+// An all-outdoor day is not refused for being outdoor, but it is never presented as fit for any weather. On a year-end holiday date, when
+// every visit of the day is outdoor, the nearest indoor museum that is open that date by its CONFIRMED hours (the trip's own eligibility:
+// a holiday without a source reads as closed) and not already in the trip is offered as an optional rainy-day alternative, within
+// INDOOR_ALTERNATIVE_MAX_MINUTES of a visit of the day. None: the day carries the season's outdoor note (budapestSeason.ts) saying so.
+// Nothing on the clock changes.
+const INDOOR_ALTERNATIVE_MAX_MINUTES = 30;
+const INDOOR_ALTERNATIVE_IDS = [...BIG_MUSEUMS, "mfab-gauguin", "house-of-music"];
+function withHolidayIndoorAlternative(input: Reviewed, context: DayGeographyRepairContext, build: (plan: GeneratedPlannerPlan, legs: PlannerRouteLeg[][]) => V2Plan): Reviewed {
+  if (context.weekdayForDayNumber?.(1) == null) return input;
+  const inTrip = new Set(input.plan.days.flatMap((day) => [...day.stops.map((s) => s.placeId), ...(day.optionalPlaceIds ?? [])]));
+  const conflicts = (placeId: string) => BUDAPEST_EXCLUSIVE_GROUPS.some((group) => group.includes(placeId) && group.some((id) => id !== placeId && inTrip.has(id)));
+  let days = input.plan.days;
+  for (const day of input.plan.days) {
+    const iso = context.isoDateForDayNumber?.(day.dayNumber);
+    if (!iso || !isYearEndHoliday(iso) || day.stops.length === 0 || day.stops.some((s) => budapestRoof(s.placeId) !== "outdoor")) continue;
+    const options = INDOOR_ALTERNATIVE_IDS.filter((id) => !inTrip.has(id) && !conflicts(id) && getBudapestPlannerMetadataById(id) && (!context.isPlaceEligibleForDay || context.isPlaceEligibleForDay(id, day.dayNumber)))
+      .map((id) => ({ id, minutes: Math.min(...day.stops.map((s) => legMidMinutes(s.placeId, id))) }))
+      .filter((o) => o.minutes <= INDOOR_ALTERNATIVE_MAX_MINUTES)
+      .sort((a, b) => a.minutes - b.minutes || a.id.localeCompare(b.id));
+    if (options.length === 0) continue;
+    const placeId = options[0].id;
+    inTrip.add(placeId);
+    days = days.map((d) => (d.dayNumber !== day.dayNumber ? d : { ...d, optionalPlaceIds: [...(d.optionalPlaceIds ?? []), placeId], optionalReasons: { ...d.optionalReasons, [placeId]: "rainAlternative" as const } }));
+  }
+  if (days === input.plan.days) return input;
+  const plan = { ...input.plan, days };
+  return { plan, legsByDay: input.legsByDay, data: build(plan, input.legsByDay) };
+}
+
+// ── Nature after sunset: the final check (2026-12-03, owner) ────────────────────────────────────────────
+// A nature walk with no opening hours of its own is never planned to end after the monthly sunset estimate. Normafa already has a
+// daylight window as its planning hours; Margaret Island is a park open at all hours, so earlier stages only PREFER daylight for it
+// (BUDAPEST_DAYLIGHT "prefers") and could still leave it after dark (measured: 24 Dec, 16:15-17:45). This stage runs after all the others
+// and, on every dated day, catches such a visit: it tries the place at each earlier position of the same day (nothing else changes) and
+// keeps the order with the fewest schedule problems and then the least travel, only when no new schedule problem appears; when no
+// position ends before the estimate, the place leaves the day and becomes a suggestion ("daylight"), never a visit after dark.
+const NATURE_NO_DARK_IDS: ReadonlySet<string> = new Set(["margaret-island", "normafa-loop"]);
+/** Customer text (2026-12-03), AI-written, not reviewed by the owner. */
+const NATURE_DAYLIGHT_REASON_AR = "اختياري: مشي بالطبيعة، والأفضل بضوّ النهار. بهاليوم ما ضل وقت قبل الغروب، فزوره بيوم تاني بكّير.";
+function natureLateIds(day: V2Day, sunset: number): string[] {
+  return day.stops.filter((stop, i) => NATURE_NO_DARK_IDS.has(stop.id) && (day.timeline?.stops[i]?.endMinutes ?? 0) > sunset).map((stop) => stop.id);
+}
+function reviewNatureAfterSunset(input: Reviewed, context: DayGeographyRepairContext, build: (plan: GeneratedPlannerPlan, legs: PlannerRouteLeg[][]) => V2Plan, rules: ReviewRules): Reviewed {
+  let current = input;
+  for (const planDay of input.plan.days) {
+    const iso = context.isoDateForDayNumber?.(planDay.dayNumber);
+    const sunset = iso ? budapestSunsetEstimate(Number(iso.slice(5, 7))) : null;
+    if (sunset === null) continue;
+    const dayOf = (data: V2Plan) => data.days.find((d) => d.dayNumber === planDay.dayNumber);
+    for (let guard = 0; guard < NATURE_NO_DARK_IDS.size; guard++) {
+      const built = dayOf(current.data);
+      const late = built ? natureLateIds(built, sunset) : [];
+      if (!built || late.length === 0) break;
+      const placeId = late[0];
+      // The day's order as built (the timing guard may have reordered the plan's stops), so "earlier" means earlier on the clock.
+      const planStops = current.plan.days.find((d) => d.dayNumber === planDay.dayNumber)!.stops;
+      const builtRank = (id: string) => { const i = built.stops.findIndex((stop) => stop.id === id); return i < 0 ? built.stops.length : i; };
+      const stops = [...planStops].sort((a, b) => builtRank(a.placeId) - builtRank(b.placeId));
+      const index = stops.findIndex((stop) => stop.placeId === placeId);
+      const problemsBefore = scheduleProblems(built).size;
+      let best: { reviewed: Reviewed; problems: number; travel: number } | null = null;
+      const tried: string[] = [];
+      for (let position = 0; position < index; position++) {
+        const order = stops.filter((stop) => stop.placeId !== placeId);
+        order.splice(position, 0, stops[index]);
+        const trial = withDayStops(current.plan, new Map([[planDay.dayNumber, order]]));
+        const data = build(trial.plan, trial.legsByDay);
+        const after = dayOf(data);
+        const at = after?.timeline?.stops[after.stops.findIndex((stop) => stop.id === placeId)];
+        if (!after || natureLateIds(after, sunset).includes(placeId)) {
+          tried.push(`position ${position}: ${at ? `ends ${at.endMinutes} min` : "not on the day"}`);
+          continue;
+        }
+        const problems = scheduleProblems(after);
+        if (problems.size > problemsBefore) {
+          tried.push(`position ${position}: schedule problems ${problemsBefore} -> ${problems.size} (${[...problems].join(", ")})`);
+          continue;
+        }
+        const travel = finalDayQuality(after).travel;
+        if (!best || problems.size < best.problems || (problems.size === best.problems && travel < best.travel)) best = { reviewed: { ...trial, data }, problems: problems.size, travel };
+      }
+      if (best) {
+        rules.report?.({ stage: "nature-after-sunset", decision: "accepted", day: planDay.dayNumber, reasons: [], detail: { place: placeId, action: "earlier" } });
+        current = best.reviewed;
+        continue;
+      }
+      // No earlier position ends before the estimate: a suggestion instead of a visit after dark.
+      const without = withDayStops(current.plan, new Map([[planDay.dayNumber, stops.filter((stop) => stop.placeId !== placeId)]]));
+      const plan = {
+        ...without.plan,
+        days: without.plan.days.map((day) =>
+          day.dayNumber !== planDay.dayNumber ? day : { ...day, optionalPlaceIds: [...(day.optionalPlaceIds ?? []).filter((id) => id !== placeId), placeId], optionalReasons: { ...day.optionalReasons, [placeId]: "daylight" as const } }
+        ),
+      };
+      rules.report?.({ stage: "nature-after-sunset", decision: "accepted", day: planDay.dayNumber, reasons: tried, detail: { place: placeId, action: "suggestion" } });
+      current = { plan, legsByDay: without.legsByDay, data: build(plan, without.legsByDay) };
+    }
+  }
+  return current;
 }
 
 // ── Lunch at a restaurant instead of a break (2026-11-21) ───────────────────────────────────────────────
@@ -1961,6 +2160,8 @@ export function budapestRepairDayGeography(context: DayGeographyRepairContext, o
       travelMinutes,
       protectedPlaceIds: BALANCE_PROTECTED,
       gatedPlaceIds: new Set<string>(),
+      // 2026-12-03: the Gauguin exhibition and the permanent collections are one building: the balance never adds the second.
+      exclusiveGroups: BUDAPEST_EXCLUSIVE_GROUPS,
       outsideMinutes: (placeId) => OUTSIDE_STOP_MINUTES[placeId],
       heavyMinutes: 380,
       tryInDay: budapestTryInDay(context, options.lunchAfterLastStop),
@@ -1978,7 +2179,7 @@ export function budapestRepairDayGeography(context: DayGeographyRepairContext, o
     }
   );
   // Flexible dates: the cruise departure depends on the period (2026 timetable), so it is a suggestion there, never a guessed time.
-  return withKindMismatchSuggestions(withHolidayUnconfirmedSuggestions(withCruiseSuggestion(eveningLast(balanced, context.weekdayForDayNumber?.(1) == null), context), context), context);
+  return withoutHolidayUnconfirmedOptional(withKindMismatchSuggestions(withHolidayUnconfirmedSuggestions(withCruiseSuggestion(eveningLast(balanced, context.weekdayForDayNumber?.(1) == null), context), context), context), context);
 }
 
 function budapestMealRules(options: BudapestQualityOptions): CityPlannerModule["mealStops"] {
@@ -2000,6 +2201,8 @@ function budapestMealRules(options: BudapestQualityOptions): CityPlannerModule["
     // Fakanál is on the Great Market Hall's gallery: not the lunch of a day that visits the hall AFTER lunch (measured 2026-11-21: lunch
     // there first pushed the hall's visit past its Saturday 15:00 closing and the timing guard dropped the visit).
     onlyAfterStop: { fakanal: "great-market-hall" },
+    // 2026-12-03 (research: no repeated market): a Christmas market's food stalls are a meal only on the day that visits that market.
+    insideStop: { "advent-bazilika-food": "advent-bazilika", "vorosmarty-xmas-food": "vorosmarty-xmas" },
     eveningSpecialCategory: null,
     dinnerCategories: ["local", "restaurants"],
   };
@@ -2034,6 +2237,14 @@ export const BUDAPEST_CITY_MODULE: CityPlannerModule = {
   nameAr: "بودابست",
   nameEn: "Budapest",
   places: BUDAPEST_PLACES,
+  // Year-end holidays (owner, 2026-12-03): on 24-26 Dec, 31 Dec and 1 Jan a place without a source for that date is not on the clock;
+  // a restaurant inside a closed facility is closed with it (budapestHolidays.ts). Ordinary dates: the data object unchanged.
+  placesForDates: (places, dates) => withBudapestSeasonPlaces(budapestPlacesForDates(places, dates), dates),
+  // Christmas / New Year season (owner, 2026-12-03; dated plans only): market notes, day notes, evening ideas. Its data is empty until
+  // the documented research is merged, so plans are unchanged (budapestSeason.ts).
+  season: budapestSeason(travelMinutes),
+  // 1 January (owner, 2026-12-03): a program-design default start of 11:00 after New Year's Eve, never over a start the customer chose.
+  dayStartFloor: budapestDayStartFloor,
   destinationConfig: DESTINATION_CONFIG,
   metadataById: getBudapestPlannerMetadataById,
   clusterCentroids: CLUSTER_CENTROIDS,
@@ -2057,7 +2268,8 @@ export const BUDAPEST_CITY_MODULE: CityPlannerModule = {
   resolveHoursPerTrip: true,
   resolveHoursPerDay: true,
   tripHoursForAddedPlaces: true,
-  datedOnlyPlaceIds: [CRUISE_ID],
+  // The season's places (budapestSeason.ts) exist on their dated entries only.
+  datedOnlyPlaceIds: [CRUISE_ID, "advent-bazilika", "vorosmarty-xmas", "mfab-gauguin"],
   timingGuard: true,
   timingGuardKeepOrderForMealProblems: true,
   buildDayRouteLegs: (day) => day.stops.slice(0, -1).map((stop, i) => budapestLeg(stop.placeId, day.stops[i + 1].placeId)),
@@ -2082,6 +2294,7 @@ export const BUDAPEST_CITY_MODULE: CityPlannerModule = {
     return 3;
   },
   similarityGroupsFor,
+  exclusiveGroups: BUDAPEST_EXCLUSIVE_GROUPS,
   placesNotForTrip: (days, request) => budapestPlacesNotForTrip(days, request),
   forTripDays: (days) => (days < LONG_TRIP_FROM_DAYS ? { metadataById: metadataWithoutApproach } : {}),
   // 2026-11-21 (owner: a fix must not leave a worse plan): when a plan still has a wait of LONG_WAIT_MINUTES+, the same request is also planned
@@ -2093,6 +2306,7 @@ export const BUDAPEST_CITY_MODULE: CityPlannerModule = {
     minGain: ORDER_MIN_GAIN,
   },
   outsideVisit: (placeId) => (OUTSIDE_STOP_MINUTES[placeId] ? { visitDurationMinutes: OUTSIDE_STOP_MINUTES[placeId] } : undefined),
+  rejectEmptyDays: true,
   capacityWarning: (daysGenerated) => `قدرنا نبني خطة قوية لـ ${daysGenerated} أيام من البيانات المتاحة حاليًا لبودابست.`,
 };
 

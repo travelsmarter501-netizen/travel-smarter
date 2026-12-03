@@ -28,4 +28,6 @@ export type CheckoutErrorCode =
   /** The submitted questionnaire answers failed server-side validation. */
   | "invalid_planner_answers"
   /** The customer already owns the Personalized Plan: the planner is unlocked, so creating plans is free and nothing is charged again. */
-  | "planner_already_unlocked";
+  | "planner_already_unlocked"
+  /** Before payment: the questionnaire's plan cannot be built (a day without any visit), so no order is created. */
+  | "plan_not_buildable";

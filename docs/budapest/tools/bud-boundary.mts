@@ -46,8 +46,13 @@ const closed = (g: string) => g === "NOT SCHEDULABLE";
 // Other days keep the regular hours (planning end 17:30, halls close); Mondays stay closed (no 28 Dec opening without evidence).
 const MNG = "hungarian-national-gallery";
 for (const d of ["2026-11-19", "2026-12-23", "2026-12-27", "2026-12-29", "2026-12-30", "2027-01-02"]) expect(`National Gallery ${d} (regular day)`, rangesOn(MNG, d), ...is("10:00-17:30 last 17:00"));
-for (const d of ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-31", "2027-01-01", "2027-12-24", "2027-12-31", "2040-12-25"]) expect(`National Gallery ${d} (year-end, unconfirmed)`, rangesOn(MNG, d), closed, "not schedulable");
-for (const d of ["2026-11-23", "2026-12-28", "2027-01-04"]) expect(`National Gallery ${d} (Monday)`, rangesOn(MNG, d), closed, "not schedulable");
+// 2026-12-03: the official holidays page (en.mng.hu, read that day) gives the 2026/27 dates; from 2027/28 they are unconfirmed again.
+for (const d of ["2026-12-24", "2026-12-25"]) expect(`National Gallery ${d} (official: closed)`, rangesOn(MNG, d), closed, "not schedulable");
+for (const d of ["2026-12-26", "2026-12-28"]) expect(`National Gallery ${d} (official 10-18, Monday 28 included)`, rangesOn(MNG, d), ...is("10:00-17:30 last 17:00"));
+expect("National Gallery 2026-12-31 (official 10-16, last entry 15:00)", rangesOn(MNG, "2026-12-31"), ...is("10:00-15:30 last 15:00"));
+expect("National Gallery 2027-01-01 (official 12-18)", rangesOn(MNG, "2027-01-01"), ...is("12:00-17:30 last 17:00"));
+for (const d of ["2027-12-24", "2027-12-31", "2040-12-25"]) expect(`National Gallery ${d} (year-end, unconfirmed)`, rangesOn(MNG, d), closed, "not schedulable");
+for (const d of ["2026-11-23", "2027-01-04"]) expect(`National Gallery ${d} (Monday)`, rangesOn(MNG, d), closed, "not schedulable");
 
 // ── 2. House of Music: the RULE "closed the first Tuesday of the month", computed for each trip date (no end year).
 const HOM = "house-of-music";

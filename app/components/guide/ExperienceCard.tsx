@@ -15,6 +15,7 @@ export default function ExperienceCard({
   isFavorite,
   onToggleFavorite,
   plannedWeekday,
+  plannedDate,
   lang = "ar",
 }: {
   experience: Experience;
@@ -22,6 +23,8 @@ export default function ExperienceCard({
   onToggleFavorite: () => void;
   /** See PlaceDetailsSheet.tsx's own doc comment. Omitted outside a dated itinerary. */
   plannedWeekday?: Weekday;
+  /** The trip day's date (plan view only): on a date whose hours are not confirmed, the hours say so, never "closed". */
+  plannedDate?: string;
   /** Display language (plan view); the guide pages omit it and stay Arabic. */
   lang?: PlanLanguage;
 }) {
@@ -125,7 +128,7 @@ export default function ExperienceCard({
 
         {experience.hours && (
           <div className="mt-3">
-            <OpeningHours lang={lang} hours={experience.hours} plannedWeekday={plannedWeekday} />
+            <OpeningHours lang={lang} hours={experience.hours} plannedWeekday={plannedWeekday} plannedDate={plannedDate} />
           </div>
         )}
 

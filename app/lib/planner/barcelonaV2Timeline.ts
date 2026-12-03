@@ -524,7 +524,12 @@ export function buildBarcelonaDayTimeline(
    * from each meal is counted on the clock (breakfast -> first stop, stop -> meal, meal -> next stop) instead of a flat
    * 15-minute buffer and the stop-to-stop leg. Omitted = a flat 15-minute margin around meals (callers that place stops only, e.g. the beach guard).
    */
-  legBetween?: (fromPlaceId: string, toPlaceId: string) => PlannerRouteLeg | undefined
+  legBetween?: (fromPlaceId: string, toPlaceId: string) => PlannerRouteLeg | undefined,
+  /**
+   * Optional (CityPlannerModule.dayStartFloor; Budapest 1 January): without a start the customer chose, the day starts no earlier than
+   * this (minutes after midnight). Each place still follows its own hours. Omitted / null: unchanged.
+   */
+  startFloorMinutes: number | null = null
 ): DayTimeline {
   if (stops.length === 0) {
     return { dayStartMinutes: DEFAULT_DAY_START_MINUTES, dayEndMinutes: DEFAULT_DAY_START_MINUTES, stops: [], meals: [], approximate: true, freeTimeBlocks: [] };
@@ -535,7 +540,7 @@ export function buildBarcelonaDayTimeline(
     return advance.minutes;
   };
 
-  let clock = startMinutesOverride ?? deriveDayStartMinutes(stops.map((s) => s.preferredTime));
+  let clock = startMinutesOverride ?? Math.max(deriveDayStartMinutes(stops.map((s) => s.preferredTime)), startFloorMinutes ?? 0);
   let anyApproximate = false;
   let dayStartMinutes = clock;
 
@@ -554,7 +559,7 @@ export function buildBarcelonaDayTimeline(
     // Before the first stop: breakfast (every city), or -- cities with flexibleMeals, on a one-stop day that starts late -- lunch.
     const preType: MealType = breakfast.mealType === "lunch" ? "lunch" : "breakfast";
     const target = MEAL_TARGET_WINDOW[preType];
-    const breakfastWindow = fitWindow(startMinutesOverride ?? breakfast.earliestStart ?? target.earliest, MEAL_ASSUMED_DURATION_MINUTES[preType], breakfast.hours, weekday);
+    const breakfastWindow = fitWindow(startMinutesOverride ?? Math.max(breakfast.earliestStart ?? target.earliest, startFloorMinutes ?? 0), MEAL_ASSUMED_DURATION_MINUTES[preType], breakfast.hours, weekday);
     mealWindows.push({ placeId: breakfast.placeId, mealType: preType, afterStopIndex: -1, ...breakfastWindow });
     if (breakfastWindow.approximate) anyApproximate = true;
     dayStartMinutes = breakfastWindow.startMinutes;
@@ -648,7 +653,7 @@ export function buildBarcelonaDayTimeline(
   if (startMinutesOverride === null && !breakfast && meals.some((m) => m.mealType === "lunch" && !m.optional)) {
     const d = stops.findIndex((s) => s.lateStartForDeparture);
     if (d > 0 && stopWindows[d].startMinutes - arrivals[d] >= LATE_START_MIN_WAIT) {
-      const base = deriveDayStartMinutes(stops.map((s) => s.preferredTime));
+      const base = Math.max(deriveDayStartMinutes(stops.map((s) => s.preferredTime)), startFloorMinutes ?? 0);
       for (let shift = LATE_START_MAX_MINUTES; shift >= LATE_START_STEP_MINUTES; shift -= LATE_START_STEP_MINUTES) {
         const later = buildBarcelonaDayTimeline(stops, legs, meals, weekday, month, base + shift, legBetween);
         if (later.stops[d].startMinutes !== stopWindows[d].startMinutes) continue;
@@ -719,12 +724,14 @@ export function lunchPlacementFromTimeline(
    * time. The restaurant, the walk to it, its hours and the full meal are still checked later (meal choice and the timing guard).
    * Default false: lunch always has a visit after it (unchanged).
    */
-  afterLastStop = false
+  afterLastStop = false,
+  /** Optional: the day's start floor without a customer start (see buildBarcelonaDayTimeline). */
+  startFloorMinutes: number | null = null
 ): { afterIndex: number; estimatedStart: number } | null {
   if (stops.length === 0) return null;
   if (stops.length === 1) {
     // A one-stop day: lunch after its only stop, never before 12:30 -- or at 12:30 before it when that stop starts at 13:00 or later.
-    const one = buildBarcelonaDayTimeline(stops, legs, [], weekday, month, startMinutesOverride, legBetween);
+    const one = buildBarcelonaDayTimeline(stops, legs, [], weekday, month, startMinutesOverride, legBetween, startFloorMinutes);
     if (one.stops[0].startMinutes >= 13 * 60) return { afterIndex: -1, estimatedStart: MEAL_TARGET_WINDOW.lunch.earliest };
     return { afterIndex: 0, estimatedStart: roundUpToBoundary(Math.max(one.stops[0].endMinutes + INTER_STOP_BUFFER_MINUTES + 10, MEAL_TARGET_WINDOW.lunch.earliest)) };
   }
@@ -732,7 +739,7 @@ export function lunchPlacementFromTimeline(
   const meals: TimelineMealInput[] =
     typeof hasBreakfast === "object" ? [{ placeId: hasBreakfast.placeId, mealType: "breakfast", afterStopIndex: -1, hours: hasBreakfast.hours }] : hasBreakfast ? [{ placeId: "__breakfast__", mealType: "breakfast", afterStopIndex: -1 }] : [];
   const safeLeg = legBetween ? (a: string, b: string) => (a.startsWith("__") || b.startsWith("__") ? undefined : legBetween(a, b)) : undefined;
-  const timeline = buildBarcelonaDayTimeline(stops, legs, meals, weekday, month, startMinutesOverride, safeLeg);
+  const timeline = buildBarcelonaDayTimeline(stops, legs, meals, weekday, month, startMinutesOverride, safeLeg, startFloorMinutes);
   const TYPICAL_WALK = 10;
   const earliest = MEAL_TARGET_WINDOW.lunch.earliest;
   let best: { afterIndex: number; estimatedStart: number; cost: number } | null = null;

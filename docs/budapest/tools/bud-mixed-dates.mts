@@ -26,7 +26,13 @@ const { generateBarcelonaPlanV2 } = await imp("/app/smart-planner/barcelona-v2/a
 
 // The edit functions get the same city as the saved-plan page and action (savedPlanCity.ts).
 let city = M.BUDAPEST_CITY_MODULE;
-const raw = (id: string) => [...P.BUDAPEST_PLACES.attractions, ...P.BUDAPEST_PLACES.experiences, ...P.BUDAPEST_PLACES.foodPlaces, ...P.BUDAPEST_PLACES.shoppingAreas].find((x: any) => x.id === id);
+// The season's places (markets, their stalls, the Gauguin exhibition; budapestSeason.ts, 2026-12-03) are planner places too.
+const SEA = await imp("/app/lib/planner/budapest/budapestSeason.ts");
+const raw = (id: string) => [...P.BUDAPEST_PLACES.attractions, ...P.BUDAPEST_PLACES.experiences, ...P.BUDAPEST_PLACES.foodPlaces, ...P.BUDAPEST_PLACES.shoppingAreas, ...SEA.BUDAPEST_SEASON_PLACES].find((x: any) => x.id === id);
+// Year-end holidays (2026-12-03): the planner's data for a date = the place data with the holiday rule for that date (budapestHolidays.ts);
+// the very same object on every other date.
+const HOL = await imp("/app/lib/planner/budapest/budapestHolidays.ts");
+const plannerRaw = (id: string, date: string) => { const p = SEA.withBudapestSeasonPlaces(HOL.budapestPlacesForDates(P.BUDAPEST_PLACES, [date]), [date]); return [...p.attractions, ...p.experiences, ...p.foodPlaces, ...p.shoppingAreas].find((x: any) => x.id === id); };
 /** That date's planning hours, from the place data (independent of the plan). */
 const onDate = (id: string, date: string) => H.planningHoursOf(T.resolveHoursForTrip(raw(id)?.hours, [date]));
 const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
@@ -117,18 +123,19 @@ function hoursOnPlanDay(caseId: string, date: string, placeId: string): { text: 
   return { text: fmt(hours, day.weekday), hours, weekday: day.weekday };
 }
 // 2026-11-16: the per-date special hours are the National Museum's (official 2026 table: 31 Dec 10:00-14:00, closed 24-26 Dec and 1 Jan).
-// The National Gallery's year-end dates are unconfirmed (planning exclusions: not schedulable, a conditional suggestion instead).
+// The National Gallery's 2026/27 holiday hours are official since 2026-12-03 (en.mng.hu holidays page): 24-25 Dec closed, Monday 28 Dec
+// open, 31 Dec 10-16 (planned to 15:30), 1 Jan 12-18; a trip day keeps its own date's hours.
 const MNG = "hungarian-national-gallery", MNM = "hungarian-national-museum", HOM = "house-of-music", CRUISE = "danube-legend-cruise";
 const firstDeparture = (x: { text: string }) => x.text.split(",")[0].split(" last ")[0];
 expect("D1 museum Wed 30 Dec 2026 (trip 29 Dec-1 Jan has 31 Dec)", hoursOnPlanDay("M2-A-2026-12-29", "2026-12-30", MNM).text, "10:00-18:00 last 17:00");
 expect("D2 museum Fri 1 Jan 2027 (same trip, official: closed)", hoursOnPlanDay("M2-A-2026-12-29", "2027-01-01", MNM).text, "CLOSED");
-expect("D2b gallery Fri 1 Jan 2027 (same trip, unconfirmed)", hoursOnPlanDay("M2-A-2026-12-29", "2027-01-01", MNG).text, "CLOSED");
+expect("D2b gallery Fri 1 Jan 2027 (same trip, official 12-18)", hoursOnPlanDay("M2-A-2026-12-29", "2027-01-01", MNG).text, "12:00-17:30 last 17:00");
 const d3 = hoursOnPlanDay("M2-A-2026-12-29", "2026-12-30", MNM);
 expect("D3 museum Wed 30 Dec: a 15:15-16:45 visit is accepted", G.checkWindow(d3.hours, d3.weekday, 915, 1005, 90) ?? "accepted", "accepted");
-expect("D4 gallery Mon 28 Dec 2026 (Monday, no opening without evidence)", hoursOnPlanDay("M1-culture-2026-12-26", "2026-12-28", MNG).text, "CLOSED");
+expect("D4 gallery Mon 28 Dec 2026 (official: open this Monday)", hoursOnPlanDay("M1-culture-2026-12-26", "2026-12-28", MNG).text, "10:00-17:30 last 17:00");
 expect("D4b gallery Mon 4 Jan 2027 (same trip, ordinary Monday)", hoursOnPlanDay("M1-culture-2026-12-26", "2027-01-04", MNG).text, "CLOSED");
 expect("D4c museum Thu 31 Dec 2026 (trip 23 Dec-1 Jan)", hoursOnPlanDay("M7-A-2026-12-23", "2026-12-31", MNM).text, "10:00-14:00 last 13:00");
-expect("D4c2 gallery Thu 31 Dec 2026 (same trip, unconfirmed)", hoursOnPlanDay("M7-A-2026-12-23", "2026-12-31", MNG).text, "CLOSED");
+expect("D4c2 gallery Thu 31 Dec 2026 (same trip, official 10-16)", hoursOnPlanDay("M7-A-2026-12-23", "2026-12-31", MNG).text, "10:00-15:30 last 15:00");
 expect("D4d museum Thu 24 Dec 2026 (same trip, official: closed)", hoursOnPlanDay("M7-A-2026-12-23", "2026-12-24", MNM).text, "CLOSED");
 expect("D4e museum Tue 29 Dec 2026 (same trip, open)", hoursOnPlanDay("M7-A-2026-12-23", "2026-12-29", MNM).text, "10:00-18:00 last 17:00");
 expect("D5 House of Music Tue 8 Dec 2026 (trip also has Tue 1 Dec)", hoursOnPlanDay("M3-culture-2026-12-01", "2026-12-08", HOM).text, "10:15-17:50 last 16:15");
@@ -178,7 +185,7 @@ function detailsPerDayProblems(plan: any, edits: any): { checked: number; bad: s
       const rec = merged[id];
       if (!rec || !raw(id)) continue;
       checked++;
-      const want = T.resolveHoursForTrip(raw(id).hours, [day.actualDate]);
+      const want = T.resolveHoursForTrip(plannerRaw(id, day.actualDate).hours, [day.actualDate]);
       if (!sameHours(rec.place.hours, want)) bad.push(`${day.actualDate} ${id}`);
     }
   }

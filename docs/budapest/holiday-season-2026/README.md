@@ -1,0 +1,330 @@
+# Budapest, December 2026: Christmas and New Year (gap analysis, 2026-12-03)
+
+**State (2026-12-03, night):** phase 3 (section 10: National Gallery and Castle Museum data, nature after sunset, empty days refused before payment, outdoor-day rule, unconfirmed places out of the customer's plan, the tram across its season) on branch `feat/budapest-holidays`, on top of the research (section 9) and phase 1 (section 8). Committed locally only, nothing pushed or published. The acceptance check still passes **no** holiday date, so the date block in `tripLengthLimits.ts` (24, 25, 26, 31 Dec 2026, 1 Jan 2027) stays exactly as it is. Sections 1–6 are the analysis as written before the decisions.
+The January purchase test is paused (owner, 2026-12-03). Base: `main` `a90488e` (= release `9c16396` + docs).
+
+Owner request: support seasonal activities and holiday exceptions, explain how an evening event that runs past midnight fits without clashing with the next day, keep ordinary days unchanged, and test three trips once the documented season data arrives:
+- 20–27 Dec: 8 days, used only to test the length limit until the owner decides to extend it;
+- 24–26 Dec;
+- 28 Dec–3 Jan.
+
+Do not lift the block in one go; nothing goes live before suitable programs exist.
+
+## 1. What the planner does on these dates today (local, block bypassed only by calling the generator directly)
+
+`baseline/plans-a90488e.txt`; request: popular + culture + nature + food, no accommodation; script `baseline/trips.mts`.
+- **The block lives in the request check only.**
+  - `normalizePersonalizedAnswers` and the questionnaire refuse the dates; the engine itself plans them (and 8 days) without complaint.
+  - So every test below is local, and a customer cannot reach these plans today.
+- **24 Dec (Thu):**
+  - St Stephen's Basilica 09:00 is planned on its ordinary weekly hours.
+  - Lunch (Hungarikum Bisztró) and dinner (Pierrot) are likewise assumed open.
+  - Nothing is seasonal.
+- **25 Dec (Fri):**
+  - The Danube Legend cruise 15:40 is on the clock. (Corrected in section 8: this is sourced. The operator's 2026 timetable lists every evening from 23 Nov to 31 Dec and publishes 24 Dec separately.)
+  - Restaurants are assumed open.
+- **26 Dec (Sat):**
+  - In 20–26 / 20–27 the day is Normafa + a lunch break only: about 120 min, a really short day.
+  - The Museum of Fine Arts uses its confirmed 26 Dec hours (10–18) correctly.
+- **31 Dec (Thu):**
+  - The day ends with lunch at 14:30. Fine Arts uses its confirmed 10–16.
+  - No evening content.
+- **1 Jan (Fri):**
+  - Margaret Island at 09:00, then lunch and dinner at restaurants assumed open. There is no notion of a late start after New Year's Eve.
+- **Places held out on these dates:**
+  - The National Gallery, Opera tour and House of Music are offered only as "hours not confirmed" suggestions (existing behaviour).
+  - The House of Terror, Holocaust Memorial Center and Castle Museum are silently off the clock.
+
+## 2. Data on the five dates (`baseline/hours-on-holiday-dates.txt`)
+
+Of the 36 planner places (the scan prints Fisherman's Bastion, type always-open, as assumed; it is counted as outdoor here):
+
+| status | 24 Dec | 25 Dec | 26 Dec | 31 Dec | 1 Jan |
+|---|---|---|---|---|---|
+| confirmed closed | 7 | 6 | 5 | 3 | 5 |
+| confirmed special hours | 1 | 0 | 1 | 3 | 1 |
+| planning exclusion (hours not confirmed, never on the clock) | 6 | 6 | 6 | 6 | 7 |
+| outdoor: no hours or always open (squares, bridges, island, exteriors, Fisherman's Bastion) | 16 | 16 | 16 | 16 | 16 |
+| **ordinary weekly hours ASSUMED (no holiday source)** | **6** | **8** | **8** | **8** | **7** |
+
+- **Assumed on holidays today, among the attractions and shops:**
+  - St Stephen's Basilica;
+  - the Citadella and Normafa (outdoor, but listed with hours);
+  - Várkert Bazár, the Arboretum (held out anyway), Arena Mall;
+  - the Zoo on 25/26 Dec and 1 Jan;
+  - ~~the cruise on 25, 26, 31 Dec~~ (not assumed: covered by the published 2026 timetable, see section 8);
+  - the Great Market Hall on 31 Dec.
+- **All 10 restaurants:** no holiday entry at all.
+  - Fakanál is inside the Great Market Hall, which is closed on public holidays, yet Fakanál is assumed open there.
+- **Engine support already in place (no change needed):** every day of a dated trip is planned with its own date's hours, restaurants included (`resolvePlacesForTrip` covers `foodPlaces`), and the add button uses the same per-date hours (`planCustomizations.ts`). Holiday hours for a restaurant or museum are therefore a DATA change: a `dateExceptions` entry.
+
+## 3. What is missing: code
+
+| # | gap | proposal | size |
+|---|---|---|---|
+| C1 | The block is all-or-nothing per city (`UNAVAILABLE_DATES.budapest.dates`). | Keep the list, and open dates one at a time by removing each from the list only after its acceptance (section 6). No new mechanism; the list already drives both the questionnaire and the server. | none |
+| C2 | On a public holiday, a place without a holiday source is planned on its weekly hours (section 2). | A Budapest rule: on 24–26 Dec, 31 Dec and 1 Jan, a place with hours but no dated entry for that date counts as "hours not confirmed": never on the clock. It may still be offered as a conditional suggestion, the way the three museums are today. It generalises the per-place `yearEndHolidaysUnconfirmed` list and also covers restaurants (no meal at an unconfirmed restaurant). Ordinary days are untouched. | small, Budapest module |
+| C3 | Budapest has no season layer. | Reuse Prague's `CitySeason` (`pragueSeason.ts` is the model): **stop notes** (a market on a square the plan visits), **day notes** (24 Dec early closing, 31 Dec, 1 Jan, holiday transport), **evening suggestions** (a market or event near the day's end). Notes and suggestions never move the schedule. | medium, new `budapestSeason.ts` |
+| C4 | Nothing may run past 24:00: `plannerTimingGuard.ts` turns any item ending after 24:00 into a `midnight:` problem and drops the day's last visit. | See section 5. Stage 1 needs no guard change. | stage 1: none; stage 2: medium, shared code |
+| C5 | No late start after New Year's Eve; 1 Jan starts at 09:00. | 1 Jan default start, for example 11:00 (owner to choose), only when the customer did not pick a start themselves: a start the customer chose is never delayed (owner rule, round 4). | small |
+| C6 | Transfers assume ordinary BKK service; holiday evenings (24 Dec, 31 Dec) run reduced or night timetables. | A day note on those dates (source: BKK's holiday timetable notice). No change to transfer times without a published timetable. | data + note |
+| C7 | 20–27 Dec is 8 days. | No change: the limit stays 7. The questionnaire already says "قصّر التواريخ لحد 7 أيام" (checked on production 2026-12-03), and the server refuses it. The 8-day plan is generated locally for testing only. | none |
+| C8 | Tests. | A holiday suite: (a) ordinary dates (all 300 sample plans) identical before / after; (b) the three trips; (c) every stop and meal on a holiday date has a confirmed source or is outdoor; (d) notes / suggestions only on their dates; (e) no item past 24:00 on the clock in stage 1; (f) the add button follows C2. | medium |
+
+## 4. What is missing: data (what the research needs to give, per item)
+
+**A. Holiday hours of planner places and restaurants.** For each date 24, 25, 26, 31 Dec and 1 Jan:
+- open with hours (and last entry), or closed;
+- the official source URL, and the date it was read.
+
+First in line (planned in the three trips today):
+- **Restaurants:** Hungarikum Bisztró, Menza, Frici Papa, 21 Restaurant, Pierrot, New York Café, Gundel, Városliget Café, Fakanál, Gerbeaud.
+- **Places:** St Stephen's Basilica (tourist visits vs services), the Zoo on 25 / 26 Dec and 1 Jan, Várkert Bazár, Arena Mall. (The cruise is covered by its 2026 timetable; a check that the operator still runs it on 25 / 26 / 31 Dec would only strengthen it.)
+- **The six museums now excluded:** the National Gallery, Opera tour, House of Music, House of Terror, Holocaust Memorial Center, Castle Museum.
+
+An entry without a source stays unconfirmed (C2), never "open".
+
+**B. Seasonal activities** (Christmas markets, ice rink, concerts, New Year's Eve events). Per item:
+- name; exact place and address (or the catalog place it stands on);
+- season dates; daily hours; the hours on each of the five dates;
+- ticket or free; booking needed; age or dress limits;
+- the official source URL and read date.
+
+For an event also give:
+- the start time;
+- the **published end time** (or duration);
+- whether the end is after midnight, and how guests get back (night transport, the operator's own transfer).
+
+**C. Holiday notes.** Each with an official source:
+- 24 Dec: shops and transport after early afternoon;
+- 31 Dec: fireworks rules or official celebration, transport;
+- 1 Jan: what opens.
+
+## 5. An evening event that runs past midnight (the owner's question)
+
+**The rule:**
+- An event belongs to the date it STARTS on; 31 Dec 22:00–00:30 is part of 31 Dec.
+- The next day is never shortened or overlapped by it.
+
+**Stage 1 (recommended first): a suggestion, not on the clock.**
+- **What the customer sees:** the event is an evening suggestion on its day (C3), shown with its own published times, "22:00 – 00:30 (بعد منتصف الليل)", and how to get back. The day's timeline still ends before midnight.
+- **Why it can't clash:** the guard, the day's hours and the next day are untouched.
+- **The next day:** if a suggestion ends after midnight, the next day's default start is moved later (C5). A start the customer chose stays as chosen; that day then gets a note instead.
+
+**Stage 2 (only when an event has a published end time, a ticket, and the owner wants it on the clock):**
+- **The data:** a timed item with `overnight: true`. Its end may go past 24:00, but only to its own published end (for example ≤ 02:00).
+- **What it touches:**
+  - the timing guard's `midnight:` check exempts only that item;
+  - the timeline shows "00:30 (+1)";
+  - the item is the last of its day: nothing is placed after it, and no dinner is scheduled after it.
+- **The next day:** its start is no earlier than the event's end plus a rest window (owner to choose, for example 9 hours, but not before 10:30). The customer's own start still wins, with a note.
+- **Editing:** the add / move / remove checks treat it like a timetabled departure: exact start, no shortening.
+- **Shared code is touched** (`plannerTimingGuard.ts`, the timeline format, `planCustomizations.ts`), so Prague and Barcelona need the full identical-plans measurement.
+
+## 6. When a date may open (acceptance, per date)
+
+A date leaves the block list only when, for the three trips (and the 7-day sample sets on that date):
+- every stop and meal on that date has a confirmed source or is outdoor (C2 enforced);
+- no day on that date is a really short day without a note explaining why (under 180 visit min and ending by 12:30), unless the owner accepts it for that date;
+- the season layer adds only sourced notes and suggestions, on their own dates only;
+- ordinary dates are identical to the current release (300 / 300 per city);
+- the independent schedule check finds 0 problems;
+- the owner reviews the three plans.
+
+Proposed order: 28–30 Dec and 2–3 Jan are already open; then 31 Dec and 1 Jan (one trip, 28 Dec–3 Jan), then 24–26 Dec (closures are widest there).
+
+## 7. Decisions (owner, 2026-12-03)
+
+1. **Unconfirmed places on a holiday (C2):**
+   - not in the main schedule, and not counted as the day's content or as a meal option guaranteed by hours;
+   - may be shown in a separate section, «خيار إضافي» (the full wording was cut off in the message: to confirm);
+   - a place confirmed closed is never suggested for that date;
+   - a restaurant inside a closed facility (Fakanál) is excluded unless there is clear evidence it runs and can be entered on its own.
+2. **Events past midnight (C4):** stage 1 only.
+   - An evening suggestion tied to its start date, with the end on the next day stated clearly, plus price, booking, age and the way back where available.
+   - The customer is never assumed to attend because it is suggested.
+   - Nothing unconfirmed under a "confirmed celebration" heading, and no assumed fireworks.
+3. **1 January start (C5):**
+   - 11:00 by default, as a program decision, not a fact about opening hours; every place still follows its own hours.
+   - A start the customer chose is kept, with a suitable notice.
+   - No rest calculation after an optional event for now (only once an event is confirmed inside the plan).
+4. **Minimum for a holiday day (normal pace), a first acceptance bar, not a target to fill with weak stops:**
+   - about 3 hours of actual visits and activities, excluding transfers, waiting and meals;
+   - spread over at least two worthwhile activities, or one long main experience that matches the interests;
+   - a coherent route, with a documented food option available along it (not necessarily a named restaurant);
+   - a fully outdoor day is stated before payment, saying there is no confirmed indoor alternative.
+   - Two hours at a market may be enjoyable, but its length is never stretched to pass the check.
+
+Build instruction: start now with the season-layer structure, the unconfirmed-hours rule and the 1 Jan start, without waiting for all the research. Keep the date block until each date has enough data and passes its test. Do not change ordinary days or trip-length limits.
+
+## 8. Built (2026-12-03, branch `feat/budapest-holidays`, not committed)
+
+**Unconfirmed-hours rule** (`app/lib/planner/budapest/budapestHolidays.ts`, planner only, per trip):
+- For each of 24, 25, 26, 31 Dec and 1 Jan **inside the trip**, a place or restaurant with hours but no dated entry of its own for that date gets a planning exclusion: never on the clock and never a meal.
+- A trip with no such date gets the place data object unchanged (`placesForDates` returns the same object), and the guide never sees the rule.
+- Not affected:
+  - places without hours or always open (squares, bridges, the island, exteriors);
+  - the cruise, whose 2026 timetable lists every evening 23 Nov–31 Dec, with 24 Dec published separately and 2027+ excluded.
+- Fakanál closes with the Great Market Hall on the dates the hall is confirmed closed, unless its own data covers the date.
+- `tripHours.ts`: dated exceptions now also narrow a restaurant's `planningSchedule`. Without this, Gundel stayed a lunch on 25 Dec; only Gundel and Prague's Mlýnec have one, and neither had dated exceptions before.
+
+**Unconfirmed places as extras** (`budapestCityModule.ts`, reason "holidayUnconfirmed", existing text «اختياري: مواعيد العطلة لهاليوم مش مؤكدة. تأكّد من الموقع الرسمي قبل ما تروح.»):
+- The four museums are handled as before, with no cap.
+- Other places with hours that match the request fill a day up to 2 such extras.
+- No restaurants, no cruise, no held-out places.
+
+**Details opened from a holiday day** (`OpeningHours.tsx` + an optional `plannedDate` from the day view):
+- On a date whose hours are a planning exclusion, the hours read «الساعات مش مؤكدة» with no open / closed badge, instead of the empty planning schedule read as «مغلق هذا اليوم».
+- This also corrects the same display for the existing exclusions on main (for example the Opera tour on 31 Dec showed "closed this day").
+- The guide (no date) and ordinary trip dates are unchanged.
+
+**1 January start** (`budapestDayStartFloor`, opt-in `dayStartFloor` in the shared module type):
+- Without a start chosen by the customer, nothing starts before 11:00, with the note «1 يناير بعد ليلة رأس السنة: البرنامج ما بيبلّش قبل الساعة 11:00…».
+- A start the customer chose is kept; when it is earlier than 11:00, the day gets «اخترت تبلّش يوم 1 يناير قبل 11:00…» instead.
+- This applies at creation and after edits (`planCustomizations.ts`), and in the timing check.
+
+**Season layer** (`budapestSeason.ts`, Prague's `CitySeason` shape):
+- Typed data for markets, events and day notes, each with `sourceUrl` and `checked`. The data is empty until the owner's research.
+- Rules:
+  - market notes only with the organisers' hours for that date ("hours not published" never reads as open);
+  - an evening suggestion within 20 min of the last stop and at least 45 min before closing, at most 2 per trip;
+  - an event goes on its start date with "بتخلص بعد منتصف الليل (حسب المنظّمين)" and is never on the clock.
+- Texts translated (English, Hebrew), AI-written, not reviewed.
+
+**Checks** (all pass):
+
+| check | result |
+|---|---|
+| `docs/budapest/tools/bud-holidays.mts` (new; 3 trips × 4 interest sets + sample season data; exits 1 on failure) | 240 / 240 |
+| ordinary dates vs `main` a90488e (flex, Feb, Jul 2027; 1–10 days) | Budapest, Prague and Barcelona 300 / 300 identical |
+| `bud-closeout` | 243 / 243 |
+| `bud-mixed-dates` (its details check now expects the holiday rule on holiday dates; identical elsewhere) | 322 / 322 |
+| `bud-boundary`, `bud-action-save`, `bud-new-requests-gate` | all pass |
+| `bud-i18n` on 704 plans | 0 untranslated |
+| tsc (apart from the known `docs/prague` tool), eslint, `next build --webpack` on a clean copy | pass |
+
+The display was checked by server rendering (`tools/render-hours.mts`), not in a browser or on a phone.
+
+**What the holiday days look like now (no season data yet):**
+- 32 holiday days in the 12 test plans; only 5 reach 180 visit minutes.
+- No restaurant meal on any holiday day (all 10 restaurants are unconfirmed, so lunch is a lunch break).
+- So no date can open yet: section 6 plus the owner's bar in section 7.4.
+
+**Also affected (to know):**
+- The rule works on month-day, so Dec 2027+ holiday dates, which are bookable today, also get it once this is released. Today they plan on weekly hours.
+- Trips that touch a holiday rebalance their other days, because the holiday days lose places.
+
+**Still needed:**
+- **Data** (section 4): holiday hours per place and restaurant with sources; markets and events (with the published end, price, booking, age and the way back); holiday notes.
+- **Code, after the data:**
+  - a day check against the section 7.4 bar (activities, food option along the route, the outdoor-day statement before payment);
+  - the «خيار إضافي» section wording.
+
+## 9. Research applied (2026-12-03, same branch, not committed)
+
+Source: the owner's documented research `Budapest-Holiday-Research-2026-12-03.md` (each item in the code carries its official URL and the read date 2026-12-03; only 2026/27 dates).
+
+**Data** (`budapestSeason.ts` unless named):
+- **Christmas markets** (Advent Bazilika on Szent István tér; Vörösmarty Classic Xmas): weekly and dated hours, free entry, food stalls (no halal / kosher claim), 60 min browse as our estimate, the meal separate.
+  - On the clock (visit and stall meal) **only on 24, 25, 26, 31 Dec and 1 Jan**. Ordinary December days keep their schedules: the market is a note on the Basilica stop and at most an evening suggestion (20 min from the last stop, 45 min before closing, 2 per trip).
+  - 31 Dec closes at 03:00 **the next day**: planned to 23:59 at most, and every text says "after midnight". Vörösmarty is never assumed open on 1 Jan.
+  - Crafts and mini train: a note on the Vörösmarty stop up to 28 Dec only.
+  - A market's stalls are a meal only on the day that visits that market (`insideStop`); a market already visited is never suggested again. No basilica interior visit and no second Vörösmarty square are created by a market.
+- **Gauguin** (`mfab-gauguin`): its own holiday table, 90 min, last entry one hour before closing, its own ticket text (holiday price not confirmed). One visit to the Fine Arts building per trip: never with the permanent collections (similarity group for creation, exclusive group for the day balance and the add list).
+- **Museum of Fine Arts, permanent collections** (`budapestPlaces.ts`): the earlier 26 Dec / 31 Dec / 1 Jan openings are replaced by the official table: closed 21, 24–27, 31 Dec and 1 Jan; 10–18 (some halls closed) on 22–23, 28–30 Dec and 2–3 Jan. Tip updated.
+- **Zoo** (`budapestPlaces.ts`): 25–26 Dec and 1 Jan 09:00–16:00, last entry 15:00 (24 and 31 Dec were already in). Tip updated.
+- **Day notes:** 24 Dec early closings (no evening cruise, no Christmas tram); the tram on 25, 26 Dec and 1 Jan; Gundel's Christmas menu on 25/26 Dec when the day is in City Park (Gundel stays off the clock: no holiday hours); 31 Dec: the owner's Vörösmarty text, the Basilica market until 03:00, Silverline (owner text + €340, dock 11, child age unpublished), Spoon (as an alternative), the way back (go.bkk.hu or a taxi, no all-night metro promise).
+- **Stage 1:** no event on the clock and no event card (Silverline and the Vörösmarty programme are notes on 31 Dec only).
+
+**Not applied (and why):**
+- Castle funicular: not a planner place, nothing to plan (guide only if wanted).
+- The tram note only on 25, 26 Dec and 1 Jan (not 27 Nov–10 Jan), so ordinary days stay identical; can be extended.
+- Legenda: the 2026 timetable already covered 25/26/31 Dec; nothing changed, 2027 stays excluded.
+- Gundel, other restaurants, Madame Tussauds, Light Art Museum, City Hall festival, baths: unchanged (no holiday hours, or guide only).
+
+**Code changes beside the data:**
+- `budapestSeason.ts` planned dates use `override` (the season's weekly schedule is empty, so a plain exception could not open a date).
+- `v2CityPipeline.ts` (shared): a dated-only place counts as known only on a day it exists (`getHours !== undefined`). `cityPlannerModule.ts` / `barcelonaV2Resolve.ts` (shared): `dayNotes(date, stopIds)`.
+- `budapestCityModule.ts`: dated-only ids for the season, stall clusters, `insideStop`, the Fine Arts group, names and ticket estimates of seasonal places. `budapestMetadata.ts`: seasonal metadata kept out of every global list.
+- Translations: 20 texts and 2 after-midnight templates (English, Hebrew; AI-written, not reviewed).
+
+**Acceptance** (`docs/budapest/tools/bud-holiday-acceptance.mts`; full output `acceptance/acceptance-2026-12-03.md`):
+- 132 plans: 1-day on each date (12 interest sets, nature / relax only 1 day), 3-day around each date, and the owner's trips 20–26 Dec, 24–26 Dec, 28 Dec–3 Jan, each in 9 sets.
+- A holiday day passes when: ≥ 180 min of scheduled visits (no meals, transfers or waits); ≥ 2 visits of ≥ 45 min with relevance ≥ 5 (or one of ≥ 120 min); a meal at a place confirmed open that day; not all-outdoor (the pre-payment statement is not built); every stop and meal confirmed; timing guard clean; nothing repeated in the trip; ≤ 30 min of outdoor visits after the sunset estimate.
+
+| Date | Days judged | Passed | Verdict |
+|---|---|---|---|
+| 24 Dec | 48 | 0 | FAIL |
+| 25 Dec | 57 | 30 | FAIL |
+| 26 Dec | 48 | 21 | FAIL |
+| 31 Dec | 39 | 22 | FAIL |
+| 1 Jan | 39 | 0 | FAIL |
+
+- Main reasons: all-outdoor days (most indoor places have no confirmed holiday hours), under 180 min, no documented meal. Nature / relax requests fail every date (all outdoor by nature).
+- Research tests 25 / 25: year rollover (03:00 next day, 23:59 cap, no 2026 data in 2027, no cruise on 1 Jan, 1 Jan from 11:00), collections closed, Gauguin never 24/25 Dec and never with the collections, crafts only to 28 Dec, no running-tram note on 24/31 Dec, no market on two days, no unconfirmed place shown open, 8 days refused (20–27 Dec and Feb 2027) with 7 days accepted.
+- **Decision applied: no date opens; `tripLengthLimits.ts` is untouched.**
+
+**What would move dates** (owner decisions / research, not done):
+- Holiday hours with sources for the indoor places the planner offers most on these dates (counts of "hours not confirmed" extras in the 132 plans): House of Music, National Gallery, Opera tour, House of Terror, St Stephen's Basilica interior, Castle Museum, Great Market Hall (31 Dec).
+- Whether an all-outdoor day may pass once a pre-payment statement exists (to design and build), and whether the block may become per interest (today it is per date for every request).
+- 24 Dec is a half day in the city (markets to 14/15, zoo to 13) and 1 Jan has almost nothing indoor confirmed: likely to stay blocked even with more data.
+
+**Observed, not changed:** on 24 Dec (24–26 Dec, mix) Margaret Island is scheduled 16:15–17:45, after dark; some 24 / 31 Dec days end before 12:30 with nothing after; a shopping-only 1-day trip on 1 Jan has no stop at all.
+
+**Checks (2026-12-03):** bud-holidays 273/273, bud-closeout 243/243, bud-mixed-dates 320/320 (reference now includes the season places), bud-boundary, bud-action-save, bud-new-requests-gate pass; bud-i18n 0 untranslated on 2351 plans; tsc (apart from the known docs/prague tool), eslint, `next build --webpack` on a clean copy pass.
+- **Ordinary dates vs `main` a90488e** (`tools/cities-300.mts`: 300 plans per city, no dates / Feb / Jul 2027): Prague 300/300 and Barcelona 300/300 identical; Budapest 300/300 same schedules (stops, times, meals), 173 differ only in the stored data carried with each plan (the corrected Fine Arts and zoo holiday tables and tips).
+- **Ordinary December / January trips** (`tools/ordinary-december.mts`, 25 trips): 24 same schedules (they gain the market note on the Basilica stop and market evening ideas, plus the corrected data). 1 schedule changed, as intended: food 27–30 Dec, where `main` put the Fine Arts permanent collections on Sun 27 Dec (officially closed that day); the branch puts the Gauguin exhibition (open 09–19) there instead, and that day's meals change with it.
+
+## 10. Phase 3: fixes before new places (2026-12-03, same branch, local commit)
+
+Owner instructions of 2026-12-03 (night), items 1–5, plus: unconfirmed places out of the customer's plan.
+
+**1. Data (`budapestPlaces.ts`, catalog ar / en / he):**
+- **National Gallery**: official holidays page en.mng.hu/opening-hours-during-holidays/, read by us on 2026-12-03 (HTTP 200; it failed with Cloudflare 520 in November) and relayed by the owner the same day. 24–25 Dec closed; 26–30 Dec 10–18, Monday 28 included (`override`); 31 Dec 10–16, last entry 15:00; 1 Jan 12–18; 2 Jan 10–18; last entry 17:00 otherwise. As on ordinary days a visit is planned to end 30 min before closing (17:30; 15:30 on 31 Dec, our margin). The page says holiday hours "may change without notice": the card says so. From 2027/28: unconfirmed again.
+- **Castle Museum**: varmuzeum.hu/en/visit/ (read 2026-12-03): "closed on 10, 24, 25 and 26 December 2026" (confirmed closures, also 10 Dec, an ordinary date). 31 Dec / 1 Jan: no hours published there, still unconfirmed. Card text updated.
+
+**2a. Nature after sunset (`budapestCityModule.ts`, `reviewNatureAfterSunset`):** the last review stage, after every stage that moves or adds a place. A nature walk without its own hours (Margaret Island; Normafa already has a daylight window) that ends after the monthly sunset estimate is moved to an earlier position of the same day (clock order, no new schedule problem, least travel); if none ends before the estimate, it leaves the day and becomes a suggestion ("daylight", new text). 24 Dec, 24–26 Dec mix: Margaret Island 16:15–17:45 → 09:00–10:30. Customer edits keep the existing daylight preference (not this stage).
+
+**2b. Empty days refused before payment:** `rejectEmptyDays` (opt-in, Budapest): a plan with a day without visits is never returned as valid (`EMPTY_DAY_ERROR_AR`). `planPreflight.ts` builds the plan once on the server from the validated answers before any order (`startPersonalizedPlanCheckout`, signed-in and guest, and `startComplimentaryPlan`); refused requests get the code `plan_not_buildable` (questionnaire message in ar / en / he, "you haven't been charged"). Nothing stored, nothing granted; Allpay, prices, webhook and entitlements unchanged; other cities: no extra build. Today's case: shopping-only 1-day trips on each holiday date (5 requests).
+
+**2c. Trace (`docs/budapest/tools/bud-holiday-trace.mts`, output `acceptance/trace-mix-28dec-3jan.txt`):** mix (popular, culture, nature, food), 28 Dec–3 Jan.
+- **31 Dec ends 12:10 with no meal:** by day 4 of a 7-day mix trip almost every relevant place is used on another day (repetition). The remaining candidates: Gauguin (open 09–16, City Park, the day's own area) is out only because the Fine Arts permanent collections are on 2 Jan (one visit to the building per trip) — an engine choice, not a constraint of 31 Dec; Vörösmarty market (open) is out by area (Belváros is not linked to City Park in the planner's area map, although metro M1 runs directly); every restaurant has unconfirmed holiday hours; the market stalls are a meal only on a day that visits the market (`insideStop`). So no documented meal can exist that day unless a market is visited.
+- **1 Jan all outdoor:** the only indoor places open by confirmed hours are the National Gallery (12–18, on 29 Dec in this trip) and Gauguin (12–19, building rule); the National Museum and Fine Arts are closed; the rest unconfirmed. Again repetition from an earlier assignment, not the date.
+- **Engine finding (not changed):** places are assigned to days without regard to which places are scarce on a holiday; a scarcity-aware assignment (gallery on 1 Jan, Gauguin on 31 Dec) would fill both days. Not forced, reported.
+
+**3. Outdoor days (acceptance and plan):** an all-outdoor day is no longer refused for being outdoor. It needs enough varied content (3+ visits, or 2+ in different areas), a documented meal, ≤ 90 min of transfers, no nature after sunset; on a holiday the plan adds the nearest indoor museum open that date by confirmed hours (≤ 30 min, not elsewhere in the trip) as a rainy-day suggestion, and a note: with an alternative "check the weather; an indoor museum is in the suggestions"; without one "no indoor alternative with confirmed hours; not for every weather". Without an alternative the day must be stated **before payment**: the questionnaire notice is **not built**, so such a day fails the check. Short and empty days stay refused.
+
+**4. Per interest:** not opened. Re-measured below.
+
+**5. Season notes:** the BKK Christmas tram note now covers its published season, 27 Nov 2026–10 Jan 2027, except 24 and 31 Dec, on ordinary days too (notes only; visits unchanged). Market evening ideas already run on every in-season day.
+
+**Unconfirmed places (owner):** a place whose holiday hours are not confirmed is never in the customer's plan: no suggestion, no text (the former «مواعيد العطلة لهاليوم مش مؤكدة» item is gone), whatever stage proposed it (full day, closing, kind mismatch, the cruise on 1 Jan 2027, nearby / free-time ideas, the conditional bath / Hospital in the Rock). The planner's internal list of them is kept for research only (`setBudapestHolidayUnconfirmedSink`; printed by the acceptance and trace tools). Documented activities keep their booking instructions (Silverline, Spoon, Gundel's Christmas menu note, markets). The guide is unchanged. The old text stays in the catalog for plans saved earlier.
+
+**Acceptance (`acceptance/acceptance-2026-12-03-round2.md`, plans `acceptance/plans-2026-12-03-round2.md`):** 132 requests, 127 built, 5 refused before payment (shopping 1 day on each date).
+
+| Date | Days judged | Passed | Refused (empty day) | Verdict |
+|---|---|---|---|---|
+| 24 Dec | 47 | 0 | 1 | FAIL |
+| 25 Dec | 56 | 36 | 1 | FAIL |
+| 26 Dec | 47 | 17 | 1 | FAIL |
+| 31 Dec | 38 | 27 | 1 | FAIL |
+| 1 Jan | 38 | 1 | 1 | FAIL |
+
+- Remaining reasons (days): 24 Dec: all-outdoor without an indoor alternative 44, under 180 min 26, not worthwhile 19, no documented meal 13. 25 Dec: outdoor without alternative 14, under 180 min 13, not worthwhile 10, food 8. 26 Dec: no documented meal 28, under 180 min 20. 31 Dec: under 180 min 10, food 6, not worthwhile 4. 1 Jan: under 180 min 32, food 22, not worthwhile 20, outdoor without alternative 4.
+- Research tests 34 / 34 (the earlier 25 plus: no unconfirmed place in any plan, the old text in no plan, no nature after sunset on any day, no empty day returned, the tram across its season, gallery and Castle Museum data and plans).
+
+**Per interest (item 4), requests whose every holiday day passes:** 26 of 127, all 1-day trips on 25, 26 or 31 Dec (popular, food, experiences, nightlife, mix, all, surprise; culture on 26 and 31 only) plus three 3-day trips 25–27 Dec (experiences, mix, all). No interest set passes across trip lengths and overlapping dates (every 3-day trip touching 24 Dec or 1 Jan, and every owner trip, fails). Nature, relax and shopping fail every date. So no group is consistent enough to open; any selective opening would also need the questionnaire and the server together.
+
+**Decision applied: no date opens; `tripLengthLimits.ts` untouched; day limits and payment unchanged.**
+
+**Comparisons with `main` a90488e (same tools as section 9):**
+- Ordinary dates (`tools/cities-300.mts`, 300 requests per city, 1–7 days, Feb / Jul 2027 and undated): Prague 300/300 and Barcelona 300/300 identical; Budapest 300/300 same schedules and meals. 173 Budapest plans differ only in stored place data: the gallery and Castle Museum dated hours and the zoo / Fine Arts card texts (phase 2).
+- Ordinary December trips (`tools/ordinary-december.mts`, 25 trips): 20 same schedules (notes / suggestions / stored hours differ). 5 change:
+  - mix, culture, food and all 27–30 Dec: the gallery is now open on Monday 28 Dec (official table) and the days are reassigned; culture and all 28 Dec now have 3 visits (Fisherman's Bastion, Matthias Church exterior, the gallery 10:45 onward).
+  - all 7–13 Dec, 12 Dec: Margaret Island at 15:15 ended after sunset (estimate 15:55); no earlier position kept the day valid, so it is now a daylight suggestion and the day ends 13:00 (Normafa, Szemlő-hegy cave).
+- Generation time (`tools/time-generation.mts`, this machine): 7-day trips 0.28–0.40 s on ordinary dates, 0.57–0.67 s on 28 Dec–3 Jan: the time the pre-payment check adds once per checkout.
+
+**Other checks:** closeout 259/259, mixed-dates 321/321, boundary all pass, bud-holidays 208/208, action-save 15/15, new-requests gate pass, i18n 0 untranslated (2545 plans), tsc (only the existing `docs/prague` error, not this branch's), eslint on the changed files, `next build --webpack` on a clean copy of the branch: exit 0.
+
+**Observations, not changed:** shopping suggestions (Andrássy, Gozsdu) on 24–26 Dec without a source for shop closures; Gundel's Christmas menu note on 25–26 Dec is kept as a documented activity with its booking instruction although its holiday opening hours are not published.
+

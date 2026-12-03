@@ -127,14 +127,15 @@ export type SeasonDay = { dayNumber: number; date: string; stopIds: readonly str
  * Optional seasonal layer (Prague, 2026-11-25: Christmas markets, New Year's Eve). DATED days only; it never changes the schedule.
  * - stopNote: a note on a stop for that date (e.g. the market on the square), or null.
  * - seasonNoteTexts: every text stopNote can return (an edited day drops them before adding the current one, so a note never repeats).
- * - dayNotes: notes shown at the top of a day for that date.
+ * - dayNotes: notes shown at the top of a day for that date (stopIds: the day's stops at creation, for a note about a nearby place;
+ *   optionalIds: the day's optional suggestions at creation).
  * - eveningSuggestions: optional evening ideas for the trip's days, by day number (the city applies its own limits).
  * - isSeasonalSuggestion / stillSuggested: on an edited day, a seasonal suggestion stays only while it still fits the day.
  */
 export type CitySeason = {
   stopNote: (placeId: string, date: string) => string | null;
   seasonNoteTexts: readonly string[];
-  dayNotes: (date: string) => string[];
+  dayNotes: (date: string, stopIds?: readonly string[], optionalIds?: readonly string[]) => string[];
   eveningSuggestions: (days: readonly SeasonDay[]) => Map<number, { placeId: string; reason: string }>;
   isSeasonalSuggestion: (placeId: string) => boolean;
   stillSuggested: (placeId: string, day: SeasonDay) => boolean;
@@ -164,6 +165,17 @@ export type CityPlannerModule = {
    * checks opening / closing times of seasonal places too. Cities without structured seasons leave it unset (unchanged).
    */
   resolveHoursPerTrip?: boolean;
+  /**
+   * Optional, with resolveHoursPerTrip: the city's place data for a trip with these dates, BEFORE its hours are resolved (Budapest,
+   * 2026-12-03: year-end holidays without a source are not on the clock). It must return the same object when the dates need nothing,
+   * so ordinary trips stay identical. Unset: the place data as it is.
+   */
+  placesForDates?: (places: CityPlaceData, dates: readonly string[] | null) => CityPlaceData;
+  /**
+   * Optional: a dated day's earliest default start (minutes after midnight) and the notes that explain it (Budapest, 1 January). Used
+   * only when the customer chose no start; a chosen start is kept, with `noteCustomerEarlier` when it is earlier. Unset / null: unchanged.
+   */
+  dayStartFloor?: (isoDate: string) => { minutes: number; noteDefault: string; noteCustomerEarlier: string } | null;
   /**
    * Optional, with resolveHoursPerTrip: every day of a dated trip is planned with ITS OWN date's hours (opening, last entry, dated
    * exceptions, sessions) in selection, the day check, the timeline, the final check and the stop's details; a closure or last entry
@@ -245,6 +257,11 @@ export type CityPlannerModule = {
    * has no fallback (no recursion). Unset = one plan, as before.
    */
   fallbackVariant?: { module: () => CityPlannerModule; when: (data: V2Plan) => boolean; cost: (data: V2Plan) => number; minGain: number };
+  /**
+   * Opt-in (Budapest 2026-12-03, owner): a plan with a day that has no visit is never returned as a valid plan; generation fails with
+   * EMPTY_DAY_ERROR_AR instead. The same check refuses such a request before payment (planPreflight.ts). Unset: unchanged.
+   */
+  rejectEmptyDays?: boolean;
   /** Optional (2026-11-21, Budapest): the trip-wide similarity caps for a trip of `days` days. Unset = the city's fixed caps. */
   similarityGroupsFor?: (days: number) => SimilarityGroup[];
   /** One day's legs, used by the reclaim / cross-day / trip-composition passes when they test a changed day. Omit to use

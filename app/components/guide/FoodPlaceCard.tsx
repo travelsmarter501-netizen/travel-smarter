@@ -35,6 +35,7 @@ export default function FoodPlaceCard({
   isFavorite,
   onToggleFavorite,
   plannedWeekday,
+  plannedDate,
   lang = "ar",
 }: {
   place: FoodPlace;
@@ -42,6 +43,8 @@ export default function FoodPlaceCard({
   onToggleFavorite: () => void;
   /** See PlaceDetailsSheet.tsx's own doc comment. Omitted outside a dated itinerary. */
   plannedWeekday?: Weekday;
+  /** The trip day's date (plan view only): on a date whose hours are not confirmed, the hours say so, never "closed". */
+  plannedDate?: string;
   /** Display language (plan view); the guide pages omit it and stay Arabic. */
   lang?: PlanLanguage;
 }) {
@@ -129,7 +132,7 @@ export default function FoodPlaceCard({
         )}
 
         <div className="mt-2">
-          <OpeningHours lang={lang} hours={place.hours} plannedWeekday={plannedWeekday} />
+          <OpeningHours lang={lang} hours={place.hours} plannedWeekday={plannedWeekday} plannedDate={plannedDate} />
         </div>
 
         <div className="mt-3">

@@ -252,6 +252,58 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   anonymous): the site's JS bundle carries the new rule (Budapest 7 days, nature only 1); `/`, `/planner?new=1`, `/photo-credits` and the
   three guides answer 200, and the Budapest guide shows only its lock screen without a purchase; no runtime errors in the first hour.
   Not checked live: the questionnaire clicked through, and a generated paid plan (no real payment made).
+- **Budapest Christmas / New Year, phase 1 (2026-12-03, branch `feat/budapest-holidays` from `a90488e`; not committed, not published;
+  the January purchase test is paused):** owner decisions and details in `docs/budapest/holiday-season-2026/README.md` (sections 7–8).
+  - **Built:**
+    - the unconfirmed-hours rule on 24–26 Dec, 31 Dec and 1 Jan: never on the clock, never a meal, at most an optional extra;
+      Fakanál closes with the Great Market Hall; the cruise is covered by its published 2026 timetable;
+    - 1 Jan starts no earlier than 11:00 unless the customer chose a start (then a notice);
+    - the season-layer skeleton (markets, events past midnight as evening suggestions on their start date, day notes); data still empty;
+    - details opened from a day read "hours not confirmed" on such dates instead of "closed this day" (this also fixes the existing
+      exclusions, for example the Opera tour on 31 Dec).
+  - **Checks:** `bud-holidays.mts` 240/240; ordinary dates identical to `main` (300/300 per city, plus 25 ordinary Dec/Jan trips);
+    Budapest suite, i18n, tsc, eslint, `next build --webpack` pass.
+  - **Remaining:**
+    - the owner's season research (holiday hours with sources, markets, events, notes);
+    - the holiday-day acceptance check (owner bar: about 3 h of real activities, a food option, outdoor days stated before payment);
+    - the «خيار إضافي» wording.
+  - **The date block stays:** only 5 of 32 test holiday days reach 180 visit minutes, and no holiday day has a restaurant meal.
+- **Budapest Christmas / New Year, phase 2: the owner's research applied (2026-12-03, same branch, not committed, not published):**
+  details in `docs/budapest/holiday-season-2026/README.md` section 9.
+  - **Built:** the two Christmas markets (on the clock with their stalls only on the five holiday dates; notes / evening ideas on
+    ordinary days; 31 Dec close at 03:00 handled as the next day), the Gauguin exhibition (never with the permanent collections), the
+    Fine Arts and zoo holiday tables, the day notes (24 Dec, tram, Gundel, New Year's Eve with Silverline / Spoon / the way back), and
+    the acceptance check `docs/budapest/tools/bud-holiday-acceptance.mts` (owner bar + the research's tests).
+  - **Result:** no holiday date passes (24 Dec 0/48 days, 25 Dec 30/57, 26 Dec 21/48, 31 Dec 22/39, 1 Jan 0/39); research tests 25/25.
+    Ordinary dates vs main: Prague and Barcelona 300/300 identical, Budapest 300/300 same schedules; 1 of 25 ordinary Dec trips changes
+    (Fine Arts on its officially closed 27 Dec replaced by Gauguin). Suites, i18n, tsc, eslint, build pass.
+    **The date block is unchanged.**
+  - **Remaining (owner):** holiday hours for the indoor places (House of Music, National Gallery, Opera tour, House of Terror, the
+    Basilica interior, Castle Museum, Great Market Hall on 31 Dec); whether an all-outdoor day may pass with a pre-payment statement
+    (to build) and whether the block may become per interest; the «خيار إضافي» wording.
+- **Budapest Christmas / New Year, phase 3: fixes before new places (2026-12-03, same branch, committed locally, not pushed, not
+  published):** details in `docs/budapest/holiday-season-2026/README.md` section 10.
+  - **Data:** National Gallery holiday hours from en.mng.hu (24–25 Dec closed; 26–30 Dec 10–18; 31 Dec 10–16; 1 Jan 12–18; 2 Jan
+    10–18); Castle Museum closed 10, 24, 25, 26 Dec 2026 (varmuzeum.hu); 31 Dec / 1 Jan still unconfirmed there.
+  - **Built:**
+    - a place with unconfirmed holiday hours is never in the customer's plan (no suggestion, no text); internal research list only;
+    - nature after sunset: a last review stage moves the walk earlier in the day or turns it into a daylight suggestion;
+    - a plan with an empty day is never returned (`rejectEmptyDays`, Budapest) and is refused before any order
+      (`app/lib/planner/planPreflight.ts`, code `plan_not_buildable`; Allpay, prices, webhook, entitlements unchanged);
+    - all-outdoor holiday days: nearest indoor museum open by confirmed hours as a rainy-day suggestion, plus a day note;
+    - the BKK tram note across its season (27 Nov – 10 Jan).
+  - **Result:** no holiday date passes (24 Dec 0/47 days, 25 Dec 36/56, 26 Dec 17/47, 31 Dec 27/38, 1 Jan 1/38; 5 shopping-only
+    1-day requests refused before payment); research tests 34/34; 26 of 127 requests fully pass, no interest group consistent across
+    lengths and dates. **The date block is unchanged; trip-length limits and payment unchanged.**
+  - **Checks:** ordinary dates vs `main` a90488e: Prague and Barcelona 300/300 identical, Budapest 300/300 same schedules
+    (only stored hours and card texts differ); ordinary December trips: 5 of 25 schedules change for the new confirmed data
+    (gallery open Monday 28 Dec, Castle Museum closed 10 Dec) or the sunset rule (Margaret Island off 12 Dec at 15:15, now a daylight
+    suggestion; that day ends 13:00). Suites (closeout 259/259, mixed-dates 321/321, boundary, holidays 208/208, action-save, gate),
+    i18n, tsc (only the existing `docs/prague` error), eslint and `next build --webpack` pass. A 7-day generation takes 0.3–0.7 s
+    locally (the time the pre-payment check adds).
+  - **Remaining (owner):** the questionnaire's pre-payment notice for all-outdoor days (not built, so such days fail); holiday hours
+    for the other indoor places and restaurants; an engine change that assigns holiday-scarce places (gallery, Gauguin) to the
+    holidays (found by the trace, not changed); shopping suggestions on 24–26 Dec without a source.
 
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).

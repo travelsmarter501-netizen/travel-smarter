@@ -1,0 +1,43 @@
+
+=== 20-27 Dec
+D1 2026-12-20 sunday | 10:15-12:15 house-of-music · 13:00-14:15 🍽 menza · 15:00-16:00 opera-house-tour · 16:10-16:55 andrassy-avenue · 18:00-19:30 🍽 new-york-cafe
+    optional: szechenyi-bath [اختياري بشرط: ممنوع تحت 14 سنة، مختلط وب]
+D2 2026-12-21 monday | 09:00-09:15 matthias-church-exterior · 09:45-10:25 fishermans-bastion · 11:00-12:30 castle-museum · 12:45-14:00 🍽 lunch-break · 14:10-14:40 varkert-bazar · 15:00-15:15 chain-bridge
+    optional: hospital-in-the-rock [اختياري بشرط: ممنوع تحت 6 سنين، والجولة ] ; gerbeaud [استراحة قهوة اختيارية قريبة من مسارك]
+D3 2026-12-22 tuesday | 09:00-09:40 buda-castle-terraces · 10:00-12:00 hungarian-national-gallery · 12:45-14:00 🍽 21-restaurant
+D4 2026-12-23 wednesday | 09:00-11:30 budapest-zoo · 11:40-12:00 heroes-square · 12:30-13:45 🍽 gundel · 14:15-16:15 museum-of-fine-arts · 18:00-19:30 🍽 varosliget-cafe
+D5 2026-12-24 thursday | 09:00-10:15 st-stephens-basilica · 10:30-10:50 liberty-square · 11:05-11:25 parliament-exterior · 11:35-11:45 shoes-on-the-danube · 12:30-13:45 🍽 hungarikum-bisztro · 14:30-16:00 margaret-island
+D6 2026-12-25 friday | 10:30-11:15 citadella · 11:40-12:25 vaci-utca · 12:40-13:10 danube-promenade · 13:30-14:45 🍽 lunch-break · 15:40-16:40 danube-legend-cruise · 18:00-19:30 🍽 frici-papa
+D7 2026-12-26 saturday | 09:00-11:00 normafa-loop · 12:30-13:45 🍽 lunch-break
+D8 2026-12-27 sunday | 09:15-09:30 liberty-bridge · 10:00-11:30 hungarian-national-museum · 12:00-13:00 great-market-hall · 13:15-14:30 🍽 lunch-break · 15:15-16:30 holocaust-memorial-center
+
+=== 20-26 Dec (7d)
+D1 2026-12-20 sunday | 10:15-12:15 house-of-music · 13:00-14:15 🍽 menza · 15:00-16:00 opera-house-tour · 16:10-16:55 andrassy-avenue · 18:00-19:30 🍽 new-york-cafe
+    optional: szechenyi-bath [اختياري بشرط: ممنوع تحت 14 سنة، مختلط وب]
+D2 2026-12-21 monday | 09:00-09:15 matthias-church-exterior · 09:45-10:25 fishermans-bastion · 10:45-11:25 buda-castle-terraces · 11:45-13:15 castle-museum · 13:30-14:45 🍽 lunch-break · 14:55-15:25 varkert-bazar
+    optional: hospital-in-the-rock [اختياري بشرط: ممنوع تحت 6 سنين، والجولة ]
+D3 2026-12-22 tuesday | 09:00-09:15 liberty-bridge · 09:45-10:45 great-market-hall · 11:05-11:50 vaci-utca · 12:15-12:30 chain-bridge · 13:00-14:15 🍽 21-restaurant · 15:00-17:00 hungarian-national-gallery
+    optional: gerbeaud [استراحة قهوة اختيارية قريبة من مسارك]
+D4 2026-12-23 wednesday | 09:00-11:30 budapest-zoo · 12:30-13:45 🍽 gundel · 14:15-16:15 museum-of-fine-arts · 16:25-16:45 heroes-square · 18:00-19:30 🍽 varosliget-cafe
+D5 2026-12-24 thursday | 09:00-10:30 margaret-island · 11:00-11:20 parliament-exterior · 11:30-11:40 shoes-on-the-danube · 12:00-12:20 liberty-square · 12:45-14:00 🍽 hungarikum-bisztro · 18:00-19:30 🍽 pierrot
+D6 2026-12-25 friday | 09:30-10:15 citadella · 11:00-12:15 st-stephens-basilica · 12:35-13:05 danube-promenade · 13:30-14:45 🍽 lunch-break · 15:40-16:40 danube-legend-cruise · 18:00-19:30 🍽 frici-papa
+    optional: gozsdu-udvar [قريب من مسارك إذا حابب]
+D7 2026-12-26 saturday | 09:00-11:00 normafa-loop · 12:30-13:45 🍽 lunch-break
+
+=== 24-26 Dec
+D1 2026-12-24 thursday | 09:00-09:15 matthias-church-exterior · 09:45-10:25 fishermans-bastion · 11:00-11:10 shoes-on-the-danube · 11:45-12:00 chain-bridge · 12:30-13:45 🍽 hungarikum-bisztro · 14:30-16:00 margaret-island
+    optional: hungarian-national-gallery [اختياري: مواعيد العطلة لهاليوم مش مؤكدة.] ; hospital-in-the-rock [اختياري بشرط: ممنوع تحت 6 سنين، والجولة ] ; gerbeaud [استراحة قهوة اختيارية قريبة من مسارك]
+D2 2026-12-25 friday | 09:00-09:45 citadella · 10:30-11:15 vaci-utca · 11:45-12:15 gozsdu-udvar · 12:45-14:00 🍽 frici-papa · 15:40-16:40 danube-legend-cruise · 18:00-19:30 🍽 new-york-cafe
+D3 2026-12-26 saturday | 09:00-09:20 parliament-exterior · 10:00-11:15 st-stephens-basilica · 11:45-12:30 andrassy-avenue · 13:00-14:15 🍽 menza · 15:00-15:20 heroes-square · 15:45-17:45 museum-of-fine-arts · 18:15-19:45 🍽 varosliget-cafe
+    optional: opera-house-tour [اختياري: مواعيد العطلة لهاليوم مش مؤكدة.] ; house-of-music [اختياري: مواعيد العطلة لهاليوم مش مؤكدة.] ; szechenyi-bath [اختياري بشرط: ممنوع تحت 14 سنة، مختلط وب]
+
+=== 28 Dec-3 Jan
+D1 2026-12-28 monday | 09:00-09:30 varkert-bazar · 09:50-10:05 chain-bridge · 10:30-11:45 st-stephens-basilica · 12:00-12:45 andrassy-avenue · 13:15-14:30 🍽 menza · 15:00-16:00 opera-house-tour · 18:00-19:30 🍽 frici-papa
+    optional: hospital-in-the-rock [اختياري بشرط: ممنوع تحت 6 سنين، والجولة ] ; gerbeaud [استراحة قهوة اختيارية قريبة من مسارك]
+D2 2026-12-29 tuesday | 09:00-09:40 buda-castle-terraces · 10:00-11:30 castle-museum · 12:00-12:40 fishermans-bastion · 12:50-13:05 matthias-church-exterior · 13:30-14:45 🍽 21-restaurant · 15:30-17:30 hungarian-national-gallery
+D3 2026-12-30 wednesday | 09:00-09:15 liberty-bridge · 09:45-10:45 great-market-hall · 11:05-11:50 vaci-utca · 12:05-12:35 danube-promenade · 13:00-14:15 🍽 lunch-break · 14:40-15:25 citadella · 16:20-17:20 danube-legend-cruise · 18:00-19:30 🍽 new-york-cafe
+D4 2026-12-31 thursday | 09:20-09:40 heroes-square · 10:00-12:00 museum-of-fine-arts · 12:20-12:40 vajdahunyad-castle · 13:15-14:30 🍽 varosliget-cafe
+    optional: budapest-zoo [اختياري: اليوم مليان، زوره إذا ضل عندك و] ; szechenyi-bath [اختياري بشرط: ممنوع تحت 14 سنة، مختلط وب]
+D5 2027-01-01 friday | 09:00-10:30 margaret-island · 11:00-11:20 parliament-exterior · 11:30-11:40 shoes-on-the-danube · 12:00-12:20 liberty-square · 12:45-14:00 🍽 hungarikum-bisztro · 18:00-19:30 🍽 pierrot
+D6 2027-01-02 saturday | 10:00-11:15 holocaust-memorial-center · 12:30-13:45 🍽 fakanal · 14:15-15:45 hungarian-national-museum
+D7 2027-01-03 sunday | 10:15-12:15 house-of-music · 12:45-14:00 🍽 gundel · 14:45-16:15 house-of-terror

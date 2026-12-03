@@ -17,7 +17,11 @@ import {
   type OwnerPlanResult,
 } from "../lib/commerce/personalizedPlan";
 import { normalizePersonalizedAnswers } from "../lib/planner/personalizedPlanAnswers";
+import { preflightPersonalizedPlan } from "../lib/planner/planPreflight";
 import type { StartCheckoutResult } from "../checkout/actions";
+
+/** Customer text (2026-12-03), AI-written, not reviewed by the owner. The page shows its own translation of the code. */
+const PLAN_NOT_BUILDABLE_AR = "ما قدرنا نبني خطة كاملة لهالتواريخ والاهتمامات (في يوم ما إله برنامج). جرّب تغيّر التواريخ أو تضيف اهتمامات. ما انطلب منك أي دفع.";
 
 /**
  * Personalized Plan purchase, step 2 of the flow:
@@ -46,6 +50,8 @@ export async function startPersonalizedPlanCheckout(input: { destinationId?: unk
     if (await ownsPersonalizedPlan(user.id)) {
       return { ok: false, error: "مخطط الرحلات المخصص مفتوح لك مسبقًا — أنشئ خطتك بدون أي دفع جديد.", code: "planner_already_unlocked" };
     }
+    // Before any order (owner, 2026-12-03): a request whose plan cannot be built (a day without any visit) is refused here.
+    if (!(await preflightPersonalizedPlan(normalized.destinationId, normalized.answers)).ok) return { ok: false, error: PLAN_NOT_BUILDABLE_AR, code: "plan_not_buildable" };
     const order = await createPersonalizedPlanOrder({ userId: user.id, destinationId: normalized.destinationId, answers: normalized.answers });
     if (!order.ok) return { ok: false, error: order.error, code: order.code };
 
@@ -62,6 +68,8 @@ export async function startPersonalizedPlanCheckout(input: { destinationId?: unk
   if (!email) {
     return { ok: false, error: "أدخل بريدًا إلكترونيًا صحيحًا — بنرسل عليه تأكيد الدفع.", code: "invalid_email" };
   }
+
+  if (!(await preflightPersonalizedPlan(normalized.destinationId, normalized.answers)).ok) return { ok: false, error: PLAN_NOT_BUILDABLE_AR, code: "plan_not_buildable" };
 
   const claimToken = generateClaimToken();
   const order = await createPersonalizedPlanOrder({
@@ -98,6 +106,7 @@ export async function generatePersonalizedPlanAction(requestId: string): Promise
 export async function startComplimentaryPlan(input: { destinationId?: unknown; answers?: unknown }): Promise<CreateComplimentaryRequestResult> {
   const normalized = normalizePersonalizedAnswers(input?.answers, input?.destinationId);
   if (!normalized.ok) return { ok: false, code: "invalid_planner_answers" };
+  if (!(await preflightPersonalizedPlan(normalized.destinationId, normalized.answers)).ok) return { ok: false, code: "plan_not_buildable" };
   return createComplimentaryPlanRequest({ destinationId: normalized.destinationId, answers: normalized.answers });
 }
 

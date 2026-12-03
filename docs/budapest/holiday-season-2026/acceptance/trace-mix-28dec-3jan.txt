@@ -1,0 +1,115 @@
+Request: 2026-12-28..2027-01-03, interests popular, cultureHistory, natureViews, food
+  2026-12-28: varkert-bazar, chain-bridge, st-stephens-basilica, andrassy-avenue, opera-house-tour | meals lunch menza 13:15; dinner(opt) frici-papa 18:00
+  2026-12-29: buda-castle-terraces, castle-museum, fishermans-bastion, matthias-church-exterior, hungarian-national-gallery | meals lunch 21-restaurant 13:30; dinner(opt) hungarikum-bisztro 18:15
+  2026-12-30: danube-promenade, great-market-hall, citadella, danube-legend-cruise | meals lunch fakanal 13:15; dinner(opt) new-york-cafe 18:00
+  2026-12-31: budapest-zoo, vajdahunyad-castle | meals lunch(opt) lunch-break 12:30
+  2027-01-01: margaret-island, shoes-on-the-danube, parliament-exterior, liberty-square, advent-bazilika | meals lunch advent-bazilika-food 13:15
+  2027-01-02: heroes-square, museum-of-fine-arts, house-of-terror | meals lunch gundel 12:30; dinner(opt) varosliget-cafe 18:00
+  2027-01-03: vaci-utca, hungarian-national-museum, liberty-bridge, holocaust-memorial-center | meals lunch lunch-break 12:45
+
+=== 2026-12-31 (day 4) ===
+stops: 09:00-11:30 budapest-zoo, 11:50-12:10 vajdahunyad-castle; meals: lunch(optional) lunch-break 12:30
+areas: city-park; internal unconfirmed list: none
+-- visits --
+  vorosmarty-xmas: area: belvaros not in or next to city-park · open 11:00-23:59 · relevance 7 · belvaros · 60 min
+  arena-mall: interest: relevance 2 (< 5) · no hours (outdoor) · relevance 2 · kerepes · 90 min
+  gozsdu-udvar: interest: relevance 3 (< 5) · no hours (outdoor) · relevance 3 · erzsebetvaros · 30 min
+  andrassy-avenue: repetition: already on day 1 · no hours (outdoor) · relevance 6 · terezvaros · 45 min
+  chain-bridge: repetition: already on day 1 · no hours (outdoor) · relevance 9 · lipotvaros · 15 min
+  st-stephens-basilica: repetition: already on day 1 · unconfirmed (holiday hours, no source) · relevance 10 · lipotvaros · 75 min
+  varkert-bazar: repetition: already on day 1 · unconfirmed (holiday hours, no source) · relevance 6 · castle-hill · 30 min
+  opera-house-tour: repetition: already on day 1 · unconfirmed (holiday hours, no source) · relevance 8 · terezvaros · 60 min
+  fishermans-bastion: repetition: already on day 2 · no hours (outdoor) · relevance 10 · castle-hill · 40 min
+  matthias-church-exterior: repetition: already on day 2 · no hours (outdoor) · relevance 7 · castle-hill · 15 min
+  buda-castle-terraces: repetition: already on day 2 · no hours (outdoor) · relevance 9 · castle-hill · 40 min
+  hungarian-national-gallery: repetition: already on day 2 · open 10:00-15:30 · relevance 9 · castle-hill · 120 min
+  castle-museum: repetition: already on day 2 · unconfirmed (holiday hours, no source) · relevance 8 · castle-hill · 90 min
+  danube-promenade: repetition: already on day 3 · no hours (outdoor) · relevance 8 · belvaros · 30 min
+  great-market-hall: repetition: already on day 3 · no hours (outdoor) · relevance 8 · belvaros · 60 min
+  danube-legend-cruise: repetition: already on day 3 · open (weekly hours) · relevance 8 · belvaros · 60 min
+  citadella: repetition: already on day 3 · unconfirmed (holiday hours, no source) · relevance 9 · gellert-hill · 45 min
+  parliament-exterior: repetition: already on day 5 · no hours (outdoor) · relevance 10 · lipotvaros · 20 min
+  liberty-square: repetition: already on day 5 · no hours (outdoor) · relevance 7 · lipotvaros · 20 min
+  shoes-on-the-danube: repetition: already on day 5 · no hours (outdoor) · relevance 8 · lipotvaros · 10 min
+  margaret-island: repetition: already on day 5 · no hours (outdoor) · relevance 9 · margaret-island · 90 min
+  advent-bazilika: repetition: already on day 5 · open 11:00-23:59 · relevance 7 · lipotvaros · 60 min
+  museum-of-fine-arts: repetition: already on day 6 · closed (confirmed) · relevance 9 · city-park · 120 min
+  heroes-square: repetition: already on day 6 · no hours (outdoor) · relevance 9 · city-park · 20 min
+  house-of-terror: repetition: already on day 6 · unconfirmed (holiday hours, no source) · relevance 9 · terezvaros · 90 min
+  vaci-utca: repetition: already on day 7 · no hours (outdoor) · relevance 6 · belvaros · 45 min
+  liberty-bridge: repetition: already on day 7 · no hours (outdoor) · relevance 7 · belvaros · 15 min
+  hungarian-national-museum: repetition: already on day 7 · open 10:00-14:00 · relevance 9 · palotanegyed · 90 min
+  holocaust-memorial-center: repetition: already on day 7 · unconfirmed (holiday hours, no source) · relevance 9 · ferencvaros · 75 min
+  mfab-gauguin: repetition: same building already in the trip (Fine Arts) · open 09:00-16:00 · relevance 9 · city-park · 90 min
+  museum-of-ethnography: time: closed (confirmed) · closed (confirmed) · relevance 8 · city-park · 90 min
+  fuveszkert: time: closed (confirmed) · closed (confirmed) · relevance 8 · ferencvaros · 60 min
+  szemlo-hegyi-cave: time: closed (confirmed) · closed (confirmed) · relevance 8 · szemlohegy · 60 min
+  normafa-loop: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source) · relevance 10 · buda-hills · 120 min
+  house-of-music: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source) · relevance 7 · city-park · 120 min
+  buda-arboretum: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source) · relevance 8 · gellert-hill · 60 min
+-- food --
+  hungarikum-bisztro: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source)
+  menza: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source)
+  frici-papa: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source)
+  21-restaurant: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source)
+  pierrot: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source)
+  new-york-cafe: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source)
+  gundel: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source)
+  varosliget-cafe: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source)
+  fakanal: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source)
+  gerbeaud: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source)
+  advent-bazilika-food: rule: stalls only on the day that visits advent-bazilika (insideStop), visited on day 5 · open 11:00-23:59
+  vorosmarty-xmas-food: rule: stalls only on the day that visits vorosmarty-xmas (insideStop) · open 11:00-23:59
+-- meal windows: day ends 12:10; scheduled meals 1; a lunch is planned only inside the day's program (the day must still run at lunch time) --
+
+=== 2027-01-01 (day 5) ===
+stops: 11:00-12:30 margaret-island, 14:50-15:00 shoes-on-the-danube, 15:10-15:30 parliament-exterior, 15:45-16:05 liberty-square, 16:20-17:20 advent-bazilika; meals: lunch advent-bazilika-food 13:15
+areas: margaret-island, lipotvaros; internal unconfirmed list: normafa-loop
+-- visits --
+  arena-mall: interest: relevance 2 (< 5) · no hours (outdoor) · relevance 2 · kerepes · 90 min
+  gozsdu-udvar: interest: relevance 3 (< 5) · no hours (outdoor) · relevance 3 · erzsebetvaros · 30 min
+  andrassy-avenue: repetition: already on day 1 · no hours (outdoor) · relevance 6 · terezvaros · 45 min
+  chain-bridge: repetition: already on day 1 · no hours (outdoor) · relevance 9 · lipotvaros · 15 min
+  st-stephens-basilica: repetition: already on day 1 · unconfirmed (holiday hours, no source) · relevance 10 · lipotvaros · 75 min
+  varkert-bazar: repetition: already on day 1 · unconfirmed (holiday hours, no source) · relevance 6 · castle-hill · 30 min
+  opera-house-tour: repetition: already on day 1 · unconfirmed (holiday hours, no source) · relevance 8 · terezvaros · 60 min
+  fishermans-bastion: repetition: already on day 2 · no hours (outdoor) · relevance 10 · castle-hill · 40 min
+  matthias-church-exterior: repetition: already on day 2 · no hours (outdoor) · relevance 7 · castle-hill · 15 min
+  buda-castle-terraces: repetition: already on day 2 · no hours (outdoor) · relevance 9 · castle-hill · 40 min
+  hungarian-national-gallery: repetition: already on day 2 · open 12:00-17:30 · relevance 9 · castle-hill · 120 min
+  castle-museum: repetition: already on day 2 · unconfirmed (holiday hours, no source) · relevance 8 · castle-hill · 90 min
+  danube-promenade: repetition: already on day 3 · no hours (outdoor) · relevance 8 · belvaros · 30 min
+  great-market-hall: repetition: already on day 3 · no hours (outdoor) · relevance 8 · belvaros · 60 min
+  danube-legend-cruise: repetition: already on day 3 · unconfirmed (holiday hours, no source) · relevance 8 · belvaros · 60 min
+  citadella: repetition: already on day 3 · unconfirmed (holiday hours, no source) · relevance 9 · gellert-hill · 45 min
+  vajdahunyad-castle: repetition: already on day 4 · no hours (outdoor) · relevance 5 · city-park · 20 min
+  budapest-zoo: repetition: already on day 4 · open 09:00-16:00 · relevance 7 · city-park · 150 min
+  museum-of-fine-arts: repetition: already on day 6 · closed (confirmed) · relevance 9 · city-park · 120 min
+  heroes-square: repetition: already on day 6 · no hours (outdoor) · relevance 9 · city-park · 20 min
+  house-of-terror: repetition: already on day 6 · unconfirmed (holiday hours, no source) · relevance 9 · terezvaros · 90 min
+  hungarian-national-museum: repetition: already on day 7 · closed (confirmed) · relevance 9 · palotanegyed · 90 min
+  vaci-utca: repetition: already on day 7 · no hours (outdoor) · relevance 6 · belvaros · 45 min
+  liberty-bridge: repetition: already on day 7 · no hours (outdoor) · relevance 7 · belvaros · 15 min
+  holocaust-memorial-center: repetition: already on day 7 · unconfirmed (holiday hours, no source) · relevance 9 · ferencvaros · 75 min
+  mfab-gauguin: repetition: same building already in the trip (Fine Arts) · open 12:00-19:00 · relevance 9 · city-park · 90 min
+  museum-of-ethnography: time: closed (confirmed) · closed (confirmed) · relevance 8 · city-park · 90 min
+  fuveszkert: time: closed (confirmed) · closed (confirmed) · relevance 8 · ferencvaros · 60 min
+  szemlo-hegyi-cave: time: closed (confirmed) · closed (confirmed) · relevance 8 · szemlohegy · 60 min
+  vorosmarty-xmas: time: closed / not on the clock that date · closed / not on the clock that date · relevance 7 · belvaros · 60 min
+  normafa-loop: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source) · relevance 10 · buda-hills · 120 min
+  house-of-music: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source) · relevance 7 · city-park · 120 min
+  buda-arboretum: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source) · relevance 8 · gellert-hill · 60 min
+-- food --
+  hungarikum-bisztro: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source)
+  menza: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source)
+  frici-papa: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source)
+  21-restaurant: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source)
+  pierrot: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source)
+  new-york-cafe: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source)
+  gundel: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source)
+  varosliget-cafe: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source)
+  fakanal: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source)
+  gerbeaud: time: unconfirmed (holiday hours, no source) · unconfirmed (holiday hours, no source)
+  advent-bazilika-food: on this day already · open 11:00-18:00
+  vorosmarty-xmas-food: time: closed / not on the clock that date · closed / not on the clock that date
+-- meal windows: day ends 17:20; scheduled meals 1; a lunch is planned only inside the day's program (the day must still run at lunch time) --

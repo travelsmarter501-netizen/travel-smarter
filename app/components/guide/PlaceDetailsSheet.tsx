@@ -34,6 +34,7 @@ export default function PlaceDetailsSheet({
   open,
   onClose,
   plannedWeekday,
+  plannedDate,
   lang = "ar",
   notes,
 }: {
@@ -42,6 +43,8 @@ export default function PlaceDetailsSheet({
   open: boolean;
   onClose: () => void;
   plannedWeekday?: Weekday;
+  /** The trip day's date (plan view only): on a date whose hours are not confirmed, the hours say so, never "closed". */
+  plannedDate?: string;
   /** Display language (plan view). Omitted by the guide = Arabic. */
   lang?: PlanLanguage;
   /** The plan's notes for this place on that day (hours, closures, timing), shown first. The day view no longer prints them on the card (2026-11-22). */
@@ -67,6 +70,7 @@ export default function PlaceDetailsSheet({
           isFavorite={isFavorite("attraction", resolved.place.id)}
           onToggleFavorite={() => toggleFavorite("attraction", resolved.place.id)}
           plannedWeekday={plannedWeekday}
+          plannedDate={plannedDate}
           lang={lang}
         />
       )}
@@ -76,6 +80,7 @@ export default function PlaceDetailsSheet({
           isFavorite={isFavorite("food", resolved.place.id)}
           onToggleFavorite={() => toggleFavorite("food", resolved.place.id)}
           plannedWeekday={plannedWeekday}
+          plannedDate={plannedDate}
           lang={lang}
         />
       )}
@@ -85,6 +90,7 @@ export default function PlaceDetailsSheet({
           isFavorite={isFavorite("experience", resolved.place.id)}
           onToggleFavorite={() => toggleFavorite("experience", resolved.place.id)}
           plannedWeekday={plannedWeekday}
+          plannedDate={plannedDate}
           lang={lang}
         />
       )}
@@ -94,6 +100,7 @@ export default function PlaceDetailsSheet({
           isFavorite={isFavorite("nightlife", resolved.place.id)}
           onToggleFavorite={() => toggleFavorite("nightlife", resolved.place.id)}
           plannedWeekday={plannedWeekday}
+          plannedDate={plannedDate}
           lang={lang}
         />
       )}
@@ -111,6 +118,7 @@ export default function PlaceDetailsSheet({
           isFavorite={isFavorite("shopping", resolved.place.id)}
           onToggleFavorite={() => toggleFavorite("shopping", resolved.place.id)}
           plannedWeekday={plannedWeekday}
+          plannedDate={plannedDate}
           lang={lang}
         />
       )}

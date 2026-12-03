@@ -534,7 +534,7 @@ export default function SmartPlannerV2Day({
         </BottomSheet>
       )}
 
-      <PlaceDetailsSheet guideSlug={guideSlug} resolved={activeResolved} open={!!activePlaceId} onClose={() => setActivePlaceId(null)} plannedWeekday={day.weekday} lang={lang} notes={activeNotes} />
+      <PlaceDetailsSheet guideSlug={guideSlug} resolved={activeResolved} open={!!activePlaceId} onClose={() => setActivePlaceId(null)} plannedWeekday={day.weekday} plannedDate={day.actualDate} lang={lang} notes={activeNotes} />
     </div>
   );
 }

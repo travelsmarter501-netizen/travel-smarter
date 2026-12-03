@@ -93,17 +93,30 @@ for (const entry of BUDAPEST_PLANNER_METADATA) if (FREE_NO_ENTRANCE.has(entry.pl
 for (const entry of BUDAPEST_PLANNER_METADATA) if (entry.placeId === "great-market-hall") entry.lunchInside = true;
 // 2026-12-01, round 4 (owner approved the test): a day that waits for the evening cruise starts later (trips of 5+ days, budapestCityModule).
 for (const entry of BUDAPEST_PLANNER_METADATA) if (entry.placeId === "danube-legend-cruise") entry.lateStartForDeparture = true;
-const BY_ID = new Map(BUDAPEST_PLANNER_METADATA.map((entry) => [entry.placeId, entry]));
+/**
+ * Season 2026/27 (owner research read 2026-12-03, budapestSeason.ts). NOT in BUDAPEST_PLANNER_METADATA: every global use of that list
+ * (cluster centroids for the stay, trip sizing, holiday extras) stays exactly as before. These entries join a request's list only
+ * (budapestPlannerMetadataForInterests), and the city module lists them as dated-only places, so a trip keeps them only when one of its
+ * days can plan them: the markets on the year-end holiday dates, the exhibition on the dates of its published table.
+ * Weights (planning judgements): a Christmas market serves popular, local tradition (crafts, food: culture 5), experiences and
+ * shopping; the exhibition is culture. Browsing a market: 60 min (the research's estimate is 60-75: the shorter end, never stretched).
+ */
+export const BUDAPEST_SEASONAL_METADATA: PlannerPlaceMetadata[] = [
+  { ...place("advent-bazilika", "lipotvaros", [7, 5, 0, 3, 5, 7], 6, "anytime", 60), approachMarginMinutes: 5 },
+  { ...place("vorosmarty-xmas", "belvaros", [7, 5, 0, 3, 5, 7], 6, "anytime", 60), approachMarginMinutes: 5 },
+  place("mfab-gauguin", "city-park", [5, 9, 0, 0, 3, 0], 6, "daytime", 90),
+];
+const BY_ID = new Map([...BUDAPEST_PLANNER_METADATA, ...BUDAPEST_SEASONAL_METADATA].map((entry) => [entry.placeId, entry]));
 
 // Per request (same rule as Prague): the shared legacy key foodShoppingNightlife carries only what the customer chose.
-const FOOD_WEIGHT: Record<string, number> = { "great-market-hall": 8 };
+const FOOD_WEIGHT: Record<string, number> = { "great-market-hall": 8, "advent-bazilika": 7, "vorosmarty-xmas": 7 };
 const NIGHTLIFE_WEIGHT: Record<string, number> = { "danube-legend-cruise": 7, "gozsdu-udvar": 4 };
 
 export function budapestPlannerMetadataForInterests(v2Interests: readonly V2PlannerInterest[], surpriseMe: boolean): PlannerPlaceMetadata[] {
   const food = surpriseMe || v2Interests.includes("food");
   const shopping = v2Interests.includes("shopping");
   const nightlife = v2Interests.includes("nightlife");
-  return BUDAPEST_PLANNER_METADATA.map((entry) => {
+  return [...BUDAPEST_PLANNER_METADATA, ...BUDAPEST_SEASONAL_METADATA].map((entry) => {
     const weight = Math.max(food ? (FOOD_WEIGHT[entry.placeId] ?? 0) : 0, shopping ? entry.weights.foodShoppingNightlife : 0, nightlife ? (NIGHTLIFE_WEIGHT[entry.placeId] ?? 0) : 0);
     return weight === entry.weights.foodShoppingNightlife ? entry : { ...entry, weights: { ...entry.weights, foodShoppingNightlife: weight } };
   });

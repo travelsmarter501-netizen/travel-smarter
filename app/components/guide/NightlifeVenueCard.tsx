@@ -14,6 +14,7 @@ export default function NightlifeVenueCard({
   isFavorite,
   onToggleFavorite,
   plannedWeekday,
+  plannedDate,
   lang = "ar",
 }: {
   venue: NightlifeVenue;
@@ -21,6 +22,8 @@ export default function NightlifeVenueCard({
   onToggleFavorite: () => void;
   /** See PlaceDetailsSheet.tsx's own doc comment. Omitted outside a dated itinerary. */
   plannedWeekday?: Weekday;
+  /** The trip day's date (plan view only): on a date whose hours are not confirmed, the hours say so, never "closed". */
+  plannedDate?: string;
   /** Display language (plan view); the guide pages omit it and stay Arabic. */
   lang?: PlanLanguage;
 }) {
@@ -100,7 +103,7 @@ export default function NightlifeVenueCard({
         )}
 
         <div className="mt-3">
-          <OpeningHours lang={lang} hours={venue.hours} plannedWeekday={plannedWeekday} />
+          <OpeningHours lang={lang} hours={venue.hours} plannedWeekday={plannedWeekday} plannedDate={plannedDate} />
         </div>
 
         {(venue.entryPriceText || venue.musicStyle || venue.dressCode || venue.ageRequirement) && (

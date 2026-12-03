@@ -1,0 +1,83 @@
+places in data: 62  in planner metadata: 36
+{
+ "12-24": {
+  "weekly(assumed)": 7,
+  "noHours": 15,
+  "EXCL": 6,
+  "closed": 7,
+  "special": 1
+ },
+ "12-25": {
+  "weekly(assumed)": 9,
+  "noHours": 15,
+  "EXCL": 6,
+  "closed": 6
+ },
+ "12-26": {
+  "weekly(assumed)": 9,
+  "noHours": 15,
+  "EXCL": 6,
+  "closed": 5,
+  "special": 1
+ },
+ "12-31": {
+  "weekly(assumed)": 9,
+  "noHours": 15,
+  "EXCL": 6,
+  "special": 3,
+  "closed": 3
+ },
+ "01-01": {
+  "weekly(assumed)": 8,
+  "noHours": 15,
+  "EXCL": 7,
+  "closed": 5,
+  "special": 1
+ }
+}
+attractions    st-stephens-basilica               fixed     weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed) 
+attractions    parliament-exterior                -         noHours          noHours          noHours          noHours          noHours         
+attractions    shoes-on-the-danube                -         noHours          noHours          noHours          noHours          noHours         
+attractions    chain-bridge                       -         noHours          noHours          noHours          noHours          noHours         
+attractions    fishermans-bastion                 always-open weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed) 
+attractions    matthias-church-exterior           -         noHours          noHours          noHours          noHours          noHours         
+attractions    hungarian-national-gallery         variable  EXCL             EXCL             EXCL             EXCL             EXCL            
+attractions    hungarian-national-museum          variable  closed           closed           closed           special:10:00-14:00 closed          
+attractions    museum-of-fine-arts                fixed     closed           closed           special:10:00-18:00 special:10:00-16:00 special:12:00-18:00
+attractions    opera-house-tour                   fixed     EXCL             EXCL             EXCL             EXCL             EXCL            
+attractions    citadella                          variable  weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed) 
+attractions    heroes-square                      -         noHours          noHours          noHours          noHours          noHours         
+attractions    vajdahunyad-castle                 -         noHours          noHours          noHours          noHours          noHours         
+attractions    budapest-zoo                       variable  special:09:00-13:00 weekly(assumed)  weekly(assumed)  special:09:00-13:00 weekly(assumed) 
+attractions    house-of-music                     variable  EXCL             EXCL             EXCL             EXCL             EXCL            
+attractions    museum-of-ethnography              fixed     closed           closed           closed           closed           closed          
+attractions    margaret-island                    -         noHours          noHours          noHours          noHours          noHours         
+attractions    house-of-terror                    variable  EXCL             EXCL             EXCL             EXCL             EXCL            
+attractions    holocaust-memorial-center          variable  EXCL             EXCL             EXCL             EXCL             EXCL            
+attractions    castle-museum                      variable  EXCL             EXCL             EXCL             EXCL             EXCL            
+attractions    buda-castle-terraces               -         noHours          noHours          noHours          noHours          noHours         
+attractions    varkert-bazar                      fixed     weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed) 
+attractions    liberty-square                     -         noHours          noHours          noHours          noHours          noHours         
+attractions    danube-promenade                   -         noHours          noHours          noHours          noHours          noHours         
+attractions    liberty-bridge                     -         noHours          noHours          noHours          noHours          noHours         
+attractions    fuveszkert                         variable  closed           closed           closed           closed           closed          
+attractions    buda-arboretum                     variable  weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed) 
+attractions    normafa-loop                       variable  weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed) 
+attractions    szemlo-hegyi-cave                  fixed     closed           closed           closed           closed           closed          
+experiences    danube-legend-cruise               variable  closed           weekly(assumed)  weekly(assumed)  weekly(assumed)  EXCL            
+areas          margaret-island                    -         noHours          noHours          noHours          noHours          noHours         
+shoppingAreas  great-market-hall                  variable  closed           closed           closed           weekly(assumed)  closed          
+shoppingAreas  vaci-utca                          -         noHours          noHours          noHours          noHours          noHours         
+shoppingAreas  andrassy-avenue                    -         noHours          noHours          noHours          noHours          noHours         
+shoppingAreas  gozsdu-udvar                       -         noHours          noHours          noHours          noHours          noHours         
+shoppingAreas  arena-mall                         fixed     weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed) 
+foodPlaces     hungarikum-bisztro                 fixed     weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed) 
+foodPlaces     menza                              fixed     weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed) 
+foodPlaces     frici-papa                         fixed     weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed) 
+foodPlaces     21-restaurant                      fixed     weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed) 
+foodPlaces     pierrot                            fixed     weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed) 
+foodPlaces     new-york-cafe                      fixed     weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed) 
+foodPlaces     gundel                             fixed     weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed) 
+foodPlaces     varosliget-cafe                    fixed     weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed) 
+foodPlaces     fakanal                            fixed     weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed) 
+foodPlaces     gerbeaud                           fixed     weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed)  weekly(assumed) 

@@ -25,7 +25,12 @@ import { useGuideTimeZone } from "./GuideTimeZone";
  * old saved plan with no `weekday` field): behavior is 100% identical to before this prop
  * existed -- real "right now" hours/status, exactly as a Guide visitor browsing today expects.
  */
-export default function OpeningHours({ hours, timeZone: timeZoneProp, plannedWeekday, lang = "ar" }: { hours?: HoursInfo; timeZone?: string; plannedWeekday?: Weekday; lang?: PlanLanguage }) {
+/*
+ * `plannedDate` (optional, plan view of a dated trip): when that date's hours are not confirmed (a planning exclusion: the place is kept
+ * off the clock, which is NOT a closure), the trip-day view says "hours not confirmed" with no open / closed status, instead of reading
+ * the empty planning schedule as "closed this day" (2026-12-03, year-end holiday rule). Omitted: exactly as before.
+ */
+export default function OpeningHours({ hours, timeZone: timeZoneProp, plannedWeekday, plannedDate, lang = "ar" }: { hours?: HoursInfo; timeZone?: string; plannedWeekday?: Weekday; plannedDate?: string; lang?: PlanLanguage }) {
   const [expanded, setExpanded] = useState(false);
   // The city's zone inside a guide (GuideTimeZone); Barcelona's zone elsewhere, as before.
   const guideTimeZone = useGuideTimeZone();
@@ -103,6 +108,7 @@ export default function OpeningHours({ hours, timeZone: timeZoneProp, plannedWee
   }
   // type === "fixed"
   const isPlanned = plannedWeekday !== undefined;
+  const unconfirmedOnPlannedDay = isPlanned && !!plannedDate && hasDatedHours(hours) && placeHoursOnDate(hours, plannedDate).unconfirmed;
   // A place visited only in sessions (a guided tour at set times): the session starts, never the schedule as continuous hours.
   if (hours.sessionStarts && hours.sessionStarts.length > 0) {
     const day = plannedWeekday ?? getNowInTimeZone(timeZone).weekday;
@@ -113,6 +119,8 @@ export default function OpeningHours({ hours, timeZone: timeZoneProp, plannedWee
       <div className="rounded-lg bg-slate-50 px-2.5 py-2 text-sm">
         {unconfirmedToday ? (
           <p className="font-semibold text-slate-900">{ui.sessionsUnconfirmedToday}</p>
+        ) : unconfirmedOnPlannedDay ? (
+          <p className="font-semibold text-slate-900">🕒 {ui.unconfirmed}</p>
         ) : (
           <p className="text-slate-700">
             <span className="text-slate-500">{ui.sessionsTitle}</span>
@@ -139,14 +147,14 @@ export default function OpeningHours({ hours, timeZone: timeZoneProp, plannedWee
   // A place without dated hours, and the trip-day view: exactly as before.
   const live = !isPlanned && hasDatedHours(hours) ? guideHoursNow(hours, timeZone) : null;
   const displayDay = plannedWeekday ?? live?.weekday ?? getNowInTimeZone(timeZone).weekday;
-  const displayText = live ? (live.today.unconfirmed ? ui.unconfirmed : formatIntervals(live.today.intervals)) : formatIntervals(hours.schedule[displayDay]);
+  const displayText = unconfirmedOnPlannedDay ? ui.unconfirmed : live ? (live.today.unconfirmed ? ui.unconfirmed : formatIntervals(live.today.intervals)) : formatIntervals(hours.schedule[displayDay]);
   // For a planned itinerary day, "open/closed" is a fact about that day's own schedule (does it
   // have any interval at all) -- never a live "right now" status, which has no honest meaning
   // for a date that may not be today. `isOpenNow` (real-time) is only computed/used when there is
   // no planned day at all.
   const openOnPlannedDay = (hours.schedule[displayDay]?.length ?? 0) > 0;
   const openNow = isPlanned ? false : live ? live.openNow : isOpenNow(hours.schedule, timeZone);
-  const showStatus = isPlanned || openNow !== null;
+  const showStatus = !unconfirmedOnPlannedDay && (isPlanned || openNow !== null);
   const isOpenForDisplay = isPlanned ? openOnPlannedDay : openNow === true;
   const statusLabel = isPlanned ? (openOnPlannedDay ? ui.openThisDay : ui.closedThisDay) : openNow ? ui.openNow : ui.closedNow;
 
@@ -184,7 +192,7 @@ export default function OpeningHours({ hours, timeZone: timeZoneProp, plannedWee
                   <span className="rounded-full bg-teal-100 px-1.5 py-0.5 text-[10px] text-teal-700">{isPlanned ? ui.yourTripDay : ui.todayBadge}</span>
                 )}
               </span>
-              <span className={day === displayDay ? "font-semibold text-teal-800" : "text-slate-700"}>{live && day === displayDay ? displayText : formatIntervals(hours.schedule[day])}</span>
+              <span className={day === displayDay ? "font-semibold text-teal-800" : "text-slate-700"}>{(live || unconfirmedOnPlannedDay) && day === displayDay ? displayText : formatIntervals(hours.schedule[day])}</span>
             </div>
           ))}
         </div>

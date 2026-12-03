@@ -92,9 +92,11 @@ const dateOf = (arrival: string, dayNumber: number) => { const d = new Date(arri
 const scheduled = (plan: any, placeId: string) => (plan?.days ?? []).flatMap((d: any) => (d.timeline?.stops ?? []).filter((s: any) => s.placeId === placeId).map((s: any) => ({ day: d.dayNumber, start: s.startMinutes, end: s.endMinutes })));
 const suggested = (plan: any, placeId: string) => (plan?.days ?? []).flatMap((d: any) => (d.optionalNearby ?? []).filter((o: any) => o.id === placeId).map((o: any) => ({ day: d.dayNumber, reason: o.reason })));
 const REASON = "اختياري: مواعيد العطلة لهاليوم مش مؤكدة. تأكّد من الموقع الرسمي قبل ما تروح.";
-// Year-end dates (24-26 Dec, 31 Dec, 1 Jan) whose hours are unconfirmed: from Dec 2026 for the gallery, the Opera tour and the House of
-// Music (no kept official source); from Dec 2027 for the National Museum (its 2026 table is official).
-const unconfirmedFrom = (placeId: string) => (placeId === MNM ? 2027 : 2026);
+// Year-end dates (24-26 Dec, 31 Dec, 1 Jan) whose hours are unconfirmed: from Dec 2026 for the Opera tour and the House of Music (no kept
+// official source); from Dec 2027 for the National Museum and the National Gallery (their 2026/27 tables are official; the gallery's
+// was read on 2026-12-03).
+const unconfirmedFrom = (placeId: string) => (placeId === MNM || placeId === MNG ? 2027 : 2026);
+const MNG_CLOSED_2026 = ["2026-12-24", "2026-12-25"];
 const unconfirmedOn = (placeId: string, iso: string) => {
   const y = Number(iso.slice(0, 4)), md = iso.slice(5);
   return (["12-24", "12-25", "12-26", "12-31"].includes(md) && y >= unconfirmedFrom(placeId)) || (md === "01-01" && y - 1 >= unconfirmedFrom(placeId));
@@ -102,8 +104,8 @@ const unconfirmedOn = (placeId: string, iso: string) => {
 const MNM_CLOSED_2026 = ["2026-12-24", "2026-12-25", "2026-12-26", "2027-01-01"];
 const { BUDAPEST_CITY_MODULE } = await import(pathToFileURL(R + "lib/planner/budapest/budapestCityModule.ts").href);
 
-/** The rule on one generated trip: never on the clock on an unconfirmed date; a conditional suggestion with the reason exactly when the
- *  place matches the request (the module's own relevance rule), the trip has such a date and the plan has the place nowhere else. */
+/** The rule on one generated trip: never on the clock on an unconfirmed date, and (owner 2026-12-03) never suggested in the plan either:
+ *  no item with the former "holiday hours not confirmed" reason, and no suggestion of the place on an unconfirmed date. */
 async function holidayTrip(id: string, a: string, d: string, interests: string[]) {
   const plan = await gen(id, a, d, interests);
   check(`${id}: generated`, !!plan);
@@ -118,11 +120,11 @@ async function holidayTrip(id: string, a: string, d: string, interests: string[]
       check(`${id}: museum not on an official closed date`, onClock.every((v: any) => !MNM_CLOSED_2026.includes(v.iso)), JSON.stringify(onClock.map((v: any) => v.iso)));
       for (const v of onClock.filter((x: any) => x.iso === "2026-12-31")) check(`${id}: museum on 31 Dec 2026 within 10:00-14:00, start by 13:00`, v.start >= toMin("10:00") && v.end <= toMin("14:00") && v.start <= toMin("13:00"), `${v.start}-${v.end}`);
     }
+    if (p === MNG) check(`${id}: gallery not on its official closed dates (24-25 Dec 2026)`, onClock.every((v: any) => !MNG_CLOSED_2026.includes(v.iso)), JSON.stringify(onClock.map((v: any) => v.iso)));
     const all = suggested(plan, p);
     const withReason = all.filter((s: any) => s.reason === REASON);
-    const otherOptional = all.length - withReason.length;
-    const expected = relevance(p) >= threshold && onClock.length === 0 && otherOptional === 0 && tripDates.some((iso: string) => unconfirmedOn(p, iso)) ? 1 : 0;
-    check(`${id}: ${p} conditional suggestion ${expected ? "offered" : "not offered"} (relevance ${relevance(p)}/${threshold}, on clock ${onClock.length}, other suggestion ${otherOptional})`, withReason.length === expected && withReason.every((s: any) => unconfirmedOn(p, dateOf(a, s.day))), JSON.stringify(withReason));
+    const onUnconfirmed = all.filter((s: any) => unconfirmedOn(p, dateOf(a, s.day)));
+    check(`${id}: ${p} never suggested with unconfirmed holiday hours (relevance ${relevance(p)}/${threshold}, trip has such a date: ${tripDates.some((iso: string) => unconfirmedOn(p, iso))})`, withReason.length === 0 && onUnconfirmed.length === 0, JSON.stringify(all));
   }
 }
 for (const [id, a, d, interests] of [
@@ -160,7 +162,9 @@ for (const [id, a, d, interests] of [
     [MNM, "2027-01-02", "10:00-18:00", "17:00"], [MNM, "2027-12-24", "", ""], [MNM, "2027-12-27", "", ""], [MNM, "2027-12-28", "10:00-18:00", "17:00"], [MNM, "2027-12-31", "", ""],
     [OPERA, "2026-12-23", "13:30-17:30", "16:30"], [OPERA, "2026-12-27", "13:30-17:30", "16:30"], [OPERA, "2026-12-24", "", ""], [OPERA, "2026-12-31", "", ""], [OPERA, "2027-01-01", "", ""],
     [HOM, "2026-12-23", "10:15-17:50", "16:15"], [HOM, "2026-12-27", "10:15-17:50", "16:15"], [HOM, "2026-12-25", "10:15-19:50", ""], [HOM, "2026-12-26", "", ""], [HOM, "2027-01-01", "", ""],
-    [MNG, "2026-12-23", "10:00-17:30", "17:00"], [MNG, "2026-12-30", "10:00-17:30", "17:00"], [MNG, "2026-12-24", "", ""], [MNG, "2026-12-28", "", ""], [MNG, "2027-01-01", "", ""],
+    [MNG, "2026-12-23", "10:00-17:30", "17:00"], [MNG, "2026-12-30", "10:00-17:30", "17:00"], [MNG, "2026-12-24", "", ""], [MNG, "2026-12-25", "", ""],
+    // Official holidays page (read 2026-12-03): Monday 28 Dec open, 31 Dec 10-16 (planned to 15:30), 1 Jan 12-18; 2027/28 unconfirmed.
+    [MNG, "2026-12-28", "10:00-17:30", "17:00"], [MNG, "2026-12-31", "10:00-15:30", "15:00"], [MNG, "2027-01-01", "12:00-17:30", "17:00"], [MNG, "2027-12-24", "", ""],
   ];
   for (const [id, iso, ranges, last] of expect) {
     const got = on(id, iso);
@@ -169,7 +173,7 @@ for (const [id, a, d, interests] of [
     check(`planning hours ${id} ${iso}`, got.ranges === want && (want === "" || got.last === last), `${got.ranges || "none"} last ${got.last || "-"}`);
   }
   check("museum card shows its 2026 holiday text", hoursOf(MNM)?.type === "variable" && String(hoursOf(MNM).display).startsWith("مواعيد العطلة: 24–26 ديسمبر 2026 مسكّر"));
-  check("gallery card says the year-end hours are not confirmed (no dates stated as fact)", hoursOf(MNG)?.type === "variable" && String(hoursOf(MNG).display).startsWith("مواعيد عطلة آخر السنة (24–26 و31 ديسمبر و1 يناير): ما قدرنا نتأكد منها"));
+  check("gallery card shows the official 2026/27 holiday hours (may change without notice)", hoursOf(MNG)?.type === "variable" && String(hoursOf(MNG).display).startsWith("عطلة آخر السنة 2026/27 (حسب موقع المتحف، وممكن تتغيّر بدون إعلان): 24–25 ديسمبر مسكّر"));
   check("House of Music card is a text (no weekly table that says open on a holiday)", hoursOf(HOM)?.type === "variable" && String(hoursOf(HOM).display).includes("مواعيد عطلة آخر السنة (24–26 و31 ديسمبر و1 يناير) مش مؤكدة"));
 }
 

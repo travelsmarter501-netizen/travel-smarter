@@ -170,8 +170,16 @@ export function resolveHoursForTrip(hours: HoursInfo | undefined, dates: readonl
     const exceptions = hours.recurringClosures?.length ? [...(hours.dateExceptions ?? []), ...recurringAsExceptions(hours.recurringClosures, dates)] : hours.dateExceptions;
     if (!exceptions?.length) return hours;
     const applied = applyExceptions(hours.schedule, hours.lastEntry, exceptions, dates);
-    if (!applied.changed) return hours;
-    return { ...hours, schedule: applied.schedule, ...(applied.lastEntry ? { lastEntry: applied.lastEntry } : {}) };
+    // A narrower planning window (planningSchedule, which the planner reads instead of the schedule) gets the same dated exceptions:
+    // before 2026-12-03 a dated closure of such a place was ignored by the planner (no place had both until the Budapest holiday rule).
+    const planning = hours.planningSchedule ? applyExceptions(hours.planningSchedule, undefined, exceptions, dates) : null;
+    if (!applied.changed && !planning?.changed) return hours;
+    return {
+      ...hours,
+      schedule: applied.schedule,
+      ...(applied.lastEntry ? { lastEntry: applied.lastEntry } : {}),
+      ...(planning?.changed ? { planningSchedule: planning.schedule } : {}),
+    };
   }
 
   if (hours.type === "variable" && hours.seasonalSchedules?.length) {

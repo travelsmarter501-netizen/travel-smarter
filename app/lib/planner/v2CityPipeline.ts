@@ -62,6 +62,16 @@ const MIN_SUPPORTED_DAYS = 1;
  * the city's previous valid variant, and the plan with the lower cost is returned (the variant must win by its minGain). Unset: one plan.
  */
 export async function generateCityPlanV2(baseCity: CityPlannerModule, input: GenerateCityPlanV2Input): Promise<GenerateCityPlanV2Result> {
+  const result = await generateCityPlanV2Chosen(baseCity, input);
+  // Opt-in (city.rejectEmptyDays): a plan with a day without any visit is not a valid plan.
+  if (baseCity.rejectEmptyDays && result.ok && result.data.days.some((day) => day.stops.length === 0)) return { ok: false, error: EMPTY_DAY_ERROR_AR };
+  return result;
+}
+
+/** Customer text (2026-12-03), AI-written, not reviewed by the owner. */
+export const EMPTY_DAY_ERROR_AR = "ما قدرنا نبني برنامج لكل يوم من رحلتك بهالتواريخ والاهتمامات. جرّب تغيّر التواريخ أو تضيف اهتمامات.";
+
+async function generateCityPlanV2Chosen(baseCity: CityPlannerModule, input: GenerateCityPlanV2Input): Promise<GenerateCityPlanV2Result> {
   const first = await generateCityPlanV2Once(baseCity, input);
   const fallback = baseCity.fallbackVariant;
   if (!fallback || !first.ok || !fallback.when(first.data)) return first;
@@ -83,7 +93,8 @@ async function generateCityPlanV2Once(baseCity: CityPlannerModule, input: Genera
     // keeps its place data object unchanged.
     const datesOfTrip =
       input.dateMode === "specific" && typeof input.arrivalDate === "string" && typeof input.departureDate === "string" ? tripDates(input.arrivalDate, input.departureDate) : null;
-    let city: CityPlannerModule = baseCity.resolveHoursPerTrip ? { ...baseCity, places: resolvePlacesForTrip(baseCity.places, datesOfTrip) } : baseCity;
+    const placesFor = (dates: readonly string[] | null) => (baseCity.placesForDates ? baseCity.placesForDates(baseCity.places, dates) : baseCity.places);
+    let city: CityPlannerModule = baseCity.resolveHoursPerTrip ? { ...baseCity, places: resolvePlacesForTrip(placesFor(datesOfTrip), datesOfTrip) } : baseCity;
     // Opt-in (city.resolveHoursPerDay): every day of a dated trip uses ITS OWN date's hours (opening, last entry, dated exceptions,
     // sessions), never a closure or last entry of another trip day. One resolution per date, cached. Unset: the trip-level data above.
     const perDay = !!baseCity.resolveHoursPerDay && !!datesOfTrip;
@@ -91,7 +102,7 @@ async function generateCityPlanV2Once(baseCity: CityPlannerModule, input: Genera
     const cityOnDate = (isoDate: string | null | undefined): CityPlannerModule => {
       if (!perDay || !isoDate) return city;
       let dayCity = cityByDate.get(isoDate);
-      if (!dayCity) cityByDate.set(isoDate, (dayCity = { ...city, places: resolvePlacesForTrip(baseCity.places, [isoDate]) }));
+      if (!dayCity) cityByDate.set(isoDate, (dayCity = { ...city, places: resolvePlacesForTrip(placesFor([isoDate]), [isoDate]) }));
       return dayCity;
     };
     const tripHoursLookup = hoursLookupForPlaces(city.places);
@@ -241,7 +252,9 @@ async function generateCityPlanV2Once(baseCity: CityPlannerModule, input: Genera
     const metadataForRequest = city.metadataForInterests ? city.metadataForInterests(v2Interests, surpriseMe) : city.destinationConfig.plannerMetadata;
     // Opt-in (city.datedOnlyPlaceIds): a timetabled place stays in this request's list only when at least one day of the trip has a known
     // departure (dated plans, open that day). Without dates, or with no departure on any trip day, no pass ever sees it. Unset: same list.
-    const hasKnownDeparture = (placeId: string) => !!datesOfTrip && !!eligibilityFn && Array.from({ length: days }, (_, i) => i + 1).some((dayNumber) => eligibilityFn!(placeId, dayNumber));
+    // 2026-12-03: the place must also EXIST on that day (a seasonal place exists only in trips of its season; a missing place reads as open).
+    const hasKnownDeparture = (placeId: string) =>
+      !!datesOfTrip && !!eligibilityFn && datesOfTrip.some((date, i) => i < days && getHours(placeId, date) !== undefined && eligibilityFn!(placeId, i + 1));
     // Opt-in (city.placesNotForTrip, Budapest 2026-11-21): places a trip of this length does not plan with (they can still be added by hand).
     const notForTrip = city.placesNotForTrip?.(days, { relevance: city.placeRelevance ? city.placeRelevance(v2Interests, surpriseMe) : null, surpriseMe });
     const metadataForLength = notForTrip?.size ? metadataForRequest.filter((meta) => !notForTrip.has(meta.placeId)) : metadataForRequest;

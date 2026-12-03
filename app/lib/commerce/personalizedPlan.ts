@@ -87,7 +87,7 @@ export async function createPersonalizedPlanOrder(params: {
 }
 
 // ── complimentary (demo) requests ────────────────────────────────────────────────────────────────────────
-export type ComplimentaryErrorCode = "login_required" | "not_available" | "invalid_planner_answers" | "create_failed";
+export type ComplimentaryErrorCode = "login_required" | "not_available" | "invalid_planner_answers" | "create_failed" | "plan_not_buildable";
 export type CreateComplimentaryRequestResult = { ok: true; requestId: string } | { ok: false; code: ComplimentaryErrorCode };
 
 /**

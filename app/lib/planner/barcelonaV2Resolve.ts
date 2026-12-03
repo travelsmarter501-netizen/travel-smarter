@@ -306,7 +306,9 @@ export function mealSlotHintsFromTimeline(
   legs: PlannerRouteLeg[],
   weekday: Weekday | null,
   month: number | null,
-  startMinutesOverride: number | null = null
+  startMinutesOverride: number | null = null,
+  /** Optional: the day's start floor (CityPlannerModule.dayStartFloor), when the customer chose no start. */
+  startFloorMinutes: number | null = null
 ): {
   lunchAfterIndex?: number;
   breakfastStart?: number;
@@ -318,19 +320,19 @@ export function mealSlotHintsFromTimeline(
 } {
   const legBetween = timelineLegBetween(city);
   const afterLast = !!city.mealStops.lunchAfterLastStop;
-  const lunch = lunchPlacementFromTimeline(timelineStops, legs, weekday, month, true, startMinutesOverride, legBetween, afterLast);
-  const plain = buildBarcelonaDayTimeline(timelineStops, legs, [], weekday, month, startMinutesOverride, legBetween);
+  const lunch = lunchPlacementFromTimeline(timelineStops, legs, weekday, month, true, startMinutesOverride, legBetween, afterLast, startFloorMinutes);
+  const plain = buildBarcelonaDayTimeline(timelineStops, legs, [], weekday, month, startMinutesOverride, legBetween, startFloorMinutes);
   const lunchExtra = lunch ? MEAL_ASSUMED_DURATION_MINUTES.lunch + 2 * 25 : 0;
   const dinnerStart = Math.max(city.mealStops.flexibleMeals?.dinnerEarliest ?? MEAL_TARGET_WINDOW.dinner.earliest, Math.ceil((plain.dayEndMinutes + lunchExtra + 25) / 15) * 15);
   return {
     lunchAfterIndex: lunch?.afterIndex,
     // Breakfast places must be open by 9:00 (the rule the breakfast list was chosen by); the timeline then starts breakfast at
     // 8:00 or at the place's opening, whichever is later.
-    breakfastStart: startMinutesOverride ?? 9 * 60,
+    breakfastStart: startMinutesOverride ?? Math.max(9 * 60, startFloorMinutes ?? 0),
     lunchStart: lunch?.estimatedStart,
     dinnerStart,
     reuseWhenNoneLeft: true,
-    lunchFor: (breakfast) => lunchPlacementFromTimeline(timelineStops, legs, weekday, month, breakfast ?? false, startMinutesOverride, legBetween, afterLast),
+    lunchFor: (breakfast) => lunchPlacementFromTimeline(timelineStops, legs, weekday, month, breakfast ?? false, startMinutesOverride, legBetween, afterLast, startFloorMinutes),
     stopIds: timelineStops.map((stop) => stop.placeId),
   };
 }
@@ -479,7 +481,9 @@ export function resolveV2Plan(
           day.stops.map((stop, i) => ({ placeId: stop.placeId, visitDurationMinutes: earlyStops[i].visitDurationMinutes, hours: earlyStops[i].hours, preferredTime: city.metadataById(stop.placeId)?.preferredTime ?? "anytime", arrivalBufferMinutes: earlyStops[i].visitMode === "outside" ? undefined : city.metadataById(stop.placeId)?.arrivalBufferMinutes, approachMarginMinutes: city.metadataById(stop.placeId)?.approachMarginMinutes, lateStartForDeparture: city.metadataById(stop.placeId)?.lateStartForDeparture, lunchInside: city.metadataById(stop.placeId)?.lunchInside, showWindow: city.metadataById(stop.placeId)?.showWindow })),
           legsByDay[index] ?? [],
           weekday ?? null,
-          month
+          month,
+          null,
+          dateForDay ? (city.dayStartFloor?.(dateForDay)?.minutes ?? null) : null
         )
       : undefined;
     const mealStopsAll = buildMealStopsForDay(mealStopCity, stopClusters, weekday ?? null, v2Interests, usedPlaceIds, usedFoodCategoryIds, surpriseMe, stopVisitMinutes, dinnerAvoid ? { ...(slotHints ?? {}), dinnerAvoid } : slotHints);
@@ -591,7 +595,7 @@ export function resolveV2Plan(
       ...(meal.optional ? { optional: true } : {}),
       ...(meal.earliestStart !== undefined ? { earliestStart: meal.earliestStart } : {}),
     }));
-    const timeline = buildBarcelonaDayTimeline(timelineStops, legs, timelineMeals, weekday ?? null, month, null, timelineLegBetween(city));
+    const timeline = buildBarcelonaDayTimeline(timelineStops, legs, timelineMeals, weekday ?? null, month, null, timelineLegBetween(city), dateForDay ? (city.dayStartFloor?.(dateForDay)?.minutes ?? null) : null);
 
     const notedStops = withDaylightNotes(city, withShowWindowNotes(city, resolvedStops, timeline), timeline, month);
     const resolvedDay: V2Day = {
@@ -623,7 +627,7 @@ export function resolveV2Plan(
     const season = city.season;
     days.forEach((day, i) => {
       if (!day.actualDate) return;
-      const notes = season.dayNotes(day.actualDate);
+      const notes = season.dayNotes(day.actualDate, day.stops.map((s) => s.id), day.optionalNearby.map((o) => o.id));
       days[i] = { ...day, stops: withSeasonStopNotes(season, day.stops, day.actualDate), ...(notes.length ? { notes } : {}) };
     });
     const picks = season.eveningSuggestions(days.map(seasonDayOf).filter((d): d is SeasonDay => d !== null));
@@ -632,6 +636,15 @@ export function resolveV2Plan(
       const entry = i >= 0 ? resolveOptionalNearby(city, { placeId: pick.placeId, type: "local", reason: pick.reason }, placeDetails) : null;
       if (entry) days[i] = { ...days[i], optionalNearby: [...days[i].optionalNearby, entry] };
     }
+  }
+
+  // Opt-in (city.dayStartFloor): a dated day planned to start no earlier than the floor says so at the top of the day.
+  if (city.dayStartFloor) {
+    const floorOf = city.dayStartFloor;
+    days.forEach((day, i) => {
+      const floor = day.actualDate ? floorOf(day.actualDate) : null;
+      if (floor) days[i] = { ...day, notes: [...(day.notes ?? []), floor.noteDefault] };
+    });
   }
 
   // Per-day hours: a stop's details are the record of ITS OWN day (that date's hours and last entry); a suggestion of the same place

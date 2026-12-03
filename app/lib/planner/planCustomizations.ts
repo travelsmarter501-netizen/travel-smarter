@@ -493,7 +493,8 @@ function cityForAddedPlaces(city: CityPlannerModule, baseDay: V2Day): CityPlanne
   let byDate = CITY_FOR_DAY_DATE.get(city);
   if (!byDate) CITY_FOR_DAY_DATE.set(city, (byDate = new Map()));
   let resolved = byDate.get(key);
-  if (!resolved) byDate.set(key, (resolved = { ...city, places: resolvePlacesForTrip(city.places, baseDay.actualDate ? [baseDay.actualDate] : null) }));
+  const dates = baseDay.actualDate ? [baseDay.actualDate] : null;
+  if (!resolved) byDate.set(key, (resolved = { ...city, places: resolvePlacesForTrip(city.placesForDates ? city.placesForDates(city.places, dates) : city.places, dates) }));
   return resolved;
 }
 
@@ -525,17 +526,20 @@ function buildDay(city: CityPlannerModule, baseDay: V2Day, edit: DayCustomizatio
     showWindow: city.metadataById(stop.id)?.showWindow,
   }));
   const month = baseDay.actualDate ? Number(baseDay.actualDate.slice(5, 7)) : null;
+  // Opt-in (city.dayStartFloor): without a start the customer chose, the day keeps the planned floor; a chosen start always wins.
+  const startFloor = baseDay.actualDate ? (city.dayStartFloor?.(baseDay.actualDate) ?? null) : null;
+  const floorMinutes = startFloor && edit.startMinutes == null ? startFloor.minutes : null;
   const breakfastMeal = (baseDay.mealStops ?? []).find((m) => m.mealType === "breakfast");
   const hasBreakfast = !!breakfastMeal;
   // Cities with `mealLegsInTimeline`: lunch is placed from the edited day's real timeline, like a new plan.
   const lunchAfterIndex = city.mealLegsInTimeline
-    ? lunchPlacementFromTimeline(timelineStops, legs, baseDay.weekday ?? null, month, breakfastMeal ? { placeId: breakfastMeal.id, hours: breakfastMeal.hours } : false, edit.startMinutes ?? null, timelineLegBetween(city), !!city.mealStops.lunchAfterLastStop)?.afterIndex
+    ? lunchPlacementFromTimeline(timelineStops, legs, baseDay.weekday ?? null, month, breakfastMeal ? { placeId: breakfastMeal.id, hours: breakfastMeal.hours } : false, edit.startMinutes ?? null, timelineLegBetween(city), !!city.mealStops.lunchAfterLastStop, floorMinutes)?.afterIndex
     : city.mealStops.lunchByClock
       ? lunchIndexByClock(stops.map((stop) => stop.visitDurationMinutes), hasBreakfast)
       : undefined;
   const mealStops = placeMeals(baseDay, stops.length, lunchAfterIndex);
   const timelineMeals: TimelineMealInput[] = mealStops.map((meal) => ({ placeId: meal.id, mealType: meal.mealType, afterStopIndex: meal.afterStopIndex, hours: meal.hours, ...(meal.optional ? { optional: true } : {}), ...(meal.earliestStart !== undefined ? { earliestStart: meal.earliestStart } : {}) }));
-  const timeline = buildBarcelonaDayTimeline(timelineStops, legs, timelineMeals, baseDay.weekday ?? null, month, edit.startMinutes ?? null, timelineLegBetween(city));
+  const timeline = buildBarcelonaDayTimeline(timelineStops, legs, timelineMeals, baseDay.weekday ?? null, month, edit.startMinutes ?? null, timelineLegBetween(city), floorMinutes);
 
   let day: V2Day = {
     ...baseDay,
@@ -546,6 +550,14 @@ function buildDay(city: CityPlannerModule, baseDay: V2Day, edit: DayCustomizatio
     totalVisitMinutes: stops.reduce((sum, stop) => sum + stop.visitDurationMinutes, 0),
     optionalNearby: baseDay.optionalNearby.filter((n) => !order.includes(n.id)),
   };
+  if (startFloor) {
+    // The floor's note follows the start: the default note without a chosen start, the reminder when the customer starts earlier.
+    const kept = (day.notes ?? []).filter((text) => text !== startFloor.noteDefault && text !== startFloor.noteCustomerEarlier);
+    const note = edit.startMinutes == null ? startFloor.noteDefault : edit.startMinutes < startFloor.minutes ? startFloor.noteCustomerEarlier : null;
+    const notes = note ? [...kept, note] : kept;
+    day = { ...day, notes };
+    if (notes.length === 0) delete day.notes;
+  }
   // Seasonal layer (dated days): the stops' seasonal notes for this date, and a seasonal evening idea only while it still fits the day.
   if (city.season && day.actualDate) {
     const season = city.season;

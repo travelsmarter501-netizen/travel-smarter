@@ -1,6 +1,7 @@
 import type { Area, Attraction, Experience, FoodCategory, FoodPlace, NightlifeVenue, ShoppingArea } from "../../guideTypes";
 import type { HoursDateException, HoursInfo, RecurringMonthlyClosure, SeasonalSchedule, TimeRange, Weekday, WeeklySchedule } from "../../hours";
 import type { CityPlaceData } from "../cityPlannerModule";
+import { budapestSeasonCoordinates } from "./budapestSeason";
 import { withBudapestPhoto } from "./budapestPhotos";
 import { BUDAPEST_PLANNER_METADATA } from "./budapestMetadata";
 import { SUNSET_ESTIMATE_BY_MONTH } from "./budapestDaylight";
@@ -196,9 +197,9 @@ export const BUDAPEST_ATTRACTIONS: Attraction[] = [
     address: "Szent György tér 2, 1014 Budapest",
     priceText: "5,800 HUF (بالغ، كامل) · مخفّض 2,900 حسب العمر",
     // `variable` (not `fixed`) so the plan can end visits at 17:30 (halls start closing) while the card shows the building's 10:00-18:00.
-    // Customer text (2026-11-16, NOT yet reviewed): the holiday dates are no longer stated as fact (no kept evidence, see PLANNING_HOURS);
-    // replaces the text approved on 2026-11-14. English / Hebrew in budapestCatalog.ts.
-    hours: variable("مواعيد عطلة آخر السنة (24–26 و31 ديسمبر و1 يناير): ما قدرنا نتأكد منها، تأكّد من موقع المتحف — المواعيد العادية: الثلاثاء–الأحد 10:00–18:00، آخر دخول 17:00، والقاعات بتبلش تسكّر 17:30 · الإثنين مسكّر", "https://en.mng.hu/opening-hours/", "en.mng.hu (official)", ["monday"]),
+    // Customer text (2026-12-03): the 2026/27 holiday dates from the official holidays page, read 2026-12-03 (see PLANNING_HOURS).
+    // English / Hebrew in budapestCatalog.ts.
+    hours: variable("عطلة آخر السنة 2026/27 (حسب موقع المتحف، وممكن تتغيّر بدون إعلان): 24–25 ديسمبر مسكّر · 26–30 ديسمبر، مع الإثنين 28، 10:00–18:00 · 31 ديسمبر 10:00–16:00، آخر دخول 15:00 · 1 يناير 12:00–18:00 · 2 يناير 10:00–18:00 — المواعيد العادية: الثلاثاء–الأحد 10:00–18:00، آخر دخول 17:00، والقاعات بتبلش تسكّر 17:30 · الإثنين مسكّر", "https://en.mng.hu/opening-hours/", "en.mng.hu (official)", ["monday"]),
     coordinates: { lat: 47.496282, lng: 19.039849 }, // OSM node/5842060882 entrance=main ref=C
   }),
   attraction({
@@ -233,7 +234,7 @@ export const BUDAPEST_ATTRACTIONS: Attraction[] = [
     priceType: "paid",
     bookingStatus: "بدون حجز",
     bestTime: "أي وقت بالنهار",
-    tip: "الدخول لحد 17:00. جمعة واحدة بالشهر (Museum and Slow) من 12:00 والدخول لحد 19:00. مسكّر 24 و25 ديسمبر (جدول 2026).",
+    tip: "الدخول لحد 17:00. جمعة واحدة بالشهر (Museum and Slow) من 12:00 والدخول لحد 19:00. المعارض الدائمة بعطلة آخر 2026: مسكّرة 21 و24–27 و31 ديسمبر و1 يناير؛ 22–23 و28–30 ديسمبر و2–3 يناير 10:00–18:00 (بعض القاعات مسكّرة) وآخر دخول 17:00.",
     officialUrl: "https://www.mfab.hu",
     mustSee: false,
     address: "Dózsa György út 41, 1146 Budapest",
@@ -322,7 +323,7 @@ export const BUDAPEST_ATTRACTIONS: Attraction[] = [
     priceType: "paid",
     bookingStatus: "بدون حجز",
     bestTime: "الصبح",
-    tip: "مفتوحة كل يوم من السنة. الساعات حسب الشهر (من 31 أكتوبر لآخر فبراير 9:00–16:00 وآخر دخول 15:00). تحت 14 سنة ما بيدخلوا بدون بالغ.",
+    tip: "مفتوحة كل يوم من السنة. الساعات حسب الشهر (من 31 أكتوبر لآخر فبراير 9:00–16:00 وآخر دخول 15:00). 24 و31 ديسمبر 2026: 9:00–13:00 وآخر دخول 12:00. تحت 14 سنة ما بيدخلوا بدون بالغ.",
     officialUrl: "https://zoobudapest.com/en",
     mustSee: false,
     address: "Állatkerti krt. 6-12, 1146 Budapest",
@@ -487,7 +488,7 @@ export const BUDAPEST_ATTRACTIONS: Attraction[] = [
     mustSee: false,
     address: "Szent György tér 2, Buda Castle Building E, 1014 Budapest",
     priceText: "3,800 HUF (بالغ)",
-    hours: variable("كل يوم 10:00–18:00 · آخر دخول 17:30 · مواعيد عطلة آخر السنة: ما قدرنا نتأكد منها", "https://varmuzeum.hu/en/ticket-informations/", "varmuzeum.hu (official, BHM)"),
+    hours: variable("كل يوم 10:00–18:00 · آخر دخول 17:30 · مسكّر 10 و24 و25 و26 ديسمبر 2026 · مواعيد 31 ديسمبر و1 يناير: ما قدرنا نتأكد منها", "https://varmuzeum.hu/en/visit/", "varmuzeum.hu (official, BHM)"),
     coordinates: { lat: 47.4954582, lng: 19.0404987 }, // OSM node/735191228 tourism=museum, Szent György tér 2
   }),
   attraction({
@@ -788,12 +789,20 @@ const PLANNING_HOURS: Record<string, PlanningHours> = {
     // Planning hours: the building is open 10:00-18:00, but the halls start closing at 17:30 (top floor), so a visit is planned to END by
     // 17:30; last entry 17:00 (en.mng.hu/opening-hours/, read by us 2026-11-13). Customers see the hours text of the place.
     seasonalSchedules: [season("01-01", "12-31", days(TUE_TO_SUN, ["10:00", "17:30"]), "17:00")],
-    // Holidays (owner, 2026-11-16): the 2026/27 dates read by the independent reviewer on 14 Nov were relayed without a kept copy of the
-    // page, and our own access fails (en.mng.hu/opening-hours-during-holidays/, mng.hu and szepmuveszeti.hu: HTTP 520 on 13, 14 and 16 Nov;
-    // the newest Wayback copy, 4 Nov, holds the same error). So they are not a direct check: the year-end dates are unconfirmed from 2026
-    // (no Monday 28 Dec opening either; ordinary days keep the regular hours).
-    dateExceptions: [...yearEndHolidaysUnconfirmed(2026, "en.mng.hu holidays page not readable; the reviewer's 2026 reading has no kept copy")],
-    conflict: "Year-end holiday hours unconfirmed: the reviewer's reading of the official holidays page (14 Nov 2026: 24-25 Dec closed, 26-30 Dec 10-18, 31 Dec 10-16, 1 Jan 12-18) was relayed without a kept copy, and our direct access failed (Cloudflare 520 on 13, 14 and 16 Nov 2026 for en.mng.hu, mng.hu and szepmuveszeti.hu; Wayback 4 Nov: the same error). Regular hours and the 17:30 hall closing: en.mng.hu/opening-hours/, read by us 13 Nov.",
+    // Holidays 2026/27: the official holidays page (en.mng.hu/opening-hours-during-holidays/), read by us 2026-12-03 (HTTP 200) and relayed
+    // by the owner the same day: 24-25 Dec closed; 26-30 Dec 10:00-18:00 (Monday 28 included); 31 Dec 10:00-16:00; 1 Jan 12:00-18:00;
+    // 2 Jan 10:00-18:00; last admission 17:00 (31 Dec: 15:00). As on ordinary days a visit is planned to END 30 minutes before closing
+    // (halls start closing): 17:30, and 15:30 on 31 Dec (our planning margin, not on the page). Monday 28 Dec needs `override` (Mondays are
+    // closed). The page warns that holiday hours "may change without notice" (events at Buda Castle, crowds). From 2027/28: unconfirmed.
+    dateExceptions: [
+      { from: "2026-12-24", to: "2026-12-25", closed: true, note: "official en.mng.hu/opening-hours-during-holidays/ (read 2026-12-03)" },
+      { from: "2026-12-26", to: "2026-12-30", hours: R("10:00", "17:30"), lastEntry: "17:00", override: true, note: "official en.mng.hu holidays page: 10-18, last admission 17:00, Monday 28 open" },
+      { from: "2026-12-31", to: "2026-12-31", hours: R("10:00", "15:30"), lastEntry: "15:00", override: true, note: "official en.mng.hu holidays page: 10-16, last admission 15:00" },
+      { from: "2027-01-01", to: "2027-01-01", hours: R("12:00", "17:30"), lastEntry: "17:00", override: true, note: "official en.mng.hu holidays page: 12-18, last admission 17:00" },
+      { from: "2027-01-02", to: "2027-01-02", hours: R("10:00", "17:30"), lastEntry: "17:00", note: "official en.mng.hu holidays page: 10-18, last admission 17:00" },
+      ...yearEndHolidaysUnconfirmed(2027, "en.mng.hu publishes the 2027/28 holiday hours later"),
+    ],
+    conflict: "Holiday hours 2026/27 from the official holidays page (read 2026-12-03), which says they may change without notice. Before 2026-12-03 the page failed for us (Cloudflare 520 on 13, 14 and 16 Nov 2026). Regular hours and the 17:30 hall closing: en.mng.hu/opening-hours/, read by us 13 Nov.",
   },
   "hungarian-national-museum": {
     // Regular planning hours unchanged from the former `fixed` record: Tuesday-Sunday 10:00-18:00, last entry 17:00 (ticket office).
@@ -814,10 +823,16 @@ const PLANNING_HOURS: Record<string, PlanningHours> = {
     dateExceptions: [
       { from: "2026-11-13", to: "2026-11-13", hours: R("12:00", "20:00"), lastEntry: "19:00", note: "Museum and Slow Friday" },
       { from: "2026-12-11", to: "2026-12-11", hours: R("12:00", "20:00"), lastEntry: "19:00", note: "Museum and Slow Friday" },
-      { from: "2026-12-24", to: "2026-12-25", closed: true },
-      { from: "2026-12-26", to: "2026-12-26", hours: R("10:00", "18:00"), lastEntry: "17:00" },
-      { from: "2026-12-31", to: "2026-12-31", hours: R("10:00", "16:00"), lastEntry: "15:00", note: "last entry not published for 31 Dec: one hour before closing assumed" },
-      { from: "2027-01-01", to: "2027-01-01", hours: R("12:00", "18:00"), lastEntry: "17:00", note: "permanent exhibitions limited" },
+      // Permanent collections, year-end 2026/27 (official mfab.hu/changed-opening-hours/, read 2026-12-03 for the owner's research):
+      // closed 21, 24-27 and 31 Dec and 1 Jan; 10:00-18:00 (some halls excepted) on 22-23 and 28-30 Dec and 2-3 Jan, last entry one hour
+      // before closing. This replaces the earlier 26 Dec / 31 Dec / 1 Jan openings. The Gauguin exhibition has its own table
+      // (budapestSeason.ts, mfab-gauguin) and is never planned with the collections (similarity group mfa-building).
+      { from: "2026-12-21", to: "2026-12-21", closed: true, note: "official mfab.hu changed opening hours 2026/27: permanent collections closed" },
+      { from: "2026-12-22", to: "2026-12-23", hours: R("10:00", "18:00"), lastEntry: "17:00", note: "official: 10-18, some halls excepted" },
+      { from: "2026-12-24", to: "2026-12-27", closed: true, note: "official mfab.hu changed opening hours 2026/27: permanent collections closed" },
+      { from: "2026-12-28", to: "2026-12-30", hours: R("10:00", "18:00"), lastEntry: "17:00", note: "official: 10-18, some halls excepted" },
+      { from: "2026-12-31", to: "2027-01-01", closed: true, note: "official mfab.hu changed opening hours 2026/27: permanent collections closed" },
+      { from: "2027-01-02", to: "2027-01-03", hours: R("10:00", "18:00"), lastEntry: "17:00", note: "official: 10-18, some halls excepted" },
     ],
   },
   "opera-house-tour": {
@@ -851,6 +866,9 @@ const PLANNING_HOURS: Record<string, PlanningHours> = {
     dateExceptions: [
       { from: "2026-12-24", to: "2026-12-24", hours: R("09:00", "13:00"), lastEntry: "12:00" },
       { from: "2026-12-31", to: "2026-12-31", hours: R("09:00", "13:00"), lastEntry: "12:00" },
+      // zoobudapest.com holiday hours (read 2026-12-03 for the owner's research): 25-26 Dec and 1 Jan 9:00-16:00, last entry 15:00.
+      { from: "2026-12-25", to: "2026-12-26", hours: R("09:00", "16:00"), lastEntry: "15:00", note: "official zoobudapest.com holiday hours 2026/27" },
+      { from: "2027-01-01", to: "2027-01-01", hours: R("09:00", "16:00"), lastEntry: "15:00", note: "official zoobudapest.com holiday hours 2026/27" },
     ],
     conflict: "Weekend last entry differs from weekday in Mar/Apr/May-Aug/Sep/Oct (one hour before closing); the season records the WEEKDAY (earlier) last entry, the safe side. Public holidays use weekend hours (not modelled).",
   },
@@ -895,9 +913,14 @@ const PLANNING_HOURS: Record<string, PlanningHours> = {
   },
   "castle-museum": {
     // varmuzeum.hu/en/ticket-informations (read 2026-11-21): Monday-Sunday 10:00-18:00, closing time and last entry 17:30. Its "special /
-    // festive opening days" list was not readable: the year-end dates are unconfirmed.
+    // festive opening days" list was not readable. varmuzeum.hu/en/visit/ (read 2026-12-03): "The museum will be closed on 10, 24, 25 and
+    // 26 December 2026." No hours for 31 Dec 2026 / 1 Jan 2027 there: those stay unconfirmed.
     seasonalSchedules: [season("01-01", "12-31", everyDay(["10:00", "18:00"]), "17:30")],
-    dateExceptions: [...yearEndHolidaysUnconfirmed(2026, "varmuzeum.hu festive-days list not readable, checked 2026-11-21")],
+    dateExceptions: [
+      { from: "2026-12-10", to: "2026-12-10", closed: true, note: "official varmuzeum.hu/en/visit/ (read 2026-12-03): closed 10 December 2026" },
+      { from: "2026-12-24", to: "2026-12-26", closed: true, note: "official varmuzeum.hu/en/visit/ (read 2026-12-03): closed 24, 25 and 26 December 2026" },
+      ...yearEndHolidaysUnconfirmed(2026, "varmuzeum.hu/en/visit/ publishes no hours for 31 Dec 2026 / 1 Jan 2027, checked 2026-12-03").filter((e) => e.from !== "2026-12-24"),
+    ],
   },
   fuveszkert: {
     // fuveszkert.org/nyitvatartas (read 2026-11-21): every day, holidays included: 1 Apr-31 Oct 9:00-17:00 (entry until 16:30); 1 Nov-31 Mar
@@ -1024,6 +1047,8 @@ export const BUDAPEST_PLACES: CityPlaceData = {
  */
 export const BUDAPEST_PLACE_COORDINATES: Record<string, { lat: number; lng: number }> = {
   ...Object.fromEntries(BUDAPEST_ATTRACTIONS.filter((a) => a.coordinates).map((a) => [a.id, a.coordinates!])),
+  // Season markets and events (budapestSeason.ts): their own point, or the catalog place a market stands on. Empty until the research.
+  ...budapestSeasonCoordinates(),
   "danube-legend-cruise": { lat: 47.4941437, lng: 19.0488902 }, // OSM node/4816567424 "Legenda kikötő", Jane Haining rakpart 7: shore end of Dock 7 (way/375465291 "Vigadó 7. ponton"); operator address "Dock 7"
   "hungarikum-bisztro": { lat: 47.5034621, lng: 19.0480568 }, // OSM node/3074802455
   menza: { lat: 47.5039614, lng: 19.0627699 }, // OSM node/419017260
