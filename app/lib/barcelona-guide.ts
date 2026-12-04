@@ -462,7 +462,17 @@ export const barcelonaGuide: DestinationGuideContent = {
             },
           ],
         },
-        lastVerified: "2026-08",
+        // Official: «Diumenges i festius (religiosos): de les 14:00 a les 17:00 h (l'accés es tancarà a les 16:30 h)». 25 Dec is the
+        // cathedral's own «Nadal» (calendar: Laudes 10:00, Missa Conventual 10:30); 26 Dec, 1 and 6 Jan are religious feasts and
+        // public holidays (Generalitat calendar) and get the same narrower window (never wider than the weekday hours).
+        dateExceptions: [
+          { from: "2026-12-25", to: "2026-12-26", hours: [{ open: "14:00", close: "16:30" }], note: "religious holiday window (access until 16:30)" },
+          { from: "2027-01-01", to: "2027-01-01", hours: [{ open: "14:00", close: "16:30" }], note: "religious holiday window (access until 16:30)" },
+          { from: "2027-01-06", to: "2027-01-06", hours: [{ open: "14:00", close: "16:30" }], note: "religious holiday window (access until 16:30)" },
+        ],
+        source: "catedralbcn.org (official)",
+        sourceUrl: "https://catedralbcn.org/visita-turistica/horaris-visita-turistica/",
+        lastVerified: "2026-12-04",
       },
       rating: 4.6,
       reviewCount: 84238,
@@ -564,7 +574,16 @@ export const barcelonaGuide: DestinationGuideContent = {
           ],
           sunday: [],
         },
-        lastVerified: "2026-08",
+        // Official notice (boqueria.barcelona, 27 Nov 2026, «Bosses de regal i obertura en dies festius»): the market opens
+        // «excepcionalment» on 8, 20, 27 December and 3 January only; the other holidays of the period are not opening days.
+        dateExceptions: [
+          { from: "2026-12-25", to: "2026-12-26", closed: true, note: "holiday, not in the official list of exceptional openings" },
+          { from: "2027-01-01", to: "2027-01-01", closed: true, note: "holiday, not in the official list of exceptional openings" },
+          { from: "2027-01-06", to: "2027-01-06", closed: true, note: "holiday, not in the official list of exceptional openings" },
+        ],
+        source: "boqueria.barcelona (official notice, 2026-11-27)",
+        sourceUrl: "https://www.boqueria.barcelona/fes-nadal-fes-boqueria-lalumnat-de-lescola-massana-dissenya-el-cartell-de-nadal-del-mercat-n-383-ca",
+        lastVerified: "2026-12-04",
       },
       rating: 4.5,
       reviewCount: 214596,
@@ -6632,7 +6651,26 @@ export const barcelonaGuide: DestinationGuideContent = {
       priceText: "من €70",
       priceVaries: true,
       bookingRequired: true,
-      hours: { type: "variable", display: "جلستان يوميًا تقريبًا (صباحية ومسائية) — تحقق من التوفر", lastVerified: "2026-08" },
+      // Operator (cookandtaste.net FAQ, 2026-12-04): classes «Monday to Saturday», sessions 11:00 or 17:00 (3-3.5 h); the market tour
+      // (La Boqueria) Tuesday to Saturday with the morning class from 9:40. Nothing published for holidays; on the holidays La
+      // Boqueria is closed (its official notice) the market tour cannot run, so the planner does not plan the class those days.
+      // The planner window (09:40-20:30) is the operator's span; the exact session is chosen when booking.
+      hours: {
+        type: "variable",
+        display: "الإثنين–السبت: جلسة 11:00 أو 17:00 (3–3.5 ساعات)؛ جولة السوق الثلاثاء–السبت مع الجلسة الصباحية — تحقق من التوفر",
+        closedWeekdays: ["sunday"],
+        seasonalSchedules: [
+          { from: "01-01", to: "12-31", schedule: { monday: [{ open: "09:40", close: "20:30" }], tuesday: [{ open: "09:40", close: "20:30" }], wednesday: [{ open: "09:40", close: "20:30" }], thursday: [{ open: "09:40", close: "20:30" }], friday: [{ open: "09:40", close: "20:30" }], saturday: [{ open: "09:40", close: "20:30" }] } },
+        ],
+        dateExceptions: [
+          { from: "2026-12-25", to: "2026-12-26", closed: true, note: "La Boqueria closed (official notice); no holiday sessions published" },
+          { from: "2027-01-01", to: "2027-01-01", closed: true, note: "La Boqueria closed (official notice); no holiday sessions published" },
+          { from: "2027-01-06", to: "2027-01-06", closed: true, note: "La Boqueria closed (official notice); no holiday sessions published" },
+        ],
+        source: "cookandtaste.net (official FAQ)",
+        sourceUrl: "https://cookandtaste.net/en/faqs-cooking-class-barcelona/",
+        lastVerified: "2026-12-04",
+      },
       mapsUrl: "https://www.google.com/maps/search/?api=1&query=Cook+and+Taste+Barcelona",
       appleMapsUrl: "https://maps.apple.com/?q=Cook+and+Taste+Barcelona",
       officialUrl: "https://cookandtaste.net/en/",
