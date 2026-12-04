@@ -50,6 +50,12 @@ export type CityMealStopRules = {
    * must still fit with its walk, hours and full meal; else the city's lunch break. Unset = lunch always has a visit after it.
    */
   lunchAfterLastStop?: boolean;
+  /**
+   * Optional (Barcelona 2026-12-04): a breakfast on the clock moves later (up to its target latest start) when the day's first visit would
+   * otherwise wait for its opening after it (breakfast 08:00, then waiting until a museum opens at 10:00). The visits do not move.
+   * Unset = unchanged.
+   */
+  breakfastNearFirstOpening?: boolean;
   /** Optional: categories offered as one optional coffee break per day near the day's route (Prague: cafés); unset = none. */
   coffeeBreakCategories?: readonly string[];
   /**
@@ -166,6 +172,12 @@ export type CityPlannerModule = {
    */
   resolveHoursPerTrip?: boolean;
   /**
+   * Optional, with resolveHoursPerTrip: in a plan WITHOUT dates, fixed schedules are planned as stored (not narrowed to the window
+   * shared by every open day); only seasonal ("variable") places with `seasonalSchedules` get a planning window. Barcelona, 2026-12-04:
+   * narrowing every fixed place dropped visits from plans without dates. Unset = every place is resolved (Prague, Budapest: unchanged).
+   */
+  undatedKeepsFixedHours?: boolean;
+  /**
    * Optional, with resolveHoursPerTrip: the city's place data for a trip with these dates, BEFORE its hours are resolved (Budapest,
    * 2026-12-03: year-end holidays without a source are not on the clock). It must return the same object when the dates need nothing,
    * so ordinary trips stay identical. Unset: the place data as it is.
@@ -223,6 +235,22 @@ export type CityPlannerModule = {
    * position are unchanged. Implied by `mealLegsInTimeline`.
    */
   mealTransfersInTimeline?: boolean;
+  /**
+   * Optional, the timing-guard part of `mealLegsInTimeline` only: a stop that still runs past closing or starts after the last entry
+   * once the day is re-ordered leaves the day and becomes its optional suggestion (plannerTimingGuard.ts), instead of staying as a
+   * cut-short visit with a warning. Barcelona, 2026-12-04. Implied by `mealLegsInTimeline`. Unset = unchanged.
+   */
+  dropLateStops?: boolean;
+  /**
+   * Optional, with timingGuard (Barcelona, 2026-12-04): the guard also repairs days that have no violation, and repairs before it drops.
+   * - Order: a day is re-ordered when another order of the same stops waits less (an empty morning before a late opening, a gap before
+   *   a midday opening) or keeps more daylight visits before the sunset estimate (`daylightLateMinutes`), with no new problem.
+   * - A late stop that must leave a day: the removal that keeps the most visit time (a small garden rather than a 3-hour museum), then
+   *   another day of the trip where it fits within that day's own hours, and only then an optional suggestion of its day, which is
+   *   offered only when some position of that day really fits its hours. Otherwise it is not offered on that day.
+   * Unset = the guard as before (Prague, Budapest).
+   */
+  guardDayRepair?: { daylightLateMinutes?: (placeId: string, endMinutes: number, month: number | null) => number };
   /**
    * Optional: the planner metadata for this request's interests (Prague: "food" no longer scores shopping places, which share
    * the legacy foodShoppingNightlife key). Unset = the city's metadata unchanged (Barcelona).

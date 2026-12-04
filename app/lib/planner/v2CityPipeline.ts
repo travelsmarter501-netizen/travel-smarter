@@ -8,7 +8,7 @@ import { V2_PLANNER_INTERESTS } from "./v2PlannerTypes";
 import { mapV2InterestsToLegacy, mapSingleV2InterestToLegacy, SURPRISE_ME_LEGACY_INTERESTS } from "./v2InterestAdapter";
 import type { V2PlannerInterest } from "./v2PlannerTypes";
 import type { PlannerPreferences } from "./plannerTypes";
-import { resolveV2Plan, type V2Plan } from "./barcelonaV2Resolve";
+import { hoursOfPlaceIn, resolveV2Plan, type V2Plan } from "./barcelonaV2Resolve";
 import type { DestinationConfig } from "./destinationConfig";
 import type { CityPlannerModule, DayGeographyRepairContext } from "./cityPlannerModule";
 import { applyCrossDayOptimization } from "./plannerCrossDayOptimizer";
@@ -94,7 +94,7 @@ async function generateCityPlanV2Once(baseCity: CityPlannerModule, input: Genera
     const datesOfTrip =
       input.dateMode === "specific" && typeof input.arrivalDate === "string" && typeof input.departureDate === "string" ? tripDates(input.arrivalDate, input.departureDate) : null;
     const placesFor = (dates: readonly string[] | null) => (baseCity.placesForDates ? baseCity.placesForDates(baseCity.places, dates) : baseCity.places);
-    let city: CityPlannerModule = baseCity.resolveHoursPerTrip ? { ...baseCity, places: resolvePlacesForTrip(placesFor(datesOfTrip), datesOfTrip) } : baseCity;
+    let city: CityPlannerModule = baseCity.resolveHoursPerTrip ? { ...baseCity, places: resolvePlacesForTrip(placesFor(datesOfTrip), datesOfTrip, { undatedKeepsFixedHours: baseCity.undatedKeepsFixedHours }) } : baseCity;
     // Opt-in (city.resolveHoursPerDay): every day of a dated trip uses ITS OWN date's hours (opening, last entry, dated exceptions,
     // sessions), never a closure or last entry of another trip day. One resolution per date, cached. Unset: the trip-level data above.
     const perDay = !!baseCity.resolveHoursPerDay && !!datesOfTrip;
@@ -539,8 +539,13 @@ let { plan: optimizedPlan, legsByDay: optimizedLegsByDay } = applyCrossDayOptimi
     const planningBuild = planningFood ? buildWith(planningView) : build;
     let data = build(optimizedPlan, optimizedLegsByDay);
     // Opening hours as a hard constraint on the final plan (cities that opt in; see plannerTimingGuard.ts).
+    // guardDayRepair only (Barcelona): a place's hours on another day of a dated trip, to move a late stop there (plannerTimingGuard.ts).
+    const guardHoursOnDay =
+      baseCity.guardDayRepair && perDay && arrivalDateForResolution
+        ? (placeId: string, dayNumber: number) => hoursOfPlaceIn(cityOnDate(addDaysToIsoDate(arrivalDateForResolution!, dayNumber - 1)).places, placeId)
+        : undefined;
     const finalizeWith = (guardCity: CityPlannerModule, guardBuild: typeof build) => (plan: typeof optimizedPlan, legsByDay: typeof optimizedLegsByDay, built: V2Plan) =>
-      city.timingGuard ? applyTimingGuard({ city: guardCity, plan, legsByDay, data: built, build: guardBuild }) : built;
+      city.timingGuard ? applyTimingGuard({ city: guardCity, plan, legsByDay, data: built, build: guardBuild, hoursOnDay: guardHoursOnDay }) : built;
     const finalize = finalizeWith(city, build);
     const finalizePlanning = planningFood ? finalizeWith(planningView(city), planningBuild) : finalize;
     // Opt-in (city.reviewResolvedPlan): the city may change day orders / move places between days. Every version it compares, the

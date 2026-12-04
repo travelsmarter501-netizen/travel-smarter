@@ -158,11 +158,17 @@ function applyExceptions(schedule: WeeklySchedule, lastEntry: string | undefined
   return { schedule: result, lastEntry: entry, changed };
 }
 
-export function resolveHoursForTrip(hours: HoursInfo | undefined, dates: readonly string[] | null): HoursInfo | undefined {
+/** Options of one resolution. `undatedKeepsFixedHours`: a plan without dates keeps every fixed schedule as stored (see CityPlannerModule). */
+export interface TripHoursOptions {
+  undatedKeepsFixedHours?: boolean;
+}
+
+export function resolveHoursForTrip(hours: HoursInfo | undefined, dates: readonly string[] | null, options?: TripHoursOptions): HoursInfo | undefined {
   if (!hours) return hours;
 
   if (hours.type === "fixed") {
     if (!dates) {
+      if (options?.undatedKeepsFixedHours) return hours;
       // A narrower planning window stored with the place (e.g. a restaurant's last reservation) is kept.
       const planningSchedule = sameEveryDay(hours.planningSchedule ?? hours.schedule);
       return planningSchedule ? { ...hours, planningSchedule } : hours;
@@ -229,22 +235,22 @@ export function resolveHoursForTrip(hours: HoursInfo | undefined, dates: readonl
   return hours;
 }
 
-function mapHours<T extends { hours?: HoursInfo }>(items: readonly T[], dates: readonly string[] | null): T[] {
+function mapHours<T extends { hours?: HoursInfo }>(items: readonly T[], dates: readonly string[] | null, options?: TripHoursOptions): T[] {
   return items.map((item) => {
-    const resolved = resolveHoursForTrip(item.hours, dates);
+    const resolved = resolveHoursForTrip(item.hours, dates, options);
     return resolved === item.hours ? item : { ...item, hours: resolved };
   });
 }
 
 /** The city's place data with every place's hours resolved for this trip (see the file comment). */
-export function resolvePlacesForTrip(places: CityPlaceData, dates: readonly string[] | null): CityPlaceData {
+export function resolvePlacesForTrip(places: CityPlaceData, dates: readonly string[] | null, options?: TripHoursOptions): CityPlaceData {
   return {
     ...places,
-    attractions: mapHours(places.attractions, dates),
-    experiences: mapHours(places.experiences, dates),
-    foodPlaces: mapHours(places.foodPlaces, dates),
-    nightlifeVenues: mapHours(places.nightlifeVenues, dates),
-    shoppingAreas: mapHours(places.shoppingAreas as (CityPlaceData["shoppingAreas"][number] & { hours?: HoursInfo })[], dates),
-    ...(places.beaches ? { beaches: mapHours(places.beaches as (NonNullable<CityPlaceData["beaches"]>[number] & { hours?: HoursInfo })[], dates) } : {}),
+    attractions: mapHours(places.attractions, dates, options),
+    experiences: mapHours(places.experiences, dates, options),
+    foodPlaces: mapHours(places.foodPlaces, dates, options),
+    nightlifeVenues: mapHours(places.nightlifeVenues, dates, options),
+    shoppingAreas: mapHours(places.shoppingAreas as (CityPlaceData["shoppingAreas"][number] & { hours?: HoursInfo })[], dates, options),
+    ...(places.beaches ? { beaches: mapHours(places.beaches as (NonNullable<CityPlaceData["beaches"]>[number] & { hours?: HoursInfo })[], dates, options) } : {}),
   };
 }

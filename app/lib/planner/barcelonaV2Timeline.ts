@@ -93,6 +93,8 @@ const LUNCH_INSIDE_TOLERANCE = 15;
 const APPROACH_ROUNDING_MINUTES = 5;
 /** A wait before an opening of at least this long, after free outdoor places only, becomes a later start (see the end of buildBarcelonaDayTimeline). */
 const ALIGN_MIN_WAIT_MINUTES = 15;
+/** Breakfast.alignToFirstStop: the smallest wait for the first visit's opening that moves breakfast later. */
+const BREAKFAST_ALIGN_MIN_WAIT = 30;
 const ALIGN_LATEST_OPENING = 11 * 60;
 const ALIGN_MAX_SHIFT_MINUTES = 60;
 const LATE_START_MIN_WAIT = 45;
@@ -127,6 +129,8 @@ export type TimelineMealInput = {
   optional?: boolean;
   /** Cities with flexibleMeals: this meal's own earliest start (e.g. dinner from 18:00 instead of 20:00). */
   earliestStart?: number;
+  /** Breakfast only (CityMealStopRules.breakfastNearFirstOpening): placed later when the first visit would wait for its opening. */
+  alignToFirstStop?: boolean;
 };
 
 // ── Centralized policy (destination-level defaults, per this task's own "keep the policy
@@ -617,6 +621,28 @@ export function buildBarcelonaDayTimeline(
       }
     }
   });
+
+  // Opt-in (breakfast.alignToFirstStop; Barcelona 2026-12-04): the first visit waits BREAKFAST_ALIGN_MIN_WAIT+ minutes for its opening
+  // after breakfast -> breakfast starts later (whole TIME_ROUNDING_MINUTES steps, no later than its target latest start, inside its own
+  // hours), so the wait becomes a later breakfast. The visits keep their times. Never with a start the customer chose.
+  if (breakfast?.alignToFirstStop && startMinutesOverride === null && breakfast.mealType === "breakfast") {
+    const b = mealWindows.findIndex((m) => m.afterStopIndex === -1);
+    const wait = stopWindows[0].startMinutes - arrivals[0];
+    if (b >= 0 && wait >= BREAKFAST_ALIGN_MIN_WAIT) {
+      const current = mealWindows[b];
+      const walk = arrivals[0] - current.endMinutes;
+      const latest = MEAL_TARGET_WINDOW.breakfast.latest;
+      for (let shift = Math.floor(wait / TIME_ROUNDING_MINUTES) * TIME_ROUNDING_MINUTES; shift >= TIME_ROUNDING_MINUTES; shift -= TIME_ROUNDING_MINUTES) {
+        const start = current.startMinutes + shift;
+        if (start > latest) continue;
+        const window = fitWindow(start, MEAL_ASSUMED_DURATION_MINUTES.breakfast, breakfast.hours, weekday);
+        if (window.startMinutes !== start || window.endMinutes + walk > stopWindows[0].startMinutes) continue;
+        mealWindows[b] = { ...current, ...window };
+        dayStartMinutes = window.startMinutes;
+        break;
+      }
+    }
+  }
 
   // Opt-in (places with approachMarginMinutes; Budapest 2026-12-01, owner review): when the day opens with free outdoor places only and
   // then WAITS for the next place's opening (Heroes' Square at 09:00, then 40 min before the museum opens at 10:00), those first places

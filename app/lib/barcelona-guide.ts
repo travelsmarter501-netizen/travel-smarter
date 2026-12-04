@@ -106,7 +106,14 @@ export const barcelonaGuide: DestinationGuideContent = {
             },
           ],
         },
-        lastVerified: "2026-08",
+        dateExceptions: [
+          { from: "2026-12-25", to: "2026-12-26", hours: [{ open: "09:00", close: "14:00" }], note: "special hours on 25 and 26 December" },
+          { from: "2027-01-01", to: "2027-01-01", hours: [{ open: "09:00", close: "14:00" }], note: "special hours" },
+          { from: "2027-01-06", to: "2027-01-06", hours: [{ open: "09:00", close: "14:00" }], note: "special hours" },
+        ],
+        source: "sagradafamilia.org (official)",
+        sourceUrl: "https://sagradafamilia.org/en/opening-hours",
+        lastVerified: "2026-12-04",
       },
       rating: 4.8,
       reviewCount: 328574,
@@ -340,7 +347,15 @@ export const barcelonaGuide: DestinationGuideContent = {
             },
           ],
         },
-        lastVerified: "2026-08",
+        // Dated exceptions from the official page (2026-12-04). The stored schedule (to 23:00) includes the separate night visit; unchanged here.
+        dateExceptions: [
+          { from: "2026-12-25", to: "2026-12-25", closed: true, note: "closed" },
+          { from: "2027-01-01", to: "2027-01-01", hours: [{ open: "11:00", close: "20:30" }], note: "special Christmas hours, 1 January" },
+          { from: "2027-01-11", to: "2027-01-17", closed: true, note: "closed" },
+        ],
+        source: "lapedrera.com (official)",
+        sourceUrl: "https://www.lapedrera.com/en/practical-information",
+        lastVerified: "2026-12-04",
       },
       rating: 4.6,
       reviewCount: 113024,
@@ -677,8 +692,15 @@ export const barcelonaGuide: DestinationGuideContent = {
       priceText: "من €20 (جولة ذاتية) — من €24 (جولة مع مرشد)",
       hours: {
         type: "variable",
-        display: "حسب جدول الجولات",
-        lastVerified: "2026-08",
+        display: "الجولات يوميًا 09:00–15:30 (تحقق من التوفر عند الحجز)",
+        // Planner (official 'Prepare the visit' page, 2026-12-04): "Visit opening times: Every day from 09:00 to 15:30"; the last tour start is not
+        // published, so 15:30 is planned as the end of the visit window (conservative). The Christmas lines on that page are ticket-office hours.
+        seasonalSchedules: [
+          { from: "01-01", to: "12-31", schedule: { monday: [{ open: "09:00", close: "15:30" }], tuesday: [{ open: "09:00", close: "15:30" }], wednesday: [{ open: "09:00", close: "15:30" }], thursday: [{ open: "09:00", close: "15:30" }], friday: [{ open: "09:00", close: "15:30" }], saturday: [{ open: "09:00", close: "15:30" }], sunday: [{ open: "09:00", close: "15:30" }] } },
+        ],
+        source: "palaumusica.cat (official)",
+        sourceUrl: "https://www.palaumusica.cat/en/prepare-the-visit_1567692",
+        lastVerified: "2026-12-04",
       },
       rating: 4.7,
       reviewCount: 55225,
@@ -756,7 +778,12 @@ export const barcelonaGuide: DestinationGuideContent = {
             },
           ],
         },
-        lastVerified: "2026-08",
+        dateExceptions: [
+          { from: "2026-12-25", to: "2026-12-25", closed: true, note: "closing day" },
+        ],
+        source: "santpaubarcelona.org (official)",
+        sourceUrl: "https://santpaubarcelona.org/en/prepara-la-teva-visita/",
+        lastVerified: "2026-12-04",
       },
       rating: 4.6,
       reviewCount: 61689,
@@ -853,8 +880,14 @@ export const barcelonaGuide: DestinationGuideContent = {
       priceText: "€5 (زيارة ثقافية 10:00–18:00) — €10 (تشمل صعود البرج) — مجاني خارج ساعات الزيارة الثقافية",
       hours: {
         type: "variable",
-        display: "يوميًا 10:00–20:30 — الزيارة الثقافية المدفوعة 10:00–18:00 (الأحد من 13:30)",
-        lastVerified: "2026-08",
+        display: "يوميًا 10:00–20:30 — الزيارة الثقافية المدفوعة: الإثنين–السبت 10:00–18:00، الأحد 13:00–18:00 (آخر دخول 17:30)",
+        // Planner (official page, 2026-12-04): cultural visit Mon-Sat 10-18, Sun 13-18, last entry 17:30.
+        seasonalSchedules: [
+          { from: "01-01", to: "12-31", schedule: { monday: [{ open: "10:00", close: "18:00" }], tuesday: [{ open: "10:00", close: "18:00" }], wednesday: [{ open: "10:00", close: "18:00" }], thursday: [{ open: "10:00", close: "18:00" }], friday: [{ open: "10:00", close: "18:00" }], saturday: [{ open: "10:00", close: "18:00" }], sunday: [{ open: "13:00", close: "18:00" }] }, lastEntry: "17:30" },
+        ],
+        source: "santamariadelmar.barcelona (official)",
+        sourceUrl: "https://www.santamariadelmar.barcelona/ca/horaris-i-tarifes/",
+        lastVerified: "2026-12-04",
       },
       rating: 4.7,
       reviewCount: 40379,
@@ -930,7 +963,21 @@ export const barcelonaGuide: DestinationGuideContent = {
         // stated in `display` and in the planner's own operational-warning text, just never
         // structurally enforced. See hours.ts's own doc comment on `closedWeekdays`.
         closedWeekdays: ["monday"],
-        lastVerified: "2026-08",
+        // Planner (official page, 2026-12-04). Last entry not published (ticket offices close 30 minutes before closing). Public holidays get the
+        // Sunday hours; 26 Dec 2026 and 6 Jan 2027 are public holidays in the Generalitat's official calendars (treball.gencat.cat).
+        seasonalSchedules: [
+          { from: "10-01", to: "04-30", schedule: { tuesday: [{ open: "10:00", close: "18:00" }], wednesday: [{ open: "10:00", close: "18:00" }], thursday: [{ open: "10:00", close: "18:00" }], friday: [{ open: "10:00", close: "18:00" }], saturday: [{ open: "10:00", close: "18:00" }], sunday: [{ open: "10:00", close: "15:00" }] } },
+          { from: "05-01", to: "09-30", schedule: { tuesday: [{ open: "10:00", close: "20:00" }], wednesday: [{ open: "10:00", close: "20:00" }], thursday: [{ open: "10:00", close: "20:00" }], friday: [{ open: "10:00", close: "20:00" }], saturday: [{ open: "10:00", close: "20:00" }], sunday: [{ open: "10:00", close: "15:00" }] } },
+        ],
+        dateExceptions: [
+          { from: "2026-12-25", to: "2026-12-25", closed: true, note: "annual closing" },
+          { from: "2026-12-26", to: "2026-12-26", hours: [{ open: "10:00", close: "15:00" }], note: "public holiday: Sunday and holiday hours" },
+          { from: "2027-01-01", to: "2027-01-01", closed: true, note: "annual closing" },
+          { from: "2027-01-06", to: "2027-01-06", hours: [{ open: "10:00", close: "15:00" }], note: "public holiday: Sunday and holiday hours" },
+        ],
+        source: "museunacional.cat (official)",
+        sourceUrl: "https://www.museunacional.cat/en/opening-hours-and-prices",
+        lastVerified: "2026-12-04",
       },
       rating: 4.7,
       ratingSource: "Google",
@@ -1118,8 +1165,19 @@ export const barcelonaGuide: DestinationGuideContent = {
       priceText: "متغيّر — شوف السعر الحالي (الملعب قيد التجديد)",
       hours: {
         type: "variable",
-        display: "جولات يومية: 09:30، 12:15، 14:30، 17:00 (تحقق من التوفر بسبب أعمال التجديد)",
-        lastVerified: "2026-08",
+        display: "يوميًا: من 19 أكتوبر لـ19 مارس 10:00–18:00، ومن 20 مارس لـ18 أكتوبر 09:30–19:00 — آخر دخول قبل الإغلاق بـ45 دقيقة — مسكّر 25 ديسمبر و1 يناير",
+        // Planner (official 'Barça Immersive Tour' timetable, 2026-12-04): last access 45 minutes before closing.
+        seasonalSchedules: [
+          { from: "10-19", to: "03-19", schedule: { monday: [{ open: "10:00", close: "18:00" }], tuesday: [{ open: "10:00", close: "18:00" }], wednesday: [{ open: "10:00", close: "18:00" }], thursday: [{ open: "10:00", close: "18:00" }], friday: [{ open: "10:00", close: "18:00" }], saturday: [{ open: "10:00", close: "18:00" }], sunday: [{ open: "10:00", close: "18:00" }] }, lastEntry: "17:15" },
+          { from: "03-20", to: "10-18", schedule: { monday: [{ open: "09:30", close: "19:00" }], tuesday: [{ open: "09:30", close: "19:00" }], wednesday: [{ open: "09:30", close: "19:00" }], thursday: [{ open: "09:30", close: "19:00" }], friday: [{ open: "09:30", close: "19:00" }], saturday: [{ open: "09:30", close: "19:00" }], sunday: [{ open: "09:30", close: "19:00" }] }, lastEntry: "18:15" },
+        ],
+        dateExceptions: [
+          { from: "2026-12-25", to: "2026-12-25", closed: true, note: "closed" },
+          { from: "2027-01-01", to: "2027-01-01", closed: true, note: "closed" },
+        ],
+        source: "fcbarcelona.com (official)",
+        sourceUrl: "https://www.fcbarcelona.com/camp-nou/camp-nou-experience/detail/card/opening-times",
+        lastVerified: "2026-12-04",
       },
       rating: 4.6,
       reviewCount: 169144,
@@ -1199,7 +1257,20 @@ export const barcelonaGuide: DestinationGuideContent = {
         // closure (`display` already states it) -- never structurally enforced before. See
         // hours.ts's own doc comment on `closedWeekdays`.
         closedWeekdays: ["monday"],
-        lastVerified: "2026-08",
+        // Planner (official page, 2026-12-04): "Entry to the site is allowed up to 1 hour before closing" (no clock time published, so no lastEntry).
+        seasonalSchedules: [
+          { from: "10-01", to: "03-31", schedule: { tuesday: [{ open: "10:00", close: "14:00" }], wednesday: [{ open: "10:00", close: "14:00" }], thursday: [{ open: "10:00", close: "14:00" }], friday: [{ open: "10:00", close: "14:00" }], saturday: [{ open: "10:00", close: "17:00" }], sunday: [{ open: "10:00", close: "17:00" }] } },
+          { from: "04-01", to: "09-30", schedule: { tuesday: [{ open: "10:00", close: "17:00" }], wednesday: [{ open: "10:00", close: "17:00" }], thursday: [{ open: "10:00", close: "17:00" }], friday: [{ open: "10:00", close: "17:00" }], saturday: [{ open: "10:00", close: "19:00" }], sunday: [{ open: "10:00", close: "20:00" }] } },
+        ],
+        dateExceptions: [
+          { from: "2026-12-25", to: "2026-12-25", closed: true, note: "annual closing day" },
+          { from: "2026-12-26", to: "2026-12-26", hours: [{ open: "10:00", close: "14:00" }], note: "public holiday hours; 26 Dec is in the official 'public holidays opened in 2026' list" },
+          { from: "2027-01-01", to: "2027-01-01", closed: true, note: "annual closing day" },
+          { from: "2027-01-06", to: "2027-01-06", hours: [{ open: "10:00", close: "14:00" }], note: "public holiday (Generalitat 2027 calendar): holiday hours 10-14 if open; opening on this date is not stated" },
+        ],
+        source: "monestirpedralbes.barcelona (official)",
+        sourceUrl: "https://monestirpedralbes.barcelona/en/visit/opening-times-and-admission-fees/",
+        lastVerified: "2026-12-04",
       },
       rating: 4.7,
       reviewCount: 6536,
@@ -1279,15 +1350,22 @@ export const barcelonaGuide: DestinationGuideContent = {
       priceText: "€14 أونلاين / €15 بالموقع",
       hours: {
         type: "variable",
-        display: "ثلاثاء–أحد، الساعات تختلف حسب الموسم — مسكّر الإثنين",
-        seasons: [
-          { monthRange: "3–9", display: "ثلاثاء/أربعاء/أحد 9:00–20:00، خميس/جمعة/سبت 9:00–21:00" },
-          { monthRange: "10–2", display: "ثلاثاء–أحد 10:00–19:00" },
-        ],
+        display: "ثلاثاء–أحد 10:00–19:00 — مسكّر الإثنين",
         closedWeekdays: ["monday"],
-        source: "museupicassobcn.cat",
+        // Planner (official page, 2026-12-04): Tuesday-Sunday 10-19, no seasonal hours published (the longer summer hours stored before are no
+        // longer on the page). Last entry not published (ticket office closes 30 minutes before closing).
+        seasonalSchedules: [
+          { from: "01-01", to: "12-31", schedule: { tuesday: [{ open: "10:00", close: "19:00" }], wednesday: [{ open: "10:00", close: "19:00" }], thursday: [{ open: "10:00", close: "19:00" }], friday: [{ open: "10:00", close: "19:00" }], saturday: [{ open: "10:00", close: "19:00" }], sunday: [{ open: "10:00", close: "19:00" }] } },
+        ],
+        dateExceptions: [
+          { from: "2026-12-24", to: "2026-12-24", hours: [{ open: "10:00", close: "14:00" }], note: "reduced opening hours" },
+          { from: "2026-12-25", to: "2026-12-25", closed: true, note: "closed" },
+          { from: "2026-12-31", to: "2026-12-31", hours: [{ open: "10:00", close: "14:00" }], note: "reduced opening hours" },
+          { from: "2027-01-01", to: "2027-01-01", closed: true, note: "closed" },
+        ],
+        source: "museupicassobcn.cat (official)",
         sourceUrl: "https://museupicassobcn.cat/en/plan-your-visit/buy-tickets-and-opening-hours",
-        lastVerified: "2026-09",
+        lastVerified: "2026-12-04",
       },
       mustSee: false,
       address: "Carrer de Montcada, 15-23, 08003 Barcelona, Spain",
@@ -1323,9 +1401,14 @@ export const barcelonaGuide: DestinationGuideContent = {
           { monthRange: "11–3", display: "ثلاثاء–أحد 10:00–19:00" },
         ],
         closedWeekdays: ["monday"],
-        source: "fmirobcn.org",
+        // Planner (official page, 2026-12-04): "Access to the Foundation 30 minutes before closing". Public holidays not stated.
+        seasonalSchedules: [
+          { from: "11-01", to: "04-30", schedule: { tuesday: [{ open: "10:00", close: "19:00" }], wednesday: [{ open: "10:00", close: "19:00" }], thursday: [{ open: "10:00", close: "19:00" }], friday: [{ open: "10:00", close: "19:00" }], saturday: [{ open: "10:00", close: "19:00" }], sunday: [{ open: "10:00", close: "19:00" }] }, lastEntry: "18:30" },
+          { from: "05-01", to: "10-31", schedule: { tuesday: [{ open: "10:00", close: "20:00" }], wednesday: [{ open: "10:00", close: "20:00" }], thursday: [{ open: "10:00", close: "20:00" }], friday: [{ open: "10:00", close: "20:00" }], saturday: [{ open: "10:00", close: "20:00" }], sunday: [{ open: "10:00", close: "19:00" }] }, lastEntry: "18:30" },
+        ],
+        source: "fmirobcn.org (official)",
         sourceUrl: "https://www.fmirobcn.org/en/visit-us/plan-your-visit/",
-        lastVerified: "2026-09",
+        lastVerified: "2026-12-04",
       },
       mustSee: false,
       address: "Avinguda de Miramar, 1, 08038 Barcelona, Spain",
@@ -1364,9 +1447,14 @@ export const barcelonaGuide: DestinationGuideContent = {
           saturday: [{ open: "10:00", close: "00:00" }],
           sunday: [{ open: "10:00", close: "00:00" }],
         },
-        source: "poble-espanyol.com",
+        dateExceptions: [
+          { from: "2026-12-25", to: "2026-12-25", hours: [{ open: "10:00", close: "14:00" }], note: "special hours" },
+          { from: "2027-01-01", to: "2027-01-01", hours: [{ open: "13:00", close: "00:00" }], note: "special hours" },
+          { from: "2027-01-06", to: "2027-01-06", hours: [{ open: "10:00", close: "20:00" }], note: "special hours" },
+        ],
+        source: "poble-espanyol.com (official)",
         sourceUrl: "https://poble-espanyol.com/el-poble-espanyol/informacion-practica/",
-        lastVerified: "2026-09",
+        lastVerified: "2026-12-04",
       },
       mustSee: false,
       address: "Av. de Francesc Ferrer i Guàrdia, 13, 08038 Barcelona, Spain",
@@ -1405,9 +1493,17 @@ export const barcelonaGuide: DestinationGuideContent = {
           saturday: [{ open: "10:00", close: "20:00" }],
           sunday: [{ open: "10:00", close: "20:00" }],
         },
-        source: "cosmocaixa.org",
+        dateExceptions: [
+          { from: "2026-12-24", to: "2026-12-24", hours: [{ open: "10:00", close: "18:00" }], note: "special hours" },
+          { from: "2026-12-25", to: "2026-12-25", closed: true, note: "closed" },
+          { from: "2026-12-31", to: "2026-12-31", hours: [{ open: "10:00", close: "18:00" }], note: "special hours" },
+          { from: "2027-01-01", to: "2027-01-01", closed: true, note: "closed" },
+          { from: "2027-01-05", to: "2027-01-05", hours: [{ open: "10:00", close: "18:00" }], note: "special hours" },
+          { from: "2027-01-06", to: "2027-01-06", closed: true, note: "closed" },
+        ],
+        source: "cosmocaixa.org (official)",
         sourceUrl: "https://cosmocaixa.org/es/info-centro",
-        lastVerified: "2026-09",
+        lastVerified: "2026-12-04",
       },
       mustSee: false,
       address: "Carrer d'Isaac Newton, 26, 08022 Barcelona, Spain",
@@ -1451,9 +1547,17 @@ export const barcelonaGuide: DestinationGuideContent = {
           saturday: [{ open: "10:00", close: "19:00" }],
           sunday: [{ open: "10:00", close: "19:00" }],
         },
-        source: "mmb.cat",
-        sourceUrl: "https://www.mmb.cat/en/",
-        lastVerified: "2026-09",
+        // The official visit page says 10:00-20:00 with access until 19:00; the homepage says 10-19. The stored 10-19 is kept (conservative).
+        dateExceptions: [
+          { from: "2026-12-24", to: "2026-12-24", hours: [{ open: "10:00", close: "15:00" }], note: "closes at 15:00" },
+          { from: "2026-12-25", to: "2026-12-26", closed: true, note: "closed" },
+          { from: "2026-12-31", to: "2026-12-31", hours: [{ open: "10:00", close: "15:00" }], note: "closes at 15:00" },
+          { from: "2027-01-01", to: "2027-01-01", closed: true, note: "closed" },
+          { from: "2027-01-06", to: "2027-01-06", closed: true, note: "closed" },
+        ],
+        source: "mmb.cat (official)",
+        sourceUrl: "https://www.mmb.cat/en/visit/plan-your-visit/",
+        lastVerified: "2026-12-04",
       },
       mustSee: false,
       address: "Avinguda de les Drassanes, s/n, 08001 Barcelona, Spain",
@@ -6347,7 +6451,22 @@ export const barcelonaGuide: DestinationGuideContent = {
           { monthRange: "10", display: "10:00–19:00" },
           { monthRange: "11–12", display: "10:00–18:00" },
         ],
-        lastVerified: "2026-08",
+        // Planner (official timetable page, 2026-12-04): every day; last access 15 minutes before closing (20 for the full route).
+        seasonalSchedules: [
+          { from: "01-01", to: "02-29", schedule: { monday: [{ open: "10:00", close: "18:00" }], tuesday: [{ open: "10:00", close: "18:00" }], wednesday: [{ open: "10:00", close: "18:00" }], thursday: [{ open: "10:00", close: "18:00" }], friday: [{ open: "10:00", close: "18:00" }], saturday: [{ open: "10:00", close: "18:00" }], sunday: [{ open: "10:00", close: "18:00" }] }, lastEntry: "17:45" },
+          { from: "03-01", to: "05-31", schedule: { monday: [{ open: "10:00", close: "19:00" }], tuesday: [{ open: "10:00", close: "19:00" }], wednesday: [{ open: "10:00", close: "19:00" }], thursday: [{ open: "10:00", close: "19:00" }], friday: [{ open: "10:00", close: "19:00" }], saturday: [{ open: "10:00", close: "19:00" }], sunday: [{ open: "10:00", close: "19:00" }] }, lastEntry: "18:45" },
+          { from: "06-01", to: "09-30", schedule: { monday: [{ open: "10:00", close: "21:00" }], tuesday: [{ open: "10:00", close: "21:00" }], wednesday: [{ open: "10:00", close: "21:00" }], thursday: [{ open: "10:00", close: "21:00" }], friday: [{ open: "10:00", close: "21:00" }], saturday: [{ open: "10:00", close: "21:00" }], sunday: [{ open: "10:00", close: "21:00" }] }, lastEntry: "20:45" },
+          { from: "10-01", to: "10-31", schedule: { monday: [{ open: "10:00", close: "19:00" }], tuesday: [{ open: "10:00", close: "19:00" }], wednesday: [{ open: "10:00", close: "19:00" }], thursday: [{ open: "10:00", close: "19:00" }], friday: [{ open: "10:00", close: "19:00" }], saturday: [{ open: "10:00", close: "19:00" }], sunday: [{ open: "10:00", close: "19:00" }] }, lastEntry: "18:45" },
+          { from: "11-01", to: "12-31", schedule: { monday: [{ open: "10:00", close: "18:00" }], tuesday: [{ open: "10:00", close: "18:00" }], wednesday: [{ open: "10:00", close: "18:00" }], thursday: [{ open: "10:00", close: "18:00" }], friday: [{ open: "10:00", close: "18:00" }], saturday: [{ open: "10:00", close: "18:00" }], sunday: [{ open: "10:00", close: "18:00" }] }, lastEntry: "17:45" },
+        ],
+        dateExceptions: [
+          { from: "2026-12-25", to: "2026-12-25", hours: [{ open: "10:00", close: "14:30" }], note: "special hours" },
+          { from: "2027-01-01", to: "2027-01-01", hours: [{ open: "10:00", close: "14:30" }], note: "special hours" },
+          { from: "2027-01-06", to: "2027-01-06", hours: [{ open: "10:00", close: "14:30" }], note: "special hours" },
+        ],
+        source: "telefericdemontjuic.cat (official)",
+        sourceUrl: "https://www.telefericdemontjuic.cat/en/teleferic-timetables-seasons",
+        lastVerified: "2026-12-04",
       },
       mapsUrl: "https://www.google.com/maps/search/?api=1&query=Telef%C3%A8ric+de+Montju%C3%AFc",
       appleMapsUrl: "https://maps.apple.com/?q=Teleferic+de+Montjuic",

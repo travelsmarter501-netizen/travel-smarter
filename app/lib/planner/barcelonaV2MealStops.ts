@@ -97,6 +97,8 @@ export type V2MealStop = ResolvedPlaceSummary & {
   flexible?: boolean;
   /** Cities with flexibleMeals: the meal's own earliest start on the timeline (dinner from 18:00). */
   earliestStart?: number;
+  /** Breakfast of cities with breakfastNearFirstOpening: placed later when the first visit would wait for its opening after it. */
+  alignToFirstStop?: boolean;
 };
 
 
@@ -156,6 +158,8 @@ export const BARCELONA_MEAL_STOP_RULES: CityMealStopRules = {
   lunchCategories: ["local", "tapas", "casual", "restaurants"],
   eveningSpecialCategory: "tapas",
   dinnerCategories: ["local", "restaurants", "casual", "view"],
+  // Honest opening hours (2026-12-04) left mornings of breakfast at 08:00 then a wait until 10:00: the breakfast moves later instead.
+  breakfastNearFirstOpening: true,
 };
 
 /**
@@ -475,7 +479,8 @@ export function buildMealStopsForDay(
   const breakfastPick = foodChosen ? pick(rules.breakfastCategories, null, stopClusters[0], "breakfast", slotHints?.breakfastStart) : null;
   const breakfastPlace = breakfastPick?.place ?? null;
   if (breakfastPlace) {
-    const stop = toMealStop(city, breakfastPlace, "breakfast", -1, breakfastPick?.reused ? REUSED_REASON : REASON_BY_MEAL_TYPE.breakfast);
+    const made = toMealStop(city, breakfastPlace, "breakfast", -1, breakfastPick?.reused ? REUSED_REASON : REASON_BY_MEAL_TYPE.breakfast);
+    const stop = made && rules.breakfastNearFirstOpening ? { ...made, alignToFirstStop: true } : made;
     if (stop) {
       mealStops.push(stop);
       todaysMealIds.add(breakfastPlace.id);

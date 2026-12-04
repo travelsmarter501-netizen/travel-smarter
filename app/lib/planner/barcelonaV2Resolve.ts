@@ -594,6 +594,7 @@ export function resolveV2Plan(
       hours: meal.hours,
       ...(meal.optional ? { optional: true } : {}),
       ...(meal.earliestStart !== undefined ? { earliestStart: meal.earliestStart } : {}),
+      ...(meal.alignToFirstStop ? { alignToFirstStop: true } : {}),
     }));
     const timeline = buildBarcelonaDayTimeline(timelineStops, legs, timelineMeals, weekday ?? null, month, null, timelineLegBetween(city), dateForDay ? (city.dayStartFloor?.(dateForDay)?.minutes ?? null) : null);
 
