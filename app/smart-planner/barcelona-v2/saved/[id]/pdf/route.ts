@@ -22,6 +22,8 @@ import { loginHref } from "../../../../../lib/authRedirect";
  * save that does not come straight from the tap (2026-12-04, owner report: nothing happened on the phone). The file is then sent
  * `inline`, so Safari and in-app browsers open it in their PDF viewer (save from there) and Android Chrome downloads it. Errors in this
  * mode are pages, not JSON: signed out goes to the login page and back to the plan, a wrong id goes to "My plans".
+ * `&save=1` (phones with a real browser): sent as `attachment` instead, so Safari asks "Download?" and keeps the file in Files >
+ * Downloads (the owner found no save button in Safari's PDF viewer). In-app browsers cannot download, so they keep `inline`.
  */
 export const maxDuration = 60;
 
@@ -38,6 +40,7 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
   const lang: PlanLanguage = LANGS.includes(requested as PlanLanguage) ? (requested as PlanLanguage) : "ar";
   const noStore = { "Cache-Control": "private, no-store" };
   const view = request.nextUrl.searchParams.get("view") === "1";
+  const save = request.nextUrl.searchParams.get("save") === "1";
   const planPath = `/smart-planner/barcelona-v2/saved/${encodeURIComponent(id)}`;
 
   const supabase = await createClient();
@@ -88,7 +91,7 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
     headers: {
       ...noStore,
       "Content-Type": "application/pdf",
-      "Content-Disposition": `${view ? "inline" : "attachment"}; filename="${filename}"`,
+      "Content-Disposition": `${view && !save ? "inline" : "attachment"}; filename="${filename}"`,
       "X-Content-Type-Options": "nosniff",
     },
   });

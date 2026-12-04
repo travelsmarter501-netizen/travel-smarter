@@ -2,13 +2,15 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLanguage } from "../../lib/language";
+import { embeddedBrowserPlatform } from "../../lib/inAppBrowser";
 
 const copy = {
   ar: {
     label: "تنزيل الخطة PDF",
     busy: "عم نجهّز الملف…",
     hint: "احفظها على جهازك واستعملها بدون إنترنت.",
-    iosHint: "بيفتح الملف بعد ثواني. لتحفظه على الآيفون: اضغط زر المشاركة ثم «حفظ في الملفات».",
+    iosHint: "بعد ثواني بيسألك المتصفح إذا بدك تنزّل الملف: اختار «تنزيل». بتلاقيه بتطبيق «الملفات» ← «التنزيلات»، وبيفتح بدون إنترنت.",
+    appHint: "هون بيفتح الملف للقراءة بس. لتحفظه على جهازك، افتح هالصفحة بسفاري أو Chrome واضغط الزر من هناك.",
     failed: "ما قدرنا نجهّز الملف. جرّب كمان مرة.",
     login: "انتهت جلستك. سجّل دخولك وجرّب من جديد.",
   },
@@ -16,7 +18,8 @@ const copy = {
     label: "Download plan (PDF)",
     busy: "Preparing the file…",
     hint: "Keep it on your phone and use it offline.",
-    iosHint: "The file opens in a few seconds. To keep it on your iPhone, tap Share, then “Save to Files”.",
+    iosHint: "In a few seconds your browser asks whether to download the file: choose “Download”. It is then in the Files app › Downloads and opens offline.",
+    appHint: "Here the file opens for reading only. To keep it on your phone, open this page in Safari or Chrome and tap the button there.",
     failed: "We couldn't prepare the file. Please try again.",
     login: "Your session ended. Sign in and try again.",
   },
@@ -24,16 +27,19 @@ const copy = {
     label: "הורדת התוכנית (PDF)",
     busy: "מכינים את הקובץ…",
     hint: "שמרו אותה בטלפון והשתמשו בה בלי אינטרנט.",
-    iosHint: "הקובץ נפתח בעוד כמה שניות. כדי לשמור אותו באייפון: הקישו על שיתוף ואז „שמירה בקבצים”.",
+    iosHint: "בעוד כמה שניות הדפדפן ישאל אם להוריד את הקובץ: בחרו „הורדה”. הוא יופיע באפליקציית „קבצים” › „הורדות” וייפתח בלי אינטרנט.",
+    appHint: "כאן הקובץ נפתח לקריאה בלבד. כדי לשמור אותו בטלפון, פתחו את הדף ב-Safari או ב-Chrome והקישו על הכפתור שם.",
     failed: "לא הצלחנו להכין את הקובץ. נסו שוב.",
     login: "החיבור הסתיים. התחברו ונסו שוב.",
   },
 } as const;
 
-type Device = "ios" | "android" | "desktop";
+type Device = "ios" | "android" | "app" | "desktop";
 
 function detectDevice(): Device {
   const ua = navigator.userAgent;
+  // In-app browsers (TikTok, Instagram, Facebook... and the Google app, "GSA/") cannot download files: they only show them.
+  if (embeddedBrowserPlatform(ua) || ua.includes(" GSA/")) return "app";
   // iPadOS reports a Mac user agent; a touch screen tells it apart.
   if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return "ios";
   if (/Android/i.test(ua)) return "android";
@@ -80,7 +86,7 @@ export default function PlanPdfButton({ planId }: { planId: string }) {
     if (device !== "desktop") {
       // Straight from the tap; the server answers with the PDF (or a login / "My plans" page).
       // A full URL: this is a file from a route handler, not a page the client router could open.
-      window.location.assign(new URL(`${url}&view=1`, window.location.href).href);
+      window.location.assign(new URL(`${url}&view=1${device === "app" ? "" : "&save=1"}`, window.location.href).href);
       // If the browser keeps this page (download on Android), let the button work again after a while.
       setTimeout(() => {
         running.current = false;
@@ -131,7 +137,7 @@ export default function PlanPdfButton({ planId }: { planId: string }) {
         </svg>
         {busy ? c.busy : c.label}
       </button>
-      <p className="mt-1.5 text-xs text-slate-500">{device === "ios" ? c.iosHint : c.hint}</p>
+      <p className="mt-1.5 text-xs text-slate-500">{device === "ios" ? c.iosHint : device === "app" ? c.appHint : c.hint}</p>
       <div aria-live="polite">{error && <p className="mt-1.5 text-xs font-semibold text-rose-600">{error}</p>}</div>
     </div>
   );
