@@ -6660,8 +6660,11 @@ export const barcelonaGuide: DestinationGuideContent = {
         display: "الإثنين–السبت: جلسة 11:00 أو 17:00 (3–3.5 ساعات)؛ جولة السوق الثلاثاء–السبت مع الجلسة الصباحية — تحقق من التوفر",
         closedWeekdays: ["sunday"],
         seasonalSchedules: [
-          { from: "01-01", to: "12-31", schedule: { monday: [{ open: "09:40", close: "20:30" }], tuesday: [{ open: "09:40", close: "20:30" }], wednesday: [{ open: "09:40", close: "20:30" }], thursday: [{ open: "09:40", close: "20:30" }], friday: [{ open: "09:40", close: "20:30" }], saturday: [{ open: "09:40", close: "20:30" }] } },
+          // Two sessions a day (11:00 / 17:00, 3-3.5 h); each interval is one session (startsAtOpening), so a plan starts the class only at
+          // 11:00 or 17:00. The optional market tour (Tue-Sat 09:40) is not planned. Without trip dates no session is planned (tripHours).
+          { from: "01-01", to: "12-31", schedule: { monday: [{ open: "11:00", close: "14:30" }, { open: "17:00", close: "20:30" }], tuesday: [{ open: "11:00", close: "14:30" }, { open: "17:00", close: "20:30" }], wednesday: [{ open: "11:00", close: "14:30" }, { open: "17:00", close: "20:30" }], thursday: [{ open: "11:00", close: "14:30" }, { open: "17:00", close: "20:30" }], friday: [{ open: "11:00", close: "14:30" }, { open: "17:00", close: "20:30" }], saturday: [{ open: "11:00", close: "14:30" }, { open: "17:00", close: "20:30" }] } },
         ],
+        startsAtOpening: true,
         dateExceptions: [
           { from: "2026-12-25", to: "2026-12-26", closed: true, note: "La Boqueria closed (official notice); no holiday sessions published" },
           { from: "2027-01-01", to: "2027-01-01", closed: true, note: "La Boqueria closed (official notice); no holiday sessions published" },

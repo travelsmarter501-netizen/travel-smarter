@@ -56,6 +56,18 @@ export type CityMealStopRules = {
    * Unset = unchanged.
    */
   breakfastNearFirstOpening?: boolean;
+  /**
+   * Optional (Barcelona 2026-12-04): lunch is placed from the day's real timeline (lunchPlacementFromTimeline, the rule of the cities with
+   * mealLegsInTimeline) instead of after the middle stop, and the restaurant must be open at that time. When no restaurant fits, a lunch
+   * break in the area, but only when its start is inside the lunch window (never a 17:00 "lunch"). Edits of a saved day re-place such a
+   * lunch the same way; a lunch saved before this rule keeps its own position. Unset = unchanged.
+   */
+  lunchFromTimeline?: boolean;
+  /**
+   * Optional (with lunchFromTimeline): visits that include a real meal (a cooking class, a tapas tour). One that covers most of the lunch
+   * window is the day's lunch, one that runs into the dinner window is its dinner: no extra meal is added for it.
+   */
+  mealActivities?: readonly string[];
   /** Optional: categories offered as one optional coffee break per day near the day's route (Prague: cafés); unset = none. */
   coffeeBreakCategories?: readonly string[];
   /**

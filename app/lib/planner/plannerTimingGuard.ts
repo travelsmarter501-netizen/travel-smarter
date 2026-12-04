@@ -1,5 +1,5 @@
 import { planningHoursOf, type HoursInfo, type Weekday } from "../hours";
-import { buildBarcelonaDayTimeline, findCoveringInterval, MEAL_ASSUMED_DURATION_MINUTES, type DayTimeline, type MealType, type TimelineMealInput, type TimelineStopInput } from "./barcelonaV2Timeline";
+import { buildBarcelonaDayTimeline, findCoveringInterval, lunchPlacementFromTimeline, MEAL_ASSUMED_DURATION_MINUTES, type DayTimeline, type MealType, type TimelineMealInput, type TimelineStopInput } from "./barcelonaV2Timeline";
 import type { V2Day, V2Plan } from "./barcelonaV2Resolve";
 import type { CityPlannerModule } from "./cityPlannerModule";
 import type { GeneratedPlannerPlan, PlannerDay, PlannerDayStop } from "./plannerDayBuilder";
@@ -133,8 +133,12 @@ function simulate(city: CityPlannerModule, day: V2Day, order: number[], month: n
   });
   const legs: PlannerRouteLeg[] = [];
   for (let i = 0; i < order.length - 1; i++) legs.push(city.routeLeg(day.stops[order[i]].id, day.stops[order[i + 1]].id));
-  const meals: TimelineMealInput[] = (day.mealStops ?? []).map((meal) => ({ placeId: meal.id, mealType: meal.mealType, afterStopIndex: meal.afterStopIndex, hours: meal.hours, ...(meal.optional ? { optional: true } : {}), ...(meal.earliestStart !== undefined ? { earliestStart: meal.earliestStart } : {}), ...(meal.alignToFirstStop ? { alignToFirstStop: true } : {}) }));
+  // Cities with mealStops.lunchFromTimeline: a lunch placed by the clock is placed by the clock again for this order (as the rebuild does).
   const floor = day.actualDate ? (city.dayStartFloor?.(day.actualDate)?.minutes ?? null) : null;
+  const byClock = city.mealStops.lunchFromTimeline && (day.mealStops ?? []).some((meal) => meal.mealType === "lunch" && meal.placedByClock);
+  const breakfast = byClock ? (day.mealStops ?? []).find((meal) => meal.mealType === "breakfast") : undefined;
+  const lunchAt = byClock ? lunchPlacementFromTimeline(stops, legs, day.weekday ?? null, month, breakfast ? { placeId: breakfast.id, hours: breakfast.hours } : false, null, timelineLegBetween(city), false, floor)?.afterIndex : undefined;
+  const meals: TimelineMealInput[] = (day.mealStops ?? []).map((meal) => ({ placeId: meal.id, mealType: meal.mealType, afterStopIndex: lunchAt !== undefined && meal.mealType === "lunch" ? lunchAt : meal.afterStopIndex, hours: meal.hours, ...(meal.optional ? { optional: true } : {}), ...(meal.earliestStart !== undefined ? { earliestStart: meal.earliestStart } : {}), ...(meal.alignToFirstStop ? { alignToFirstStop: true } : {}) }));
   return { timeline: buildBarcelonaDayTimeline(stops, legs, meals, day.weekday ?? null, month, null, timelineLegBetween(city), floor), legs };
 }
 
@@ -304,6 +308,39 @@ function routeLegsOf(city: CityPlannerModule, days: readonly PlannerDay[]): Plan
 
 /** guardDayRepair: how many single removals (clean in the simulation) are tried on a day before the usual rule. */
 const REMOVAL_TRIES = 3;
+
+/** guardDayRepair with mealStops.lunchFromTimeline: a day's visits may end this late (or as late as they end without the lunch). */
+const LUNCH_ROOM_LATEST_END = 20 * 60;
+
+/**
+ * guardDayRepair with mealStops.lunchFromTimeline: a lunch placed by the clock does not stretch the day. When the day's last visit ends
+ * after max(20:00, the same day's end without that lunch), the stop whose removal keeps the most visit time while the day ends by then,
+ * with no schedule problem, leaves it (it then goes to another day or becomes optional only where it fits, as any removed stop). Never a
+ * protected flagship. null = the lunch does not stretch the day, or no single removal is enough (the day is left as it is).
+ */
+function lunchRoomRemoval(city: CityPlannerModule, day: V2Day, protectedIds: ReadonlySet<string>): string | null {
+  if (!city.mealStops.lunchFromTimeline || !day.timeline || day.stops.length < 2) return null;
+  const lunch = (day.mealStops ?? []).find((meal) => meal.mealType === "lunch" && meal.placedByClock);
+  if (!lunch) return null;
+  const month = day.actualDate ? Number(day.actualDate.slice(5, 7)) : null;
+  const lastEnd = (timeline: DayTimeline) => Math.max(0, ...timeline.stops.map((w) => w.endMinutes));
+  const identity = (n: number) => Array.from({ length: n }, (_, i) => i);
+  const withoutLunch: V2Day = { ...day, mealStops: (day.mealStops ?? []).filter((meal) => meal !== lunch) };
+  const limit = Math.max(LUNCH_ROOM_LATEST_END, lastEnd(simulate(city, withoutLunch, identity(day.stops.length), month).timeline));
+  if (lastEnd(day.timeline) <= limit) return null;
+  let best: { id: string; kept: number } | null = null;
+  for (const [k, stop] of day.stops.entries()) {
+    if (protectedIds.has(stop.id)) continue;
+    const rest = day.stops.filter((_, i) => i !== k);
+    // The lunch stays after the same visit (after the one before it when that visit is the one removed); the rebuild places it again.
+    const trial: V2Day = { ...day, stops: rest, mealStops: (day.mealStops ?? []).map((meal) => (meal.afterStopIndex === -1 ? meal : { ...meal, afterStopIndex: meal === lunch ? Math.max(0, meal.afterStopIndex - (k <= meal.afterStopIndex ? 1 : 0)) : rest.length - 1 })) };
+    const { timeline } = simulate(city, trial, identity(rest.length), month);
+    if (lastEnd(timeline) > limit || scheduleProblems({ ...trial, timeline }).size > 0) continue;
+    const kept = rest.reduce((sum, s) => sum + s.visitDurationMinutes, 0);
+    if (!best || kept > best.kept) best = { id: stop.id, kept };
+  }
+  return best?.id ?? null;
+}
 
 /** guardDayRepair: a day's load (visits + travel + an hour for lunch) may not pass this, the same 7 hours as the day balance. */
 const REHOME_MAX_DAY_MINUTES = 420;
@@ -556,7 +593,11 @@ function runTimingGuard(params: TimingGuardParams, keepOrderForMealProblems: boo
         const late = findTimingViolations(v2Day)
           .filter((v) => v.kind === "stop" && !protectedIds.has(v.placeId) && (v.reason !== "closed" || isOpenThatDay(v2Day, v.placeId)))
           .map((v) => v.placeId);
-        if (late.length === 0) return;
+        if (late.length === 0) {
+          const roomFor = lunchRoomRemoval(city, v2Day, protectedIds);
+          if (roomFor) tries.set(index, { options: [{ removeIds: [roomFor], order: null }], at: 0 });
+          return;
+        }
         const options: Removal[] = singleRemovals(city, v2Day, protectedIds)
           .slice(0, REMOVAL_TRIES)
           .map((r) => ({ removeIds: [v2Day.stops[r.removeIndex].id], order: r.order }));

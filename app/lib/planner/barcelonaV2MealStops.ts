@@ -99,6 +99,8 @@ export type V2MealStop = ResolvedPlaceSummary & {
   earliestStart?: number;
   /** Breakfast of cities with breakfastNearFirstOpening: placed later when the first visit would wait for its opening after it. */
   alignToFirstStop?: boolean;
+  /** Cities with lunchFromTimeline: the lunch was placed from the day's real timeline (an edit re-places it the same way). */
+  placedByClock?: true;
 };
 
 
@@ -160,6 +162,10 @@ export const BARCELONA_MEAL_STOP_RULES: CityMealStopRules = {
   dinnerCategories: ["local", "restaurants", "casual", "view"],
   // Honest opening hours (2026-12-04) left mornings of breakfast at 08:00 then a wait until 10:00: the breakfast moves later instead.
   breakfastNearFirstOpening: true,
+  // 2026-12-04: lunch from the day's real clock (12:30-14:30), not after the middle stop; a lunch break when no restaurant fits in time.
+  lunchFromTimeline: true,
+  // The paella class (its paella is the meal) and the tapas & wine tour are themselves a meal.
+  mealActivities: ["cook-and-taste-paella-class", "gothic-quarter-tapas-wine-tour"],
 };
 
 /**
@@ -439,6 +445,9 @@ export function buildMealStopsForDay(
     stopIds?: readonly string[];
     /** Restaurants an optional dinner suggestion (flexibleMeals.optionalDinnersApart) must not be: every scheduled lunch of the plan. */
     dinnerAvoid?: ReadonlySet<string>;
+    /** Cities with mealActivities: a visit of the day already is the lunch / the dinner (no meal stop is added for it). */
+    lunchCovered?: boolean;
+    dinnerCovered?: boolean;
   }
 ): V2MealStop[] {
   const rules = city.rules;
@@ -492,7 +501,7 @@ export function buildMealStopsForDay(
   // Slot 1: LUNCH -- positioned roughly mid-day (after the day's own midpoint stop). A 1-stop
   // day has no real "middle", so lunch is skipped there in favor of the single evening slot
   // below (never two meals crowded onto one attraction's day).
-  if (mainStopCount >= 2 || (flexibleMeals && mainStopCount >= 1)) {
+  if (!slotHints?.lunchCovered && (mainStopCount >= 2 || (flexibleMeals && mainStopCount >= 1))) {
     // With flexibleMeals the breakfast is only a suggestion (not on the clock), so lunch is placed without it.
     const breakfastChosen = flexibleMeals ? undefined : mealStops.find((meal) => meal.mealType === "breakfast");
     const lunchHint = slotHints?.lunchFor?.(breakfastChosen ? { placeId: breakfastChosen.id, hours: breakfastChosen.hours } : null);
@@ -512,7 +521,8 @@ export function buildMealStopsForDay(
     }
     const lunchPlace = lunchPick?.place ?? null;
     if (lunchPlace) {
-      const stop = toMealStop(city, lunchPlace, "lunch", lunchAfterIndex, lightLunch ? "غدا خفيف بمقهى قريب: ما في مطعم قريب مفتوح بهالوقت" : lunchPick?.reused ? REUSED_REASON : flexibleMeals && !foodChosen ? "وقت الغدا: مطعم قريب من مسارك إذا حابب" : REASON_BY_MEAL_TYPE.lunch);
+      const made = toMealStop(city, lunchPlace, "lunch", lunchAfterIndex, lightLunch ? "غدا خفيف بمقهى قريب: ما في مطعم قريب مفتوح بهالوقت" : lunchPick?.reused ? REUSED_REASON : flexibleMeals && !foodChosen ? "وقت الغدا: مطعم قريب من مسارك إذا حابب" : REASON_BY_MEAL_TYPE.lunch);
+      const stop = made && rules.lunchFromTimeline ? { ...made, placedByClock: true as const } : made;
       if (stop) {
         mealStops.push(stop);
         todaysMealIds.add(lunchPlace.id);
@@ -531,7 +541,15 @@ export function buildMealStopsForDay(
     mealStops.push({ id: "lunch-break", name: "استراحة غدا بالمنطقة", categoryLabel: "", kind: "meal", mealType: "lunch", afterStopIndex: lunchAfterIndex, reason: afterProgram ? "اقتراح غداء اختياري بعد انتهاء برنامج اليوم" :"ما لقينا مطعم مناسب قريب ومفتوح بهالوقت؛ خذ ساعة غدا بأي مكان قريب من مسارك", categoryIcon: "🍽️", priceLevel: undefined, flexible: true, ...(afterProgram ? { optional: true } : {}) } as V2MealStop);
   }
 
+  // Cities with lunchFromTimeline (no flexibleMeals): no restaurant fits -> a lunch break in the area, only when the real timeline puts it
+  // inside the lunch window (a later "lunch" is not offered: the day has no practical lunch time and the timing guard / report sees it).
+  const lunchBreakStart = slotHints?.lunchStart;
+  if (!flexibleMeals && rules.lunchFromTimeline && !slotHints?.lunchCovered && mainStopCount >= 2 && !mealStops.some((meal) => meal.mealType === "lunch") && slotHints?.lunchAfterIndex !== undefined && lunchBreakStart !== undefined && lunchBreakStart <= MEAL_TARGET_WINDOW.lunch.latest) {
+    mealStops.push({ id: "lunch-break", name: "استراحة غدا بالمنطقة", categoryLabel: "", kind: "meal", mealType: "lunch", afterStopIndex: slotHints.lunchAfterIndex, reason: "ما لقينا مطعم مناسب قريب ومفتوح بهالوقت؛ خذ ساعة غدا بأي مكان قريب من مسارك", categoryIcon: "🍽️", priceLevel: undefined, flexible: true, placedByClock: true } as V2MealStop);
+  }
+
   if (flexibleMeals && !foodChosen) return mealStops;
+  if (slotHints?.dinnerCovered) return mealStops;
 
   // Slot 2: EVENING meal (tapas preferred, falling back to dinner-style categories) --
   // positioned after the day's last stop, so there is no "next" stop to consider (nextCluster is

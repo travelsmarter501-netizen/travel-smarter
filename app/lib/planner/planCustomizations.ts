@@ -532,8 +532,10 @@ function buildDay(city: CityPlannerModule, baseDay: V2Day, edit: DayCustomizatio
   const floorMinutes = startFloor && edit.startMinutes == null ? startFloor.minutes : null;
   const breakfastMeal = (baseDay.mealStops ?? []).find((m) => m.mealType === "breakfast");
   const hasBreakfast = !!breakfastMeal;
-  // Cities with `mealLegsInTimeline`: lunch is placed from the edited day's real timeline, like a new plan.
-  const lunchAfterIndex = city.mealLegsInTimeline
+  // Cities with `mealLegsInTimeline`: lunch is placed from the edited day's real timeline, like a new plan. Cities with
+  // mealStops.lunchFromTimeline: the same, only for a lunch that was placed that way (a lunch saved before the rule keeps its position).
+  const lunchByClock = !!city.mealStops.lunchFromTimeline && (baseDay.mealStops ?? []).some((meal) => meal.mealType === "lunch" && meal.placedByClock);
+  const lunchAfterIndex = city.mealLegsInTimeline || lunchByClock
     ? lunchPlacementFromTimeline(timelineStops, legs, baseDay.weekday ?? null, month, breakfastMeal ? { placeId: breakfastMeal.id, hours: breakfastMeal.hours } : false, edit.startMinutes ?? null, timelineLegBetween(city), !!city.mealStops.lunchAfterLastStop, floorMinutes)?.afterIndex
     : city.mealStops.lunchByClock
       ? lunchIndexByClock(stops.map((stop) => stop.visitDurationMinutes), hasBreakfast)

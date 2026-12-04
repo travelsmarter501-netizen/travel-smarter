@@ -338,6 +338,32 @@ export function mealSlotHintsFromTimeline(
 }
 
 /**
+ * Cities with mealStops.lunchFromTimeline (Barcelona, no mealLegsInTimeline): only the LUNCH position and estimated start are read from the
+ * day's real timeline (the breakfast / dinner rules stay the city's own). A visit listed in mealStops.mealActivities that covers at least
+ * an hour of the lunch window is the day's lunch; one that runs into the dinner window is its dinner.
+ */
+function lunchSlotHintsFromTimeline(city: CityPlannerModule, timelineStops: TimelineStopInput[], legs: PlannerRouteLeg[], weekday: Weekday | null, month: number | null) {
+  const legBetween = timelineLegBetween(city);
+  const activities = city.mealStops.mealActivities ?? [];
+  let lunchCovered = false;
+  let dinnerCovered = false;
+  if (activities.length > 0 && timelineStops.some((stop) => activities.includes(stop.placeId))) {
+    const plain = buildBarcelonaDayTimeline(timelineStops, legs, [{ placeId: "__breakfast__", mealType: "breakfast", afterStopIndex: -1 }], weekday, month, null, legBetween);
+    const lunch = MEAL_TARGET_WINDOW.lunch;
+    for (const stop of plain.stops) {
+      if (!activities.includes(stop.placeId)) continue;
+      if (Math.min(stop.endMinutes, lunch.latest) - Math.max(stop.startMinutes, lunch.earliest) >= 60) lunchCovered = true;
+      if (stop.endMinutes > MEAL_TARGET_WINDOW.dinner.earliest) dinnerCovered = true;
+    }
+  }
+  return {
+    lunchFor: (breakfast: { placeId: string; hours?: HoursInfo } | null) => lunchPlacementFromTimeline(timelineStops, legs, weekday, month, breakfast ?? false, null, legBetween),
+    lunchCovered,
+    dinnerCovered,
+  };
+}
+
+/**
  * Places with a show window (metadata `showWindow`): a stop scheduled outside the window carries the place's own note (and loses
  * it again when an edit moves it into the window). Other stops are returned unchanged.
  */
@@ -474,8 +500,17 @@ export function resolveV2Plan(
     for (const id of excludedToday) usedPlaceIds.add(id);
     const stopVisitMinutes = city.mealStops.lunchByClock ? day.stops.map((stop) => (stop.visitMode === "outside" ? city.outsideVisit?.(stop.placeId)?.visitDurationMinutes : undefined) ?? city.metadataById(stop.placeId)?.visitDurationMinutes ?? 60) : undefined;
     // Cities with `mealLegsInTimeline`: the stops are resolved first so lunch can be placed from the real timeline.
-    const earlyStops = city.mealLegsInTimeline ? day.stops.map((stop) => resolveStop(city, stop.placeId, stop.score, placeDetails, weekday ?? null, stop.visitMode)) : null;
-    const slotHints = earlyStops
+    const lunchByTimeline = !city.mealLegsInTimeline && !!city.mealStops.lunchFromTimeline;
+    const earlyStops = city.mealLegsInTimeline || lunchByTimeline ? day.stops.map((stop) => resolveStop(city, stop.placeId, stop.score, placeDetails, weekday ?? null, stop.visitMode)) : null;
+    const slotHints = earlyStops && lunchByTimeline
+      ? lunchSlotHintsFromTimeline(
+          city,
+          day.stops.map((stop, i) => ({ placeId: stop.placeId, visitDurationMinutes: earlyStops[i].visitDurationMinutes, hours: earlyStops[i].hours, preferredTime: city.metadataById(stop.placeId)?.preferredTime ?? "anytime", arrivalBufferMinutes: earlyStops[i].visitMode === "outside" ? undefined : city.metadataById(stop.placeId)?.arrivalBufferMinutes, approachMarginMinutes: city.metadataById(stop.placeId)?.approachMarginMinutes, lateStartForDeparture: city.metadataById(stop.placeId)?.lateStartForDeparture, lunchInside: city.metadataById(stop.placeId)?.lunchInside, showWindow: city.metadataById(stop.placeId)?.showWindow })),
+          legsByDay[index] ?? [],
+          weekday ?? null,
+          month
+        )
+      : earlyStops
       ? mealSlotHintsFromTimeline(
           city,
           day.stops.map((stop, i) => ({ placeId: stop.placeId, visitDurationMinutes: earlyStops[i].visitDurationMinutes, hours: earlyStops[i].hours, preferredTime: city.metadataById(stop.placeId)?.preferredTime ?? "anytime", arrivalBufferMinutes: earlyStops[i].visitMode === "outside" ? undefined : city.metadataById(stop.placeId)?.arrivalBufferMinutes, approachMarginMinutes: city.metadataById(stop.placeId)?.approachMarginMinutes, lateStartForDeparture: city.metadataById(stop.placeId)?.lateStartForDeparture, lunchInside: city.metadataById(stop.placeId)?.lunchInside, showWindow: city.metadataById(stop.placeId)?.showWindow })),

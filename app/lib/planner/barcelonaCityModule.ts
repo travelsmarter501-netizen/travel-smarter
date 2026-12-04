@@ -56,6 +56,9 @@ export const BARCELONA_CITY_MODULE: CityPlannerModule = {
   closureDayOrder: true,
   // A place the customer ADDS to a saved plan gets the hours of that day's date (seasons, dated closures, last entry), as the planner.
   tripHoursForAddedPlaces: true,
+  // The paella class runs only in two sessions (11:00 / 17:00, Mon-Sat: barcelona-guide.ts, startsAtOpening). Without dates no session
+  // is known, so an undated plan never schedules it (it stays in the guide as a booking option).
+  datedOnlyPlaceIds: ["cook-and-taste-paella-class"],
   // Opening hours as a hard constraint on the final plan: a day whose visit or meal would run past closing is repaired (re-ordered, or
   // the closed restaurant is swapped). Days without a violation are generated exactly as before (no strict restaurant selection).
   timingGuard: true,
