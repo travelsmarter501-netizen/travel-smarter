@@ -77,6 +77,8 @@ function esc(value: string | number | null | undefined): string {
 }
 
 /** Emoji have no glyph in the embedded fonts (they would print as empty boxes): drop them from labels and stored text. */
+const ARROW_DOWN = `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1v7M2 5.5 5 8.5 8 5.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
 function plain(text: string | null | undefined): string {
   return (text ?? "").replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/\s{2,}/g, " ").trim();
 }
@@ -128,7 +130,8 @@ function dayHtml(lang: PlanLanguage, day: V2Day): string {
     const id = entry.kind === "place" ? entry.place.id : entry.meal.id;
     if (previousId) {
       const move = legText(lang, legBetween(day, previousId, id));
-      if (move) rows.push(`<div class="move">↓ ${esc(move)}</div>`);
+      // The arrow is drawn (SVG), not a character: the embedded fonts have no arrow glyph, and Chromium on Vercel would borrow one from a system font.
+      if (move) rows.push(`<div class="move">${ARROW_DOWN}${esc(move)}</div>`);
     }
     previousId = id;
 
@@ -208,6 +211,7 @@ h1 { margin: 2px 0 4px; font-size: 19pt; line-height: 1.3; }
 .meta { color: #4b5873; font-size: 9pt; }
 .addr { color: #6b7790; font-size: 8.5pt; }
 .move { color: #6b7790; font-size: 8.5pt; padding-inline-start: 84px; }
+.move svg { width: 8pt; height: 8pt; vertical-align: -1pt; margin-inline-end: 3pt; }
 .approx { margin: 4px 0 0; color: #6b7790; font-size: 8.5pt; }
 .ideas { margin: 6px 0 0; font-size: 9pt; color: #2b3954; }
 footer { margin-top: 18px; padding-top: 6px; border-top: 1px solid #d5def0; color: #6b7790; font-size: 8pt; }
@@ -218,8 +222,8 @@ bdi { unicode-bidi: isolate; }
 <header>
   <div class="brand">Travel Smarter</div>
   <h1>${esc(L.plan)} · ${esc(meta.cityName)}</h1>
-  <p class="sub">${esc(meta.daysLabel)}${meta.interests ? ` · ${esc(meta.interests)}` : ""}</p>
-  ${meta.accommodation ? `<p class="sub">${esc(meta.accommodation)}</p>` : ""}
+  <p class="sub">${esc(meta.daysLabel)}${plain(meta.interests) ? ` · ${esc(plain(meta.interests))}` : ""}</p>
+  ${plain(meta.accommodation) ? `<p class="sub">${esc(plain(meta.accommodation))}</p>` : ""}
   <p class="sub">${esc(L.madeOn)} ${esc(meta.madeOn)}</p>
 </header>
 ${plan.days.map((day) => dayHtml(lang, day)).join("\n")}
