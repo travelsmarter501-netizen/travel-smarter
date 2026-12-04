@@ -226,6 +226,11 @@ export type CityPlannerModule = {
    */
   datedOnlyPlaceIds?: readonly string[];
   /**
+   * Optional (Barcelona 2026-12-04): on a dated day, the day's optional nearby suggestions leave out a place known to be closed that day
+   * (weekly or dated closure, from the hours resolved for that date). The place stays in the guide. Unset = unchanged.
+   */
+  optionalNearbyOpenThatDay?: boolean;
+  /**
    * Optional: after the plan is built (meals included), re-order a day whose visits or meals would start before opening,
    * run past closing or start after the last entry (plannerTimingGuard.ts). Unset = unchanged behaviour.
    */

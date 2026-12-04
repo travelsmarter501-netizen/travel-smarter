@@ -59,6 +59,8 @@ export const BARCELONA_CITY_MODULE: CityPlannerModule = {
   // The paella class runs only in two sessions (11:00 / 17:00, Mon-Sat: barcelona-guide.ts, startsAtOpening). Without dates no session
   // is known, so an undated plan never schedules it (it stays in the guide as a booking option).
   datedOnlyPlaceIds: ["cook-and-taste-paella-class"],
+  // A dated day never suggests a place that is closed that day (e.g. La Boqueria on 25 Dec); it stays in the guide.
+  optionalNearbyOpenThatDay: true,
   // Opening hours as a hard constraint on the final plan: a day whose visit or meal would run past closing is repaired (re-ordered, or
   // the closed restaurant is swapped). Days without a violation are generated exactly as before (no strict restaurant selection).
   timingGuard: true,

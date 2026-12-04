@@ -539,11 +539,17 @@ export function resolveV2Plan(
     // independent pass, before this function ever runs) and has no knowledge of which venue a
     // meal stop just claimed above -- filtered here so the SAME restaurant never renders twice
     // (once as a real scheduled meal card, once again as a "قريب منك" chip).
+    // Opt-in (city.optionalNearbyOpenThatDay): on a dated day, a place known to be closed that day (its weekly closure or a dated
+    // closure, from the day's own hours) is not suggested for it. Undated days and places without known hours are unchanged.
+    const closedThatDay = (placeId: string) => !!city.optionalNearbyOpenThatDay && !!dateForDay && !!weekday && isPlaceClosedOnWeekday(hoursOfPlaceIn(city.places, placeId), weekday);
+    // A place left out stays counted as used, exactly as when it was shown: later days and meals are chosen as before.
+    const closedSuggestions = (presentation?.optionalNearby ?? []).filter((suggestion) => !usedPlaceIds.has(suggestion.placeId) && closedThatDay(suggestion.placeId));
     const optionalNearby = (presentation?.optionalNearby ?? [])
-      .filter((suggestion) => !usedPlaceIds.has(suggestion.placeId))
+      .filter((suggestion) => !usedPlaceIds.has(suggestion.placeId) && !closedSuggestions.includes(suggestion))
       .map((suggestion) => resolveOptionalNearby(city, suggestion, placeDetails))
       .filter((entry): entry is V2ResolvedNearby => entry !== null);
     for (const nearby of optionalNearby) usedPlaceIds.add(nearby.id);
+    for (const suggestion of closedSuggestions) usedPlaceIds.add(suggestion.placeId);
     if (breakfastSuggestion) {
       const entry = resolveOptionalNearby(city, { placeId: breakfastSuggestion.id, type: "food", reason: "فطور اختياري قريب من أول محطة (قبل ما تبلّش يومك)" }, placeDetails);
       if (entry) optionalNearby.unshift(entry);
