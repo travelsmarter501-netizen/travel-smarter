@@ -2,6 +2,15 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["10.0.0.27"],
+  // Plan PDF (app/smart-planner/barcelona-v2/saved/[id]/pdf): the Chromium build for Vercel (read from disk at run time, so the file tracer
+  // cannot see it) and the embedded font files (read with fs). @sparticuz/chromium is already a server-external package in Next.js.
+  outputFileTracingIncludes: {
+    "/smart-planner/barcelona-v2/saved/\\[id\\]/pdf": [
+      "./node_modules/@sparticuz/chromium/bin/**/*",
+      "./node_modules/@fontsource/cairo/files/cairo-{arabic,latin,latin-ext}-{400,700}-normal.woff2",
+      "./node_modules/@fontsource/rubik/files/rubik-hebrew-{400,700}-normal.woff2",
+    ],
+  },
   async redirects() {
     return [
       // Legacy V1 Smart Planner. Its page bundled the ENTIRE paid Barcelona guide into a public client

@@ -1,0 +1,74 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { useLanguage } from "../../lib/language";
+
+const copy = {
+  ar: { label: "تنزيل الخطة PDF", busy: "عم نجهّز الملف…", hint: "احفظها على جهازك واستعملها بدون إنترنت.", failed: "ما قدرنا نجهّز الملف. جرّب كمان مرة.", login: "انتهت جلستك. سجّل دخولك وجرّب من جديد." },
+  en: { label: "Download plan (PDF)", busy: "Preparing the file…", hint: "Keep it on your phone and use it offline.", failed: "We couldn't prepare the file. Please try again.", login: "Your session ended. Sign in and try again." },
+  he: { label: "הורדת התוכנית (PDF)", busy: "מכינים את הקובץ…", hint: "שמרו אותה בטלפון והשתמשו בה בלי אינטרנט.", failed: "לא הצלחנו להכין את הקובץ. נסו שוב.", login: "החיבור הסתיים. התחברו ונסו שוב." },
+} as const;
+
+/**
+ * Downloads the saved plan as a PDF (server: /smart-planner/barcelona-v2/saved/<id>/pdf). The file is fetched first and then saved under
+ * its own name, so the button can show that it is working (making the file takes a few seconds) and say clearly when it failed.
+ */
+export default function PlanPdfButton({ planId }: { planId: string }) {
+  const { language } = useLanguage();
+  const c = copy[language];
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const running = useRef(false);
+
+  async function download() {
+    if (running.current) return;
+    running.current = true;
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch(`/smart-planner/barcelona-v2/saved/${encodeURIComponent(planId)}/pdf?lang=${language}`, { cache: "no-store" });
+      if (!response.ok) {
+        console.warn("[plan-pdf] download failed:", response.status);
+        setError(response.status === 401 ? c.login : c.failed);
+        return;
+      }
+      const blob = await response.blob();
+      const name = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "")?.[1] ?? "travel-smarter-plan.pdf";
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch {
+      console.warn("[plan-pdf] download request failed");
+      setError(c.failed);
+    } finally {
+      running.current = false;
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3.5">
+      <button
+        type="button"
+        onClick={download}
+        disabled={busy}
+        aria-busy={busy}
+        className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:border-slate-400 hover:bg-slate-50 disabled:opacity-60 sm:w-auto"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`h-5 w-5${busy ? " animate-pulse" : ""}`}>
+          <path d="M12 4v11" />
+          <path d="M7 10l5 5 5-5" />
+          <path d="M5 20h14" />
+        </svg>
+        {busy ? c.busy : c.label}
+      </button>
+      <p className="mt-1.5 text-xs text-slate-500">{c.hint}</p>
+      <div aria-live="polite">{error && <p className="mt-1.5 text-xs font-semibold text-rose-600">{error}</p>}</div>
+    </div>
+  );
+}

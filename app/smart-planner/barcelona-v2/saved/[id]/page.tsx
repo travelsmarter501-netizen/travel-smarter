@@ -5,6 +5,7 @@ import SmartPlannerV2Result from "../../../../components/smart-planner-v2/SmartP
 import { SavedPlanNav, SavedPlanNotFound } from "../../../../components/smart-planner-v2/SavedPlanNav";
 import { createClient } from "../../../../../utils/supabase/server";
 import { isValidSmartPlannerV2SavedPlanRow } from "../../../../lib/planner/smartPlannerV2SavedPlans";
+import PlanPdfButton from "../../../../components/smart-planner-v2/PlanPdfButton";
 import IncludedGuideCard from "../../../../components/planner/IncludedGuideCard";
 import { includedGuideSlugForDestination } from "../../../../lib/planner/personalizedPlanAnswers";
 import { hasCityGuideAccess } from "../../../../lib/planCityGuides";
@@ -93,6 +94,10 @@ export default async function SavedSmartPlanV2Page(props: PageProps<"/smart-plan
             <IncludedGuideCard guideSlug={includedGuideSlug} />
           </div>
         )}
+        {/* The plan as a PDF to keep on the phone and use offline (owner decision 2026-12-04). */}
+        <div className="mt-4">
+          <PlanPdfButton planId={validRow.id} />
+        </div>
         <div className="mt-4">
           <SmartPlannerV2Result
             plan={withCurrentPlacePhotos(plan)}
