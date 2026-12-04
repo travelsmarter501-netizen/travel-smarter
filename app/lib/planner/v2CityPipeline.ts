@@ -17,6 +17,7 @@ import { applyTripCompositionPass } from "./plannerTripCompositionPass";
 import { preferAccommodationAnchoredStart } from "./plannerRouteOptimizer";
 import { resolvePlannerPlace } from "../readyPlan";
 import { resolvePlacesForTrip, tripDates } from "./tripHours";
+import { buildWithClosureDayOrder } from "./closureDayOrder";
 import { applyTimingGuard } from "./plannerTimingGuard";
 
 /**
@@ -293,10 +294,21 @@ async function generateCityPlanV2Once(baseCity: CityPlannerModule, input: Genera
       },
     };
 
-    const result = generateTravelPlan(configForRequest, preferences, days);
-    if (!result.ok) {
-      return { ok: false, error: result.error };
+    const dateAwareResult = generateTravelPlan(configForRequest, preferences, days);
+    if (!dateAwareResult.ok) {
+      return { ok: false, error: dateAwareResult.error };
     }
+    const result = baseCity.closureDayOrder && perDay && arrivalDateForResolution
+      ? (buildWithClosureDayOrder({
+          config: configForRequest,
+          preferences,
+          days,
+          arrivalDate: arrivalDateForResolution,
+          placesForDate: (isoDate) => placesFor([isoDate]),
+          isEligible: (placeId) => teleferixEligibility(placeId),
+          isPlaceEligibleForDay,
+        }) ?? dateAwareResult)
+      : dateAwareResult;
 
     const accommodationInfoForRepairPasses =
       accommodation?.useAsDailyAnchor && accommodation.cluster

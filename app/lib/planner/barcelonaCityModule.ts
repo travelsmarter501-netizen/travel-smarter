@@ -14,7 +14,7 @@ import { V2_PLANNER_INTERESTS } from "./v2PlannerTypes";
 import type { CityPlannerModule } from "./cityPlannerModule";
 import { balanceCityDays, OWNER_MIN_VISITS } from "./cityDayBalance";
 import { BARCELONA_CLUSTER_COMPATIBILITY } from "./barcelona-planner-day-builder";
-import { barcelonaDaylightLateMinutes } from "./barcelonaDaylight";
+import { barcelonaDaylightLateMinutes, barcelonaStartsAfterDark } from "./barcelonaDaylight";
 
 /** Minutes of a Barcelona leg on its recommended mode (middle of its range); null when the leg has no time. */
 function barcelonaLegMinutes(fromPlaceId: string, toPlaceId: string): number | null {
@@ -52,6 +52,10 @@ export const BARCELONA_CITY_MODULE: CityPlannerModule = {
   resolveHoursPerTrip: true,
   resolveHoursPerDay: true,
   undatedKeepsFixedHours: true,
+  // Dated trips: a dated closure (25 Dec, 1 Jan...) changes the order of the days, not what the trip visits (closureDayOrder.ts).
+  closureDayOrder: true,
+  // A place the customer ADDS to a saved plan gets the hours of that day's date (seasons, dated closures, last entry), as the planner.
+  tripHoursForAddedPlaces: true,
   // Opening hours as a hard constraint on the final plan: a day whose visit or meal would run past closing is repaired (re-ordered, or
   // the closed restaurant is swapped). Days without a violation are generated exactly as before (no strict restaurant selection).
   timingGuard: true,
@@ -63,7 +67,7 @@ export const BARCELONA_CITY_MODULE: CityPlannerModule = {
   dropLateStops: true,
   // Day repair before dropping (plannerTimingGuard.ts): re-order to avoid waits and dark garden / viewpoint / beach visits, keep the
   // longest visits, move a late stop to another day; an optional suggestion only where it really fits (owner, 2026-12-04).
-  guardDayRepair: { daylightLateMinutes: barcelonaDaylightLateMinutes },
+  guardDayRepair: { daylightLateMinutes: barcelonaDaylightLateMinutes, startsAfterDark: barcelonaStartsAfterDark },
   // Beach Timing Guard (dated plans only): keeps Barceloneta Beach out of a late-evening slot on limited-hours days.
   postProcessDatedPlan: ({ plan, legsByDay, config, resolveHoursForPlace, weekdayForDayNumber }) =>
     applyBeachTimingGuard(plan, legsByDay, config.plannerMetadata, weekdayForDayNumber, resolveHoursForPlace, config.buildPlanRouteLegs),

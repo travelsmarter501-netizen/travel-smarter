@@ -30,3 +30,12 @@ export function barcelonaDaylightLateMinutes(placeId: string, endMinutes: number
   if (grace === undefined || !month) return 0;
   return Math.max(0, endMinutes - (BARCELONA_SUNSET_ESTIMATE_BY_MONTH[month] + grace));
 }
+
+/**
+ * Owner, 2026-12-04 («لا تعتمد اقتراح حدائق Pedralbes الساعة 18:00 بالعتمة»): a daylight-only place (no sunset grace: gardens, parks,
+ * beaches) whose visit would start after the sunset estimate is not kept on that day by the timing guard. Viewpoints visited for the
+ * sunset (Bunkers, Tibidabo, Montjuïc) are not concerned.
+ */
+export function barcelonaStartsAfterDark(placeId: string, startMinutes: number, month: number | null): boolean {
+  return BARCELONA_DAYLIGHT_GRACE[placeId] === 0 && !!month && startMinutes >= BARCELONA_SUNSET_ESTIMATE_BY_MONTH[month];
+}

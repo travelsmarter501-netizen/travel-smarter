@@ -460,7 +460,9 @@ function typeScore(type: PlannerOptionalSuggestionType, interests: PlannerIntere
 
 type Candidate = { placeId: string; type: PlannerOptionalSuggestionType; reason: string };
 
-/** Geographically-relevant, not-already-used candidates for one day — drawn only from real guide data. */
+/** Geographically-relevant, not-already-used candidates for one day — drawn only from real guide data.
+ * The attraction wording says "to explore near" (2026-12-04): unlike the timing guard's "full day" suggestion, these are picked by area
+ * only, without a check of that day's hours or a free slot. */
 function collectCandidates(day: PlannerDay, excludeIds: ReadonlySet<string>): Candidate[] {
   const clusters = day.clusters;
   if (clusters.length === 0) return [];
@@ -472,7 +474,7 @@ function collectCandidates(day: PlannerDay, excludeIds: ReadonlySet<string>): Ca
     const matchedCluster = clusters.find((cluster) => CLUSTER_TO_GUIDE_AREA_ID[cluster] === attraction.areaId);
     if (!matchedCluster) continue;
     const areaLabel = CLUSTER_LABEL[matchedCluster] ?? fallbackAreaLabel;
-    candidates.push({ placeId: attraction.id, type: classifyAttraction(attraction), reason: `قريب من مسار ${areaLabel}` });
+    candidates.push({ placeId: attraction.id, type: classifyAttraction(attraction), reason: `للاستكشاف قرب مسار ${areaLabel}` });
   }
 
   for (const food of barcelonaGuide.foodPlaces) {

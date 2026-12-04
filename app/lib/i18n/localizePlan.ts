@@ -60,6 +60,7 @@ const enArea = (x: string) => EN_AREA_ARTICLE[x] ?? x;
 
 const REASON_TEMPLATES: { prefix: string; en: (x: string) => string; he: (x: string) => string }[] = [
   { prefix: "قريب من مسار ", en: (x) => `Near the ${x} route`, he: (x) => `קרוב למסלול ${x}` },
+  { prefix: "للاستكشاف قرب مسار ", en: (x) => `To explore near the ${x} route`, he: (x) => `לגילוי ליד מסלול ${x}` },
   { prefix: "مناسب بعد جولة ", en: (x) => `Good after a walk around ${enArea(x)}`, he: (x) => `מתאים אחרי סיור ב־${x}` },
   { prefix: "تجربة قريبة من ", en: (x) => `An experience near ${enArea(x)}`, he: (x) => `חוויה ליד ${x}` },
   { prefix: "سهرة قريبة من ", en: (x) => `An evening out near ${enArea(x)}`, he: (x) => `בילוי ערב ליד ${x}` },

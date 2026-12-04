@@ -199,12 +199,16 @@ function rankOrder(city: CityPlannerModule, day: V2Day, order: number[], month: 
   return { order, problems, timeline, violations, lateLunch, hops, dark, end, unresolved, travel, moved };
 }
 
-function bestOrderForDay(city: CityPlannerModule, day: V2Day): number[] | null {
+/** guardDayRepair: how many orders of a day are tried when the rebuild undoes one (the next best order is tried after an undo). */
+const REORDER_TRIES = 3;
+
+function bestOrderForDay(city: CityPlannerModule, day: V2Day, tried?: ReadonlySet<string>): number[] | null {
   const n = day.stops.length;
   if (n < 2 || n > 7) return null;
   const month = day.actualDate ? Number(day.actualDate.slice(5, 7)) : null;
   let best: Ranked & { order: number[] } | null = null;
   for (const order of permutations(n)) {
+    if (tried?.has(order.join(","))) continue;
     const candidate = rankOrder(city, day, order, month);
     if (!best || isBetter(candidate, best)) best = candidate;
   }
@@ -385,19 +389,23 @@ function keepAsOptionalOrRemove(city: CityPlannerModule, planDays: PlannerDay[],
  * guardDayRepair, last check: the slot keepAsOptionalOrRemove found was simulated with the meals of that moment, and the rebuild can
  * re-choose them (a lunch comes back once a stop is gone, 2026-12-04: Camp Nou kept as "full" on a day whose rebuilt lunch then took
  * its only slot). On the FINAL day, some position must take the suggestion with no new problem of any kind (its hours / last entry,
- * the other visits' hours, the meals, overlaps, midnight).
+ * the other visits' hours, the meals, overlaps, midnight), and, with daylightLateMinutes, no visit ends later past the sunset estimate
+ * than on the day without it (a garden or viewpoint offered for 18:00 in December is not a real slot).
  */
 function hasCleanSlot(city: CityPlannerModule, day: V2Day, stop: V2Day["stops"][number]): boolean {
   const n = day.stops.length;
   if (n + 1 > 7) return false;
   const month = day.actualDate ? Number(day.actualDate.slice(5, 7)) : null;
   const before = scheduleProblems(day);
+  const lateMinutes = city.guardDayRepair?.daylightLateMinutes;
+  const darkOf = (timeline: V2Day["timeline"]) => (lateMinutes && timeline ? timeline.stops.reduce((sum, w) => sum + lateMinutes(w.placeId, w.endMinutes, month), 0) : 0);
+  const darkBefore = darkOf(day.timeline);
   const trial = withStops(day, [...day.stops, stop]);
   for (let position = 0; position <= n; position++) {
     const order = [...Array.from({ length: n }, (_, i) => i).slice(0, position), n, ...Array.from({ length: n }, (_, i) => i).slice(position)];
     const { timeline } = simulate(city, trial, order, month);
     const simulated = { ...trial, stops: order.map((i) => trial.stops[i]), timeline };
-    if ([...scheduleProblems(simulated)].every((problem) => before.has(problem))) return true;
+    if ([...scheduleProblems(simulated)].every((problem) => before.has(problem)) && darkOf(timeline) <= darkBefore) return true;
   }
   return false;
 }
@@ -436,12 +444,15 @@ function runTimingGuard(params: TimingGuardParams, keepOrderForMealProblems: boo
   let legsByDay = params.legsByDay;
   let data = params.data;
   const mealExclusions: Record<number, string[]> = {};
-  // guardDayRepair: days whose re-order was undone (see below) are not searched again.
+  // guardDayRepair: days whose re-orders were undone REORDER_TRIES times (see below) are not searched again; before that, the orders
+  // already undone are skipped and the next best one is tried (2026-12-04: the first order's rebuilt lunch broke the cathedral's
+  // Sunday hours, and the day then lost its tapas tour although another order kept every visit).
   const noRepair = new Set<number>();
+  const triedOrders = new Map<number, Set<string>>();
 
   for (let round = 0; round < 3; round++) {
     let changed = false;
-    const previous = new Map<number, { day: PlannerDay; legs: PlannerRouteLeg[]; problems: Set<string> }>();
+    const previous = new Map<number, { day: PlannerDay; legs: PlannerRouteLeg[]; problems: Set<string>; order: string }>();
     const days = plan.days.map((day, index) => {
       const v2Day = data.days[index];
       // guardDayRepair: a day without a problem is still searched when it waits or has a daylight visit after dark.
@@ -452,10 +463,10 @@ function runTimingGuard(params: TimingGuardParams, keepOrderForMealProblems: boo
         if (kept) kept.used = true;
         return day;
       }
-      const order = bestOrderForDay(city, v2Day);
+      const order = bestOrderForDay(city, v2Day, city.guardDayRepair ? triedOrders.get(index) : undefined);
       if (!order) return day;
       changed = true;
-      if (city.guardDayRepair) previous.set(index, { day, legs: legsByDay[index], problems: scheduleProblems(v2Day) });
+      if (city.guardDayRepair) previous.set(index, { day, legs: legsByDay[index], problems: scheduleProblems(v2Day), order: order.join(",") });
       const stops = order.map((i) => day.stops[i]);
       const reordered = { ...day, stops };
       const legs: PlannerRouteLeg[] = city.buildDayRouteLegs
@@ -479,7 +490,12 @@ function runTimingGuard(params: TimingGuardParams, keepOrderForMealProblems: boo
       })
       .map(([index]) => index);
     if (undo.length > 0) {
-      for (const index of undo) noRepair.add(index);
+      for (const index of undo) {
+        const tried = triedOrders.get(index) ?? new Set<string>();
+        tried.add(previous.get(index)!.order);
+        triedOrders.set(index, tried);
+        if (tried.size >= REORDER_TRIES) noRepair.add(index);
+      }
       plan = { ...plan, days: plan.days.map((day, index) => (undo.includes(index) ? previous.get(index)!.day : day)) };
       legsByDay = legsByDay.map((legs, index) => (undo.includes(index) ? previous.get(index)!.legs : legs));
       data = build(plan, legsByDay, mealExclusions);
@@ -644,7 +660,9 @@ function runTimingGuard(params: TimingGuardParams, keepOrderForMealProblems: boo
   for (let lateRound = 0; lateRound < 3; lateRound++) {
     const protectedIds = new Set(city.compositionProtectedPlaceIds ?? []);
     if (city.guardDayRepair) {
-      // guardDayRepair: the same last visit leaves the day, then another day or a real optional slot (rehomeStop).
+      // guardDayRepair: the same last visit leaves the day, then another day or a real optional slot (rehomeStop). With startsAfterDark,
+      // a daylight-only visit that would start after the sunset estimate leaves its day the same way (the latest such visit).
+      const startsAfterDark = city.guardDayRepair.startsAfterDark;
       const planDays = [...plan.days];
       const work = [...data.days];
       const removed: { from: number; v2Stop: V2Day["stops"][number]; planStop: PlannerDayStop }[] = [];
@@ -652,8 +670,11 @@ function runTimingGuard(params: TimingGuardParams, keepOrderForMealProblems: boo
         const v2Day = work[index];
         const current = planDays[index];
         if (!v2Day || current.stops.length < 2) return;
-        if (![...scheduleProblems(v2Day)].some((key) => key.startsWith("midnight:") || key.startsWith("meal:"))) return;
-        const last = [...current.stops].reverse().find((stop) => !protectedIds.has(stop.placeId));
+        const lateEvening = [...scheduleProblems(v2Day)].some((key) => key.startsWith("midnight:") || key.startsWith("meal:"));
+        const month = v2Day.actualDate ? Number(v2Day.actualDate.slice(5, 7)) : null;
+        const dark = lateEvening || !startsAfterDark ? undefined : [...(v2Day.timeline?.stops ?? [])].reverse().find((w) => !protectedIds.has(w.placeId) && startsAfterDark(w.placeId, w.startMinutes, month));
+        if (!lateEvening && !dark) return;
+        const last = dark ? current.stops.find((stop) => stop.placeId === dark.placeId) : [...current.stops].reverse().find((stop) => !protectedIds.has(stop.placeId));
         const v2Stop = last ? v2Day.stops.find((s) => s.id === last.placeId) : undefined;
         if (!last || !v2Stop) return;
         planDays[index] = { ...current, stops: current.stops.filter((s) => s.placeId !== last.placeId), totalVisitMinutes: Math.max(0, current.totalVisitMinutes - v2Stop.visitDurationMinutes) };

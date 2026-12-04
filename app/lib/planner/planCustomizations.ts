@@ -484,7 +484,8 @@ export { nearestValidStart, scheduleProblems };
 /**
  * Opt-in (city.tripHoursForAddedPlaces): a place the customer ADDS gets the hours the planner itself uses for that day's date (seasons,
  * dated exceptions, timetabled departures; tripHours.ts), not the place's stored hours, so creating, editing and adding follow the same
- * schedule rules. Plans without dates get the planner's dateless hours. Unset: unchanged (Prague and Barcelona).
+ * schedule rules. Plans without dates get the planner's dateless hours (with city.undatedKeepsFixedHours, as the planner: Barcelona).
+ * Unset: unchanged (Prague).
  */
 const CITY_FOR_DAY_DATE = new WeakMap<CityPlannerModule, Map<string, CityPlannerModule>>();
 function cityForAddedPlaces(city: CityPlannerModule, baseDay: V2Day): CityPlannerModule {
@@ -494,7 +495,7 @@ function cityForAddedPlaces(city: CityPlannerModule, baseDay: V2Day): CityPlanne
   if (!byDate) CITY_FOR_DAY_DATE.set(city, (byDate = new Map()));
   let resolved = byDate.get(key);
   const dates = baseDay.actualDate ? [baseDay.actualDate] : null;
-  if (!resolved) byDate.set(key, (resolved = { ...city, places: resolvePlacesForTrip(city.placesForDates ? city.placesForDates(city.places, dates) : city.places, dates) }));
+  if (!resolved) byDate.set(key, (resolved = { ...city, places: resolvePlacesForTrip(city.placesForDates ? city.placesForDates(city.places, dates) : city.places, dates, { undatedKeepsFixedHours: city.undatedKeepsFixedHours }) }));
   return resolved;
 }
 

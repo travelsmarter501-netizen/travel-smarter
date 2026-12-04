@@ -178,6 +178,14 @@ export type CityPlannerModule = {
    */
   undatedKeepsFixedHours?: boolean;
   /**
+   * Optional, with resolveHoursPerDay (Barcelona, 2026-12-04): a dated trip's CONTENT is built with the weekly / seasonal hours of
+   * its dates (dated closures left out), then each built day is placed on a trip date where every one of its places is open, keeping
+   * as many days in place as possible. A dated closure (25 Dec, 1 Jan...) then changes the ORDER of the days, not what the trip
+   * visits. Used only when that content has a place closed on its own date and a full placement exists; otherwise the date-aware
+   * build is kept. Unset: unchanged (Prague, Budapest).
+   */
+  closureDayOrder?: boolean;
+  /**
    * Optional, with resolveHoursPerTrip: the city's place data for a trip with these dates, BEFORE its hours are resolved (Budapest,
    * 2026-12-03: year-end holidays without a source are not on the clock). It must return the same object when the dates need nothing,
    * so ordinary trips stay identical. Unset: the place data as it is.
@@ -248,9 +256,14 @@ export type CityPlannerModule = {
    * - A late stop that must leave a day: the removal that keeps the most visit time (a small garden rather than a 3-hour museum), then
    *   another day of the trip where it fits within that day's own hours, and only then an optional suggestion of its day, which is
    *   offered only when some position of that day really fits its hours. Otherwise it is not offered on that day.
+   * - `startsAfterDark`: a daylight-only place (a garden, park or beach, not a viewpoint visited for the sunset) whose visit would START
+   *   after the sunset estimate leaves its day the same way (another day, else a real daylight slot as a suggestion, else not offered).
    * Unset = the guard as before (Prague, Budapest).
    */
-  guardDayRepair?: { daylightLateMinutes?: (placeId: string, endMinutes: number, month: number | null) => number };
+  guardDayRepair?: {
+    daylightLateMinutes?: (placeId: string, endMinutes: number, month: number | null) => number;
+    startsAfterDark?: (placeId: string, startMinutes: number, month: number | null) => boolean;
+  };
   /**
    * Optional: the planner metadata for this request's interests (Prague: "food" no longer scores shopping places, which share
    * the legacy foodShoppingNightlife key). Unset = the city's metadata unchanged (Barcelona).
