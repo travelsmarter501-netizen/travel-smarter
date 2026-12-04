@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useRef, useState } from "react";
 import { plannerDestinationName } from "../../lib/planner/plannerDestinations";
 import { useRouter } from "next/navigation";
 import Button from "../Button";
@@ -32,9 +33,6 @@ const copy = {
     edit: "تعديل الخطة",
     delete: "حذف",
     deleting: "جاري الحذف...",
-    confirm: "هل تريد حذف هذه الخطة نهائيًا؟ لا يمكن التراجع عن هذا الإجراء.",
-    confirmYes: "نعم، احذف نهائيًا",
-    cancel: "إلغاء",
     failed: "تعذّر تنفيذ الطلب. حاول مرة أخرى.",
     loginAgain: "انتهت جلستك. سجّل دخولك مرة أخرى ثم حاول من جديد.",
     notFound: "ما لقينا هذه الخطة ضمن حسابك. حدّث الصفحة وحاول مرة أخرى.",
@@ -47,9 +45,6 @@ const copy = {
     edit: "Edit plan",
     delete: "Delete",
     deleting: "Deleting...",
-    confirm: "Delete this plan permanently? This action cannot be undone.",
-    confirmYes: "Yes, delete permanently",
-    cancel: "Cancel",
     failed: "We couldn't complete that. Please try again.",
     loginAgain: "Your session ended. Sign in again and try once more.",
     notFound: "We couldn't find this plan in your account. Refresh the page and try again.",
@@ -62,9 +57,6 @@ const copy = {
     edit: "עריכת התוכנית",
     delete: "מחיקה",
     deleting: "מוחקים...",
-    confirm: "למחוק את התוכנית הזו לצמיתות? אי אפשר לבטל את הפעולה.",
-    confirmYes: "כן, למחוק לצמיתות",
-    cancel: "ביטול",
     failed: "לא הצלחנו להשלים את הפעולה. נסו שוב.",
     loginAgain: "החיבור שלכם הסתיים. התחברו שוב ונסו פעם נוספת.",
     notFound: "לא מצאנו את התוכנית הזו בחשבון שלכם. רעננו את הדף ונסו שוב.",
@@ -72,10 +64,11 @@ const copy = {
 } as const;
 
 /**
- * One saved plan as a card: destination, days, the trip details it was built from, "Open plan", "Edit plan" and "Delete".
+ * One saved plan as a card: destination, days, the trip details it was built from, "Open plan", an edit icon (three vertical dots) and a
+ * delete icon (both icons carry their words as accessible names).
  *
- * Delete is PERMANENT for that one plan (planner/actions.ts -> delete_saved_plan, owner-checked on the server) and says so in an in-page
- * confirmation (not the browser's native dialog, which can be silently blocked). It never touches the customer's order, payment or
+ * Delete is PERMANENT for that one plan (planner/actions.ts -> delete_saved_plan, owner-checked on the server) and, by the owner's decision
+ * (2026-12-04), runs on the first tap with no confirmation step. A second tap while it runs is ignored. It never touches the customer's order, payment or
  * ownership of the Personalized Plan, so they can still create plans afterwards. On success the card leaves the list at once and the page
  * refreshes from the server; on failure the card says why.
  */
@@ -84,7 +77,6 @@ export default function PlanCard({ plan }: { plan: PlanCardData }) {
   const lang = language;
   const c = copy[lang];
   const router = useRouter();
-  const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [gone, setGone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -94,7 +86,11 @@ export default function PlanCard({ plan }: { plan: PlanCardData }) {
   const trip = personalizedTripDetails(plan.details, lang);
   const interests = plan.interestsLine ?? trip.interests;
 
+  const removing = useRef(false);
+
   async function remove() {
+    if (removing.current) return;
+    removing.current = true;
     setBusy(true);
     setError(null);
     try {
@@ -103,12 +99,14 @@ export default function PlanCard({ plan }: { plan: PlanCardData }) {
         console.error("[plans] delete failed:", result.code);
         setError(result.code === "login_required" ? c.loginAgain : result.code === "not_found" ? c.notFound : c.failed);
         setBusy(false);
+        removing.current = false;
         return;
       }
     } catch {
       console.error("[plans] delete request failed");
       setError(c.failed);
       setBusy(false);
+      removing.current = false;
       return;
     }
     setGone(true);
@@ -140,48 +138,36 @@ export default function PlanCard({ plan }: { plan: PlanCardData }) {
           {c.open}
         </Button>
         {plan.editHref && (
-          <Button href={plan.editHref} variant="secondary" size="md">
-            {c.edit}
-          </Button>
+          <Link
+            href={plan.editHref}
+            aria-label={c.edit}
+            title={c.edit}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+          >
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="h-5 w-5">
+              <circle cx="12" cy="5" r="1.9" />
+              <circle cx="12" cy="12" r="1.9" />
+              <circle cx="12" cy="19" r="1.9" />
+            </svg>
+          </Link>
         )}
         <button
           type="button"
-          onClick={() => setConfirming(true)}
-          disabled={busy || confirming}
-          className="inline-flex items-center rounded-full border border-rose-200 bg-white px-3.5 py-2 text-xs font-bold text-rose-600 transition-colors hover:border-rose-300 hover:bg-rose-50 disabled:opacity-60"
+          onClick={remove}
+          disabled={busy}
+          aria-label={busy ? c.deleting : c.delete}
+          title={c.delete}
+          aria-busy={busy}
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-rose-200 bg-white text-rose-600 transition-colors hover:border-rose-300 hover:bg-rose-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-600 disabled:opacity-50"
         >
-          {c.delete}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={`h-5 w-5${busy ? " animate-pulse" : ""}`}>
+            <path d="M4 7h16" />
+            <path d="M10 11v6M14 11v6" />
+            <path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12" />
+            <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+          </svg>
         </button>
       </div>
-
-      {confirming && (
-        <div role="alertdialog" aria-label={c.confirm} className="mt-3 rounded-xl bg-rose-50 px-3.5 py-3">
-          <p dir="auto" className="text-sm font-semibold leading-6 text-slate-900">
-            {c.confirm}
-          </p>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={remove}
-              disabled={busy}
-              className="inline-flex items-center rounded-full bg-rose-600 px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-rose-700 disabled:opacity-60"
-            >
-              {busy ? c.deleting : c.confirmYes}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setConfirming(false);
-                setError(null);
-              }}
-              disabled={busy}
-              className="inline-flex items-center rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60"
-            >
-              {c.cancel}
-            </button>
-          </div>
-        </div>
-      )}
 
       {error && (
         <p role="alert" className="mt-2 text-xs font-semibold text-rose-600">
