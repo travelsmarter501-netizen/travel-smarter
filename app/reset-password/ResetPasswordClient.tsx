@@ -1,15 +1,15 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Container from "../components/Container";
 import { createClient } from "../../utils/supabase/client";
+import PasswordInput from "../components/auth/PasswordInput";
 import { forgotPasswordHref } from "../lib/authRedirect";
+import { MIN_PASSWORD_LENGTH } from "../lib/authErrors";
 import { authCopy } from "../lib/authCopy";
 import { useLanguage } from "../lib/language";
-
-const MIN_PASSWORD_LENGTH = 6;
 
 export default function ResetPasswordClient({ hasSession, continueTo, next }: { hasSession: boolean; continueTo: string; next: string }) {
   const router = useRouter();
@@ -19,21 +19,25 @@ export default function ResetPasswordClient({ hasSession, continueTo, next }: { 
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
-  const [error, setError] = useState<"mismatch" | "tooShort" | "saveFailed" | null>(null);
+  const [error, setError] = useState<"mismatch" | "tooShort" | "samePassword" | "saveFailed" | null>(null);
+  const submitting = useRef(false);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (submitting.current) return;
     setError(null);
     if (password.length < MIN_PASSWORD_LENGTH) return setError("tooShort");
     if (password !== confirm) return setError("mismatch");
 
+    submitting.current = true;
     setLoading(true);
     const supabase = createClient();
     const { error: updateError } = await supabase.auth.updateUser({ password });
     if (updateError) {
       console.warn("[auth] password update failed:", updateError.code ?? "no-code");
-      setError("saveFailed");
+      setError(updateError.code === "same_password" ? "samePassword" : updateError.code === "weak_password" ? "tooShort" : "saveFailed");
       setLoading(false);
+      submitting.current = false;
       return;
     }
 
@@ -89,32 +93,28 @@ export default function ResetPasswordClient({ hasSession, continueTo, next }: { 
                   <label htmlFor="new-password" className="mb-1.5 block text-sm font-semibold text-slate-800">
                     {c.reset.newPassword}
                   </label>
-                  <input
+                  <PasswordInput
                     id="new-password"
-                    type="password"
                     required
                     minLength={MIN_PASSWORD_LENGTH}
                     autoComplete="new-password"
-                    dir="ltr"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                    invalid={error === "tooShort" || error === "samePassword"}
                   />
                 </div>
                 <div>
                   <label htmlFor="confirm-password" className="mb-1.5 block text-sm font-semibold text-slate-800">
                     {c.reset.confirmPassword}
                   </label>
-                  <input
+                  <PasswordInput
                     id="confirm-password"
-                    type="password"
                     required
                     minLength={MIN_PASSWORD_LENGTH}
                     autoComplete="new-password"
-                    dir="ltr"
                     value={confirm}
                     onChange={(event) => setConfirm(event.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
+                    invalid={error === "mismatch"}
                   />
                 </div>
 

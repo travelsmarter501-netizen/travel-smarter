@@ -14,6 +14,7 @@ import { useResetOnPageShow } from "../../lib/useResetOnPageShow";
 import { fillCopy, type PlannerGenerateErrorCode } from "../../lib/plannerCopy";
 import { clearPlannerDraft, parsePlannerDraft, readPlannerDraftRaw } from "../../lib/planner/plannerDraft";
 import { readAttribution } from "../../lib/attribution";
+import { loginHref } from "../../lib/authRedirect";
 import { destinationIncludesGuide } from "../../lib/planner/personalizedPlanAnswers";
 import { interestGroupLabelForDestination } from "../../lib/planner/plannerDestinations";
 import { V2_INTEREST_DISPLAY_GROUPS, isV2DisplayGroupActive } from "../../lib/planner/v2PlannerTypes";
@@ -250,6 +251,11 @@ export default function PersonalizedPlanCheckout({
                   className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
                 />
                 <p className="mt-2 text-xs leading-5 text-slate-500">{summary.emailHint}</p>
+                <p className="mt-2">
+                  <Link href={loginHref("/checkout?plan=personalized")} className="touch-target text-sm font-semibold text-teal-700 hover:underline">
+                    {summary.haveAccount}
+                  </Link>
+                </p>
               </div>
             )}
 

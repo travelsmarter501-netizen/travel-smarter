@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { createClient } from "../../../utils/supabase/client";
 import { authCallbackUrl } from "../../lib/authRedirect";
 import { authCopy } from "../../lib/authCopy";
 import { currentEmbeddedBrowser, suggestedBrowser, type EmbeddedBrowserPlatform } from "../../lib/inAppBrowser";
 import { isClaimNext } from "../../lib/useEmbeddedBrowser";
 import { useLanguage } from "../../lib/language";
+import { useResetOnPageShow } from "../../lib/useResetOnPageShow";
 
 // Inside an embedded browser (TikTok, Instagram, ...) Google sign-in cannot work: Google refuses OAuth in embedded webviews, TikTok does not even
 // open the authorization URL, and the PKCE verifier would be stored in the webview's cookies while the callback finished in Safari. So there the
@@ -44,6 +45,9 @@ export default function GoogleAuthButton({ label, next }: { label: string; next?
   const embedded = useSyncExternalStore(noopSubscribe, embeddedSnapshot, () => "") as EmbeddedBrowserPlatform | "";
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Back from Google's page (Safari's back/forward cache restores this page as it was left): the button must not stay "Redirecting...".
+  const resetLoading = useCallback(() => setLoading(false), []);
+  useResetOnPageShow(resetLoading);
 
   async function handleClick() {
     // Never start OAuth from an embedded browser (the button is disabled there too; this is the belt to that pair of braces).
@@ -54,11 +58,15 @@ export default function GoogleAuthButton({ label, next }: { label: string; next?
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        // /auth/callback?next=<safe in-app path>: Supabase returns the browser here after Google.
-        redirectTo: authCallbackUrl(window.location.origin, next ?? "/account"),
+        // /auth/callback?next=<safe in-app path>&flow=google: Supabase returns the browser here after Google.
+        redirectTo: authCallbackUrl(window.location.origin, next ?? "/account", "google"),
+        // Always let the visitor choose the Google account (owner, 2026-12-04: with several accounts Google otherwise signs in with the
+        // last one used, without asking).
+        queryParams: { prompt: "select_account" },
       },
     });
     if (error) {
+      console.warn("[auth] google sign-in could not start:", error.code ?? "no-code");
       setFailed(true);
       setLoading(false);
     }

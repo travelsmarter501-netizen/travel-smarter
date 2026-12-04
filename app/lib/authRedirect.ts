@@ -57,12 +57,23 @@ export function forgotPasswordHref(next: string): string {
  */
 export function resetPasswordCallbackUrl(origin: string, next: string): string {
   const resetPath = withNext("/reset-password", next);
-  return authCallbackUrl(origin, resetPath);
+  return authCallbackUrl(origin, resetPath, "recovery");
+}
+
+/**
+ * Which sign-in flow a return to /auth/callback belongs to. Display only: it chooses the message when the flow did not complete
+ * (a cancelled Google sign-in, an expired confirmation link, a link opened in another browser). It never grants anything and a
+ * missing or unknown value is treated as "unknown" (links sent before this marker existed).
+ */
+export type AuthFlow = "google" | "signup" | "recovery";
+export function parseAuthFlow(value: string | null | undefined): AuthFlow | null {
+  return value === "google" || value === "signup" || value === "recovery" ? value : null;
 }
 
 /** The absolute URL Supabase sends the browser back to after Google / email confirmation. */
-export function authCallbackUrl(origin: string, next: string): string {
+export function authCallbackUrl(origin: string, next: string, flow?: AuthFlow): string {
   const url = new URL("/auth/callback", origin);
   url.searchParams.set("next", safeNextPath(next));
+  if (flow) url.searchParams.set("flow", flow);
   return url.toString();
 }

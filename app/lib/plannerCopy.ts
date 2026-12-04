@@ -135,6 +135,8 @@ export type PlannerCopy = {
     price: string;
     emailLabel: string;
     emailHint: string;
+    /** Guests only: sign in instead (the questionnaire answers stay in this tab / device and the page comes back after sign-in). */
+    haveAccount: string;
     editAnswers: string;
     missingTitle: string;
     missingBody: string;
@@ -292,6 +294,7 @@ export const plannerCopyAr: PlannerCopy = {
     price: "السعر",
     emailLabel: "البريد الإلكتروني",
     emailHint: "استخدم نفس البريد عند تسجيل الدخول عشان تفتح خطتك.",
+    haveAccount: "عندك حساب؟ سجّل دخولك وكمّل",
     editAnswers: "تعديل الإجابات",
     missingTitle: "ما لقينا تفاصيل خطتك",
     missingBody: "ابدأ من صفحة المخطط: جاوب على الأسئلة وبترجع لهون لإتمام الدفع.",
@@ -461,6 +464,7 @@ export const plannerCopyEn: PlannerCopy = {
     price: "Price",
     emailLabel: "Email",
     emailHint: "Use the same email when you sign in, so you can open your plan.",
+    haveAccount: "Have an account? Sign in and continue",
     editAnswers: "Edit answers",
     missingTitle: "We couldn’t find your plan details",
     missingBody: "Start from the planner: answer the questions and you’ll come back here to pay.",
@@ -628,6 +632,7 @@ export const plannerCopyHe: PlannerCopy = {
     price: "מחיר",
     emailLabel: "אימייל",
     emailHint: "השתמשו באותו אימייל כשתתחברו, כדי שתוכלו לפתוח את התוכנית.",
+    haveAccount: "יש לכם חשבון? התחברו והמשיכו",
     editAnswers: "עריכת התשובות",
     missingTitle: "לא מצאנו את פרטי התוכנית שלכם",
     missingBody: "התחילו מהמתכנן: ענו על השאלות ותחזרו לכאן לתשלום.",

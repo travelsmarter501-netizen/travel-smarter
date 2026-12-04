@@ -10,10 +10,32 @@ import { normalizePersonalizedAnswers, type PersonalizedPlanAnswers } from "./pe
  * therefore display input only: it is never trusted, never an authorization, and nothing is stored on the server until
  * the customer pays (or at least presses the pay button).
  *
- * Session storage (not local storage) so it dies with the tab; it is cleared once a purchase is confirmed.
+ * Session storage, so it normally dies with the tab; it is cleared once a purchase is confirmed. A copy is also kept in this
+ * device's local storage for HANDOFF_TTL_MS (owner, 2026-12-04: answers must survive signing up): the sign-up confirmation link
+ * usually opens in a NEW tab, which has an empty session storage, and would otherwise land on an empty checkout. The copy holds the
+ * same questionnaire answers only (no email, no account data), expires on its own, and is removed with the session copy.
  */
 
 const STORAGE_KEY = "travelSmarter:plannerDraft:v1";
+const HANDOFF_KEY = "travelSmarter:plannerDraft:handoff:v1";
+const HANDOFF_TTL_MS = 24 * 60 * 60 * 1000;
+
+/** The local-storage copy, if it exists and has not expired (an expired copy is removed). */
+function readHandoffDraft(): string | null {
+  try {
+    const raw = window.localStorage.getItem(HANDOFF_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    const { expiresAt, draft } = (parsed ?? {}) as { expiresAt?: unknown; draft?: unknown };
+    if (typeof expiresAt !== "number" || typeof draft !== "string" || expiresAt < Date.now()) {
+      window.localStorage.removeItem(HANDOFF_KEY);
+      return null;
+    }
+    return draft;
+  } catch {
+    return null;
+  }
+}
 
 export type PlannerAccommodationStatus = "hotel" | "apartment" | "not_booked";
 
@@ -59,7 +81,7 @@ export function parsePlannerDraft(raw: string | null, options: { servingExisting
 export function readPlannerDraftRaw(): string | null {
   if (typeof window === "undefined") return null;
   try {
-    return window.sessionStorage.getItem(STORAGE_KEY);
+    return window.sessionStorage.getItem(STORAGE_KEY) ?? readHandoffDraft();
   } catch {
     return null;
   }
@@ -72,7 +94,13 @@ export function readPlannerDraft(): PlannerDraft | null {
 export function writePlannerDraft(draft: PlannerDraftInput): boolean {
   if (typeof window === "undefined") return false;
   try {
-    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
+    const value = JSON.stringify(draft);
+    window.sessionStorage.setItem(STORAGE_KEY, value);
+    try {
+      window.localStorage.setItem(HANDOFF_KEY, JSON.stringify({ expiresAt: Date.now() + HANDOFF_TTL_MS, draft: value }));
+    } catch {
+      // no local storage (private mode, full): the draft still works in this tab
+    }
     return true;
   } catch {
     return false; // blocked/full storage: the caller shows an error instead of navigating to an empty checkout
@@ -83,6 +111,11 @@ export function clearPlannerDraft(): void {
   if (typeof window === "undefined") return;
   try {
     window.sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // nothing to clear
+  }
+  try {
+    window.localStorage.removeItem(HANDOFF_KEY);
   } catch {
     // nothing to clear
   }

@@ -37,3 +37,14 @@ export function isEmailRateLimited(error: AuthErrorLike): boolean {
   const { code, message, status } = parts(error);
   return code === "over_email_send_rate_limit" || code === "over_request_rate_limit" || status === 429 || message.includes("rate limit");
 }
+
+/** Supabase's minimum password length for this project (the form checks it before sending; the server enforces it anyway). */
+export const MIN_PASSWORD_LENGTH = 6;
+
+/**
+ * A light client-side check before sending (one "@", something before it, a dot in the domain, no spaces). It only catches typos
+ * early; Supabase stays the authority on what is a valid address.
+ */
+export function isPlausibleEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
+}

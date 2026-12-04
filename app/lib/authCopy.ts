@@ -24,6 +24,9 @@ export type AuthCopy = {
     /** Extra line under the disabled Google action when a purchase is waiting to be linked. */
     googleEmbeddedClaimWarning: string;
     backToLogin: string;
+    /** The eye button on password fields (screen-reader label and title). */
+    showPassword: string;
+    hidePassword: string;
   };
   login: {
     title: string;
@@ -41,6 +44,18 @@ export type AuthCopy = {
     callbackFailed: string;
     /** ...specifically because the sign-in was started in a different browser than the one that returned (e.g. TikTok -> Safari). {browser} = Safari / Chrome. */
     callbackBrowserMismatch: string;
+    /** A confirmation link opened in another browser / the mail app: the email IS confirmed, the visitor only needs to sign in. */
+    confirmedNotice: string;
+    /** A confirmation link that expired or was already used. */
+    linkExpired: string;
+    /** The visitor cancelled at Google (or Google refused). */
+    googleCancelled: string;
+    /** Resend the sign-up confirmation from the login page (unconfirmed email or expired link). */
+    resendConfirmation: string;
+    resendSending: string;
+    resendSent: string;
+    resendFailed: string;
+    resendNeedsEmail: string;
   };
   signup: {
     title: string;
@@ -54,6 +69,8 @@ export type AuthCopy = {
     haveAccount: string;
     loginLink: string;
     errors: { alreadyRegistered: string; weakPassword: string; rateLimited: string; emailNotAllowed: string; sendFailed: string; invalidEmail: string; generic: string };
+    /** Shown under the field, before anything is sent. */
+    fieldErrors: { nameRequired: string; emailInvalid: string; passwordShort: string };
     checkEmail: {
       title: string;
       body: string;
@@ -64,6 +81,7 @@ export type AuthCopy = {
       resent: string;
       resendFailed: string;
       toLogin: string;
+      changeEmail: string;
     };
   };
   forgot: {
@@ -86,6 +104,7 @@ export type AuthCopy = {
     submitting: string;
     mismatch: string;
     tooShort: string;
+    samePassword: string;
     saveFailed: string;
     successTitle: string;
     successBody: string;
@@ -112,10 +131,12 @@ export const authCopy: Record<Language, AuthCopy> = {
       claimSameBrowserGoogle: "إذا أردت استخدام Google، افتح {browser} قبل بدء عملية الشراء.",
       googleEmbeddedClaimWarning: "ملاحظة: إذا انتقلت إلى متصفح آخر بعد الدفع، فقد لا يرتبط شراؤك تلقائيًا إلا إذا فتحت رابط هذه الصفحة نفسه في ذلك المتصفح.",
       backToLogin: "العودة لتسجيل الدخول",
+      showPassword: "إظهار كلمة المرور",
+      hidePassword: "إخفاء كلمة المرور",
     },
     login: {
       title: "تسجيل الدخول",
-      subtitle: "سجّل دخولك للوصول إلى حسابك في مسارك.",
+      subtitle: "سجّل دخولك للوصول إلى حسابك في Travel Smarter.",
       submit: "تسجيل الدخول",
       submitting: "جاري تسجيل الدخول...",
       google: "متابعة عبر Google",
@@ -127,10 +148,18 @@ export const authCopy: Record<Language, AuthCopy> = {
       genericError: "تعذّر تسجيل الدخول. حاول مرة أخرى.",
       callbackFailed: "تعذّر إكمال تسجيل الدخول. إذا كنت قد أكدت بريدك الإلكتروني للتو، سجّل دخولك الآن وسنكمل من حيث توقفت. وإلا حاول مرة أخرى.",
       callbackBrowserMismatch: "بدأ تسجيل الدخول في متصفح مختلف. افتح Travel Smarter في {browser} وابدأ تسجيل الدخول عبر Google من هناك.",
+      confirmedNotice: "تم تأكيد بريدك الإلكتروني. سجّل دخولك الآن لتكمل.",
+      linkExpired: "رابط التأكيد انتهت صلاحيته أو استُخدم من قبل. إذا كنت أكدت بريدك، سجّل دخولك. وإلا أدخل بريدك واطلب رابطًا جديدًا.",
+      googleCancelled: "لم يكتمل تسجيل الدخول عبر Google. حاول مرة أخرى، أو استخدم البريد الإلكتروني وكلمة المرور.",
+      resendConfirmation: "إرسال رابط تأكيد جديد",
+      resendSending: "جاري الإرسال...",
+      resendSent: "أرسلنا رابط تأكيد جديدًا. افتحه على نفس الجهاز إن أمكن.",
+      resendFailed: "تعذّر الإرسال الآن. انتظر قليلًا ثم حاول مرة أخرى.",
+      resendNeedsEmail: "أدخل بريدك الإلكتروني أولًا.",
     },
     signup: {
       title: "إنشاء حساب",
-      subtitle: "انضم إلى مسارك لتخطيط رحلاتك بسهولة.",
+      subtitle: "أنشئ حسابك لتخطيط رحلاتك بسهولة.",
       name: "الاسم",
       namePlaceholder: "اسمك الكامل",
       passwordHint: "6 أحرف على الأقل",
@@ -148,16 +177,22 @@ export const authCopy: Record<Language, AuthCopy> = {
         invalidEmail: "أدخل بريدًا إلكترونيًا صحيحًا.",
         generic: "تعذّر إنشاء الحساب. حاول مرة أخرى.",
       },
+      fieldErrors: {
+        nameRequired: "اكتب اسمك.",
+        emailInvalid: "أدخل بريدًا إلكترونيًا صحيحًا، مثل name@example.com",
+        passwordShort: "كلمة المرور يجب أن تكون 6 أحرف على الأقل.",
+      },
       checkEmail: {
         title: "تحقق من بريدك الإلكتروني",
         body: "أرسلنا رابط تأكيد إلى",
-        confirmThenReturn: "افتح الرابط لتأكيد بريدك الإلكتروني، وسنعيدك إلى مسارك لإكمال ما بدأته.",
+        confirmThenReturn: "افتح الرابط لتأكيد بريدك الإلكتروني، وسنعيدك إلى Travel Smarter لإكمال ما بدأته.",
         spam: "لم تصلك الرسالة؟ تحقق من البريد المزعج (Spam).",
         resend: "إعادة إرسال رسالة التأكيد",
         resending: "جاري الإرسال...",
         resent: "أعدنا إرسال الرسالة.",
         resendFailed: "تعذّر إعادة الإرسال الآن. حاول بعد قليل.",
         toLogin: "أكدت بريدي — تسجيل الدخول",
+        changeEmail: "تغيير البريد الإلكتروني",
       },
     },
     forgot: {
@@ -180,9 +215,10 @@ export const authCopy: Record<Language, AuthCopy> = {
       submitting: "جاري الحفظ...",
       mismatch: "كلمتا المرور غير متطابقتين.",
       tooShort: "كلمة المرور يجب أن تكون 6 أحرف على الأقل.",
+      samePassword: "اختر كلمة مرور مختلفة عن القديمة.",
       saveFailed: "تعذّر حفظ كلمة المرور. اطلب رابطًا جديدًا وحاول مرة أخرى.",
       successTitle: "تم تغيير كلمة المرور",
-      successBody: "جاري تحويلك...",
+      successBody: "من الآن سجّل دخولك بكلمة المرور الجديدة. جاري تحويلك...",
       expiredTitle: "الرابط غير صالح أو انتهت صلاحيته",
       expiredBody: "اطلب رابط إعادة تعيين جديدًا، وافتحه على نفس الجهاز والمتصفح.",
       requestNew: "طلب رابط جديد",
@@ -204,6 +240,8 @@ export const authCopy: Record<Language, AuthCopy> = {
       claimSameBrowserGoogle: "If you want to use Google, open {browser} before starting the purchase.",
       googleEmbeddedClaimWarning: "Note: if you switch browsers after paying, your purchase may not link automatically unless you open this page's link in the other browser.",
       backToLogin: "Back to sign in",
+      showPassword: "Show password",
+      hidePassword: "Hide password",
     },
     login: {
       title: "Sign in",
@@ -219,6 +257,14 @@ export const authCopy: Record<Language, AuthCopy> = {
       genericError: "We couldn't sign you in. Please try again.",
       callbackFailed: "We couldn't finish signing you in. If you just confirmed your email, sign in now and we'll continue where you left off. Otherwise please try again.",
       callbackBrowserMismatch: "Sign-in was started in a different browser. Open Travel Smarter in {browser} and start the Google sign-in from there.",
+      confirmedNotice: "Your email is confirmed. Sign in now to continue.",
+      linkExpired: "This confirmation link has expired or was already used. If you already confirmed your email, sign in. Otherwise enter your email and request a new link.",
+      googleCancelled: "Google sign-in didn't finish. Try again, or use your email and password.",
+      resendConfirmation: "Send a new confirmation link",
+      resendSending: "Sending...",
+      resendSent: "We sent a new confirmation link. Open it on this device if you can.",
+      resendFailed: "We couldn't send it right now. Please wait a little and try again.",
+      resendNeedsEmail: "Enter your email first.",
     },
     signup: {
       title: "Create an account",
@@ -240,6 +286,11 @@ export const authCopy: Record<Language, AuthCopy> = {
         invalidEmail: "Please enter a valid email address.",
         generic: "We couldn't create your account. Please try again.",
       },
+      fieldErrors: {
+        nameRequired: "Enter your name.",
+        emailInvalid: "Enter a valid email, like name@example.com",
+        passwordShort: "The password must be at least 6 characters.",
+      },
       checkEmail: {
         title: "Check your email",
         body: "We sent a confirmation link to",
@@ -250,6 +301,7 @@ export const authCopy: Record<Language, AuthCopy> = {
         resent: "We sent the email again.",
         resendFailed: "We couldn't resend it right now. Please try again shortly.",
         toLogin: "I've confirmed — sign in",
+        changeEmail: "Change email",
       },
     },
     forgot: {
@@ -272,9 +324,10 @@ export const authCopy: Record<Language, AuthCopy> = {
       submitting: "Saving...",
       mismatch: "The two passwords don't match.",
       tooShort: "The password must be at least 6 characters.",
+      samePassword: "Choose a password different from your old one.",
       saveFailed: "We couldn't save the password. Request a new link and try again.",
       successTitle: "Password changed",
-      successBody: "Taking you there...",
+      successBody: "From now on, sign in with your new password. Taking you there...",
       expiredTitle: "This link is invalid or has expired",
       expiredBody: "Request a new reset link and open it on the same device and browser.",
       requestNew: "Request a new link",
@@ -296,6 +349,8 @@ export const authCopy: Record<Language, AuthCopy> = {
       claimSameBrowserGoogle: "אם תרצו להשתמש ב־Google, פתחו את {browser} לפני שמתחילים את הרכישה.",
       googleEmbeddedClaimWarning: "שימו לב: אם תעברו לדפדפן אחר אחרי התשלום, ייתכן שהרכישה לא תקושר אוטומטית, אלא אם תפתחו את הקישור של הדף הזה בדפדפן השני.",
       backToLogin: "חזרה להתחברות",
+      showPassword: "הצגת הסיסמה",
+      hidePassword: "הסתרת הסיסמה",
     },
     login: {
       title: "התחברות",
@@ -311,6 +366,14 @@ export const authCopy: Record<Language, AuthCopy> = {
       genericError: "לא הצלחנו לחבר אתכם. נסו שוב.",
       callbackFailed: "לא הצלחנו לסיים את ההתחברות. אם בדיוק אימתתם את האימייל, התחברו עכשיו ונמשיך מאיפה שעצרתם. אחרת נסו שוב.",
       callbackBrowserMismatch: "ההתחברות התחילה בדפדפן אחר. פתחו את Travel Smarter ב־{browser} והתחילו משם את ההתחברות עם Google.",
+      confirmedNotice: "האימייל שלכם אומת. התחברו עכשיו כדי להמשיך.",
+      linkExpired: "קישור האימות פג תוקף או שכבר נעשה בו שימוש. אם כבר אימתתם, התחברו. אחרת הזינו אימייל ובקשו קישור חדש.",
+      googleCancelled: "ההתחברות עם Google לא הושלמה. נסו שוב, או השתמשו באימייל ובסיסמה.",
+      resendConfirmation: "שליחת קישור אימות חדש",
+      resendSending: "שולחים...",
+      resendSent: "שלחנו קישור אימות חדש. פתחו אותו במכשיר הזה אם אפשר.",
+      resendFailed: "לא הצלחנו לשלוח כרגע. חכו קצת ונסו שוב.",
+      resendNeedsEmail: "הזינו קודם את האימייל.",
     },
     signup: {
       title: "פתיחת חשבון",
@@ -332,6 +395,11 @@ export const authCopy: Record<Language, AuthCopy> = {
         invalidEmail: "הזינו כתובת אימייל תקינה.",
         generic: "לא הצלחנו לפתוח את החשבון. נסו שוב.",
       },
+      fieldErrors: {
+        nameRequired: "כתבו את השם שלכם.",
+        emailInvalid: "הזינו אימייל תקין, למשל name@example.com",
+        passwordShort: "הסיסמה צריכה להיות באורך 6 תווים לפחות.",
+      },
       checkEmail: {
         title: "בדקו את האימייל",
         body: "שלחנו קישור אימות אל",
@@ -342,6 +410,7 @@ export const authCopy: Record<Language, AuthCopy> = {
         resent: "שלחנו את המייל שוב.",
         resendFailed: "לא הצלחנו לשלוח שוב כרגע. נסו שוב בעוד רגע.",
         toLogin: "אימתתי — להתחברות",
+        changeEmail: "שינוי האימייל",
       },
     },
     forgot: {
@@ -364,9 +433,10 @@ export const authCopy: Record<Language, AuthCopy> = {
       submitting: "שומרים...",
       mismatch: "שתי הסיסמאות לא תואמות.",
       tooShort: "הסיסמה צריכה להיות באורך 6 תווים לפחות.",
+      samePassword: "בחרו סיסמה שונה מהקודמת.",
       saveFailed: "לא הצלחנו לשמור את הסיסמה. בקשו קישור חדש ונסו שוב.",
       successTitle: "הסיסמה שונתה",
-      successBody: "מעבירים אתכם...",
+      successBody: "מעכשיו התחברו עם הסיסמה החדשה. מעבירים אתכם...",
       expiredTitle: "הקישור הזה לא תקין או שפג תוקפו",
       expiredBody: "בקשו קישור איפוס חדש ופתחו אותו באותו מכשיר ובאותו דפדפן.",
       requestNew: "בקשת קישור חדש",
