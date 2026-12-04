@@ -1,32 +1,96 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useLanguage } from "../../lib/language";
 
 const copy = {
-  ar: { label: "تنزيل الخطة PDF", busy: "عم نجهّز الملف…", hint: "احفظها على جهازك واستعملها بدون إنترنت.", failed: "ما قدرنا نجهّز الملف. جرّب كمان مرة.", login: "انتهت جلستك. سجّل دخولك وجرّب من جديد." },
-  en: { label: "Download plan (PDF)", busy: "Preparing the file…", hint: "Keep it on your phone and use it offline.", failed: "We couldn't prepare the file. Please try again.", login: "Your session ended. Sign in and try again." },
-  he: { label: "הורדת התוכנית (PDF)", busy: "מכינים את הקובץ…", hint: "שמרו אותה בטלפון והשתמשו בה בלי אינטרנט.", failed: "לא הצלחנו להכין את הקובץ. נסו שוב.", login: "החיבור הסתיים. התחברו ונסו שוב." },
+  ar: {
+    label: "تنزيل الخطة PDF",
+    busy: "عم نجهّز الملف…",
+    hint: "احفظها على جهازك واستعملها بدون إنترنت.",
+    iosHint: "بيفتح الملف بعد ثواني. لتحفظه على الآيفون: اضغط زر المشاركة ثم «حفظ في الملفات».",
+    failed: "ما قدرنا نجهّز الملف. جرّب كمان مرة.",
+    login: "انتهت جلستك. سجّل دخولك وجرّب من جديد.",
+  },
+  en: {
+    label: "Download plan (PDF)",
+    busy: "Preparing the file…",
+    hint: "Keep it on your phone and use it offline.",
+    iosHint: "The file opens in a few seconds. To keep it on your iPhone, tap Share, then “Save to Files”.",
+    failed: "We couldn't prepare the file. Please try again.",
+    login: "Your session ended. Sign in and try again.",
+  },
+  he: {
+    label: "הורדת התוכנית (PDF)",
+    busy: "מכינים את הקובץ…",
+    hint: "שמרו אותה בטלפון והשתמשו בה בלי אינטרנט.",
+    iosHint: "הקובץ נפתח בעוד כמה שניות. כדי לשמור אותו באייפון: הקישו על שיתוף ואז „שמירה בקבצים”.",
+    failed: "לא הצלחנו להכין את הקובץ. נסו שוב.",
+    login: "החיבור הסתיים. התחברו ונסו שוב.",
+  },
 } as const;
 
+type Device = "ios" | "android" | "desktop";
+
+function detectDevice(): Device {
+  const ua = navigator.userAgent;
+  // iPadOS reports a Mac user agent; a touch screen tells it apart.
+  if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return "ios";
+  if (/Android/i.test(ua)) return "android";
+  return "desktop";
+}
+
+const noSubscription = () => () => {};
+
 /**
- * Downloads the saved plan as a PDF (server: /smart-planner/barcelona-v2/saved/<id>/pdf). The file is fetched first and then saved under
- * its own name, so the button can show that it is working (making the file takes a few seconds) and say clearly when it failed.
+ * Downloads the saved plan as a PDF (server: /smart-planner/barcelona-v2/saved/<id>/pdf).
+ *
+ * Computer: the file is fetched first and then saved under its own name, so the button shows that it is working (making the file takes
+ * a few seconds) and says clearly when it failed. Phone: iPhone browsers (and in-app browsers) drop a save that does not come straight
+ * from the tap, and making the file takes longer than the tap stays valid -- so on a phone the button goes to the file itself
+ * (`&view=1`): Safari and in-app browsers open it in their PDF viewer, where it can be saved, and Android Chrome downloads it.
  */
 export default function PlanPdfButton({ planId }: { planId: string }) {
   const { language } = useLanguage();
   const c = copy[language];
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The device never changes while the page is open; the server render (and the first client render) assume a computer.
+  const device = useSyncExternalStore<Device>(noSubscription, detectDevice, () => "desktop");
   const running = useRef(false);
+
+  useEffect(() => {
+    // Coming back from the PDF (Back button, page restored from the back/forward cache): the button must not stay "preparing".
+    const reset = () => {
+      running.current = false;
+      setBusy(false);
+    };
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
+  const url = `/smart-planner/barcelona-v2/saved/${encodeURIComponent(planId)}/pdf?lang=${language}`;
 
   async function download() {
     if (running.current) return;
     running.current = true;
     setBusy(true);
     setError(null);
+
+    if (device !== "desktop") {
+      // Straight from the tap; the server answers with the PDF (or a login / "My plans" page).
+      // A full URL: this is a file from a route handler, not a page the client router could open.
+      window.location.assign(new URL(`${url}&view=1`, window.location.href).href);
+      // If the browser keeps this page (download on Android), let the button work again after a while.
+      setTimeout(() => {
+        running.current = false;
+        setBusy(false);
+      }, 8_000);
+      return;
+    }
+
     try {
-      const response = await fetch(`/smart-planner/barcelona-v2/saved/${encodeURIComponent(planId)}/pdf?lang=${language}`, { cache: "no-store" });
+      const response = await fetch(url, { cache: "no-store" });
       if (!response.ok) {
         console.warn("[plan-pdf] download failed:", response.status);
         setError(response.status === 401 ? c.login : c.failed);
@@ -34,14 +98,14 @@ export default function PlanPdfButton({ planId }: { planId: string }) {
       }
       const blob = await response.blob();
       const name = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "")?.[1] ?? "travel-smarter-plan.pdf";
-      const url = URL.createObjectURL(blob);
+      const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.href = url;
+      link.href = objectUrl;
       link.download = name;
       document.body.appendChild(link);
       link.click();
       link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
     } catch {
       console.warn("[plan-pdf] download request failed");
       setError(c.failed);
@@ -67,7 +131,7 @@ export default function PlanPdfButton({ planId }: { planId: string }) {
         </svg>
         {busy ? c.busy : c.label}
       </button>
-      <p className="mt-1.5 text-xs text-slate-500">{c.hint}</p>
+      <p className="mt-1.5 text-xs text-slate-500">{device === "ios" ? c.iosHint : c.hint}</p>
       <div aria-live="polite">{error && <p className="mt-1.5 text-xs font-semibold text-rose-600">{error}</p>}</div>
     </div>
   );
