@@ -8,7 +8,8 @@ import type { PlanCardData } from "../components/planner/PlanCard";
 import CustomPlanCheckoutButton from "../components/account/CustomPlanCheckoutButton";
 import { INTEREST_OPTIONS } from "../components/smart-planner/InterestSelector";
 import { createClient } from "../../utils/supabase/server";
-import { getUserEntitlements, GUIDE_BUNDLE_PRODUCT_SLUGS } from "../lib/entitlements";
+import { getUserEntitlements, GUIDE_BUNDLE_PRODUCT_SLUGS, type OwnedProduct } from "../lib/entitlements";
+import { planCityGuides } from "../lib/planCityGuides";
 import { buildAccountPurchases } from "../lib/accountView";
 import { PRODUCT_SLUGS } from "../lib/commerce/catalog";
 import { plannerEditPlanHref } from "../lib/planner/planLinks";
@@ -80,7 +81,13 @@ export default async function AccountPage() {
   const savedPlans = savedPlansRaw ?? [];
   // The Personalized Plan is ONE purchase (it unlocks the planner), listed with the other products for as long as they own it -- even if every
   // saved plan was deleted. Their plans are listed separately below.
-  const purchases = buildAccountPurchases({ entitlements: ownedProducts });
+  // Guides included through the customer's own plans (owner decision 2026-12-04, app/lib/planCityGuides.ts): listed like an owned guide,
+  // dated from the first plan for that city. A guide already owned as a row (or the Barcelona guide inherited from a bundle) is not repeated.
+  const planGuides: OwnedProduct[] = (await planCityGuides(user.id))
+    .filter(({ guideSlug }) => !ownedProducts.some((product) => product.productSlug === guideSlug))
+    .filter(({ guideSlug }) => !(guideSlug === PRODUCT_SLUGS.guide && hasInheritedGuideAccess))
+    .map(({ guideSlug, firstPlanAt }) => ({ productSlug: guideSlug, productName: guideSlug, grantedAt: firstPlanAt }));
+  const purchases = buildAccountPurchases({ entitlements: [...ownedProducts, ...planGuides] });
 
   const plans: PlanCardData[] = [];
   for (const row of savedPlans) {

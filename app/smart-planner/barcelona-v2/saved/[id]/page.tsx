@@ -7,7 +7,7 @@ import { createClient } from "../../../../../utils/supabase/server";
 import { isValidSmartPlannerV2SavedPlanRow } from "../../../../lib/planner/smartPlannerV2SavedPlans";
 import IncludedGuideCard from "../../../../components/planner/IncludedGuideCard";
 import { includedGuideSlugForDestination } from "../../../../lib/planner/personalizedPlanAnswers";
-import { hasProductAccess } from "../../../../lib/entitlements";
+import { hasCityGuideAccess } from "../../../../lib/planCityGuides";
 import { withCurrentPlacePhotos } from "../../../../lib/planner/planPhotos";
 import { addRequestFromPreferences, applyPlanCustomizations, planAddOptions, sanitizeCustomizations } from "../../../../lib/planner/planCustomizations";
 import { cityForSavedPlan } from "../../../../lib/planner/savedPlanCity";
@@ -34,7 +34,7 @@ import { cityForSavedPlan } from "../../../../lib/planner/savedPlanCity";
  * found", never rendered half-validated.
  *
  * A plan whose destination includes a guide (Barcelona, Prague) shows an "Included with your plan" card linking to that city's real guide,
- * but only when the signed-in owner actually has that guide's entitlement (checked here on the server) -- the guide is never duplicated.
+ * but only when the signed-in owner actually has access to that guide (checked here on the server, hasCityGuideAccess) -- the guide is never duplicated.
  *
  * Renders the exact frozen V2Plan from generated_plan_json -- never regenerates. Reuses
  * SmartPlannerV2Result with no onEditSelections/onRegenerate/saveAction props (all optional),
@@ -77,9 +77,10 @@ export default async function SavedSmartPlanV2Page(props: PageProps<"/smart-plan
   const plan = city ? applyPlanCustomizations(city, basePlan, customizations) : basePlan;
   const addOptions = city ? planAddOptions(city, basePlan, customizations, addRequestFromPreferences(validRow.preferences_json)) : undefined;
 
-  // The guide of THIS plan's city (Barcelona -> barcelona-guide, Prague -> prague-guide, Budapest -> budapest-guide, others none), shown only to an owner of that guide.
+  // The guide of THIS plan's city (Barcelona -> barcelona-guide, Prague -> prague-guide, Budapest -> budapest-guide, others none), shown to an owner of that guide -- bought, granted with the order, or included because
+  // the customer owns the Personalized Plan and has a plan for this city (app/lib/planCityGuides.ts).
   const includedGuideSlug = includedGuideSlugForDestination(validRow.destination_slug);
-  const showIncludedGuide = !!includedGuideSlug && (await hasProductAccess(includedGuideSlug, user.id));
+  const showIncludedGuide = !!includedGuideSlug && (await hasCityGuideAccess(includedGuideSlug, user.id));
 
   return (
     <main className="theme-brand pb-10">
