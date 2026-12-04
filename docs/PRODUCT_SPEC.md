@@ -143,8 +143,9 @@ Public once the launch commit reaches `main` (`available: true`); research and c
   - Step 1 (published): 4 places (Dohány Street Synagogue moved from the guide, Ludwig Museum, Pinball Museum, Aquincum) and 3 lunch
     restaurants (Kiskakukk, Kéhli, Púder) used by 8+-day trips only; 1–7-day plans unchanged. The server builds and judges the
     customer's actual plan before the order for Budapest requests of 8+ days or dated trips touching 24–26 Dec / 31 Dec / 1 Jan: a
-    failing day refuses the request before any order or payment page (day, date, reason, edit link that keeps the answers); an
-    all-outdoor day shows a notice first. The accepted plan is stored against the request (table `personalized_plan_accepted_plans`,
+    failing day refuses the request before any order or payment page (day, date, reason, edit link that keeps the answers). No
+    notice is shown before payment for an all-outdoor day (removed 2026-12-04, owner: such messages are not shown to customers; the
+    all-outdoor holiday-day note inside the plan is a separate text and unchanged). The accepted plan is stored against the request (table `personalized_plan_accepted_plans`,
     migration `20261203120000_personalized_plan_accepted_plans.sql`, applied by the owner) and delivered as is after payment when the
     request's answers still match. Limits and date block unchanged in step 1.
   - Step 2 (branch `feat/budapest-ten-days-open`, after the owner applies the migration in production project `glxdwkcsngpvlmdkiklr`):

@@ -179,10 +179,6 @@ export type PlannerCopy = {
     /** A customer who already bought (creating or editing a plan from the account): the day and the reason, never "the standard we sell". */
     ownerDayRefused: string;
     reasons: Record<"content" | "closed" | "food" | "schedule" | "daylight", string>;
-    noticeTitle: string;
-    noticeDay: string;
-    noticeIndoor: string;
-    noticeConfirm: string;
   };
 };
 
@@ -352,7 +348,7 @@ export const plannerCopyAr: PlannerCopy = {
     plan_day_refused: "خطتك ما بتوصل للمستوى اللي منبيعه بأحد الأيام. عدّل التواريخ أو الاهتمامات وجرّب مرة ثانية.",
     plan_check_unavailable: "ما قدرنا نجهّز فحص خطتك هلق. جرّب بعد شوي.",
   },
-  // Before payment (2026-12-03): the day the server's check refused, or the all-outdoor day's notice. AI-written, not reviewed by the owner.
+  // Before payment (2026-12-03): the day the server's check refused. AI-written, not reviewed by the owner.
   acceptance: {
     dayRefused: "اليوم {day}{date} من خطتك ما بيوصل للمستوى اللي منبيعه: {reason}. ما انطلب منك أي دفع. عدّل التواريخ أو الاهتمامات أو مدة الرحلة وجرّب مرة ثانية.",
     ownerDayRefused: "اليوم {day}{date}: {reason}. اختار تواريخ أو اهتمامات أو مدة تانية وجرّب كمان مرة؛ ما في أي دفع إضافي.",
@@ -363,10 +359,6 @@ export const plannerCopyAr: PlannerCopy = {
       schedule: "توقيت اليوم ما بيزبط (مواعيد فتح، تنقلات أو انتظار طويل)",
       daylight: "نشاط برّا رح يخلص بعد العتمة",
     },
-    noticeTitle: "قبل الدفع، انتبه:",
-    noticeDay: "اليوم {day}{date} كله برّا (مشي وإطلالات)، وبيتأثر بالطقس.",
-    noticeIndoor: "وبالخطة اقتراح داخلي بنفس اليوم إذا الطقس سيء.",
-    noticeConfirm: "فهمت، كمّل للدفع",
   },
 };
 
@@ -534,10 +526,6 @@ export const plannerCopyEn: PlannerCopy = {
       schedule: "the day’s timing doesn’t work (opening hours, transfers or a long wait)",
       daylight: "an outdoor visit would end after dark",
     },
-    noticeTitle: "Before you pay, please note:",
-    noticeDay: "Day {day}{date} is all outdoors (walks and views) and depends on the weather.",
-    noticeIndoor: "The plan suggests an indoor option that day if the weather is bad.",
-    noticeConfirm: "I understand, continue to payment",
   },
 };
 
@@ -705,10 +693,6 @@ export const plannerCopyHe: PlannerCopy = {
       schedule: "לוח הזמנים של היום לא מסתדר (שעות פתיחה, מעברים או המתנה ארוכה)",
       daylight: "ביקור בחוץ יסתיים אחרי החשכה",
     },
-    noticeTitle: "לפני התשלום, שימו לב:",
-    noticeDay: "יום {day}{date} כולו בחוץ (הליכות ותצפיות) ותלוי במזג האוויר.",
-    noticeIndoor: "בתוכנית יש הצעה לפעילות בפנים באותו יום אם מזג האוויר רע.",
-    noticeConfirm: "הבנתי, להמשיך לתשלום",
   },
 };
 

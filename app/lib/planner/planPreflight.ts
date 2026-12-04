@@ -20,22 +20,19 @@ import {
  *   - No valid plan (a day without any visit, or a generation error): refused before an order is created.
  *   - Budapest requests that need acceptance (8+ days, or dated trips touching 24-26 Dec / 31 Dec / 1 Jan; budapestPlanAcceptance.ts):
  *     the ACTUAL plan is judged day by day (judgeBudapestPlan). A failing day refuses the request before any order, with that day and a
- *     customer reason. An all-outdoor day that passes needs the customer's acknowledgment of its notice before payment (the browser's
- *     acknowledgment is consent to the notice only; the verdict itself is always the server's).
+ *     customer reason. A day that passes is sold without any pre-payment notice (owner, 2026-12-04: no such messages to customers).
  *   - Every Budapest plan that passes is returned as `accepted`, to be stored against the request after the order exists
  *     (personalized_plan_accepted_plans) and delivered as is after payment, instead of a new build.
  *
  * Nothing is granted here. Other cities: no change (no extra build, nothing stored).
  */
 export type PlanDayRefusal = { dayNumber: number; date: string | null; reason: BudapestRefusalReason };
-export type PlanNotice = { kind: "outdoorDay"; dayNumber: number; date: string | null; indoorAlternative: boolean };
 export type AcceptedPlan = { plan: V2Plan; answersHash: string; checkVersion: string; required: boolean };
 
 export type PlanPreflightResult =
-  | { ok: true; accepted: AcceptedPlan | null; notices: PlanNotice[] }
+  | { ok: true; accepted: AcceptedPlan | null }
   | { ok: false; code: "plan_not_buildable" }
-  | { ok: false; code: "plan_day_refused"; day: PlanDayRefusal }
-  | { ok: false; code: "plan_notice_required"; notices: PlanNotice[] };
+  | { ok: false; code: "plan_day_refused"; day: PlanDayRefusal };
 
 /** Canonical JSON (sorted keys at every level): jsonb does not keep key order, the hash must not depend on it. */
 function canonical(value: unknown): string {
@@ -71,8 +68,8 @@ export function refusedDay(destinationId: string, answers: PersonalizedPlanAnswe
   return failing ? { dayNumber: failing.dayNumber, date: failing.date, reason: budapestRefusalReason(failing.failures) } : null;
 }
 
-export async function preflightPersonalizedPlan(destinationId: string, answers: PersonalizedPlanAnswers, options: { acknowledgedNotices?: boolean } = {}): Promise<PlanPreflightResult> {
-  if (!getCityPlannerModule(destinationId)?.rejectEmptyDays) return { ok: true, accepted: null, notices: [] };
+export async function preflightPersonalizedPlan(destinationId: string, answers: PersonalizedPlanAnswers): Promise<PlanPreflightResult> {
+  if (!getCityPlannerModule(destinationId)?.rejectEmptyDays) return { ok: true, accepted: null };
   let plan: V2Plan;
   try {
     const generated = await generateBarcelonaPlanV2({
@@ -91,13 +88,10 @@ export async function preflightPersonalizedPlan(destinationId: string, answers: 
     return { ok: false, code: "plan_not_buildable" };
   }
   const required = acceptanceRequired(destinationId, answers);
-  let notices: PlanNotice[] = [];
   if (required) {
     const verdict = judgeBudapestPlan(plan, { interests: answers.interests, surpriseMe: answers.surpriseMe });
     const failing = verdict.days.find((day) => !day.pass);
     if (failing) return { ok: false, code: "plan_day_refused", day: { dayNumber: failing.dayNumber, date: failing.date, reason: budapestRefusalReason(failing.failures) } };
-    notices = verdict.notices.map((notice) => ({ kind: notice.kind, dayNumber: notice.dayNumber, date: notice.date, indoorAlternative: notice.indoorAlternative }));
-    if (notices.length > 0 && options.acknowledgedNotices !== true) return { ok: false, code: "plan_notice_required", notices };
   }
-  return { ok: true, accepted: { plan, answersHash: personalizedAnswersHash(destinationId, answers), checkVersion: BUDAPEST_ACCEPTANCE_VERSION, required }, notices };
+  return { ok: true, accepted: { plan, answersHash: personalizedAnswersHash(destinationId, answers), checkVersion: BUDAPEST_ACCEPTANCE_VERSION, required } };
 }

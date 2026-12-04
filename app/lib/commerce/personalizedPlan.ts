@@ -169,7 +169,7 @@ async function loadAcceptedPlan(serviceRole: ServiceRole, requestId: string, des
 async function checkedPlanForRequiredRequest(serviceRole: ServiceRole, requestId: string, destinationId: string, answers: PersonalizedPlanAnswers, lookup: AcceptedLookup): Promise<V2Plan | null> {
   if (lookup.status === "ok") return lookup.plan;
   if (lookup.status === "mismatch") return null;
-  const judged = await preflightPersonalizedPlan(destinationId, answers, { acknowledgedNotices: true });
+  const judged = await preflightPersonalizedPlan(destinationId, answers);
   if (!judged.ok || !judged.accepted) {
     console.error("[planner] a paid request that needs acceptance did not pass when judged again; not delivered:", judged.ok ? "no-plan" : judged.code);
     return null;

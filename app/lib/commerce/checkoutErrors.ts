@@ -33,12 +33,8 @@ export type CheckoutErrorCode =
   | "plan_not_buildable"
   /** Before payment (2026-12-03): a day of the actual plan fails the server's check (Budapest 8+ days / year-end dates). No payment page. */
   | "plan_day_refused"
-  /** Before payment: the plan passes but has an all-outdoor day; the customer must acknowledge its notice first. */
-  | "plan_notice_required"
   /** Before payment: the accepted plan could not be stored, so a request that needs it is not sent to payment. */
   | "plan_check_unavailable";
 
 /** The failing day of a refused request (plain data, safe for the browser). */
 export type CheckoutPlanDayRefusal = { dayNumber: number; date: string | null; reason: "content" | "closed" | "food" | "schedule" | "daylight" };
-/** An all-outdoor day the customer is told about before paying. */
-export type CheckoutPlanNotice = { kind: "outdoorDay"; dayNumber: number; date: string | null; indoorAlternative: boolean };
