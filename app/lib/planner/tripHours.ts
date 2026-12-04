@@ -188,6 +188,25 @@ export function resolveHoursForTrip(hours: HoursInfo | undefined, dates: readonl
     };
   }
 
+  // A variable place WITHOUT seasons whose operator publishes hours per date only (Barcelona's Tibidabo, 2026-12-04): for ONE date (the
+  // per-day resolution), a dated closure closes it and published hours become its hours that day. A date with nothing published, several
+  // dates or none: the place's unpublishedDateWindow every day when it has one, else unchanged. No place of Prague or Budapest has this shape.
+  if (hours.type === "variable" && !hours.seasonalSchedules?.length && hours.dateExceptions?.length) {
+    const fallback = (): HoursInfo => {
+      const window = hours.unpublishedDateWindow;
+      if (!window) return hours;
+      return { ...hours, planningSchedule: Object.fromEntries(WEEKDAYS.map((w) => [w, window.hours])), ...(window.lastEntry ? { planningLastEntry: window.lastEntry } : {}) };
+    };
+    if (!dates || dates.length !== 1) return fallback();
+    const weekday = weekdayOfIsoDate(dates[0]);
+    const covering = hours.dateExceptions.filter((exception) => exceptionCovers(dates[0], exception));
+    if (!weekday || covering.length === 0) return fallback();
+    if (covering.some((exception) => exception.closed)) return { ...hours, planningSchedule: {} };
+    const published = covering.find((exception) => exception.hours?.length);
+    if (!published?.hours) return fallback();
+    return { ...hours, planningSchedule: { [weekday]: published.hours }, ...(published.lastEntry ? { planningLastEntry: published.lastEntry } : {}) };
+  }
+
   if (hours.type === "variable" && hours.seasonalSchedules?.length) {
     // Opt-in timetabled departures without a date: no departure is known (a time shared by every published period says nothing
     // about an unknown date or year), so nothing can be planned on the clock.

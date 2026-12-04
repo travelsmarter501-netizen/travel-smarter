@@ -68,6 +68,12 @@ type HoursMeta = {
   conflict?: string;
   /** Planner: dated closures / special hours from the official source, applied only to trips that include those dates. */
   dateExceptions?: HoursDateException[];
+  /**
+   * Planner (opt-in, a variable place whose hours are published per date in `dateExceptions`): the window planned on a date with nothing
+   * published, or without dates. Never wider than the operator's own general text (its opening) and the earliest published closing. The
+   * plan still says the time is not confirmed (operational warning).
+   */
+  unpublishedDateWindow?: { hours: TimeRange[]; lastEntry?: string };
   /** Planner (opt-in): monthly closures computed for the trip's own dates (the rule as published; individual future dates are not confirmed). */
   recurringClosures?: RecurringMonthlyClosure[];
   /**

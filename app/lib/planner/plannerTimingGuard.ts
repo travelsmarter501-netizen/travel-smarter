@@ -382,6 +382,27 @@ function keepAsOptionalOrRemove(city: CityPlannerModule, planDays: PlannerDay[],
 }
 
 /**
+ * guardDayRepair, last check: the slot keepAsOptionalOrRemove found was simulated with the meals of that moment, and the rebuild can
+ * re-choose them (a lunch comes back once a stop is gone, 2026-12-04: Camp Nou kept as "full" on a day whose rebuilt lunch then took
+ * its only slot). On the FINAL day, some position must take the suggestion with no new problem of any kind (its hours / last entry,
+ * the other visits' hours, the meals, overlaps, midnight).
+ */
+function hasCleanSlot(city: CityPlannerModule, day: V2Day, stop: V2Day["stops"][number]): boolean {
+  const n = day.stops.length;
+  if (n + 1 > 7) return false;
+  const month = day.actualDate ? Number(day.actualDate.slice(5, 7)) : null;
+  const before = scheduleProblems(day);
+  const trial = withStops(day, [...day.stops, stop]);
+  for (let position = 0; position <= n; position++) {
+    const order = [...Array.from({ length: n }, (_, i) => i).slice(0, position), n, ...Array.from({ length: n }, (_, i) => i).slice(position)];
+    const { timeline } = simulate(city, trial, order, month);
+    const simulated = { ...trial, stops: order.map((i) => trial.stops[i]), timeline };
+    if ([...scheduleProblems(simulated)].every((problem) => before.has(problem))) return true;
+  }
+  return false;
+}
+
+/**
  * Applies the guard. `build` turns a (re-ordered) engine plan into the final V2 plan with the normal presentation /
  * resolve steps; it is called again only when a day actually changes.
  */
@@ -668,6 +689,32 @@ function runTimingGuard(params: TimingGuardParams, keepOrderForMealProblems: boo
     plan = { ...plan, days };
     legsByDay = days.map((day) => (city.buildDayRouteLegs ? city.buildDayRouteLegs(day) : day.stops.slice(0, -1).map((stop, i) => city.routeLeg(stop.placeId, day.stops[i + 1].placeId))));
     data = build(plan, legsByDay, mealExclusions);
+  }
+
+  // guardDayRepair: a "full" optional suggestion stays only when the FINAL day really has a slot for it (hasCleanSlot); otherwise it
+  // leaves the plan, as keepAsOptionalOrRemove does when there is no slot. The visits and meals of the day are not changed.
+  if (city.guardDayRepair) {
+    let changed = false;
+    const planDays = plan.days.map((day, index) => {
+      const finalDay = data.days[index];
+      const full = (day.optionalPlaceIds ?? []).filter((id) => day.optionalReasons?.[id] === "full");
+      if (!finalDay || full.length === 0) return day;
+      const stale = full.filter((id) => {
+        const original = params.data.days[index]?.stops.find((s) => s.id === id) ?? params.data.days.flatMap((d) => d.stops).find((s) => s.id === id);
+        if (!original) return true;
+        const hours = params.hoursOnDay ? params.hoursOnDay(id, day.dayNumber) : original.hours;
+        return !hasCleanSlot(city, finalDay, { ...original, hours });
+      });
+      if (stale.length === 0) return day;
+      changed = true;
+      const optionalReasons = { ...day.optionalReasons };
+      for (const id of stale) delete optionalReasons[id];
+      return { ...day, optionalPlaceIds: (day.optionalPlaceIds ?? []).filter((id) => !stale.includes(id)), optionalReasons };
+    });
+    if (changed) {
+      plan = { ...plan, days: planDays };
+      data = build(plan, legsByDay, mealExclusions);
+    }
   }
 
   // Whatever still cannot fit is said plainly on the stop (meals are re-chosen by the normal hours rules and are only reported).

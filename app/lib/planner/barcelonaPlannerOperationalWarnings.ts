@@ -63,6 +63,9 @@ const BARCELONA_PLANNER_OPERATIONAL_WARNINGS: Record<string, PlannerOperationalW
     },
   ],
   "museu-historia-catalunya": [{ textAr: "⚠️ Museu d'Història de Catalunya مغلق كل يوم اثنين." }],
+  // 2026-12-04: the official calendar publishes Tibidabo's days and times only a few weeks ahead (tibidabo.cat); a plan without dates, or
+  // on a date not yet published, has no confirmed time.
+  tibidabo: [{ textAr: "⚠️ Tibidabo بيفتح بأيام محددة وساعاته بتتغيّر حسب اليوم. إذا رحلتك بدون تاريخ أو تاريخها لسا مش منشور، الوقت بالخطة مش مؤكد: شوف تقويم tibidabo.cat لتاريخك قبل ما تطلع." }],
   "cook-and-taste-paella-class": [
     { textAr: "⚠️ التجربة تحتاج حجز مسبق ومرتبطة بموعد/جلسة متاحة. افحص التوفر قبل تثبيت يومك." },
   ],

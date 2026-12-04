@@ -1207,7 +1207,40 @@ export const barcelonaGuide: DestinationGuideContent = {
       hours: {
         type: "variable",
         display: "موسمية ومحدودة — تحقق من الموقع الرسمي",
-        lastVerified: "2026-08",
+        // Panoramic Area (the viewpoint; the amusement park opens on fewer days). Official calendar read 2026-12-04, day by day: it
+        // publishes times through 5 Jan 2027 only (later months show every day closed, against the page's own text "March to
+        // December: every day"), so only these dates have hours. Closed by both the calendar and the text: 25-26 Dec, 1 Jan, 6-31 Jan,
+        // February weekdays ("February: weekends"). February weekends and March onward: open by the text, times not published -> the
+        // planner keeps them off the clock rules (tripHours.ts) and the plan says the time is not confirmed. Last entry = the
+        // funicular's last ascent, 30 min before closing.
+        source: "tibidabo.cat/en/plan-the-visit/schedules (calendar per day + text)",
+        sourceUrl: "https://www.tibidabo.cat/en/plan-the-visit/schedules",
+        lastVerified: "2026-12-04",
+        // Dates with nothing published (and plans without dates): the panoramic ticket office and the funicular open at 11:00 on every
+        // panoramic day (page text); 16:00 is the earliest closing on the published calendar (24 Dec, 5 Jan). Not a confirmed time.
+        unpublishedDateWindow: { hours: [{ open: "11:00", close: "16:00" }], lastEntry: "15:30" },
+        dateExceptions: [
+          { from: "2026-12-01", to: "2026-12-04", hours: [{ open: "11:00", close: "17:00" }], lastEntry: "16:30", override: true },
+          { from: "2026-12-05", to: "2026-12-08", hours: [{ open: "11:00", close: "18:00" }], lastEntry: "17:30", override: true },
+          { from: "2026-12-09", to: "2026-12-11", hours: [{ open: "11:00", close: "17:00" }], lastEntry: "16:30", override: true },
+          { from: "2026-12-12", to: "2026-12-13", hours: [{ open: "11:00", close: "18:00" }], lastEntry: "17:30", override: true },
+          { from: "2026-12-14", to: "2026-12-18", hours: [{ open: "11:00", close: "17:00" }], lastEntry: "16:30", override: true },
+          { from: "2026-12-19", to: "2026-12-20", hours: [{ open: "11:00", close: "18:00" }], lastEntry: "17:30", override: true },
+          { from: "2026-12-21", to: "2026-12-21", hours: [{ open: "11:00", close: "17:00" }], lastEntry: "16:30", override: true },
+          { from: "2026-12-22", to: "2026-12-23", hours: [{ open: "11:00", close: "18:00" }], lastEntry: "17:30", override: true },
+          { from: "2026-12-24", to: "2026-12-24", hours: [{ open: "11:00", close: "16:00" }], lastEntry: "15:30", override: true },
+          { from: "2026-12-25", to: "2026-12-26", closed: true },
+          { from: "2026-12-27", to: "2026-12-30", hours: [{ open: "11:00", close: "19:00" }], lastEntry: "18:30", override: true },
+          { from: "2026-12-31", to: "2026-12-31", hours: [{ open: "11:00", close: "17:00" }], lastEntry: "16:30", override: true },
+          { from: "2027-01-01", to: "2027-01-01", closed: true },
+          { from: "2027-01-02", to: "2027-01-04", hours: [{ open: "11:00", close: "18:00" }], lastEntry: "17:30", override: true },
+          { from: "2027-01-05", to: "2027-01-05", hours: [{ open: "11:00", close: "16:00" }], lastEntry: "15:30", override: true },
+          { from: "2027-01-06", to: "2027-01-31", closed: true },
+          { from: "2027-02-01", to: "2027-02-05", closed: true, note: "February: weekends only (schedules page text)" },
+          { from: "2027-02-08", to: "2027-02-12", closed: true },
+          { from: "2027-02-15", to: "2027-02-19", closed: true },
+          { from: "2027-02-22", to: "2027-02-26", closed: true },
+        ],
       },
       rating: 4.4,
       reviewCount: 48481,
