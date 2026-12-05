@@ -413,6 +413,31 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
 
 - **Confirm the usage rights of the site photos** (the hero uses `public/images-barcelona/bunkers-del-carmel.jpg`, shared with the guide; the repository records no source or licence) and replace it if it cannot be used commercially.
 ### Remaining
+- **Barcelona review round (2026-12-05, branch `fix/barcelona-review-2026-12` from main `067a290`, NOT published: waits for the owner's review).**
+  - **Commits:**
+    - `f52d873` content: Pedralbes gardens seasonal hours; bike tour 11:00–14:00 from Plaça Sant Agustí Vell 16; tapas tour sessions 12:00/18:00/19:00;
+      sunset sail as a booking suggestion; museum leftovers; Hotel Arts area; Disfrutar seating times.
+    - `64107f9` transport: the 36 taxi-timed legs are timed on walking or public transport (taxi stays a listed option);
+      Tibidabo→Bunkers transit 51–53 min; Sagrada→Sant Pau walk 0.93 km.
+    - `30f5823` no visit starts at 21:30 or later; a food tour is never moved onto a day that has the other one.
+    - `1c2d277` guide design: site blue/white (`theme-brand`), functional greens kept (emerald), Arabic titles and categories,
+      search icon no longer over the text.
+    - `0ae3197` options: Lasarte, Berbena, AÜC; Sant Sebastià and Mar Bella; Generator, Oriente Atiram, Catalonia Portal de l'Àngel.
+      Price text is a band tied to date and room type. The casino is stated as the only one in the city. New restaurants and beaches
+      are guide-only (`barcelonaGuidePageContent`), so plans are unchanged.
+    - `6cd5edd` photos (see `docs/barcelona/photos-2026-12-04.md`, round 2). Includes `Experience.illustrativeImage` for the bike tour.
+    - `a126820` stay cards: Arabic labels.
+  - **Checks:**
+    - full 63-plan sample before/after: hours errors 0→0; stops 1509→1499; 0 stops starting at 21:00 or later;
+      the former taxi legs are 0/158 late (99 before), meal legs 0/44 late (23 before).
+    - Prague/Budapest 56/56 identical; saved plans 63/63 unchanged.
+    - `tsc`, `eslint` and `next build --webpack` clean.
+  - **Known limits:**
+    - 3 sample days still have the paella class and the tapas tour on the same day (holiday closures).
+    - Bike-tour days are thinner.
+    - Days ending after 22:00: 12→28 (dinner later because legs are now timed on transit).
+    - 4 English hours strings untranslated on main (pre-existing).
+    - 39 local guide photos still have no recorded source (owner decision A/B/C, listed in the photos doc).
 - **Barcelona meal-time batch follow-ups (2026-12-04, not in the published batch):** visits that left plans for lunch time are not restored (sample: 90 removed, 68 kept as optional suggestions with a checked slot, 22 gone; e.g. MNAC on a Sunday that needed two removals); a 2-stop day can wait before 12:30 (2 sample days, also after an edit); removing the paella class in an edit leaves that day without a dinner suggestion.
 - **Barcelona: Museu d'Història de Catalunya hours as planner data (2026-12-05, main `f3d0515`, deploy `dpl_3fvyuqEW…`; rollback = Vercel rollback to `dpl_7uWQpiGo…` (`71f8323`) or revert `f3d0515`).** Owner-approved data fix; the engine is unchanged. Source: the museum's official opening-times page (https://www.mhcat.cat/enmhc/visiting_the_museum/ubicacion_horarios_tarifas/opening_times), read on 2026-12-05 through its Web Archive copy of 2025-10-05 because the site refused connections. Stored: Tuesday-Saturday 10:00-19:00, Wednesday 10:00-20:00, Sundays and public holidays 10:00-14:30, last entry 18:30 ("entrance closed 30 minutes before closing"; one value per season, so Wednesday is planned earlier than allowed, never later); closed Mondays, 1 and 6 January, 1 May, 25 and 26 December (1 January fully closed, no holiday window); the Generalitat public holidays of 2026-2027 that fall Tuesday-Saturday get 10:00-14:30. Not copied: the year-specific special-hours table and 18 May / 1 June on the closures line (dates of a past year). Known limits: a Monday public holiday (open 10:00-14:30 per the page) stays closed in plans; Barcelona's two local holidays are not listed; dates after 6 January 2028 fall back to the weekly hours; plans without dates use the window common to every open day (10:00-14:30); the ticket prices on the page (€6 / €4) differ from the guide's (€4.50 / €3.50) and were not changed. Guide text (ar/en/he) matches the data. Checked: the request 31/12-2/1 (Surprise, no hotel) has no MHC visit or suggestion on 1 January; on a plan whose 1 January day is near the museum, the add button offered and accepted it before the fix (18:45-20:00) and neither offers nor accepts it now; on an open day (31/12) it is still accepted (17:30-18:45); 63-plan sample: MHC visits against the official rule 31 of 43 -> 0 of 38 (before: 12 on a closed day, 11 undated after 14:30, 5 before 10:00, 3 after closing), no day under 2 stops, 34 plans re-ordered, no proven hours error before or after on the classified places («لا أخطاء ضمن القواعد المتحقق منها»: not a claim that every Barcelona opening hour is proven); Prague/Budapest 56/56 identical; old saved plans identical (open, edit, PDF). New read-only check `scripts/check-hours-coverage.mts` lists places the planner can schedule that have visit hours but no checkable schedule (now Barcelona 3: sunset catamaran, Gaudí bike tour, tapas tour; Prague 0; Budapest 0; MHC was the 4th before this fix); outdoor places with no stored hours or stored as always open are listed apart.
 - **Barcelona guide photos still open (2026-12-04):** no correct photo with a clear licence yet for `gaudi-bike-tour`, `jetski-port-forum` (one Port Olímpic photo exists, GFDL 1.2 only), `paddleboard-kayak-barceloneta`, `tablao-cordobes-flamenco`; `canete` is 351 px wide; 39 local bar/café/restaurant photos have no recorded source; El Born and Gràcia cards show Arc de Triomf and Park Güell (checked alternatives listed in `docs/barcelona/photos-2026-12-04.md`).
