@@ -112,46 +112,27 @@ export const BARCELONA_V2_EXTRA_PLANNER_METADATA: PlannerPlaceMetadata[] = [
     cluster: "montjuic",
     visitDurationMinutes: 180,
   },
-  {
-    // Real bookable 2-2.5hr sunset catamaran sail with BCN skyline views, departs Port Olímpic
-    // -- geographically the Poblenou/Port Olímpic waterfront, not Barceloneta itself, so this
-    // uses "seafront-east" (the existing cluster already used for Bogatell/Nova Icaria, the
-    // real Port Olímpic-area beaches -- see barcelona-planner-metadata.ts), not "seafront"
-    // (Barceloneta). This is also a real regression fix, not just a geography nicety: an
-    // earlier draft used cluster="seafront", which gave this candidate an EXACT cluster match
-    // against barceloneta-beach in short trips -- and the day builder's fill loop ranks exact-
-    // cluster matches ahead of cross-cluster "strong"-compatible matches (e.g. ciutadella's
-    // born<->seafront link) REGARDLESS of priority/score. That let this candidate (priority 1,
-    // the lowest of the 5) silently displace ciutadella (an existing Tier B icon, score ~12) in
-    // a 3-day trip -- confirmed by instrumenting the day builder's post-greedy-fill state
-    // directly. "seafront-east" carries the same "strong" compatibility tier with "seafront" as
-    // "born" does (see BARCELONA_CLUSTER_COMPATIBILITY), so this candidate now competes with
-    // ciutadella on equal geographic footing, and priority/score correctly decides the winner.
-    // Duration is the tour's own fixed length (2.5h), not an estimate.
-    placeId: "sunset-catamaran-sail",
-    weights: { popular: 1, cultureLocal: 0, viewsNature: 6, beachRelax: 2, footballExperiences: 0, foodShoppingNightlife: 0 },
-    priority: 1,
-    preferredTime: "sunset",
-    cluster: "seafront-east",
-    visitDurationMinutes: 150,
-  },
+  // The sunset sail (sunset-catamaran-sail) is NOT a plannable stop any more (2026-12-05): the operator (Barcelona Vela) publishes no
+  // departure times and no winter season, and sails from Marina Vela in Port Vell, not Port Olímpic. It is offered as one evening
+  // suggestion that depends on booking (barcelona-planner-presentation.ts, SUNSET_SAIL_ID), like the flamenco show below. (It was a
+  // candidate here with cluster "seafront-east", priority 1, 150 minutes.)
   // Tablao Cordobés (flamenco) is NOT a plannable stop any more (2026-11-12): its show times are published, but which
   // sessions run on a given date, and for which ticket type, is only visible in the booking system (the 17:40 session is
   // Tapas + Show and mostly seasonal). It is offered as one evening suggestion that depends on booking
   // (barcelona-planner-presentation.ts, FLAMENCO_SUGGESTION), so the day's program stays valid without it.
   {
-    // Real guided 3-4hr small-group bike tour covering multiple Gaudí landmarks, starts
-    // Plaça Reial. cultureLocal kept well below 9 so this deliberately does NOT qualify for
+    // Real guided small-group bike tour covering multiple Gaudí landmarks. Operator (2026-12-05): one daily departure 11:00-14:00
+    // from its bike hub, Plaça de Sant Agustí Vell 16 (El Born), so the planner starts it only at 11:00 (hours.startsAtOpening). cultureLocal kept well below 9 so this deliberately does NOT qualify for
     // the long-experience reservation preference (plannerDayBuilder.ts's
     // LONG_EXPERIENCE_MIN_WEIGHT=9) -- a Tier C candidate should compete on normal greedy-fill
     // priority only, never preempt ahead of Tier A/B icons via that mechanism. Guide duration:
-    // "3–4 ساعات"; using the midpoint (210 = 3.5h).
+    // the operator's own 3 hours (11:00-14:00).
     placeId: "gaudi-bike-tour",
     weights: { popular: 2, cultureLocal: 4, viewsNature: 1, beachRelax: 0, footballExperiences: 0, foodShoppingNightlife: 0 },
     priority: 2,
     preferredTime: "morning",
     cluster: "old-city",
-    visitDurationMinutes: 210,
+    visitDurationMinutes: 180,
   },
   {
     // Long-Trip Content Expansion: real, unguarded Guide id (barcelona-guide.ts's
@@ -175,8 +156,7 @@ export const BARCELONA_V2_EXTRA_PLANNER_METADATA: PlannerPlaceMetadata[] = [
     // tapas/wine walking tour through the Gothic Quarter, distinct from cook-and-taste's
     // cooking CLASS and from simply visiting gothic-quarter itself (this is a ticketed,
     // booking-required tasting tour with a local guide, not a sightseeing walk). Guide
-    // duration: "حوالي 3 ساعات" (about 3 hours) -- used directly, no rounding/estimation
-    // needed. foodShoppingNightlife kept as the dominant weight (it's fundamentally a
+    // duration: the operator's 3.25 hours (2026-12-05), sessions 12:00 / 18:00 / 19:00 (hours.startsAtOpening). foodShoppingNightlife kept as the dominant weight (it's fundamentally a
     // food/wine tour); cultureLocal reflects the guide's stated city-history narration.
     // Kept well under LONG_EXPERIENCE_MIN_WEIGHT (9) on every axis despite the 180min
     // duration, so it never qualifies for the long-experience reservation preference --
@@ -186,7 +166,7 @@ export const BARCELONA_V2_EXTRA_PLANNER_METADATA: PlannerPlaceMetadata[] = [
     priority: 1,
     preferredTime: "evening",
     cluster: "old-city",
-    visitDurationMinutes: 180,
+    visitDurationMinutes: 195,
   },
 
   // ---- Barcelona Candidate Pool Expansion (36 -> 44), implemented after live-web research ----

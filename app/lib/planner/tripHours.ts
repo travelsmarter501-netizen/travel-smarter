@@ -67,6 +67,13 @@ function commonDepartures(schedules: readonly WeeklySchedule[], weekday: Weekday
   return first.filter((range) => rest.every((list) => list.some((other) => other.open === range.open && other.close === range.close)));
 }
 
+/** One period covering the whole year whose sessions are identical on all seven weekdays. */
+function sameSessionsEveryDayAllYear(seasons: readonly SeasonalSchedule[]): boolean {
+  if (seasons.length !== 1 || seasons[0].from !== "01-01" || seasons[0].to !== "12-31") return false;
+  const days = WEEKDAYS.map((day) => JSON.stringify(seasons[0].schedule[day] ?? []));
+  return days[0] !== "[]" && days.every((day) => day === days[0]);
+}
+
 /**
  * Plans without dates cannot know the weekday, and the engine only checks a schedule that is the same every day. So the
  * planning copy becomes the narrowest window shared by all the days the place is open, on every day (customers still see
@@ -209,8 +216,10 @@ export function resolveHoursForTrip(hours: HoursInfo | undefined, dates: readonl
 
   if (hours.type === "variable" && hours.seasonalSchedules?.length) {
     // Opt-in timetabled departures without a date: no departure is known (a time shared by every published period says nothing
-    // about an unknown date or year), so nothing can be planned on the clock.
-    if (!dates && hours.startsAtOpening) return { ...hours, planningSchedule: {} };
+    // about an unknown date or year), so nothing can be planned on the clock. Exception: ONE all-year period with the same sessions
+    // every day (a daily tour, Barcelona 2026-12-05): the sessions are the same for any date, so they are planned (dated closures
+    // still need dates, as for every place).
+    if (!dates && hours.startsAtOpening && !sameSessionsEveryDayAllYear(hours.seasonalSchedules)) return { ...hours, planningSchedule: {} };
     const seasons = hours.seasonalSchedules;
     const schedule: WeeklySchedule = {};
     const used = new Set<SeasonalSchedule>();

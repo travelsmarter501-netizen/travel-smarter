@@ -47,7 +47,7 @@ const BEACH_IDS = new Set(["barceloneta-beach", "bogatell", "nova-icaria"]);
 const CULTURE_IDS = new Set(["gothic-quarter", "barcelona-cathedral", "palau-musica", "boqueria", "sant-pau", "ciutadella"]);
 const PHOTOWORTHY_IDS = new Set([...GAUDI_CORE_IDS, ...VIEW_SPOT_IDS, "barceloneta-beach"]);
 /** Never suggested as optionalNearby — see the Montjuïc safety rule note above. */
-const PRESENTATION_EXCLUDED_PLACE_IDS = new Set(["montjuic", "tablao-cordobes-flamenco"]);
+const PRESENTATION_EXCLUDED_PLACE_IDS = new Set(["montjuic", "tablao-cordobes-flamenco", "sunset-catamaran-sail"]);
 
 /**
  * Flamenco (Tablao Cordobés) is never a scheduled stop: which shows run on a date, and for which ticket, is only visible when
@@ -61,6 +61,16 @@ export const FLAMENCO_SUGGESTION_REASON = "عرض مسائي اختياري، ب
 /** Same wording as Prague (translated in PLAN_PHRASES, "prague/optional/full-day"). */
 const FULL_DAY_OPTIONAL_REASON = "اختياري: اليوم مليان، زوره إذا ضل عندك وقت";
 const FLAMENCO_INTERESTS: readonly PlannerInterest[] = ["cultureLocal", "foodShoppingNightlife"];
+/**
+ * The sunset sail (Barcelona Vela) is never a scheduled stop either (2026-12-05): the operator publishes no departure times and no
+ * winter season. It is offered once per plan, as a suggestion that depends on booking, to visitors who chose views / nature or the
+ * beach: on the first day that passes by the port or the beach (it sails from Marina Vela, Port Vell), else on the last day. The
+ * suggestion gives no time. Excluded above from the generic "nearby" pick, so it is never shown twice or with a generic reason.
+ */
+const SUNSET_SAIL_ID = "sunset-catamaran-sail";
+export const SUNSET_SAIL_SUGGESTION_REASON = "إبحار اختياري وقت الغروب، بس إذا حجزت: حوالي ساعتين من Marina Vela (Port Vell). مواعيد الإبحار والتوفر مش منشورة وبتتأكد بس وقت الحجز.";
+const SUNSET_SAIL_INTERESTS: readonly PlannerInterest[] = ["viewsNature", "beachRelax"];
+const SEA_CLUSTERS = new Set(["seafront", "seafront-east"]);
 const OLD_CITY_CLUSTERS = new Set(["old-city", "city-center", "born"]);
 /**
  * Day-title bug fix: a day's title must reflect what its main stops actually ARE, not just the
@@ -594,6 +604,12 @@ export function presentBarcelonaSmartPlan(plan: GeneratedPlannerPlan, preference
     const index = plan.days.findIndex((day) => day.clusters.includes("old-city"));
     const target = byDay[index >= 0 ? index : byDay.length - 1];
     target.optionalNearby = [{ placeId: FLAMENCO_ID, type: "experience" as const, reason: FLAMENCO_SUGGESTION_REASON }, ...target.optionalNearby].slice(0, MAX_OPTIONAL_NEARBY);
+  }
+
+  if (preferences.interests.some((interest) => SUNSET_SAIL_INTERESTS.includes(interest)) && byDay.length > 0) {
+    const index = plan.days.findIndex((day) => day.clusters.some((cluster) => SEA_CLUSTERS.has(cluster)));
+    const target = byDay[index >= 0 ? index : byDay.length - 1];
+    target.optionalNearby = [{ placeId: SUNSET_SAIL_ID, type: "experience" as const, reason: SUNSET_SAIL_SUGGESTION_REASON }, ...target.optionalNearby].slice(0, MAX_OPTIONAL_NEARBY);
   }
 
   return { byDay };

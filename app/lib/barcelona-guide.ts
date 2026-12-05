@@ -1060,7 +1060,7 @@ export const barcelonaGuide: DestinationGuideContent = {
       tip: "التراس بالطابق العلوي مفتوح مجانًا حتى بدون تذكرة — إطلالة حلوة على المرسى.",
       mapsUrl: "https://www.google.com/maps/search/?api=1&query=Museu+d%27Historia+de+Catalunya",
       appleMapsUrl: "https://maps.apple.com/?q=Museu+d%27Historia+de+Catalunya",
-      officialUrl: "https://www.mhcat.cat/enmhc/about_the_museum",
+      officialUrl: "https://www.mhcat.cat/enmhc/visiting_the_museum/ubicacion_horarios_tarifas/opening_times",
       priceText: "€4.50 (تذكرة عامة) — €3.50 (مخفضة) — مجاني تحت 8 سنوات",
       hours: {
         type: "variable",
@@ -1073,9 +1073,10 @@ export const barcelonaGuide: DestinationGuideContent = {
         // Saturday 10-19, Wednesday 10-20, Sundays and public holidays 10-14:30; "the ticket office and entrance are closed 30 minutes before
         // closing time" (one last entry per season: 18:30, so Wednesday is planned earlier than allowed, never later). CLOSED: Mondays that
         // are not public holidays, 1 and 6 January, 1 May, 25 and 26 December. Not used: 18 May and 1 June on the same line (dates of one
-        // past year, 1 June = Whit Monday 2020) and the year-specific "special opening times" table. A Monday public holiday (open 10-14:30)
-        // is not opened here: the planner keeps Monday closed. Holidays: Generalitat calendars 2026 and 2027 (treball.gencat.cat); Barcelona's
-        // two local holidays are not listed. Dates after 6 Jan 2028 fall back to the weekly hours.
+        // past year, 1 June = Whit Monday 2020) and the year-specific "special opening times" table. A Monday public holiday opens 10-14:30
+        // (dated exceptions with `override`, 2026-12-05). Holidays: Generalitat calendars 2026 and 2027 (treball.gencat.cat) and Barcelona's two
+        // local holidays of 2027 (ajuntament.barcelona.cat/calendarifestius: 17 May, 24 Sep). Dates after 6 Jan 2028 fall back to the weekly
+        // hours.
         seasonalSchedules: [
           { from: "01-01", to: "12-31", schedule: { tuesday: [{ open: "10:00", close: "19:00" }], wednesday: [{ open: "10:00", close: "20:00" }], thursday: [{ open: "10:00", close: "19:00" }], friday: [{ open: "10:00", close: "19:00" }], saturday: [{ open: "10:00", close: "19:00" }], sunday: [{ open: "10:00", close: "14:30" }] }, lastEntry: "18:30" },
         ],
@@ -1086,10 +1087,15 @@ export const barcelonaGuide: DestinationGuideContent = {
           { from: "2027-01-01", to: "2027-01-01", closed: true, note: "annual closing" },
           { from: "2027-01-06", to: "2027-01-06", closed: true, note: "annual closing" },
           { from: "2027-03-26", to: "2027-03-26", hours: [{ open: "10:00", close: "14:30" }], note: "public holiday (Generalitat calendar): Sunday and holiday hours" },
+          { from: "2027-03-29", to: "2027-03-29", hours: [{ open: "10:00", close: "14:30" }], override: true, note: "Easter Monday, public holiday (Generalitat calendar): a Monday that is a holiday opens with holiday hours" },
           { from: "2027-05-01", to: "2027-05-01", closed: true, note: "annual closing" },
+          { from: "2027-05-17", to: "2027-05-17", hours: [{ open: "10:00", close: "14:30" }], override: true, note: "Whit Monday, Barcelona local holiday (ajuntament.barcelona.cat): a Monday that is a holiday opens with holiday hours" },
           { from: "2027-06-24", to: "2027-06-24", hours: [{ open: "10:00", close: "14:30" }], note: "public holiday (Generalitat calendar): Sunday and holiday hours" },
           { from: "2027-09-11", to: "2027-09-11", hours: [{ open: "10:00", close: "14:30" }], note: "public holiday (Generalitat calendar): Sunday and holiday hours" },
+          { from: "2027-09-24", to: "2027-09-24", hours: [{ open: "10:00", close: "14:30" }], note: "La Mercè, Barcelona local holiday (ajuntament.barcelona.cat): holiday hours" },
           { from: "2027-10-12", to: "2027-10-12", hours: [{ open: "10:00", close: "14:30" }], note: "public holiday (Generalitat calendar): Sunday and holiday hours" },
+          { from: "2027-11-01", to: "2027-11-01", hours: [{ open: "10:00", close: "14:30" }], override: true, note: "All Saints, public holiday on a Monday (Generalitat calendar): holiday hours" },
+          { from: "2027-12-06", to: "2027-12-06", hours: [{ open: "10:00", close: "14:30" }], override: true, note: "Constitution Day, public holiday on a Monday (Generalitat calendar): holiday hours" },
           { from: "2027-12-08", to: "2027-12-08", hours: [{ open: "10:00", close: "14:30" }], note: "public holiday (Generalitat calendar): Sunday and holiday hours" },
           { from: "2027-12-25", to: "2027-12-25", closed: true, note: "annual closing" },
           { from: "2027-12-26", to: "2027-12-26", closed: true, note: "annual closing" },
@@ -1366,9 +1372,7 @@ export const barcelonaGuide: DestinationGuideContent = {
       // Avinguda Diagonal from Camp Nou -- much closer to the stadium than the monastery
       // above (confirmed via live Google Maps: ~20min walk/transit vs ~28min). Verified via
       // barcelona.cat (the city's own official listing for the garden) and Google Maps
-      // (address, current open status, rating). "Always-open" hours matches this guide's own
-      // established convention for free public parks with no ticket (see ciutadella/montjuic)
-      // rather than asserting an exact seasonal closing time not independently verified here.
+      // (address, current open status, rating). Hours: see `hours` below (official, 2026-12-05).
       id: "jardins-palau-pedralbes",
       name: "Jardins del Palau Reial de Pedralbes",
       image:
@@ -1389,8 +1393,19 @@ export const barcelonaGuide: DestinationGuideContent = {
       mapsUrl: "https://www.google.com/maps/search/?api=1&query=Jardins+del+Palau+Reial+de+Pedralbes",
       appleMapsUrl: "https://maps.apple.com/?q=Jardins+del+Palau+Reial+de+Pedralbes",
       priceText: "مجاني",
+      // Official hours (barcelona.cat listing, read 2026-12-05): 1 Nov-31 Mar 10:00-19:00, 1 Apr-31 Oct 10:00-20:00, every day; the
+      // garden closes during events at the palace (not published in advance, so not stored). It was "always open" before, which let a
+      // plan visit it at 09:00, before the gate opens.
       hours: {
-        type: "always-open",
+        type: "variable",
+        display: "كل يوم: نوفمبر–مارس 10:00–19:00، أبريل–أكتوبر 10:00–20:00 — ممكن تسكّر وقت فعاليات بالقصر",
+        seasonalSchedules: [
+          { from: "11-01", to: "03-31", schedule: { monday: [{ open: "10:00", close: "19:00" }], tuesday: [{ open: "10:00", close: "19:00" }], wednesday: [{ open: "10:00", close: "19:00" }], thursday: [{ open: "10:00", close: "19:00" }], friday: [{ open: "10:00", close: "19:00" }], saturday: [{ open: "10:00", close: "19:00" }], sunday: [{ open: "10:00", close: "19:00" }] } },
+          { from: "04-01", to: "10-31", schedule: { monday: [{ open: "10:00", close: "20:00" }], tuesday: [{ open: "10:00", close: "20:00" }], wednesday: [{ open: "10:00", close: "20:00" }], thursday: [{ open: "10:00", close: "20:00" }], friday: [{ open: "10:00", close: "20:00" }], saturday: [{ open: "10:00", close: "20:00" }], sunday: [{ open: "10:00", close: "20:00" }] } },
+        ],
+        source: "barcelona.cat (official listing)",
+        sourceUrl: "https://agenda500.barcelona.cat/en/detall/jardins-del-palau-de-pedralbes_92086010494.html",
+        lastVerified: "2026-12-05",
       },
       rating: 4.5,
       reviewCount: 7769,
@@ -4295,7 +4310,7 @@ export const barcelonaGuide: DestinationGuideContent = {
       area: "Eixample",
       address: "Carrer de Villarroel, 163, Eixample, 08036 Barcelona, Spain",
       priceLevel: "$$$",
-      why: "مطعم إبداعي حاصل على نجوم ميشلان، من أعلى المطاعم تصنيفًا عالميًا — قائمة تذوق تجريبية غير تقليدية.",
+      why: "مطعم إبداعي حاصل على نجوم ميشلان، من أعلى المطاعم تصنيفًا عالميًا — قائمة تذوق تجريبية غير تقليدية. الساعات المعروضة هي مواعيد الجلوس (12:30–13:00 و19:30–20:00)، بالحجز المسبق فقط.",
       mapsUrl: "https://www.google.com/maps/search/?api=1&query=Disfrutar+Barcelona",
       appleMapsUrl: "https://maps.apple.com/?q=Disfrutar+Barcelona",
       officialUrl: "http://www.disfrutarbarcelona.com/",
@@ -6555,8 +6570,12 @@ export const barcelonaGuide: DestinationGuideContent = {
       lastVerified: "8/2026",
     },
     {
+      // Operator page (barcelonavela.com/sunset-barcelona, read 2026-12-05): "Sunset Cruise" on a sailing boat (the catamaran is a
+      // private charter priced on request), about 2 hours, from €49, from Marina Vela, Passeig de Joan de Borbó 103. No departure
+      // times and no winter season are published, so the planner never schedules it: it is a booking suggestion
+      // (barcelona-planner-presentation.ts). The id is kept so saved plans and links still resolve.
       id: "sunset-catamaran-sail",
-      name: "جولة إبحار Sunset بقارب كتاماران",
+      name: "إبحار وقت الغروب — Barcelona Vela",
       image: "https://upload.wikimedia.org/wikipedia/commons/7/7d/Boat%2C_Barcelona_%28P1170704%29.jpg",
       imageSource: WIKIMEDIA,
       imageAuthor: "Matti Blume",
@@ -6565,17 +6584,24 @@ export const barcelonaGuide: DestinationGuideContent = {
       imageLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
       categoryId: "boats",
       tags: ["Sunset", "Couples", "بحر"],
-      description: "من التجارب اللي عليها مدح متكرر من المسافرين — إبحار بقارب كتاماران وقت الغروب مع إطلالة على أفق برشلونة من البحر.",
-      area: "Port Olímpic / Port Vell",
-      duration: "2–2.5 ساعة",
-      priceText: "من €69",
+      description: "إبحار بمركب شراعي وقت الغروب حوالي ساعتين، مع إطلالة على أفق برشلونة من البحر.",
+      area: "Port Vell — Marina Vela",
+      address: "Passeig de Joan de Borbó, 103, 08039 Barcelona, Spain",
+      duration: "حوالي ساعتين",
+      priceText: "من €49",
       priceVaries: true,
       bookingRequired: true,
-      hours: { type: "event", display: "رحلة مسائية — الأوقات حسب الموسم وشركة التشغيل", lastVerified: "2026-08" },
-      mapsUrl: "https://www.google.com/maps/search/?api=1&query=Port+Olimpic+Barcelona",
-      appleMapsUrl: "https://maps.apple.com/?q=Port+Olimpic+Barcelona",
+      hours: {
+        type: "event",
+        display: "مواعيد الإبحار مش منشورة — الموعد والتوفر بيتأكدوا بس وقت الحجز",
+        source: "Barcelona Vela, Sunset Cruise page",
+        sourceUrl: "https://www.barcelonavela.com/sunset-barcelona",
+        lastVerified: "2026-12-05",
+      },
+      mapsUrl: "https://www.google.com/maps/search/?api=1&query=Barcelona+Vela+Marina+Vela",
+      appleMapsUrl: "https://maps.apple.com/?q=Barcelona+Vela+Marina+Vela",
       officialUrl: "https://www.barcelonavela.com",
-      bookingUrl: "https://www.barcelonavela.com",
+      bookingUrl: "https://www.barcelonavela.com/sunset-barcelona",
       lastVerified: "8/2026",
     },
     {
@@ -6774,17 +6800,37 @@ export const barcelonaGuide: DestinationGuideContent = {
       categoryId: "tours",
       tags: ["نشاط خفيف", "ثقافة"],
       description: "جولة مجموعة صغيرة بالدراجة على أبرز مباني Gaudí ومعالم المدينة مع مرشد محلي — طريقة ممتعة تشوف فيها مسافة أكبر بوقت أقل من المشي.",
-      area: "Gothic Quarter",
-      address: "Plaça Reial, 08002 Barcelona, Spain",
-      duration: "3–4 ساعات",
-      priceText: "من €39",
+      // Operator (gaudibiketours.com, read 2026-12-05), all for the same product, the daily "Gaudi Highlights Tour": itinerary 11:00 (bike
+      // shop) to 14:00 (back at the bike shop), 3 hours; the bike hub is Plaça Sant Agustín Vell 16, El Born ("Find us": moved there in
+      // 2026; the old Plaça Reial address is wrong). Its booking calendar (Rezdy) shows one 11:00 departure, available through the winter,
+      // with no departure on 25 Dec 2026 and 1 Jan 2027. Price on the page "from €35"; the calendar shows €42 adult, €35 teen, €30
+      // child (e-bike). Holidays after 1 Jan 2027 are not published.
+      area: "El Born",
+      address: "Plaça de Sant Agustí Vell, 16, 08003 Barcelona, Spain",
+      duration: "3 ساعات (11:00–14:00)",
+      priceText: "حوالي €35–42 للشخص حسب العمر — السعر النهائي وقت الحجز",
       priceVaries: true,
       bookingRequired: true,
-      hours: { type: "variable", display: "جولات يومية — تحقق من الأوقات المتاحة بالموقع", lastVerified: "2026-08" },
-      mapsUrl: "https://www.google.com/maps/search/?api=1&query=Placa+Reial+Barcelona",
-      appleMapsUrl: "https://maps.apple.com/?q=Placa+Reial+Barcelona",
+      hours: {
+        type: "variable",
+        display: "جولة يومية وحدة: 11:00–14:00، بتبلّش وبتخلص بمحل الدراجات بـEl Born — احجز مسبقًا",
+        seasonalSchedules: [
+          { from: "01-01", to: "12-31", schedule: { monday: [{ open: "11:00", close: "14:00" }], tuesday: [{ open: "11:00", close: "14:00" }], wednesday: [{ open: "11:00", close: "14:00" }], thursday: [{ open: "11:00", close: "14:00" }], friday: [{ open: "11:00", close: "14:00" }], saturday: [{ open: "11:00", close: "14:00" }], sunday: [{ open: "11:00", close: "14:00" }] } },
+        ],
+        startsAtOpening: true,
+        sessionStarts: ["11:00"],
+        dateExceptions: [
+          { from: "2026-12-25", to: "2026-12-25", closed: true, note: "no departure in the operator's booking calendar (read 2026-12-05)" },
+          { from: "2027-01-01", to: "2027-01-01", closed: true, note: "no departure in the operator's booking calendar (read 2026-12-05)" },
+        ],
+        source: "gaudibiketours.com (operator) + its booking calendar",
+        sourceUrl: "https://gaudibiketours.com/3-hrs-highlights-tour/",
+        lastVerified: "2026-12-05",
+      },
+      mapsUrl: "https://www.google.com/maps/search/?api=1&query=Gaudi+Bike+Tours+Pla%C3%A7a+de+Sant+Agust%C3%AD+Vell+16+Barcelona",
+      appleMapsUrl: "https://maps.apple.com/?q=Gaudi+Bike+Tours+Placa+de+Sant+Agusti+Vell+16+Barcelona",
       officialUrl: "https://gaudibiketours.com",
-      bookingUrl: "https://gaudibiketours.com",
+      bookingUrl: "https://gaudibiketours.com/3-hrs-highlights-tour/",
       lastVerified: "8/2026",
     },
     {
@@ -6799,14 +6845,36 @@ export const barcelonaGuide: DestinationGuideContent = {
       categoryId: "food-experience",
       tags: ["مساء", "ثقافة"],
       description: "جولة مشي بين عدة بارات Tapas محلية بأزقة الحي القوطي، مع تذوق نبيذ وCava وحكايات عن تاريخ المدينة من مرشد محلي.",
+      // Operator (thebarcelonataste.com / Eating Europe, read 2026-12-05), all for the same product, the "Barcelona Gothic Quarter VIP Tapas
+      // & Wine Tour": 18+, 3.25 hours, departs daily 12:00, 18:00 and 19:00, from €137 on the page (the booking calendar showed €102.75
+      // per person for 1-3 people on 9 Dec 2026, so the price depends on the date), max. 8 people, meeting point the statue of Ramon
+      // Berenguer el Gran (Pl. de Ramon Berenguer el Gran). Its booking calendar (FareHarbor) has no departures on 24, 25, 26 and 31 Dec
+      // 2026 and 1, 5 and 6 Jan 2027. It is the day's lunch (12:00) or dinner (18:00 / 19:00): barcelonaV2MealStops mealActivities.
       area: "Gothic Quarter",
-      duration: "حوالي 3 ساعات",
-      priceText: "من €65",
+      address: "Plaça de Ramon Berenguer el Gran, 08002 Barcelona, Spain",
+      duration: "3 ساعات وربع",
+      priceText: "حوالي €100–137 للشخص حسب التاريخ وعدد الأشخاص (18+) — السعر النهائي وقت الحجز",
       priceVaries: true,
       bookingRequired: true,
-      hours: { type: "variable", display: "غالبًا مسائية — تحقق من الأوقات المتاحة بالحجز", lastVerified: "2026-08" },
-      mapsUrl: "https://www.google.com/maps/search/?api=1&query=Gothic+Quarter+Barcelona",
-      appleMapsUrl: "https://maps.apple.com/?q=Gothic+Quarter+Barcelona",
+      hours: {
+        type: "variable",
+        display: "كل يوم: جولة 12:00 أو 18:00 أو 19:00 (3 ساعات وربع، فيها أكل كتير فبتغني عن الغدا أو العشا)، اللقاء عند تمثال Ramon Berenguer el Gran — مش متاحة 24–26 و31 ديسمبر و1 و5 و6 يناير",
+        seasonalSchedules: [
+          { from: "01-01", to: "12-31", schedule: { monday: [{ open: "12:00", close: "15:15" }, { open: "18:00", close: "21:15" }, { open: "19:00", close: "22:15" }], tuesday: [{ open: "12:00", close: "15:15" }, { open: "18:00", close: "21:15" }, { open: "19:00", close: "22:15" }], wednesday: [{ open: "12:00", close: "15:15" }, { open: "18:00", close: "21:15" }, { open: "19:00", close: "22:15" }], thursday: [{ open: "12:00", close: "15:15" }, { open: "18:00", close: "21:15" }, { open: "19:00", close: "22:15" }], friday: [{ open: "12:00", close: "15:15" }, { open: "18:00", close: "21:15" }, { open: "19:00", close: "22:15" }], saturday: [{ open: "12:00", close: "15:15" }, { open: "18:00", close: "21:15" }, { open: "19:00", close: "22:15" }], sunday: [{ open: "12:00", close: "15:15" }, { open: "18:00", close: "21:15" }, { open: "19:00", close: "22:15" }] } },
+        ],
+        startsAtOpening: true,
+        sessionStarts: ["12:00", "18:00", "19:00"],
+        dateExceptions: [
+          { from: "2026-12-24", to: "2026-12-26", closed: true, note: "no departures in the operator's booking calendar (read 2026-12-05)" },
+          { from: "2026-12-31", to: "2027-01-01", closed: true, note: "no departures in the operator's booking calendar (read 2026-12-05)" },
+          { from: "2027-01-05", to: "2027-01-06", closed: true, note: "no departures in the operator's booking calendar (read 2026-12-05)" },
+        ],
+        source: "thebarcelonataste.com (operator) + its booking calendar",
+        sourceUrl: "https://thebarcelonataste.com/barcelona-food-tours/gothic-quarter-tapas-tour/",
+        lastVerified: "2026-12-05",
+      },
+      mapsUrl: "https://www.google.com/maps/search/?api=1&query=Pla%C3%A7a+de+Ramon+Berenguer+el+Gran+Barcelona",
+      appleMapsUrl: "https://maps.apple.com/?q=Placa+de+Ramon+Berenguer+el+Gran+Barcelona",
       officialUrl: "https://thebarcelonataste.com",
       bookingUrl: "https://thebarcelonataste.com/barcelona-food-tours/gothic-quarter-tapas-tour/",
       lastVerified: "8/2026",
@@ -6979,8 +7047,8 @@ export const barcelonaGuide: DestinationGuideContent = {
       imageSourceUrl: "https://commons.wikimedia.org/wiki/File:028_Hotel_Arts_(Barcelona),_des_del_c._Salvador_Espriu.jpg",
       imageLicense: "CC BY-SA 4.0",
       imageLicenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
-      address: "Carrer de la Marina, 19-21, Ciutat Vella, 08005 Barcelona, Spain",
-      area: "Ciutat Vella",
+      address: "Carrer de la Marina, 19-21, 08005 Barcelona, Spain",
+      area: "Vila Olímpica (Port Olímpic)",
       coordinates: { lat: 41.38667, lng: 2.19611 },
       bestFor: "برج أيقوني على الشاطئ، بإطلالة بحر مباشرة",
       priceText: "الأسعار تتغير حسب الموسم — شوف السعر الحالي بالموقع الرسمي",

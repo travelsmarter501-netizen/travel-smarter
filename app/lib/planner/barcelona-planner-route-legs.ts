@@ -37,6 +37,9 @@ import { barcelonaEstimateOnlyLeg, isDistanceModelEstimate, withBarcelonaRoutedD
  * that is untouched; this safety rule only concerns the Smart Planner's route-leg layer,
  * which never reads Ready Plan data.
  */
+// 2026-12-05: the 18 checked legs to / from "gaudi-bike-tour" were removed. They were measured to Plaça Reial, but the operator's bike
+// hub (where the tour starts and ends) is Plaça de Sant Agustí Vell 16, El Born (gaudibiketours.com/find-us). Those pairs now take the
+// walking route to the real point (barcelonaRoutedLegData.ts) or the distance estimate (barcelonaRoutedLegs.ts), marked as estimated.
 export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
   {
     // Complete Transport-Time Verification: RE-VERIFIED, existing walking time was STALE.
@@ -2512,15 +2515,6 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     ],
   },
   {
-    // Google walk: 2min/140m via Carrer de Colom + La Rambla, flat -- both stops sit in the
-    // same small old-city block.
-    fromPlaceId: "gaudi-bike-tour",
-    toPlaceId: "tablao-cordobes-flamenco",
-    recommendedMode: "walking",
-    sourceStatus: "verified",
-    options: [{ mode: "walking", durationMinutesMin: 2, durationMinutesMax: 2, distanceKm: 0.14 }],
-  },
-  {
     // Google walk: 22min/1.6km via Carrer del Doctor Aiguader + Av. del Litoral, flat waterfront
     // walk. Destination anchored to the general "Port Olímpic" area (the Guide's own
     // sunset-catamaran-sail entry has no exact departure-point address) -- same kind of
@@ -2559,14 +2553,6 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     recommendedMode: "car",
     sourceStatus: "verified",
     options: [{ mode: "car", durationMinutesMin: 26, durationMinutesMax: 27, distanceKm: 12.1, note: "Transit is impractical for this pair (51min+ via funicular + bus transfer)." }],
-  },
-  {
-    // Google walk: 23min/1.6km via Carrer de la Princesa (alt 25-26min/1.8km), flat.
-    fromPlaceId: "ciutadella",
-    toPlaceId: "gaudi-bike-tour",
-    recommendedMode: "walking",
-    sourceStatus: "verified",
-    options: [{ mode: "walking", durationMinutesMin: 23, durationMinutesMax: 26, distanceKm: 1.6 }],
   },
   {
     // Google walk: 22-23min/1.7km via Carrer de Pau Claris or Av del Portal de l'Àngel, flat.
@@ -2613,14 +2599,6 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     options: [{ mode: "walking", durationMinutesMin: 13, durationMinutesMax: 16, distanceKm: 1.0 }],
   },
   {
-    // Google walk: 18min/1.3km via Carrer de l'Hospital, flat.
-    fromPlaceId: "gaudi-bike-tour",
-    toPlaceId: "mercat-sant-antoni",
-    recommendedMode: "walking",
-    sourceStatus: "verified",
-    options: [{ mode: "walking", durationMinutesMin: 18, durationMinutesMax: 20, distanceKm: 1.3 }],
-  },
-  {
     // Google walk: 17min/1.2km via Carrer de l'Hospital, flat.
     fromPlaceId: "mercat-sant-antoni",
     toPlaceId: "tablao-cordobes-flamenco",
@@ -2635,14 +2613,6 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     recommendedMode: "walking",
     sourceStatus: "verified",
     options: [{ mode: "walking", durationMinutesMin: 12, durationMinutesMax: 13, distanceKm: 0.85 }],
-  },
-  {
-    // Google walk: 21-22min/1.6km via Carrer de la Princesa or Carrer de Ferran, flat.
-    fromPlaceId: "arc-de-triomf",
-    toPlaceId: "gaudi-bike-tour",
-    recommendedMode: "walking",
-    sourceStatus: "verified",
-    options: [{ mode: "walking", durationMinutesMin: 21, durationMinutesMax: 22, distanceKm: 1.6 }],
   },
   {
     // Google walk: 31min/2.3km via Carrer de l'Hospital, flat but long. Google transit: 19min
@@ -2749,14 +2719,6 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     options: [{ mode: "walking", durationMinutesMin: 13, durationMinutesMax: 14, distanceKm: 1.0 }],
   },
   {
-    // Google walk: 11min/800m via Av del Portal de l'Àngel, flat.
-    fromPlaceId: "gaudi-bike-tour",
-    toPlaceId: "portal-angel",
-    recommendedMode: "walking",
-    sourceStatus: "verified",
-    options: [{ mode: "walking", durationMinutesMin: 11, durationMinutesMax: 12, distanceKm: 0.8 }],
-  },
-  {
     // Google walk: 15min/1.1km via Carrer de Trafalgar, flat.
     fromPlaceId: "portal-angel",
     toPlaceId: "arc-de-triomf",
@@ -2806,14 +2768,6 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     options: [{ mode: "walking", durationMinutesMin: 13, durationMinutesMax: 13, distanceKm: 0.9 }],
   },
   {
-    // Google walk: 17min/1.3km via Carrer de l'Hospital, flat.
-    fromPlaceId: "mercat-sant-antoni",
-    toPlaceId: "gaudi-bike-tour",
-    recommendedMode: "walking",
-    sourceStatus: "verified",
-    options: [{ mode: "walking", durationMinutesMin: 17, durationMinutesMax: 19, distanceKm: 1.3 }],
-  },
-  {
     // Google walk: 2min/120m via La Rambla, flat -- both sit in the same small old-city block.
     fromPlaceId: "tablao-cordobes-flamenco",
     toPlaceId: "placa-reial",
@@ -2844,14 +2798,6 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     recommendedMode: "walking",
     sourceStatus: "verified",
     options: [{ mode: "walking", durationMinutesMin: 13, durationMinutesMax: 14, distanceKm: 1.0 }],
-  },
-  {
-    // Google walk: 23min/1.6km via Carrer de la Princesa, flat.
-    fromPlaceId: "gaudi-bike-tour",
-    toPlaceId: "ciutadella",
-    recommendedMode: "walking",
-    sourceStatus: "verified",
-    options: [{ mode: "walking", durationMinutesMin: 23, durationMinutesMax: 25, distanceKm: 1.6 }],
   },
   {
     // Google walk: 4min/300m via Av del Portal de l'Àngel, flat -- same street, short block.
@@ -3028,15 +2974,6 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     options: [{ mode: "walking", durationMinutesMin: 14, durationMinutesMax: 16, distanceKm: 1.1 }],
   },
   {
-    // Google walk: 6min/450m, flat. gaudi-bike-tour's real meeting point is Plaça Reial itself
-    // (same address as placa-reial in the Guide).
-    fromPlaceId: "gaudi-bike-tour",
-    toPlaceId: "boqueria",
-    recommendedMode: "walking",
-    sourceStatus: "verified",
-    options: [{ mode: "walking", durationMinutesMin: 5, durationMinutesMax: 7, distanceKm: 0.45 }],
-  },
-  {
     // Google transit: 22min fastest via L2/L4 metro. Google walk: 33-42min/2.4-3.1km -- too far,
     // omitted.
     fromPlaceId: "mercat-sant-antoni",
@@ -3193,14 +3130,6 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     options: [{ mode: "transit", durationMinutesMin: 17, durationMinutesMax: 19, note: "Fastest: direct L4 metro." }],
   },
   {
-    // Google walk: 14min/1.0km, flat.
-    fromPlaceId: "gaudi-bike-tour",
-    toPlaceId: "palau-musica",
-    recommendedMode: "walking",
-    sourceStatus: "verified",
-    options: [{ mode: "walking", durationMinutesMin: 13, durationMinutesMax: 15, distanceKm: 1.0 }],
-  },
-  {
     // Google walk: 19min/1.4km, flat.
     fromPlaceId: "placa-catalunya",
     toPlaceId: "mercat-sant-antoni",
@@ -3286,14 +3215,6 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     recommendedMode: "walking",
     sourceStatus: "verified",
     options: [{ mode: "walking", durationMinutesMin: 18, durationMinutesMax: 20, distanceKm: 1.4 }],
-  },
-  {
-    // Google walk: 4min/280m, same street. gaudi-bike-tour's meeting point is Plaça Reial.
-    fromPlaceId: "gaudi-bike-tour",
-    toPlaceId: "la-rambla",
-    recommendedMode: "walking",
-    sourceStatus: "verified",
-    options: [{ mode: "walking", durationMinutesMin: 3, durationMinutesMax: 5, distanceKm: 0.28 }],
   },
   {
     // Google transit: 31min fastest via L2/L1 metro, one change.
@@ -3481,17 +3402,6 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     options: [{ mode: "transit", durationMinutesMin: 14, durationMinutesMax: 18, note: "Direct L2, or L1/L3+L5 combos, from Passeig de Gràcia station." }],
   },
   {
-    // gaudi-bike-tour's own stored Guide address is "Plaça Reial, 08002 Barcelona, Spain" --
-    // identical to placa-reial's own stored address (its real-world meeting point), so this
-    // reuses that same real location rather than guessing. Google walk: 9-10min/650-700m,
-    // flat, via Carrer de Ferran or Carrer del Bisbe.
-    fromPlaceId: "gaudi-bike-tour",
-    toPlaceId: "barcelona-cathedral",
-    recommendedMode: "walking",
-    sourceStatus: "verified",
-    options: [{ mode: "walking", durationMinutesMin: 9, durationMinutesMax: 10, distanceKm: 0.65, note: "Resolved from the tour's own Plaça Reial meeting point." }],
-  },
-  {
     // Google transit: 18-30min (fastest: L4+L2 combo, 18min). Google walk: 34-37min/2.4-2.7km
     // also offered -- kept as a secondary honest option since it's long but not unreasonable,
     // unlike the jardins-palau-pedralbes/casa-batllo pairs above.
@@ -3637,20 +3547,6 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     ],
   },
   {
-    // Resolved from gaudi-bike-tour's own stored Plaça Reial meeting point (see the sibling
-    // gaudi-bike-tour -> barcelona-cathedral entry above for the same reasoning). Google
-    // transit: 9-17min, direct L3 from Liceu station (9min) -- clearly faster than the
-    // 25-31min/1.8-2.1km walk also offered, which is kept as a secondary honest option.
-    fromPlaceId: "gaudi-bike-tour",
-    toPlaceId: "casa-batllo",
-    recommendedMode: "transit",
-    sourceStatus: "verified",
-    options: [
-      { mode: "walking", durationMinutesMin: 25, durationMinutesMax: 31, distanceKm: 1.95 },
-      { mode: "transit", durationMinutesMin: 9, durationMinutesMax: 17, note: "Direct L3 from Liceu station." },
-    ],
-  },
-  {
     // Anchor-ambiguity pair (see this file's own passeig-de-gracia section note). Google
     // transit: 36-48min across several commuter-rail/bus combos, no single dominant fast
     // line. Google drive: consistently 19-22min/6.2-6.5km via Av. Diagonal, "light traffic as
@@ -3680,15 +3576,6 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     recommendedMode: "walking",
     sourceStatus: "verified",
     options: [{ mode: "walking", durationMinutesMin: 21, durationMinutesMax: 22, distanceKm: 1.6 }],
-  },
-  {
-    // Resolved to gaudi-bike-tour's own stored Plaça Reial meeting point. Google walk:
-    // 12-13min/1.0km, flat, via La Rambla.
-    fromPlaceId: "placa-catalunya",
-    toPlaceId: "gaudi-bike-tour",
-    recommendedMode: "walking",
-    sourceStatus: "verified",
-    options: [{ mode: "walking", durationMinutesMin: 12, durationMinutesMax: 13, distanceKm: 1.0, note: "Resolved to the tour's own Plaça Reial meeting point." }],
   },
 
   // ── Final Route Gap Closure, follow-up ─────────────────────────────────────────────────────
@@ -3732,15 +3619,6 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     recommendedMode: "transit",
     sourceStatus: "verified",
     options: [{ mode: "transit", durationMinutesMin: 27, durationMinutesMax: 30, note: "L3 metro + Montjuïc funicular from Plaça Catalunya." }],
-  },
-  {
-    // Resolved from gaudi-bike-tour's own stored Plaça Reial meeting point to cook-and-taste's
-    // "Carrer del Paradís, 3" address. Google walk: 7min/500m, flat.
-    fromPlaceId: "gaudi-bike-tour",
-    toPlaceId: "cook-and-taste-paella-class",
-    recommendedMode: "walking",
-    sourceStatus: "verified",
-    options: [{ mode: "walking", durationMinutesMin: 7, durationMinutesMax: 7, distanceKm: 0.5, note: "Resolved from the tour's own Plaça Reial meeting point." }],
   },
 
   // ── Fix Meal-Adjacent Transport Connectors ───────────────────────────────────────────────────
@@ -4148,15 +4026,6 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     options: [{ mode: "walking", durationMinutesMin: 9, durationMinutesMax: 10, distanceKm: 0.68 }],
   },
   {
-    // Resolved to gaudi-bike-tour's own stored Plaça Reial meeting point. Google walk: 9min/
-    // 700m, flat.
-    fromPlaceId: "bar-lobo",
-    toPlaceId: "gaudi-bike-tour",
-    recommendedMode: "walking",
-    sourceStatus: "verified",
-    options: [{ mode: "walking", durationMinutesMin: 9, durationMinutesMax: 9, distanceKm: 0.7, note: "Resolved to the tour's own Plaça Reial meeting point." }],
-  },
-  {
     // Google transit: 26-37min, fastest direct L3 metro.
     fromPlaceId: "la-bodegueta",
     toPlaceId: "park-guell",
@@ -4325,15 +4194,6 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     options: [{ mode: "walking", durationMinutesMin: 4, durationMinutesMax: 4, distanceKm: 0.28 }],
   },
   {
-    // Resolved to gaudi-bike-tour's own stored Plaça Reial meeting point. Google walk: 7min/
-    // 500-550m, flat.
-    fromPlaceId: "gaudi-bike-tour",
-    toPlaceId: "agut",
-    recommendedMode: "walking",
-    sourceStatus: "verified",
-    options: [{ mode: "walking", durationMinutesMin: 7, durationMinutesMax: 7, distanceKm: 0.53, note: "Resolved to the tour's own Plaça Reial meeting point." }],
-  },
-  {
     // Verified using the guide's own stored la-rambla anchor (Pla de la Boqueria). Google walk:
     // 16-18min/1.1-1.3km, flat.
     fromPlaceId: "la-rambla",
@@ -4483,15 +4343,6 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     recommendedMode: "walking",
     sourceStatus: "verified",
     options: [{ mode: "walking", durationMinutesMin: 15, durationMinutesMax: 15, distanceKm: 1.1 }],
-  },
-  {
-    // Resolved to gaudi-bike-tour's own stored Plaça Reial meeting point. Google walk: 3min/
-    // 230-260m, flat.
-    fromPlaceId: "cafe-de-lopera",
-    toPlaceId: "gaudi-bike-tour",
-    recommendedMode: "walking",
-    sourceStatus: "verified",
-    options: [{ mode: "walking", durationMinutesMin: 3, durationMinutesMax: 3, distanceKm: 0.24, note: "Resolved to the tour's own Plaça Reial meeting point." }],
   },
   {
     // Google walk: 13-14min/0.9-1.0km, flat.
@@ -4978,15 +4829,6 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     recommendedMode: "walking",
     sourceStatus: "verified",
     options: [{ mode: "walking", durationMinutesMin: 6, durationMinutesMax: 6, distanceKm: 0.45 }],
-  },
-  {
-    // Resolved to gaudi-bike-tour's own stored Plaça Reial meeting point. Google walk: 14-15min/
-    // 1.0km, flat.
-    fromPlaceId: "gaudi-bike-tour",
-    toPlaceId: "7-portes",
-    recommendedMode: "walking",
-    sourceStatus: "verified",
-    options: [{ mode: "walking", durationMinutesMin: 14, durationMinutesMax: 15, distanceKm: 1.0, note: "Resolved to the tour's own Plaça Reial meeting point." }],
   },
   {
     // Google transit: 23-29min, fastest direct L3 metro.
