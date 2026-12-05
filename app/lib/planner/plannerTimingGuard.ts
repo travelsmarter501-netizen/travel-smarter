@@ -369,11 +369,15 @@ function rehomeStop(
 ): RehomeMove | null {
   const id = v2Stop.id;
   const presentSomewhere = planDays.some((day) => day.stops.some((s) => s.placeId === id));
+  // A visit that is itself a meal (mealStops.mealActivities: Barcelona's paella class and tapas tour) never moves to a day that already
+  // has another one: two food tours on one day (tapas 12:00-15:15, then the paella class 17:00-20:30) is not a real day (2026-12-05).
+  const mealActivities = city.mealStops.mealActivities ?? [];
+  const hasOtherMealActivity = (day: PlannerDay) => mealActivities.includes(id) && day.stops.some((s) => s.placeId !== id && mealActivities.includes(s.placeId));
   const candidates = presentSomewhere
     ? []
     : planDays
         .map((day, j) => ({ day, j }))
-        .filter(({ day, j }) => j !== from && work[j] && day.stops.length + 1 <= 7)
+        .filter(({ day, j }) => j !== from && work[j] && day.stops.length + 1 <= 7 && !hasOtherMealActivity(day))
         .sort((a, b) => a.day.totalVisitMinutes - b.day.totalVisitMinutes || a.j - b.j);
   for (const { day, j } of candidates) {
     const target = work[j];

@@ -37,5 +37,14 @@ export function barcelonaDaylightLateMinutes(placeId: string, endMinutes: number
  * sunset (Bunkers, Tibidabo, Montjuïc) are not concerned.
  */
 export function barcelonaStartsAfterDark(placeId: string, startMinutes: number, month: number | null): boolean {
+  if (startMinutes >= BARCELONA_LATEST_VISIT_START) return true;
   return BARCELONA_DAYLIGHT_GRACE[placeId] === 0 && !!month && startMinutes >= BARCELONA_SUNSET_ESTIMATE_BY_MONTH[month];
 }
+
+/**
+ * 2026-12-05: no visit of any kind starts at 21:30 or later. Since the tapas tour runs in its real evening sessions (18:00 / 19:00, until
+ * 21:15 / 22:15) the re-order could put a street or square AFTER it (Passeig de Gràcia 22:00-22:30, Plaça de Catalunya 21:45); such a
+ * visit leaves the day the same way as a garden after dark (another day where it fits, or an optional suggestion). Before the sessions
+ * no Barcelona visit started that late (sample of 63 plans, main 067a290), so other plans are not concerned.
+ */
+const BARCELONA_LATEST_VISIT_START = 21 * 60 + 30;
