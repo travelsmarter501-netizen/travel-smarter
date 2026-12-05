@@ -25,8 +25,8 @@ function maps(query: string) {
 }
 
 /** Hours as the source states them (shown as text; the guide never plans with them). */
-function statedHours(display: string, sourceUrl: string, source = PRAGUE_EU): HoursInfo {
-  return { type: "variable", display, source, sourceUrl, lastVerified: CHECKED };
+function statedHours(display: string, sourceUrl: string, source = PRAGUE_EU, checked = CHECKED): HoursInfo {
+  return { type: "variable", display, source, sourceUrl, lastVerified: checked };
 }
 
 function commons(file: string, author: string, license: string, licenseUrl: string) {
@@ -46,10 +46,11 @@ function attractionPhoto(id: string): Pick<Attraction, "image" | "imageSource" |
 }
 
 // ── Guide-only: evening venues (prague.eu detail pages, read 2026-11-29) ─────────────────────────────────────────
-type VenueInput = Omit<NightlifeVenue, "mapsUrl" | "appleMapsUrl" | "lastVerified" | "hours"> & { hoursText?: string; sourceUrl: string };
+/** hoursSource: who states the hours when it is not prague.eu (e.g. the venue's own site); checked: the day the source was read. */
+type VenueInput = Omit<NightlifeVenue, "mapsUrl" | "appleMapsUrl" | "lastVerified" | "hours"> & { hoursText?: string; sourceUrl: string; hoursSource?: string; checked?: string };
 function venue(v: VenueInput): NightlifeVenue {
-  const { hoursText, sourceUrl, ...rest } = v;
-  return { ...rest, ...maps(v.name), lastVerified: CHECKED, ...(hoursText ? { hours: statedHours(hoursText, sourceUrl) } : {}) };
+  const { hoursText, sourceUrl, hoursSource, checked = CHECKED, ...rest } = v;
+  return { ...rest, ...maps(v.name), lastVerified: checked, ...(hoursText ? { hours: statedHours(hoursText, sourceUrl, hoursSource ?? PRAGUE_EU, checked) } : {}) };
 }
 
 export const PRAGUE_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
@@ -65,11 +66,12 @@ export const PRAGUE_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
   venue({ id: "u-fleku", image: "/images-prague/guide/night-u-fleku.jpg", ...commons("U Fleků (2).jpg", "Elekes Andor", "CC BY-SA 4.0", CC_BY_SA_4), name: "U Fleků", categoryId: "beer-halls", area: "Staré Město", address: "Křemencova 11, 110 00 Praha 1", description: "مصنع بيرة ومطعم بيرة بيتصنّع فيه بشكل متواصل من أكثر من 500 سنة؛ من أشهر بيوت البيرة.", officialUrl: "https://www.ufleku.cz", tags: ["beer-hall", "historic"], hoursText: "يوميًا 10:00–23:00", sourceUrl: "https://prague.eu/en/objevujte/u-fleku-brewery-and-restaurant/" }),
   venue({ id: "u-zlateho-tygra", image: "/images-prague/guide/night-u-zlateho-tygra.jpg", ...commons("U zlatého tygra (Staré Město).jpg", "Yair Haklai", "CC BY-SA 4.0", CC_BY_SA_4), name: "U Zlatého tygra", categoryId: "beer-halls", area: "Staré Město", address: "Husova 17, 110 00 Praha 1", description: "بيت بيرة تشيكي كلاسيكي، اشتهر من قصص الكاتب Bohumil Hrabal.", officialUrl: "https://www.uzlatehotygra.cz", tags: ["beer-hall", "local"], hoursText: "يوميًا 15:00–23:00", sourceUrl: "https://prague.eu/en/objevujte/u-zlateho-tygra-beerhall/" }),
   // Added 2026-12-05 (Prague review, batch 1): categories with two or three places. Sources: prague.eu detail pages or the venue's own site.
-  venue({ id: "u-medvidku", image: "/images-prague/guide/night-u-medvidku.jpg", ...commons("Praha Staré Město U Medvídků.jpg", "Ewwwa", "CC BY-SA 3.0", CC_BY_SA_3), name: "U Medvídků", categoryId: "beer-halls", area: "Staré Město", address: "Na Perštýně 7, 110 00 Praha 1", description: "بيت بيرة ومطعم فيه مصنع بيرة صغير، بيخمّر بيرة غير مفلترة ببراميل خشب (prague.eu).", officialUrl: "https://www.umedvidku.cz", tags: ["beer-hall", "historic"], hoursText: "الإثنين–السبت 11:30–23:00 · الأحد 12:00–22:00", sourceUrl: "https://prague.eu/en/objevujte/u-medvidku-restaurant-and-brewery/" }),
-  venue({ id: "lokal-dlouhaaa", name: "Lokál Dlouhááá", categoryId: "beer-halls", area: "Staré Město", address: "Dlouhá 33, 110 00 Praha 1", description: "حانة ومطعم تشيكي تقليدي بقاعة طويلة، بيرة Pilsner على الحنفية. بالمسا الأفضل تحجز.", officialUrl: "https://lokal-dlouha.ambi.cz", tags: ["beer-hall", "local"], hoursText: "الإثنين–السبت 11:00–00:00 · الأحد 11:00–22:00", sourceUrl: "https://prague.eu/en/objevujte/lokal-dlouhaaa/" }),
-  venue({ id: "rock-cafe", image: "/images-prague/guide/night-rock-cafe.jpg", ...commons("Rock Café music club (Prague).01.jpg", "Nenea hartia", "CC BY-SA 4.0", CC_BY_SA_4), name: "Rock Café", categoryId: "live-music", area: "Nové Město", address: "Národní 20, 110 00 Praha 1", description: "نادي حفلات حية بشارع Národní، وفيه كمان مسرح وسينما وغاليري؛ البرنامج على موقعهم.", officialUrl: "https://www.rockcafe.cz", tags: ["live-music", "club"], hoursText: "الإثنين 13:00–01:00 · الثلاثاء–الخميس 13:00–03:00 · الجمعة 13:00–04:00 · السبت 17:00–04:00 · الأحد 17:00–01:00", sourceUrl: "https://prague.eu/en/objevujte/rock-cafe/" }),
-  venue({ id: "palac-akropolis", image: "/images-prague/guide/night-palac-akropolis.jpg", ...commons("Palác Akropolis.jpg", "cs:ŠJů", "CC BY-SA 3.0", CC_BY_SA_3), name: "Palác Akropolis", categoryId: "live-music", area: "Žižkov", address: "Kubelíkova 27, 130 00 Praha 3", description: "مكان حفلات ومسرح بحي Žižkov، فيه قاعة كبيرة ومسرح صغير وبار جاز؛ حفلات بمعظم الأيام حسب برنامجهم.", officialUrl: "https://www.palacakropolis.cz", tags: ["live-music", "jazz"], sourceUrl: "https://www.palacakropolis.cz/" }),
-  venue({ id: "terasa-u-prince", name: "Terasa U Prince", categoryId: "views", area: "Staré Město", address: "Staroměstské náměstí 460/29, 110 00 Praha 1", description: "تراس على سطح فندق U Prince (الطابق الخامس) بإطلالة على الساعة الفلكية وكنيسة Týn؛ مسقوف جزئيًا ومدفّى. اللي جاي بس للإطلالة أو صورة ممكن يدفع دخولية مع مشروب.", officialUrl: "https://www.terasauprince.com/en", tags: ["views", "rooftop"], hoursText: "يوميًا 9:00–23:30", sourceUrl: "https://www.terasauprince.com/" }),
+  venue({ id: "u-medvidku", image: "/images-prague/guide/night-u-medvidku.jpg", ...commons("Praha Staré Město U Medvídků.jpg", "Ewwwa", "CC BY-SA 3.0", CC_BY_SA_3), name: "U Medvídků", categoryId: "beer-halls", area: "Staré Město", address: "Na Perštýně 7, 110 00 Praha 1", description: "بيت بيرة ومطعم فيه مصنع بيرة صغير، بيخمّر بيرة غير مفلترة ببراميل خشب (prague.eu).", officialUrl: "https://www.umedvidku.cz", tags: ["beer-hall", "historic"], hoursText: "الإثنين–السبت 11:30–23:00 · الأحد 12:00–22:00", sourceUrl: "https://prague.eu/en/objevujte/u-medvidku-restaurant-and-brewery/", checked: "2026-12-05" }),
+  venue({ id: "lokal-dlouhaaa", image: "/images-prague/guide/night-lokal-dlouhaaa.jpg", imagePosition: "center 85%", ...commons("Praha Stare Mesto Dlouha 33.jpg", "JiriMatejicek", "CC BY-SA 4.0", CC_BY_SA_4), name: "Lokál Dlouhááá", categoryId: "beer-halls", area: "Staré Město", address: "Dlouhá 33, 110 00 Praha 1", description: "حانة ومطعم تشيكي تقليدي بقاعة طويلة، بيرة Pilsner على الحنفية. بالمسا الأفضل تحجز.", officialUrl: "https://lokal-dlouha.ambi.cz", tags: ["beer-hall", "local"], hoursText: "الإثنين–السبت 11:00–00:00 · الأحد 11:00–22:00", sourceUrl: "https://prague.eu/en/objevujte/lokal-dlouhaaa/", checked: "2026-12-05" }),
+  venue({ id: "pivovarsky-dum-benedict", name: "Pivovarský dům Benedict", categoryId: "beer-halls", area: "Nové Město", address: "Ječná 511/16, 120 00 Praha 2", description: "مصنع بيرة صغير ومطعم تشيكي بشارع Ječná من 1998، بيصبّ بيرته هو وبيرة دير Břevnov، ومنها بيرة بنكهات فواكه. هاي ساعات المكان؛ المطبخ ممكن يسكّر قبلها.", officialUrl: "https://www.pivo-dum.cz/en/", tags: ["beer-hall", "local"], hoursText: "يوميًا 11:00–23:30 · مسكّر 24 ديسمبر", sourceUrl: "https://www.pivo-dum.cz/en/", hoursSource: "pivo-dum.cz (official)", checked: "2026-12-05" }),
+  venue({ id: "rock-cafe", image: "/images-prague/guide/night-rock-cafe.jpg", ...commons("Rock Café music club (Prague).01.jpg", "Nenea hartia", "CC BY-SA 4.0", CC_BY_SA_4), name: "Rock Café", categoryId: "live-music", area: "Nové Město", address: "Národní 20, 110 00 Praha 1", description: "نادي حفلات حية بشارع Národní، وفيه كمان مسرح وسينما وغاليري؛ البرنامج على موقعهم.", officialUrl: "https://www.rockcafe.cz", tags: ["live-music", "club"], hoursText: "الإثنين 13:00–01:00 · الثلاثاء–الخميس 13:00–03:00 · الجمعة 13:00–04:00 · السبت 17:00–04:00 · الأحد 17:00–01:00", sourceUrl: "https://prague.eu/en/objevujte/rock-cafe/", checked: "2026-12-05" }),
+  venue({ id: "palac-akropolis", image: "/images-prague/guide/night-palac-akropolis.jpg", ...commons("Palác Akropolis.jpg", "cs:ŠJů", "CC BY-SA 3.0", CC_BY_SA_3), name: "Palác Akropolis", categoryId: "live-music", area: "Žižkov", address: "Kubelíkova 27, 130 00 Praha 3", description: "مكان حفلات ومسرح بحي Žižkov، فيه قاعة كبيرة ومسرح صغير وبار جاز؛ حفلات بمعظم الأيام حسب برنامجهم.", officialUrl: "https://www.palacakropolis.cz", tags: ["live-music", "jazz"], sourceUrl: "https://www.palacakropolis.cz/", checked: "2026-12-05" }),
+  venue({ id: "terasa-u-prince", name: "Terasa U Prince", categoryId: "views", area: "Staré Město", address: "Staroměstské náměstí 460/29, 110 00 Praha 1", description: "تراس على سطح فندق U Prince (الطابق الخامس) بإطلالة على الساعة الفلكية وكنيسة Týn؛ مسقوف جزئيًا ومدفّى. اللي جاي بس للإطلالة أو صورة ممكن يدفع دخولية مع مشروب.", officialUrl: "https://www.terasauprince.com/en", tags: ["views", "rooftop"], hoursText: "يوميًا 9:00–23:30", sourceUrl: "https://www.terasauprince.com/", hoursSource: "terasauprince.com (official)", checked: "2026-12-05" }),
 ];
 
 /** The planner's own evening venue (Reduta), read from the planner data. */
@@ -87,6 +89,19 @@ const FASHION_ARENA: ShoppingArea = {
   hours: statedHours("يوميًا 10:00–20:00 · مسكّر 24 و25 ديسمبر و1 يناير", "https://prague.eu/en/objevujte/fashion-arena-prague-outlet/"),
   officialUrl: "https://prague.eu/en/objevujte/fashion-arena-prague-outlet/",
   ...maps("Fashion Arena Prague Outlet"),
+};
+
+const PARIZSKA: ShoppingArea = {
+  id: "parizska-street",
+  name: "Pařížská",
+  image: "/images-prague/guide/shop-parizska.jpg",
+  ...commons("Pařížská Street in Prague.JPG", "V-ball", "CC BY-SA 3.0", CC_BY_SA_3),
+  bestFor: "ماركات عالمية فاخرة",
+  description: "أفخم شارع تسوّق بالتشيك حسب VisitCzechia: حوالي 50 بوتيك لماركات عالمية، أغلبها فرنسية وإيطالية، بين ساحة البلدة القديمة والنهر. كل محل إله ساعاته.",
+  address: "Pařížská, 110 00 Praha 1 – Josefov",
+  locationLabel: "نقطة مقترحة",
+  officialUrl: "https://www.visitczechia.com/en-us/things-to-do/places/experiences/shopping-and-design/c-prague-parizska-street",
+  ...maps("Pařížská street"),
 };
 
 /** Guide-only restaurants (2026-12-05): shown in the guide's food section, never in PRAGUE_PLACES, so the planner never picks them. */
@@ -188,14 +203,14 @@ export const PRAGUE_GUIDE_EXPERIENCES: Experience[] = [
     name: "Sightseeing cruise (Prague Boats)",
     categoryId: "river",
     tags: ["river", "views"],
-    description: "رحلة نهرية 50 دقيقة من شركة Prague Boats، شغّالة كل يوم طول السنة حسب موقعها، والطابق الرئيسي مدفّى بالشتا. هاي غير رحلة Prague Steamboat Company اللي ممكن تطلع بخطتك (الموسمية).",
+    description: "رحلة نهرية 50 دقيقة من شركة Prague Boats، بتنطلق من جسر Čech. القارب مدفّى من جوّا حتى بالشتا، وفوق في سطح مفتوح. حسب موقعهم بتطلع كل يوم طول السنة، ومواعيد الانطلاق على موقعهم. هاي رحلة غير رحلة Prague Steamboat Company الموسمية اللي ممكن تطلع بخطتك، وإلها رصيف ومواعيد تانية.",
     area: "Staré Město (جسر Čech)",
     address: "Dvořákovo nábřeží, رصيف 3B عند جسر Čech, 110 00 Praha 1",
     duration: "50 دقيقة",
-    priceText: "18 يورو للكبار، و16.20 يورو أونلاين · الأطفال 3–11: ‏10.80 يورو أونلاين · تحت 3 سنين مجانًا (موقع الشركة، 5 ديسمبر 2026)",
+    priceText: "18 يورو للكبار، و16.20 يورو أونلاين · الأطفال 3–11: ‏10.80 يورو أونلاين (موقع الشركة، 5 ديسمبر 2026)",
     priceVaries: true,
     bookingRequired: false,
-    hours: statedHours("كل يوم طول السنة · مكتب التذاكر (رصيف 3B) يوميًا 9:00–21:00 · مواعيد الانطلاق على موقع الشركة", "https://www.prague-boats.cz/one-hour-river-cruise/", "prague-boats.cz (official)"),
+    hours: statedHours("كل يوم طول السنة حسب موقع الشركة · مكتب التذاكر (رصيف 3B) يوميًا 9:00–21:00 · مواعيد الانطلاق على موقع الشركة", "https://www.prague-boats.cz/one-hour-river-cruise/", "prague-boats.cz (official)", "2026-12-05"),
     officialUrl: "https://www.prague-boats.cz/one-hour-river-cruise/",
     lastVerified: "2026-12-05",
     ...maps("Prague Boats Cechuv most pier"),
@@ -241,16 +256,16 @@ export const PRAGUE_GUIDE_HOTELS: Hotel[] = [
   },
   {
     id: "augustine-prague",
-    name: "Augustine, a Luxury Collection Hotel, Prague",
+    name: "Augustine Hotel, Prague",
     image: "/images-prague/guide/hotel-augustine.jpg",
     ...commons("Letenská, Augustine Hotel.jpg", "ŠJů (cs:ŠJů)", "CC BY-SA 3.0", CC_BY_SA_3),
     address: "Letenská 12/33, 118 00 Praha 1 – Malá Strana",
     area: "Malá Strana",
     coordinates: { lat: 50.08879, lng: 14.4063774 },
-    bestFor: "مباني تاريخية بقلب Malá Strana، قريب من القلعة",
+    bestFor: "مسكّر مؤقتًا من 3 يناير 2027: الفندق والمطعم والبار، وراجع باسم Kempinski The Augustine بربيع 2027 بدون تاريخ محدد (موقع الفندق). قبل هيك: دير تاريخي بقلب Malá Strana، قريب من القلعة",
     priceText: "فاخر — السعر بيتغيّر حسب التاريخ ونوع الغرفة؛ شوف السعر الحالي بالموقع الرسمي وقت الحجز",
     ...maps("Augustine Hotel Prague"),
-    officialUrl: "https://www.marriott.com/hotels/travel/prglc-augustine-a-luxury-collection-hotel-prague/",
+    officialUrl: "https://www.augustinehotelprague.com/en",
     rating: 4.7,
     reviewCount: 897,
     ratingSource: "Google",
@@ -337,10 +352,10 @@ export const PRAGUE_GUIDE_HOTELS: Hotel[] = [
     address: "Francouzská 240/76, 101 00 Praha 10 – Vršovice",
     area: "Vršovice",
     coordinates: { lat: 50.0718358, lng: 14.4464348 },
-    bestFor: "هوستل بحي Vršovice جنب Vinohrady: أسرّة بغرف مشتركة أو غرف خاصة",
-    priceText: "اقتصادي — السعر بيتغيّر حسب التاريخ ونوع الغرفة (سرير بغرفة مشتركة أو غرفة خاصة)؛ شوف السعر الحالي بالموقع الرسمي وقت الحجز",
+    bestFor: "هوستل، مش فندق: أسرّة بغرف مشتركة (حمّام مشترك أو داخل الغرفة حسب الغرفة)، وكبسولات بحمّامات مشتركة، وغرف خاصة وشقق بحمّام داخلي. بحي Vršovice جنب Vinohrady",
+    priceText: "اقتصادي — سعر السرير بغرفة مشتركة غير سعر الغرفة الخاصة، والاتنين بيتغيّروا حسب التاريخ؛ شوف السعر الحالي بالموقع الرسمي وقت الحجز",
     ...maps("Czech Inn Francouzska 76"),
-    officialUrl: "https://czechinn.com",
+    officialUrl: "https://czechinn.com/rooms/",
     rating: 4.4,
     reviewCount: 2416,
     ratingSource: "Google",
@@ -355,10 +370,10 @@ export const PRAGUE_GUIDE_HOTELS: Hotel[] = [
     address: "Dělnická 24, 170 00 Praha 7 – Holešovice",
     area: "Holešovice",
     coordinates: { lat: 50.1030689, lng: 14.4481152 },
-    bestFor: "هوستل بحي Holešovice: أسرّة بغرف مشتركة أو غرف خاصة، ومطبخ للضيوف",
-    priceText: "اقتصادي — السعر بيتغيّر حسب التاريخ ونوع الغرفة (سرير بغرفة مشتركة أو غرفة خاصة)؛ شوف السعر الحالي بالموقع الرسمي وقت الحجز",
+    bestFor: "هوستل، مش فندق: أسرّة بغرف مشتركة (للأعمار 18–39 بس)، وكبسولات بحمّامات مشتركة، وغرف خاصة؛ نوع الحمّام بالغرفة الخاصة مش مكتوب على موقعهم، فاسأل وقت الحجز. مطبخ مشترك. الفرع الأصلي بـHolešovice (مش Sir Toby's Midtown)",
+    priceText: "اقتصادي — سعر السرير بغرفة مشتركة غير سعر الغرفة الخاصة، والاتنين بيتغيّروا حسب التاريخ؛ شوف السعر الحالي بالموقع الرسمي وقت الحجز",
     ...maps("Sir Tobys Hostel Delnicka 24"),
-    officialUrl: "https://www.sirtobys.com",
+    officialUrl: "https://sirtobys.com/st-hostel/",
     rating: 4.5,
     reviewCount: 1427,
     ratingSource: "Google",
@@ -440,7 +455,7 @@ export const pragueGuide: DestinationGuideContent = {
     { id: "stay", icon: "🏨", label: "وين تسكن؟", subtitle: "كل حي وشو بيناسبه" },
     { id: "hotels", icon: "🛏️", label: "أفضل الفنادق", subtitle: "خيارات مختارة بكل الميزانيات، من الهوستل للفخم" },
     { id: "transport", icon: "🚋", label: "كيف تتنقل؟", subtitle: "مترو، ترام، أو تاكسي؟" },
-    { id: "shopping", icon: "🛍️", label: "التسوق", subtitle: "من المولات لمراكز الأوتلت" },
+    { id: "shopping", icon: "🛍️", label: "التسوق", subtitle: "من شارع الماركات الفاخرة للمولات والأوتلت" },
     { id: "photo-spots", icon: "📸", label: "أماكن التصوير", subtitle: "أحلى الإطلالات وأماكن الغروب" },
     { id: "nightlife", icon: "🌙", label: "براغ بالليل", subtitle: "جاز، إطلالات، وبيوت بيرة عريقة" },
     { id: "casino", icon: "🎰", label: "الكازينو", subtitle: "مكان قمار مرخّص وحقيقي" },
@@ -457,7 +472,7 @@ export const pragueGuide: DestinationGuideContent = {
   areas: PRAGUE_PLACES.areas,
   foodCategories: PRAGUE_PLACES.foodCategories,
   foodPlaces: [...PRAGUE_PLACES.foodPlaces, ...PRAGUE_GUIDE_FOOD_PLACES],
-  shoppingAreas: [...PRAGUE_PLACES.shoppingAreas, FASHION_ARENA],
+  shoppingAreas: [...PRAGUE_PLACES.shoppingAreas, PARIZSKA, FASHION_ARENA],
   beaches: [],
 
   mustTryDishes: DISHES,

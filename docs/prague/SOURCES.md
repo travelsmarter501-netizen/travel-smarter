@@ -167,9 +167,7 @@ Official site read 2026-12-05; address, area, rating and point from Google Maps 
 | Sir Toby's Hostel | budget | Dělnická 24, Holešovice | [sirtobys.com](https://www.sirtobys.com) (hostel: dorms, pod beds, private rooms) | 4.5 (1427) |
 
 - **Luxury hotels:** the price text now starts with «فاخر».
-- **Augustine:** now "Augustine, a Luxury Collection Hotel, Prague".
-  - Official page: [marriott.com](https://www.marriott.com/hotels/travel/prglc-augustine-a-luxury-collection-hotel-prague/) (Letenská 12/33).
-  - augustinehotel.com timed out.
+- **Augustine:** see the correction below (2026-12-05, round 2); the Marriott name and link used here were wrong.
 - **Hotel Paris:** [hotel-paris.cz](https://www.hotel-paris.cz) (with a hyphen), U Obecního domu 1, five stars.
   - This is not the "hotelparis.cz" domain noted above.
 - **Not added:** Hotel Hoffmeister (upscale, not mid-range).
@@ -263,3 +261,86 @@ Wikimedia Commons; licence and author from the Commons API on 2026-12-05. Each p
 **Rejected after looking:**
 - The Hotel U Prince entrance: its sign is for a different bar.
 - A "Black Light Theatre" sign: not Image Theatre.
+
+## Review round 2026-12-05 (batch 1, closing corrections)
+
+**Augustine** ([augustinehotelprague.com/en](https://www.augustinehotelprague.com/en), read 2026-12-05):
+- Name: "Augustine Hotel, Prague". The Marriott name and link used earlier were wrong and are removed.
+- The hotel, restaurant and bar "temporarily pause operations starting 3 January 2027", reopening in spring 2027 as Kempinski The Augustine. No reopening date is given.
+- The card shows the closure first. No date is invented, and the hotel is not offered as available for February.
+
+**Hostels** (official room pages, 2026-12-05):
+- **Czech Inn** ([czechinn.com/rooms](https://czechinn.com/rooms/)):
+  - Dorm beds, with shared or in-room bathrooms depending on the room.
+  - Premium dorms with a kitchen.
+  - Pod beds with shared bathrooms.
+  - Private rooms and apartments with an ensuite bathroom.
+- **Sir Toby's Hostel** ([sirtobys.com/st-hostel](https://sirtobys.com/st-hostel/)), Dělnická 24, Praha 7 – Holešovice:
+  - This is the original branch, not Sir Toby's Midtown.
+  - Shared dorms are for ages 18–39 only.
+  - Pod beds use shared bathrooms.
+  - The private-room page does not say whether the bathroom is private or shared, so the card says so.
+  - The photo (`Praha Holesovice Delnicka 24 Sir Toby s.jpg`) is of the same Dělnická 24 building.
+- **Prices:** both cards say a dorm bed and a private room are priced differently and change by date. No figure is given.
+
+**Pařížská** ([VisitCzechia](https://www.visitczechia.com/en-us/things-to-do/places/experiences/shopping-and-design/c-prague-parizska-street)):
+- "The most exclusive Czech shopping street", with about 50 boutiques, mostly French and Italian brands.
+- It is a street, so no hours are given; each shop keeps its own.
+- Photo: `Pařížská Street in Prague.JPG` (V-ball, CC BY-SA 3.0), taken from the Old Town Hall tower, with the boutiques along the street.
+
+**Pivovarský dům Benedict** ([pivo-dum.cz/en](https://www.pivo-dum.cz/en/)):
+- Ječná 511/16, Praha 2. A brewpub since 1998.
+- Open daily 11:00–23:30. Closed 24 December; open as usual on 25–26 December, 31 December and 1 January.
+- These are the opening hours, not the kitchen's; the card says the kitchen may close earlier.
+
+**Prague Boats** ([product page](https://www.prague-boats.cz/one-hour-river-cruise/)):
+- 50 minutes, boarding at Čech Bridge (Dvořák Embankment, ticket office at pier 3B, daily 9:00–21:00).
+- The boat is heated ("It stays warm inside, even in winter") and has an open upper deck.
+- The FAQ says "Every day, year-round".
+- €18 adult, €16.20 online; children 3–11 €10.80 online. "Under 3 free" is no longer on the page, so it was removed.
+- This cruise stays separate from the planner's seasonal Prague Steamboat Company cruise; the planner gets no fixed time from it.
+
+**Lokál Dlouhááá photo:** `Praha Stare Mesto Dlouha 33.jpg` (JiriMatejicek, CC BY-SA 4.0, 2021), the Dlouhá 33 building with the Lokál sign. The card crops to the sign.
+
+**Roxy:** `Roxy Prague 2007 01.jpg` (obeythegiant, CC BY-SA 2.0) was rejected.
+- It shows the 2007 front: big painted «ROXY NoD – experimentální prostor» lettering.
+- The 2021 photo of the same building shows a renovated front with small signs.
+- The 2007 photo would show a front that no longer exists, so Roxy stays without a photo.
+
+**Barcelona comparison (batch 1):** `full-skybar2.json` and `full-review1.json` differ in one field only, `ms`, in all 63 plans. `ms` is the time each plan took to generate (`Date.now() - t` in `run-sample.mts`). The plan content (visits, meals, transfers, times) is identical. Prague/Budapest (`pb-skybar.json` against `pb-review1b.json`) is identical with no exception.
+
+### Restaurants still without a photo (guide food section)
+
+These are planner records (`app/lib/planner/prague/praguePlaces.ts`), except Damascus House. A photo added there also shows in plans, so the four correct photos found are listed here and not yet added.
+
+| Place | Link | Commons search result (2026-12-05) |
+|---|---|---|
+| Mansson Bakery | [official](https://www.mansson-bakery.com) | Not found. Commons has a Bílkova 8 house photo (`Praha Josefov Bilkova 8 a.jpg`), not checked for the bakery. |
+| Lobkowicz Palace Café | [official](https://www.lobkowicz.cz/lobkowicz-palace-cafe) | Not found (no photo of the café). |
+| Kavárna Nový Svět | [map](https://www.google.com/maps/search/?api=1&query=Kav%C3%A1rna+Nov%C3%BD+Sv%C4%9Bt%2C+Prague) | Not found: only views of the Nový Svět street. |
+| Café Kupka | [map](https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Kupka%2C+Prague) | Not found. |
+| Kavárna Lucerna | [official](https://kavarna.lucerna.cz) | Not found: only the Lucerna passage windows. |
+| Kuchyň | [official](https://kuchyn.ambi.cz) | Not found: only Hradčanské náměstí. |
+| U Modré kachničky (Old Town) | [official](https://www.umodrekachnicky.cz) | **Found, correct:** `Staré Město, Michalská 16 a 14.jpg` (ŠJů, CC BY-SA 3.0); the U Modré kachničky sign is on the ground floor. |
+| Restaurant Obecní dům | [official](https://www.restauraceod.cz) | **Candidate:** `Obecní dum - Restaurant.jpg` (Kocurik, CC BY-SA 3.0, 2010), a restaurant hall in Obecní dům; not yet confirmed which of its restaurants it shows. |
+| Hostinec Na Výtoni | [official](https://www.kachna.cz) | **Found, correct:** `Praha-Podskalská-celnice2011a.jpg` (Jirka23, CC BY-SA 3.0, 2011), the old customs house the restaurant is in. |
+| U Kroka | [official](https://www.ukroka.cz) | Rejected: `Praha Vysehrad Vratislavova 28.jpg` shows the house, but no restaurant. |
+| Habibi Prague (Restaurant & Shisha Lounge) | [official](https://www.habibipraguecafe.cz/) | Not found: only the Pánská pasáž passage. |
+| Jaffa Restaurant | [official](https://www.jaffa-restaurant.cz/) | Not found: only a Panská 894 house photo, not checked for the restaurant. |
+| U Cedru | [official](https://www.ucedru.cz) | Not found. |
+| Čestr | [official](https://cestr.ambi.cz/en) | Not found: only the State Opera next door. |
+| Vinohradský Parlament | [official](https://www.vinohradskyparlament.cz) | Not found: only Korunní street. |
+| Spravovna | [official](https://www.spravovna.cz) | Not found: only Ondříčkova street. |
+| U Mecenáše | [official](https://www.restauraceumecenase.com) | **Found, correct:** `Malostranské náměstí 10 (IMG 0265).jpg` (Simon Legner, CC BY-SA 4.0, 2019), with the «Restaurant U Mecenáše» sign. |
+| Lví dvůr | [official](https://www.restaurant-lvidvur.cz) | Not found: only general Prague Castle views. |
+| Hanavský pavilon | [official](https://hanavsky-pavilon.cz) | **Found, correct:** `Hanavský pavilon - Letenské sady.jpg` (Petr Doležal, CC BY-SA 3.0), the pavilion the restaurant is in. |
+| The Eatery | [map](https://www.google.com/maps/search/?api=1&query=The+Eatery%2C+Prague) | Not found. |
+| hOST Restaurant | [map](https://www.google.com/maps/search/?api=1&query=hOST+Restaurant%2C+Prague) | Not found: only Loretánská street. |
+| Malý Buddha | [official](https://www.malybuddha.cz) | Not found: one Úvoz 46 window photo, not enough to show the restaurant. |
+| Cukrkávalimonáda | [map](https://www.google.com/maps/search/?api=1&query=Cukrk%C3%A1valimon%C3%A1da%2C+Prague) | Not found: only Lázeňská 7 house photos, not checked for the café. |
+| Café Ornament (Botanical Garden) | [official](https://www.botanicka.cz) | Not used: only the Fata Morgana greenhouse, a different place from the café. |
+| Damascus House | [official](https://damascushouse.cz/) | Not found: only Hybernská 28 house photos, not checked for the restaurant. |
+
+**Other guide items still without a photo:**
+- Nightlife: Lucerna Music Bar, Roxy (above), Sky Lounge 360, Cloud 9, Glass Bar (Dancing House), Terasa U Prince (one entrance photo rejected earlier), Pivovarský dům Benedict: the only Commons photo (`Pivovarský dům, Ječná Street, Prague.JPG`, 2009) shows the old «Pivovarský dům» signs, and no newer photo shows the front since the Benedict name. Not used.
+- Experiences: the planner's Vltava cruise, Image Theatre, Prague Boats.
