@@ -4,7 +4,7 @@ import type { DestinationGuideContent, ImageCredit } from "../lib/guideTypes";
 import { isServedPlannerDestinationId } from "../lib/planner/plannerDestinations";
 import { pragueGuide } from "../lib/prague-guide";
 import { budapestGuide } from "../lib/budapest-guide";
-import { barcelonaGuide } from "../lib/barcelona-guide";
+import { barcelonaGuidePageContent } from "../lib/barcelona-guide";
 
 /**
  * Photo credits for the place photos shown in the plans (Wikimedia Commons, free licences). CC BY, CC BY-SA and the Free Art
@@ -37,11 +37,11 @@ const CITIES: { id: string; titleAr: string; titleEn: string; onlyWhenSelectable
  * of the Prague (2026-11-29) and Budapest (2026-11-29) guides, and the Barcelona guide's stay areas, shopping areas and dishes
  * (credited 2026-12-04). Planner places are listed from the planner data above.
  */
-const GUIDES_WITH_OWN_PHOTOS: Record<string, DestinationGuideContent> = { prague: pragueGuide, budapest: budapestGuide, barcelona: barcelonaGuide };
+const GUIDES_WITH_OWN_PHOTOS: Record<string, DestinationGuideContent> = { prague: pragueGuide, budapest: budapestGuide, barcelona: barcelonaGuidePageContent };
 function guideOnlyCredited(cityId: string): Credited[] {
   const g = GUIDES_WITH_OWN_PHOTOS[cityId];
   if (!g) return [];
-  return [...g.attractions, ...g.foodPlaces, ...g.experiences, ...g.hotels, ...g.casinos, ...g.stayAreas, ...g.shoppingAreas, ...g.nightlifeVenues, ...g.mustTryDishes.map((d) => ({ ...d, id: `dish-${d.name}` }))] as unknown as Credited[];
+  return [...g.attractions, ...g.foodPlaces, ...g.experiences, ...g.hotels, ...g.beaches, ...g.casinos, ...g.stayAreas, ...g.shoppingAreas, ...g.nightlifeVenues, ...g.mustTryDishes.map((d) => ({ ...d, id: `dish-${d.name}` }))] as unknown as Credited[];
 }
 
 function creditedPlaces(cityId: string): Credited[] {

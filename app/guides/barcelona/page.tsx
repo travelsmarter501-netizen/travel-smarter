@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import DestinationGuidePage from "../../components/guide/DestinationGuidePage";
 import { destinations } from "../../lib/content";
-import { barcelonaGuide } from "../../lib/barcelona-guide";
+import { barcelonaGuidePageContent } from "../../lib/barcelona-guide";
 import { PRODUCT_SLUGS } from "../../lib/commerce/catalog";
 
 const destination = destinations.find((item) => item.slug === "barcelona")!;
-const guide = barcelonaGuide;
+const guide = barcelonaGuidePageContent;
 
 export const metadata: Metadata = {
   title: "دليل برشلونة الذكي | Travel Smarter",
