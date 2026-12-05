@@ -1064,12 +1064,41 @@ export const barcelonaGuide: DestinationGuideContent = {
       priceText: "€4.50 (تذكرة عامة) — €3.50 (مخفضة) — مجاني تحت 8 سنوات",
       hours: {
         type: "variable",
-        display: "ثلاثاء–سبت 10:00–19:00 (الأربعاء لحد 20:00) — الأحد والأعياد 10:00–14:30 — مسكّر الإثنين",
+        display: "ثلاثاء–سبت 10:00–19:00 (الأربعاء لحد 20:00) — الأحد والأعياد 10:00–14:30 — آخر دخول قبل الإغلاق بنص ساعة — مسكّر الإثنين (إلا إذا كان عيد) و1 و6 يناير و1 أيار و25 و26 ديسمبر",
         // Operational Hours Integrity Audit: `display` already states a weekly Monday closure
         // (already echoed verbatim in the planner's own operational-warning text) -- never
         // structurally enforced before. See hours.ts's own doc comment on `closedWeekdays`.
         closedWeekdays: ["monday"],
-        lastVerified: "2026-08",
+        // Planner (official page, read 2026-12-05 from its Web Archive copy of 2025-10-05; the site itself refused connections): Tuesday to
+        // Saturday 10-19, Wednesday 10-20, Sundays and public holidays 10-14:30; "the ticket office and entrance are closed 30 minutes before
+        // closing time" (one last entry per season: 18:30, so Wednesday is planned earlier than allowed, never later). CLOSED: Mondays that
+        // are not public holidays, 1 and 6 January, 1 May, 25 and 26 December. Not used: 18 May and 1 June on the same line (dates of one
+        // past year, 1 June = Whit Monday 2020) and the year-specific "special opening times" table. A Monday public holiday (open 10-14:30)
+        // is not opened here: the planner keeps Monday closed. Holidays: Generalitat calendars 2026 and 2027 (treball.gencat.cat); Barcelona's
+        // two local holidays are not listed. Dates after 6 Jan 2028 fall back to the weekly hours.
+        seasonalSchedules: [
+          { from: "01-01", to: "12-31", schedule: { tuesday: [{ open: "10:00", close: "19:00" }], wednesday: [{ open: "10:00", close: "20:00" }], thursday: [{ open: "10:00", close: "19:00" }], friday: [{ open: "10:00", close: "19:00" }], saturday: [{ open: "10:00", close: "19:00" }], sunday: [{ open: "10:00", close: "14:30" }] }, lastEntry: "18:30" },
+        ],
+        dateExceptions: [
+          { from: "2026-12-08", to: "2026-12-08", hours: [{ open: "10:00", close: "14:30" }], note: "public holiday (Generalitat calendar): Sunday and holiday hours" },
+          { from: "2026-12-25", to: "2026-12-25", closed: true, note: "annual closing" },
+          { from: "2026-12-26", to: "2026-12-26", closed: true, note: "annual closing" },
+          { from: "2027-01-01", to: "2027-01-01", closed: true, note: "annual closing" },
+          { from: "2027-01-06", to: "2027-01-06", closed: true, note: "annual closing" },
+          { from: "2027-03-26", to: "2027-03-26", hours: [{ open: "10:00", close: "14:30" }], note: "public holiday (Generalitat calendar): Sunday and holiday hours" },
+          { from: "2027-05-01", to: "2027-05-01", closed: true, note: "annual closing" },
+          { from: "2027-06-24", to: "2027-06-24", hours: [{ open: "10:00", close: "14:30" }], note: "public holiday (Generalitat calendar): Sunday and holiday hours" },
+          { from: "2027-09-11", to: "2027-09-11", hours: [{ open: "10:00", close: "14:30" }], note: "public holiday (Generalitat calendar): Sunday and holiday hours" },
+          { from: "2027-10-12", to: "2027-10-12", hours: [{ open: "10:00", close: "14:30" }], note: "public holiday (Generalitat calendar): Sunday and holiday hours" },
+          { from: "2027-12-08", to: "2027-12-08", hours: [{ open: "10:00", close: "14:30" }], note: "public holiday (Generalitat calendar): Sunday and holiday hours" },
+          { from: "2027-12-25", to: "2027-12-25", closed: true, note: "annual closing" },
+          { from: "2027-12-26", to: "2027-12-26", closed: true, note: "annual closing" },
+          { from: "2028-01-01", to: "2028-01-01", closed: true, note: "annual closing" },
+          { from: "2028-01-06", to: "2028-01-06", closed: true, note: "annual closing" },
+        ],
+        source: "mhcat.cat (official)",
+        sourceUrl: "https://www.mhcat.cat/enmhc/visiting_the_museum/ubicacion_horarios_tarifas/opening_times",
+        lastVerified: "2026-12-05",
       },
       rating: 4.5,
       reviewCount: 6303,
