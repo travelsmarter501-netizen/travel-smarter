@@ -40,6 +40,9 @@ import { barcelonaEstimateOnlyLeg, isDistanceModelEstimate, withBarcelonaRoutedD
 // 2026-12-05: the 18 checked legs to / from "gaudi-bike-tour" were removed. They were measured to Plaça Reial, but the operator's bike
 // hub (where the tour starts and ends) is Plaça de Sant Agustí Vell 16, El Born (gaudibiketours.com/find-us). Those pairs now take the
 // walking route to the real point (barcelonaRoutedLegData.ts) or the distance estimate (barcelonaRoutedLegs.ts), marked as estimated.
+// 2026-12-05: no entry recommends "car" any more. The plan's clock follows walking or public transport (the owner's rule); the
+// car (taxi) option stays listed as a visible, faster alternative. The 36 former car entries now recommend transit: their
+// walking options were excluded (restricted roads) or are uphill / stairs, so transit is the honest default.
 export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
   {
     // Complete Transport-Time Verification: RE-VERIFIED, existing walking time was STALE.
@@ -232,7 +235,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // 25min/6mi(~9.7km). Car is clearly the most practical option given the elevation/distance.
     fromPlaceId: "bunkers-carmel",
     toPlaceId: "tibidabo",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 52, durationMinutesMax: 69, note: "Requires a bus/tram leg plus the Funicular Cuca de Llum — no direct route." },
@@ -693,7 +696,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // transit's time, not just "a few minutes"), a genuine case for recommending it.
     fromPlaceId: "camp-nou",
     toPlaceId: "barceloneta-beach",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 50, durationMinutesMax: 68, note: "Requires a transfer (e.g. L3 then L4) -- no direct line covers this distance." },
@@ -912,7 +915,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // chosen: dramatically faster than transit, matching the sibling entry's own conclusion.
     fromPlaceId: "park-guell",
     toPlaceId: "tibidabo",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 52, durationMinutesMax: 63, note: "Requires a bus leg plus the Funicular Cuca de Llum -- no direct route." },
@@ -932,7 +935,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // walk or the no-better transit option.
     fromPlaceId: "sant-pau",
     toPlaceId: "bunkers-carmel",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "walking", durationMinutesMin: 34, durationMinutesMax: 39, distanceKm: 2.0, note: "Meaningful uphill (~200m elevation gain)." },
@@ -1013,7 +1016,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // destination. Car chosen: dramatically faster than transit's inconvenient transfer.
     fromPlaceId: "mercat-sagrada-familia",
     toPlaceId: "park-guell",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 31, durationMinutesMax: 41, note: "Requires a bus transfer (V21+H6) -- no direct route." },
@@ -1176,7 +1179,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // dramatically faster than transit and the uphill walk.
     fromPlaceId: "sagrada-familia",
     toPlaceId: "park-guell",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 33, durationMinutesMax: 41, note: "Fastest: bus V19." },
@@ -1218,7 +1221,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // transit, matching the sibling bunkers-carmel/park-guell -> tibidabo entries.
     fromPlaceId: "ciutadella",
     toPlaceId: "tibidabo",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 92, durationMinutesMax: 102, note: "Requires a bus+train transfer (e.g. H16+S2) -- no direct route." },
@@ -1259,7 +1262,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // dense old-city destinations other Camp Nou legs avoid by transit.
     fromPlaceId: "camp-nou",
     toPlaceId: "mnac",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 37, durationMinutesMax: 52, note: "Fastest: direct L3 metro." },
@@ -1627,7 +1630,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // sibling bunkers-carmel/park-guell -> tibidabo entries' own conclusion.
     fromPlaceId: "camp-nou",
     toPlaceId: "bunkers-carmel",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 64, durationMinutesMax: 75, note: "Requires a transfer (e.g. L5+24) -- no direct route." },
@@ -1832,7 +1835,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // to honestly reflect this second independent reading.
     fromPlaceId: "camp-nou",
     toPlaceId: "jardins-palau-pedralbes",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 18, durationMinutesMax: 22, note: "Bus M12 or V1, every 10min." },
@@ -1848,7 +1851,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // camp-nou->barceloneta-beach "genuine case for recommending car" reasoning.
     fromPlaceId: "monestir-pedralbes",
     toPlaceId: "camp-nou",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 26, durationMinutesMax: 34, note: "Fastest: bus H4+113 combo." },
@@ -2067,7 +2070,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // transit, matching the sibling bunkers-carmel entries' own car preference.
     fromPlaceId: "passeig-de-gracia",
     toPlaceId: "bunkers-carmel",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 41, durationMinutesMax: 56, note: "Fastest: L3+V19 bus/metro combo, or direct L4." },
@@ -2094,7 +2097,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // avoidance reasoning used on those sibling legs doesn't apply here.
     fromPlaceId: "park-guell",
     toPlaceId: "arc-de-triomf",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "walking", durationMinutesMin: 48, durationMinutesMax: 55, distanceKm: 3.6, note: "Net descent (downhill), but a long walk -- transit/car both faster." },
@@ -2128,7 +2131,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // that drives the transit choice on Casa Batlló/Milà/Plaça Catalunya legs).
     fromPlaceId: "jardins-palau-pedralbes",
     toPlaceId: "barceloneta-beach",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 41, durationMinutesMax: 70, note: "Fastest: direct L3+D20 combo." },
@@ -2315,7 +2318,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // parking, unlike the dense old-city destinations other legs avoid by transit).
     fromPlaceId: "mnac",
     toPlaceId: "barceloneta-beach",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 35, durationMinutesMax: 54, note: "Fastest: direct L1+L4 metro combo." },
@@ -2548,11 +2551,16 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // plus a bus transfer -- impractical. Google driving: 26-27min/12.0-12.8km via Carretera de
     // l'Arrabassada/BP-1417, normal traffic -- the only practical mode for this pair, recorded
     // as such rather than defaulting to walking/transit just because both are "viewpoints."
+    // 2026-12-05: Google transit re-measured at 53min (Wed 9 Dec 2026, 16:00, funicular + bus); the plan is now timed on it
+    // and the car stays a listed alternative (owner rule: timing on walking or public transport, taxi only as an option).
     fromPlaceId: "tibidabo",
     toPlaceId: "bunkers-carmel",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
-    options: [{ mode: "car", durationMinutesMin: 26, durationMinutesMax: 27, distanceKm: 12.1, note: "Transit is impractical for this pair (51min+ via funicular + bus transfer)." }],
+    options: [
+      { mode: "transit", durationMinutesMin: 51, durationMinutesMax: 53, note: "Funicular down from Tibidabo, then a bus -- no direct route." },
+      { mode: "car", durationMinutesMin: 26, durationMinutesMax: 27, distanceKm: 12.1 },
+    ],
   },
   {
     // Google walk: 22-23min/1.7km via Carrer de Pau Claris or Av del Portal de l'Àngel, flat.
@@ -2856,7 +2864,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // L4 metro from Jaume I station. Google walk: 1h3min/4.6km -- not a real option, omitted.
     fromPlaceId: "la-rambla",
     toPlaceId: "bogatell",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 32, durationMinutesMax: 36, note: "Metro L4 from Jaume I station." },
@@ -3037,7 +3045,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // per this file's convention. Car remains clearly recommended: ~1/3 of transit's time.
     fromPlaceId: "casa-mila",
     toPlaceId: "bunkers-carmel",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 38, durationMinutesMax: 47, note: "Fastest: bus 24, single line." },
@@ -3052,7 +3060,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // recommended: same dramatic margin as the forward direction.
     fromPlaceId: "bunkers-carmel",
     toPlaceId: "casa-mila",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 33, durationMinutesMax: 43, note: "Fastest: bus 24, single line." },
@@ -3086,7 +3094,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // Lesseps) -- car meaningfully more reliable here. Google walk: 49-51min/3.8-3.9km, omitted.
     fromPlaceId: "park-guell",
     toPlaceId: "mnac",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 40, durationMinutesMax: 46, note: "L3 metro from Lesseps station; schedule-dependent wait." },
@@ -3098,7 +3106,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // Urquinaona). Google walk: too far, omitted.
     fromPlaceId: "portal-angel",
     toPlaceId: "bogatell",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 31, durationMinutesMax: 35, note: "L4 metro from Urquinaona station; schedule-dependent wait." },
@@ -3151,7 +3159,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // Google walk: too far, omitted.
     fromPlaceId: "placa-reial",
     toPlaceId: "bogatell",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 32, durationMinutesMax: 36, note: "L4 metro from Jaume I station; schedule-dependent wait." },
@@ -3163,7 +3171,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // walk: too far, omitted.
     fromPlaceId: "tablao-cordobes-flamenco",
     toPlaceId: "bogatell",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 33, durationMinutesMax: 37, note: "L4 metro from Jaume I station; schedule-dependent wait." },
@@ -3264,7 +3272,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // Google drive: 27min/6.2km. Google transit: 36min fastest via L4 (slower).
     fromPlaceId: "casa-batllo",
     toPlaceId: "bunkers-carmel",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 34, durationMinutesMax: 38, note: "L4 metro, one change." },
@@ -3314,7 +3322,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // entries elsewhere in this table). Walking omitted (~5.8km, over an hour).
     fromPlaceId: "casa-batllo",
     toPlaceId: "monestir-pedralbes",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 41, durationMinutesMax: 53, note: "No single fast line -- several metro+bus combos, e.g. L3+113 or L3+V5." },
@@ -3554,7 +3562,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // sibling casa-batllo -> monestir-pedralbes entry above. Walking not checked (~6.3km).
     fromPlaceId: "passeig-de-gracia",
     toPlaceId: "monestir-pedralbes",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 36, durationMinutesMax: 48, note: "No single fast line -- commuter rail (L6/S1/S2) + L12 bus, or L3 + bus combos." },
@@ -3654,7 +3662,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // materially faster and far simpler than the bus-only transit options. Car recommended.
     fromPlaceId: "bunkers-carmel",
     toPlaceId: "bar-mut",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 35, durationMinutesMax: 40, note: "No single fast line -- direct bus 22 or 114." },
@@ -3684,7 +3692,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // passeig-de-gracia -> monestir-pedralbes entry above. Car recommended.
     fromPlaceId: "brunch-and-cake",
     toPlaceId: "monestir-pedralbes",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 32, durationMinutesMax: 52, note: "No fast rail option -- direct bus 63 is fastest." },
@@ -3815,7 +3823,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // faster. Car recommended.
     fromPlaceId: "100-montaditos",
     toPlaceId: "monestir-pedralbes",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 40, durationMinutesMax: 50, note: "No simple direct line -- fastest is a rail (S2/L6/S1) combo." },
@@ -3876,7 +3884,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // faster and far simpler. Car recommended.
     fromPlaceId: "slowmov",
     toPlaceId: "tibidabo",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 42, durationMinutesMax: 57, note: "Fastest: L7 metro + Funicular Cuca de Llum (Tramvia Blau)." },
@@ -4047,7 +4055,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // pattern as the sibling bunkers-carmel -> bar-mut entry above. Car recommended.
     fromPlaceId: "la-bodegueta",
     toPlaceId: "bunkers-carmel",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 41, durationMinutesMax: 53, note: "No single fast line -- fastest is an L3+bus 119 combo." },
@@ -4126,7 +4134,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // materially faster and far simpler. Car recommended.
     fromPlaceId: "la-bodegueta",
     toPlaceId: "tibidabo",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 43, durationMinutesMax: 67, note: "Fastest: L7 metro + Funicular Cuca de Llum (Tramvia Blau)." },
@@ -4239,7 +4247,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // matching the sibling la-bodegueta -> bunkers-carmel entry above.
     fromPlaceId: "bunkers-carmel",
     toPlaceId: "la-bodegueta",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 35, durationMinutesMax: 46, note: "No fast rail option -- direct bus 22 is fastest." },
@@ -4419,7 +4427,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // recommended.
     fromPlaceId: "bunkers-carmel",
     toPlaceId: "cerveceria-catalana",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "transit", durationMinutesMin: 40, durationMinutesMax: 44, note: "No fast rail option -- direct bus 22 is fastest." },
@@ -5226,7 +5234,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // elevation-flagged pairs (see sant-pau -> park-guell above).
     fromPlaceId: "mercat-sant-antoni",
     toPlaceId: "fundacio-joan-miro",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "walking", durationMinutesMin: 26, durationMinutesMax: 26, distanceKm: 1.7, note: "Real elevation gain and stairs along the route -- not flat." },
@@ -5350,7 +5358,7 @@ export const BARCELONA_ROUTE_LEG_DATA: RouteLegDataEntry[] = [
     // alternative -- recommended.
     fromPlaceId: "federal-cafe",
     toPlaceId: "mnac",
-    recommendedMode: "car",
+    recommendedMode: "transit", // 2026-12-05: timed on public transport; the car (taxi) stays a listed alternative
     sourceStatus: "verified",
     options: [
       { mode: "walking", durationMinutesMin: 22, durationMinutesMax: 22, distanceKm: 1.4, note: "Real elevation gain (~61m) and explicit stairs climbing to Montjuïc -- not flat." },

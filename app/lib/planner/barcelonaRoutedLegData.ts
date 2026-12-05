@@ -383,6 +383,9 @@ export const BARCELONA_ROUTED_WALKS: Record<string, [networkKm: number, accessM:
  */
 export const BARCELONA_WALK_CORRECTIONS: Record<string, [networkKm: number, accessM: number, climb: 0 | 1]> = {
   "mercat-santa-caterina>arc-de-triomf": [0.77, 0, 0],
+  // 2026-12-05: the stored walk (1.6 km, 23-26 min) is too long; OSRM foot between the two visitor points gives 0.93 km both ways.
+  "sagrada-familia>sant-pau": [0.93, 0, 0],
+  "sant-pau>sagrada-familia": [0.93, 0, 0],
 };
 
 /**
