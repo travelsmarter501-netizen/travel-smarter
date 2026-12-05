@@ -311,7 +311,7 @@ Wikimedia Commons; licence and author from the Commons API on 2026-12-05. Each p
 
 ### Restaurants still without a photo (guide food section)
 
-These are planner records (`app/lib/planner/prague/praguePlaces.ts`), except Damascus House. A photo added there also shows in plans, so the four correct photos found are listed here and not yet added.
+These are planner records (`app/lib/planner/prague/praguePlaces.ts`), except Damascus House. A photo added there also shows in plans. The owner approved the four correct photos (2026-12-05): they are now in `app/lib/planner/prague/praguePhotos.ts` (Hanavský pavilon, Hostinec Na Výtoni, U Modré kachničky (Old Town), U Mecenáše). The 56-plan Prague/Budapest sample changed only in the photo and credit fields of these places.
 
 | Place | Link | Commons search result (2026-12-05) |
 |---|---|---|
@@ -321,9 +321,9 @@ These are planner records (`app/lib/planner/prague/praguePlaces.ts`), except Dam
 | Café Kupka | [map](https://www.google.com/maps/search/?api=1&query=Caf%C3%A9+Kupka%2C+Prague) | Not found. |
 | Kavárna Lucerna | [official](https://kavarna.lucerna.cz) | Not found: only the Lucerna passage windows. |
 | Kuchyň | [official](https://kuchyn.ambi.cz) | Not found: only Hradčanské náměstí. |
-| U Modré kachničky (Old Town) | [official](https://www.umodrekachnicky.cz) | **Found, correct:** `Staré Město, Michalská 16 a 14.jpg` (ŠJů, CC BY-SA 3.0); the U Modré kachničky sign is on the ground floor. |
+| U Modré kachničky (Old Town) | [official](https://www.umodrekachnicky.cz) | **Found, correct, added:** `Staré Město, Michalská 16 a 14.jpg` (ŠJů, CC BY-SA 3.0); the U Modré kachničky sign is on the ground floor. |
 | Restaurant Obecní dům | [official](https://www.restauraceod.cz) | **Candidate:** `Obecní dum - Restaurant.jpg` (Kocurik, CC BY-SA 3.0, 2010), a restaurant hall in Obecní dům; not yet confirmed which of its restaurants it shows. |
-| Hostinec Na Výtoni | [official](https://www.kachna.cz) | **Found, correct:** `Praha-Podskalská-celnice2011a.jpg` (Jirka23, CC BY-SA 3.0, 2011), the old customs house the restaurant is in. |
+| Hostinec Na Výtoni | [official](https://www.kachna.cz) | **Found, correct, added:** `Praha-Podskalská-celnice2011a.jpg` (Jirka23, CC BY-SA 3.0, 2011), the old customs house the restaurant is in. |
 | U Kroka | [official](https://www.ukroka.cz) | Rejected: `Praha Vysehrad Vratislavova 28.jpg` shows the house, but no restaurant. |
 | Habibi Prague (Restaurant & Shisha Lounge) | [official](https://www.habibipraguecafe.cz/) | Not found: only the Pánská pasáž passage. |
 | Jaffa Restaurant | [official](https://www.jaffa-restaurant.cz/) | Not found: only a Panská 894 house photo, not checked for the restaurant. |
@@ -331,9 +331,9 @@ These are planner records (`app/lib/planner/prague/praguePlaces.ts`), except Dam
 | Čestr | [official](https://cestr.ambi.cz/en) | Not found: only the State Opera next door. |
 | Vinohradský Parlament | [official](https://www.vinohradskyparlament.cz) | Not found: only Korunní street. |
 | Spravovna | [official](https://www.spravovna.cz) | Not found: only Ondříčkova street. |
-| U Mecenáše | [official](https://www.restauraceumecenase.com) | **Found, correct:** `Malostranské náměstí 10 (IMG 0265).jpg` (Simon Legner, CC BY-SA 4.0, 2019), with the «Restaurant U Mecenáše» sign. |
+| U Mecenáše | [official](https://www.restauraceumecenase.com) | **Found, correct, added:** `Malostranské náměstí 10 (IMG 0265).jpg` (Simon Legner, CC BY-SA 4.0, 2019), with the «Restaurant U Mecenáše» sign. |
 | Lví dvůr | [official](https://www.restaurant-lvidvur.cz) | Not found: only general Prague Castle views. |
-| Hanavský pavilon | [official](https://hanavsky-pavilon.cz) | **Found, correct:** `Hanavský pavilon - Letenské sady.jpg` (Petr Doležal, CC BY-SA 3.0), the pavilion the restaurant is in. |
+| Hanavský pavilon | [official](https://hanavsky-pavilon.cz) | **Found, correct, added:** `Hanavský pavilon - Letenské sady.jpg` (Petr Doležal, CC BY-SA 3.0), the pavilion the restaurant is in. |
 | The Eatery | [map](https://www.google.com/maps/search/?api=1&query=The+Eatery%2C+Prague) | Not found. |
 | hOST Restaurant | [map](https://www.google.com/maps/search/?api=1&query=hOST+Restaurant%2C+Prague) | Not found: only Loretánská street. |
 | Malý Buddha | [official](https://www.malybuddha.cz) | Not found: one Úvoz 46 window photo, not enough to show the restaurant. |

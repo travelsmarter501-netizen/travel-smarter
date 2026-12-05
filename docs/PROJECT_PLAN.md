@@ -455,7 +455,7 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
 - **Confirm the usage rights of the site photos** (the hero uses `public/images-barcelona/bunkers-del-carmel.jpg`, shared with the guide; the repository records no source or licence) and replace it if it cannot be used commercially.
 ### Remaining
 - **Prague after batch 1 (2026-12-05):**
-  - **Photos found but not added (planner records, so they would also show in plans; owner decision):** Hanavský pavilon, Hostinec Na Výtoni, U Modré kachničky, U Mecenáše (correct, licensed); Obecní dům restaurant photo needs confirming which restaurant.
+  - **Restaurant photos (owner-approved 2026-12-05, added):** Hanavský pavilon, Hostinec Na Výtoni, U Modré kachničky (Old Town), U Mecenáše, in `praguePhotos.ts`; the sample plans changed only in photo and credit fields. Still open: the Obecní dům restaurant photo needs confirming which restaurant.
   - **Still without a photo after searching:** guide nightlife Lucerna Music Bar, Roxy, Sky Lounge 360, Cloud 9, Glass Bar (Dancing House), Terasa U Prince, Pivovarský dům Benedict; experiences Image Theatre and the Prague Boats cruise; Damascus House; planner items (Vltava cruise, Reduta, 24 planner restaurants) left untouched so plans stay identical.
   - **Not added (no reliable official source):** Syrian Chef, T-Anker, Wenceslas Square as a shopping entry.
   - **Batch 2 (plans and transfers):** seasonal and holiday hours against official sources, gardens after dark (Havlíčkovy, Riegrovy first), most-used routes on a real routing source, Hvězda numbers, weak days with an optional suggestion only (dinner stays 18:00); limited sample with a recorded baseline.
