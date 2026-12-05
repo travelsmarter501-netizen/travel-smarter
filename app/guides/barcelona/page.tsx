@@ -8,7 +8,7 @@ const destination = destinations.find((item) => item.slug === "barcelona")!;
 const guide = barcelonaGuide;
 
 export const metadata: Metadata = {
-  title: "دليل Barcelona الذكي | Travel Smarter",
+  title: "دليل برشلونة الذكي | Travel Smarter",
   description: guide.subtitle,
 };
 
@@ -21,10 +21,10 @@ export default async function BarcelonaGuidePage(props: PageProps<"/guides/barce
         productSlug: PRODUCT_SLUGS.guide,
         purchasableSlug: PRODUCT_SLUGS.guide,
         basePath: "/guides/barcelona",
-        title: "دليل Barcelona الذكي",
-        productName: "دليل Barcelona الكامل",
-        mailSubject: "استفسار عن دليل Barcelona",
-        cityName: "Barcelona",
+        title: "دليل برشلونة الذكي",
+        productName: "دليل برشلونة الكامل",
+        mailSubject: "استفسار عن دليل برشلونة",
+        cityName: "برشلونة",
       }}
       searchParams={await props.searchParams}
     />

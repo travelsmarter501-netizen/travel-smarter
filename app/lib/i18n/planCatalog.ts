@@ -398,6 +398,12 @@ export const PLACE_TEXT: (PlanCatalogEntry & { keys: string[] })[] = [
   { keys: ["barcelona/areas/gracia/description"], ar: "حي هادئ نسبيًا، فيه Park Güell وBunkers del Carmel لمشاهدة الغروب.", en: "A relatively quiet neighbourhood with Park Güell and the Bunkers del Carmel for sunset.", he: "שכונה שקטה יחסית עם Park Güell ו־Bunkers del Carmel לצפייה בשקיעה." },
   { keys: ["barcelona/areas/montjuic/description"], ar: "تلة قائمة بذاتها — خصص لها وقت مستقل، مو بطريقك لمكان ثاني.", en: "A hill of its own — give it separate time, not on your way to somewhere else.", he: "גבעה בפני עצמה — הקדישו לה זמן נפרד, לא בדרך למקום אחר." },
   { keys: ["barcelona/areas/barceloneta/description"], ar: "منطقة الشاطئ والواجهة البحرية — مثالية تختم فيها يوم استكشاف.", en: "The beach and waterfront area — perfect for ending a day of exploring.", he: "אזור החוף וקו המים — מושלם לסיום יום של סיורים." },
+  // 2026-12-05: Barcelona's food categories in Arabic (they were English words); the rows "food-category/barcelona/*" below stay for
+  // plans saved with the old labels.
+  { keys: ["barcelona/foodCategories/local/label"], ar: "مطبخ كتالوني", en: "Catalan cuisine", he: "מטבח קטלוני" },
+  { keys: ["barcelona/foodCategories/tapas/label"], ar: "تاباس", en: "Tapas", he: "טאפאס" },
+  { keys: ["barcelona/foodCategories/desserts/label"], ar: "حلويات", en: "Desserts", he: "קינוחים" },
+  { keys: ["barcelona/foodCategories/casual/label"], ar: "أكل خفيف", en: "Casual", he: "אוכל קליל" },
   { keys: ["barcelona/foodCategories/view/label"], ar: "أجواء / إطلالة", en: "Atmosphere / view", he: "אווירה / נוף" },
   { keys: ["barcelona/foodCategories/restaurants/label","prague/foodCategories/restaurants/label"], ar: "مطاعم", en: "Restaurants", he: "מסעדות" },
   { keys: ["prague/attractions/prague-castle/description"], ar: "مجمع القلعة التاريخي، وفيه كاتدرائية St. Vitus والقصر الملكي القديم وGolden Lane.", en: "The historic castle complex, including St. Vitus Cathedral, the Old Royal Palace and Golden Lane.", he: "מתחם הטירה ההיסטורי, ובו קתדרלת St. Vitus, הארמון המלכותי הישן ו־Golden Lane." },
@@ -646,8 +652,8 @@ export const PLACE_TEXT: (PlanCatalogEntry & { keys: string[] })[] = [
   { keys: ["prague/areas/zizkov-vinohrady/description"], ar: "أحياء سكنية شرق المركز فيها تلال وإطلالات.", en: "Residential neighbourhoods east of the centre with hills and views.", he: "שכונות מגורים ממזרח למרכז עם גבעות ונופים." },
   { keys: ["prague/areas/letna-holesovice/description"], ar: "تلة حديقة Letná ومتحف التقنية شمال النهر.", en: "The Letná park hill and the technical museum, north of the river.", he: "גבעת פארק Letná ומוזיאון הטכנולוגיה, מצפון לנהר." },
   { keys: ["prague/areas/troja/description"], ar: "شمال المدينة: حديقة الحيوان وقصر Troja.", en: "North of the city: the zoo and Troja château.", he: "צפון העיר: גן החיות וארמון Troja." },
-  { keys: ["prague/foodCategories/breakfast/label","vienna/foodCategories/breakfast/label"], ar: "فطور", en: "Breakfast", he: "ארוחת בוקר" },
-  { keys: ["prague/foodCategories/cafes/label","vienna/foodCategories/cafes/label"], ar: "مقاهي", en: "Cafés", he: "בתי קפה" },
+  { keys: ["prague/foodCategories/breakfast/label","vienna/foodCategories/breakfast/label","barcelona/foodCategories/breakfast/label"], ar: "فطور", en: "Breakfast", he: "ארוחת בוקר" },
+  { keys: ["prague/foodCategories/cafes/label","vienna/foodCategories/cafes/label","barcelona/foodCategories/cafes/label"], ar: "مقاهي", en: "Cafés", he: "בתי קפה" },
   { keys: ["prague/foodCategories/local/label"], ar: "مطبخ تشيكي", en: "Czech cuisine", he: "מטבח צ'כי" },
   { keys: ["prague/foodCategories/middle-eastern/label"], ar: "مطبخ شرقي", en: "Middle Eastern cuisine", he: "מטבח מזרחי" },
   { keys: ["vienna/attractions/st-stephens-cathedral/description"], ar: "الكاتدرائية القوطية في قلب فيينا، بسقفها الملون وأبراجها.", en: "The Gothic cathedral in the heart of Vienna, with its colourful tiled roof and towers.", he: "הקתדרלה הגותית בלב וינה, עם גג הרעפים הצבעוני והמגדלים." },

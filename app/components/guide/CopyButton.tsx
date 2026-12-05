@@ -72,7 +72,7 @@ export default function CopyButton({ text, className, lang = "ar" }: { text: str
       aria-label={ui.copyAddress}
       className={`touch-target relative inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition-colors hover:border-teal-300 hover:text-teal-700 ${className ?? ""}`}
     >
-      {copied ? <IconCheck className="h-3.5 w-3.5 text-teal-600" /> : <IconCopy className="h-3.5 w-3.5" />}
+      {copied ? <IconCheck className="h-3.5 w-3.5 text-emerald-700" /> : <IconCopy className="h-3.5 w-3.5" />}
       {copied && (
         <span className="pointer-events-none absolute -top-8 right-1/2 z-10 translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-[11px] font-medium text-white shadow-sm">
           {ui.copied}

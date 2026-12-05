@@ -27,7 +27,7 @@ export default function ChecklistSection({ guideSlug, items }: { guideSlug: stri
               >
                 <span
                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${
-                    done ? "border-teal-600 bg-teal-600 text-white" : "border-slate-300 bg-white"
+                    done ? "border-emerald-700 bg-emerald-700 text-white" : "border-slate-300 bg-white"
                   }`}
                 >
                   {done && <IconCheck className="h-3.5 w-3.5" />}

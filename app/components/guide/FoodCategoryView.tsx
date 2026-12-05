@@ -49,13 +49,13 @@ export default function FoodCategoryView({
       </p>
 
       <div className="relative mt-4">
-        <IconSearch className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <IconSearch className="pointer-events-none absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <input
           type="text"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="دور على مطعم أو منطقة..."
-          className="w-full rounded-full border border-slate-200 bg-white py-2.5 pe-10 ps-4 text-sm text-slate-700 shadow-sm outline-none placeholder:text-slate-400 focus:border-teal-400"
+          className="w-full rounded-full border border-slate-200 bg-white py-2.5 ps-10 pe-4 text-sm text-slate-700 shadow-sm outline-none placeholder:text-slate-400 focus:border-teal-400"
         />
       </div>
 

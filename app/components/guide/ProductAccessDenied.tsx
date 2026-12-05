@@ -23,7 +23,7 @@ export default function ProductAccessDenied({
   signInNext?: string;
 }) {
   return (
-    <main className="flex min-h-[calc(100vh-4rem)] items-center py-12">
+    <main className="theme-brand flex min-h-[calc(100vh-4rem)] items-center py-12">
       <Container className="max-w-md">
         <div className="rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-8">
           <p className="text-4xl">🔒</p>

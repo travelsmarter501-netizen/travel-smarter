@@ -48,12 +48,12 @@ export type DestinationGuidePageConfig = {
    * that only comes with a plan, e.g. Prague's). */
   purchasableSlug?: string;
   basePath: string;
-  /** "دليل Barcelona الذكي" */
+  /** "دليل برشلونة الذكي" */
   title: string;
   /** Access-denied screen: product name and mail subject. */
   productName: string;
   mailSubject: string;
-  /** The city's name inside texts ("شو بتدور عليه في Barcelona؟", "Barcelona بالليل", "Barcelona ببلاش"). */
+  /** The city's name inside texts ("شو بتدور عليه في برشلونة؟", "برشلونة بالليل", "برشلونة ببلاش"). */
   cityName: string;
 };
 
@@ -195,7 +195,7 @@ export default async function DestinationGuidePage({ config, searchParams }: { c
   if (!section) {
     return (
       <>
-        <main className="pb-6">
+        <main className="theme-brand pb-6">
           <Container className="pt-4">
             <BackLink href="/#guides" label="الدلائل السياحية" />
           </Container>
@@ -227,7 +227,7 @@ export default async function DestinationGuidePage({ config, searchParams }: { c
 
   return (
     <>
-      <main className="pb-10">
+      <main className="theme-brand pb-10">
         <Container className="space-y-5 pt-4">
           <BackToGuide basePath={basePath} />
           <h1 className="text-xl font-bold text-slate-900">{sectionTitles(cityName)[section] ?? "الدليل"}</h1>

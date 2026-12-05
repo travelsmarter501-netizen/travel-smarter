@@ -43,13 +43,13 @@ export default function AttractionsExplorer({
   return (
     <div>
       <div className="relative">
-        <IconSearch className="pointer-events-none absolute right-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-400" />
+        <IconSearch className="pointer-events-none absolute start-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-slate-400" />
         <input
           type="text"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={`شو بتدور عليه في ${cityName}؟`}
-          className="w-full rounded-full border border-slate-200 bg-white py-3 pe-11 ps-4 text-sm text-slate-700 shadow-sm outline-none placeholder:text-slate-400 focus:border-teal-400"
+          className="w-full rounded-full border border-slate-200 bg-white py-3 ps-11 pe-4 text-sm text-slate-700 shadow-sm outline-none placeholder:text-slate-400 focus:border-teal-400"
         />
       </div>
 

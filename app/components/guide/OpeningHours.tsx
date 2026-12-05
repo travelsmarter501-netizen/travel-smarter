@@ -173,8 +173,8 @@ export default function OpeningHours({ hours, timeZone: timeZoneProp, plannedWee
             <span className="font-semibold text-slate-900">{displayText}</span>
           </span>
           {showStatus && (
-            <span className={`inline-flex items-center gap-1 text-xs font-semibold ${isOpenForDisplay ? "text-teal-700" : "text-slate-400"}`}>
-              <span className={`h-1.5 w-1.5 rounded-full ${isOpenForDisplay ? "bg-teal-500" : "bg-slate-400"}`} />
+            <span className={`inline-flex items-center gap-1 text-xs font-semibold ${isOpenForDisplay ? "text-emerald-700" : "text-slate-400"}`}>
+              <span className={`h-1.5 w-1.5 rounded-full ${isOpenForDisplay ? "bg-emerald-500" : "bg-slate-400"}`} />
               {statusLabel}
             </span>
           )}
