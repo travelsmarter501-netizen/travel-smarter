@@ -249,6 +249,12 @@ export type CityPlannerModule = {
    */
   strictMealSelection?: boolean;
   /**
+   * Optional: a restaurant is chosen for DINNER only when the whole dinner (from its representative time, MEAL_ASSUMED_DURATION_MINUTES)
+   * fits inside its verified opening hours, also in an undated plan: on the plan date, or else on at least one weekday. Hours that
+   * cannot be verified still never exclude a place. Narrower than strictMealSelection (dinner only, no other meal changes).
+   */
+  dinnerFitsServiceHours?: boolean;
+  /**
    * Optional: count the trip to and from each meal on the day's clock, place lunch from the real timeline, check each
    * restaurant against the meal's estimated start, and reuse another day's restaurant rather than leave a meal slot empty.
    * Unset = unchanged behaviour (Barcelona).

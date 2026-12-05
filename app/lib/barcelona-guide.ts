@@ -4163,47 +4163,49 @@ export const barcelonaGuide: DestinationGuideContent = {
           monday: [
             {
               open: "12:00",
-              close: "22:00",
+              close: "19:00",
             },
           ],
           tuesday: [
             {
               open: "12:00",
-              close: "22:00",
+              close: "19:00",
             },
           ],
           wednesday: [
             {
               open: "12:00",
-              close: "22:00",
+              close: "19:00",
             },
           ],
           thursday: [
             {
               open: "12:00",
-              close: "10:00",
+              close: "19:00",
             },
           ],
           friday: [
             {
               open: "12:00",
-              close: "22:00",
+              close: "19:00",
             },
           ],
           saturday: [
             {
               open: "12:00",
-              close: "22:00",
+              close: "19:00",
             },
           ],
           sunday: [
             {
               open: "12:00",
-              close: "22:00",
+              close: "19:00",
             },
           ],
         },
-        lastVerified: "2026-08",
+        source: "official",
+        sourceUrl: "https://www.grandhotelcentral.com/en/rooftop-barcelona/",
+        lastVerified: "2026-12-05",
       },
       lastVerified: "8/2026",
       dietaryTags: ["coffee"],
@@ -5428,49 +5430,49 @@ export const barcelonaGuide: DestinationGuideContent = {
           monday: [
             {
               open: "12:00",
-              close: "22:00",
+              close: "19:00",
             },
           ],
           tuesday: [
             {
               open: "12:00",
-              close: "22:00",
+              close: "19:00",
             },
           ],
           wednesday: [
             {
               open: "12:00",
-              close: "22:00",
+              close: "19:00",
             },
           ],
           thursday: [
             {
               open: "12:00",
-              close: "22:00",
+              close: "19:00",
             },
           ],
           friday: [
             {
               open: "12:00",
-              close: "22:00",
+              close: "19:00",
             },
           ],
           saturday: [
             {
               open: "12:00",
-              close: "22:00",
+              close: "19:00",
             },
           ],
           sunday: [
             {
               open: "12:00",
-              close: "22:00",
+              close: "19:00",
             },
           ],
         },
         source: "official",
         sourceUrl: "https://www.grandhotelcentral.com/en/rooftop-barcelona/",
-        lastVerified: "2026-08",
+        lastVerified: "2026-12-05",
       },
       entryPriceText: "€20 (يشمل مشروبًا)",
       lastVerified: "8/2026",

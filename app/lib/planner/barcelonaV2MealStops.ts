@@ -180,12 +180,27 @@ export type MealStopCityContext = {
   rules: CityMealStopRules;
   /** Cities with the timing guard: the WHOLE meal (from its representative time) must fit inside the opening hours. */
   strictMealHours?: boolean;
+  /** See CityPlannerModule.dinnerFitsServiceHours. */
+  dinnerFitsServiceHours?: boolean;
   /**
    * Optional (cities with mealLegsInTimeline): minutes between two places. When given, a restaurant is chosen by the real
    * detour it adds to the route between the stops around the meal (never more than the slot's limit), not by area alone.
    */
   travelMinutes?: (fromPlaceId: string, toPlaceId: string) => number | null;
 };
+
+const ALL_WEEKDAYS: Weekday[] = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+
+/**
+ * dinnerFitsServiceHours: false only when the verified hours prove the whole dinner (representative time + assumed duration, within
+ * one opening interval and before last entry) cannot happen: on the plan weekday, or, in an undated plan, on any weekday. Hours that
+ * are not verifiable (canServeMealAt null) never exclude a place.
+ */
+export function dinnerCanFit(hours: FoodPlace["hours"], weekday: Weekday | null): boolean {
+  const start = MEAL_TARGET_WINDOW.dinner.representative;
+  const days = weekday ? [weekday] : ALL_WEEKDAYS;
+  return !days.every((day) => canServeMealAt(hours, day, start, "dinner") === false);
+}
 
 /** The longest detour (minutes of extra travel) a meal may add; a slot without a place inside it stays without one. */
 const MAX_MEAL_DETOUR: Record<MealType, number> = { breakfast: 25, lunch: 20, tapas: 30, dinner: 30 };
@@ -195,6 +210,7 @@ const BARCELONA_MEAL_STOP_CONTEXT: MealStopCityContext = {
   foodCategories: barcelonaGuide.foodCategories,
   clusterCompatibility: BARCELONA_CLUSTER_COMPATIBILITY,
   rules: BARCELONA_MEAL_STOP_RULES,
+  dinnerFitsServiceHours: true,
 };
 
 /**
@@ -296,6 +312,7 @@ function pickBestForSlot(
       const covering = findCoveringInterval(place.hours, weekday, representative);
       if (covering && covering.close < representative + MEAL_ASSUMED_DURATION_MINUTES[mealType]) return false;
     }
+    if (city.dinnerFitsServiceHours && mealType === "dinner" && !dinnerCanFit(place.hours, weekday)) return false;
     if (expectedStart !== undefined && canServeMealAt(place.hours, weekday, expectedStart, mealType) === false) return false;
     return true;
   });

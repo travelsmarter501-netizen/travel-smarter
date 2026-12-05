@@ -465,6 +465,7 @@ export function resolveV2Plan(
     clusterCompatibility: forCity.destinationConfig.dayBuilderConfig.clusterCompatibility,
     rules: forCity.mealStops,
     ...((forCity.strictMealSelection ?? forCity.timingGuard) ? { strictMealHours: true } : {}),
+    ...(forCity.dinnerFitsServiceHours ? { dinnerFitsServiceHours: true } : {}),
     ...(forCity.mealLegsInTimeline ? { travelMinutes: (from: string, to: string) => legMidMinutes(forCity, from, to) } : {}),
   });
   const planMealStopCity = mealStopCityFor(planCity);

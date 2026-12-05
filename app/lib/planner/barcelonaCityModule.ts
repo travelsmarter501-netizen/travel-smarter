@@ -65,6 +65,8 @@ export const BARCELONA_CITY_MODULE: CityPlannerModule = {
   // the closed restaurant is swapped). Days without a violation are generated exactly as before (no strict restaurant selection).
   timingGuard: true,
   strictMealSelection: false,
+  // Dinner only at a restaurant whose verified hours hold the whole dinner, also in undated plans (e.g. a rooftop that closes at 19:00).
+  dinnerFitsServiceHours: true,
   // The trip to and from each restaurant counts on the clock (checked, routed or estimated leg), not a flat 15-minute margin.
   mealTransfersInTimeline: true,
   // A visit that still cannot fit before closing / last entry after the re-order is moved to that day's optional suggestions (with its
