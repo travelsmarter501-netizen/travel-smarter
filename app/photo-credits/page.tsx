@@ -41,7 +41,16 @@ const GUIDES_WITH_OWN_PHOTOS: Record<string, DestinationGuideContent> = { prague
 function guideOnlyCredited(cityId: string): Credited[] {
   const g = GUIDES_WITH_OWN_PHOTOS[cityId];
   if (!g) return [];
-  return [...g.attractions, ...g.foodPlaces, ...g.experiences, ...g.hotels, ...g.beaches, ...g.casinos, ...g.stayAreas, ...g.shoppingAreas, ...g.nightlifeVenues, ...g.mustTryDishes.map((d) => ({ ...d, id: `dish-${d.name}` }))] as unknown as Credited[];
+  return [...g.attractions, ...g.foodPlaces, ...g.experiences, ...g.hotels, ...g.beaches, ...g.casinos, ...g.stayAreas, ...g.shoppingAreas, ...g.nightlifeVenues, ...g.mustTryDishes.map((d) => ({ ...d, id: `dish-${d.name}` })), ...illustrativeCredits(g)] as unknown as Credited[];
+}
+
+/** Illustrative experience photos (2026-12-05): another operator's photo of the same kind of activity, credited under the card's anchor. */
+function illustrativeCredits(g: DestinationGuideContent): Credited[] {
+  return g.experiences.flatMap((e) =>
+    e.illustrativeImage
+      ? [{ id: e.id, name: `${e.name} (صورة توضيحية)`, image: e.illustrativeImage.src, imageAuthor: e.illustrativeImage.author, imageSourceUrl: e.illustrativeImage.sourceUrl, imageLicense: e.illustrativeImage.license, imageLicenseUrl: e.illustrativeImage.licenseUrl, imageSource: "Wikimedia Commons" }]
+      : []
+  );
 }
 
 function creditedPlaces(cityId: string): Credited[] {

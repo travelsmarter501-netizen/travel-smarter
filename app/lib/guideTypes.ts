@@ -358,6 +358,12 @@ export type Experience = ImageCredit &
     name: string;
     /** Omit when no real, licensed photo of the actual experience was found. */
     image?: string;
+    /**
+     * 2026-12-05: a licensed photo of the same KIND of activity by another operator, for an experience with no photo of its own.
+     * Shown only on the experience card, always with the caption "illustrative photo" (PLACE_CARD_TEXT.illustrativePhoto); never
+     * the experience's own `image`, so plans, plan PDFs and saved plans keep their no-photo layout. Credited on /photo-credits.
+     */
+    illustrativeImage?: { src: string; author: string; sourceUrl: string; license: string; licenseUrl: string };
     imagePosition?: string;
     categoryId: string;
     /** Cross-cutting descriptive tags (e.g. "Sunset", "Couples", "Family") used by quick filters — not a primary category. */

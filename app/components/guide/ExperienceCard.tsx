@@ -32,18 +32,23 @@ export default function ExperienceCard({
   const websiteHref = experience.bookingUrl ?? experience.officialUrl;
   const imageLinkHref = websiteHref ?? experience.mapsUrl;
   const imageLinkLabel = websiteHref ? ui.openBooking(experience.name) : ui.openMaps(experience.name);
+  // The experience's own photo, else an illustrative one (same kind of activity, another operator) that always carries its caption.
+  const illustrative = !experience.image ? experience.illustrativeImage : undefined;
+  const photoSrc = experience.image ?? illustrative?.src;
+  const photoAuthor = illustrative ? illustrative.author : experience.imageAuthor;
+  const photoLicense = illustrative ? illustrative.license : experience.imageLicense;
 
   return (
     <article className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      {imageLinkHref && experience.image ? (
+      {imageLinkHref && photoSrc ? (
         <ExternalLink
           href={imageLinkHref}
           aria-label={imageLinkLabel}
           className="group relative block aspect-[4/3] w-full cursor-pointer overflow-hidden bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
         >
-          {experience.image ? (
+          {photoSrc ? (
             <Image
-              src={experience.image}
+              src={photoSrc}
               alt={experience.name}
               fill
               sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
@@ -55,6 +60,11 @@ export default function ExperienceCard({
               <span className="text-2xl">🔥</span>
               <span className="text-[11px] font-medium">{ui.noImage}</span>
             </div>
+          )}
+          {illustrative && (
+            <span className="absolute inset-x-2 bottom-2 rounded-md bg-slate-900/75 px-2 py-1 text-[11px] font-medium leading-4 text-white">
+              {ui.illustrativePhoto}
+            </span>
           )}
           <button
             type="button"
@@ -71,9 +81,9 @@ export default function ExperienceCard({
           </button>
         </ExternalLink>
       ) : null}
-      {imageLinkHref && experience.image && <PhotoCreditLink placeId={experience.id} author={experience.imageAuthor} license={experience.imageLicense} lang={lang} />}
-      <div className={`relative flex flex-1 flex-col p-4 ${imageLinkHref && experience.image ? "" : "pl-14"}`}>
-        {!(imageLinkHref && experience.image) && <CardFavoriteButton isFavorite={isFavorite} onToggle={onToggleFavorite} addLabel={ui.favoriteAdd} removeLabel={ui.favoriteRemove} />}
+      {imageLinkHref && photoSrc && <PhotoCreditLink placeId={experience.id} author={photoAuthor} license={photoLicense} lang={lang} />}
+      <div className={`relative flex flex-1 flex-col p-4 ${imageLinkHref && photoSrc ? "" : "pl-14"}`}>
+        {!(imageLinkHref && photoSrc) && <CardFavoriteButton isFavorite={isFavorite} onToggle={onToggleFavorite} addLabel={ui.favoriteAdd} removeLabel={ui.favoriteRemove} />}
         <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
           <p dir="auto" className="text-sm font-bold text-slate-900">
             {experience.name}
