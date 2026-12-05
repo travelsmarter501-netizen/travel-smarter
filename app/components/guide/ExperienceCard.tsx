@@ -8,6 +8,7 @@ import RatingBadge from "./RatingBadge";
 import type { Experience } from "../../lib/guideTypes";
 import type { Weekday } from "../../lib/hours";
 import { PLACE_CARD_TEXT, type PlanLanguage } from "../../lib/i18n/planText";
+import { guideTagLabel } from "../../lib/i18n/guideTags";
 import { PhotoCreditLink, TimesText } from "../smart-planner/planDisplay";
 
 export default function ExperienceCard({
@@ -106,7 +107,7 @@ export default function ExperienceCard({
         <div className="mt-2 flex flex-wrap gap-1.5">
           {experience.tags.map((tag) => (
             <span key={tag} className="rounded-full bg-slate-50 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-              {tag}
+              {guideTagLabel(tag, lang)}
             </span>
           ))}
         </div>

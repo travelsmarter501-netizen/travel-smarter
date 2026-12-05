@@ -1,0 +1,265 @@
+# Prague guide: sources
+
+First written 2026-11-29 (guide launch); kept in the repository since 2026-12-05. The 2026-12-05 review round is at the end.
+
+Every fact in the guide-only content of `app/lib/prague-guide.ts`, with its source. Planner places (attractions, areas, food, the
+planner's shopping places, the river cruise, Reduta) keep the sources already recorded in `app/lib/planner/prague/praguePlaces.ts`.
+
+## Transport (section "كيف تتنقل؟", tips, mistakes)
+
+**PID (Prague public transport), `pid.cz`:**
+- [New PID tariff from 1 January 2026](https://pid.cz/en/new-pid-tariff-from-1-january-2026-dont-pay-more-than-you-have-to/), [tickets](https://pid.cz/en/tickets/), [airport and stations](https://pid.cz/en/travel-information/airport-and-stations/).
+- **Prices (CZK, paper / app):**
+
+  | Ticket | Paper | App |
+  |---|---|---|
+  | 30 minutes | 39 | 36 |
+  | 90 minutes | 50 | 46 |
+  | 24 hours | 150 | 140 |
+  | 72 hours | 350 | 340 |
+
+- **Using a ticket:**
+  - Validate a paper ticket once, in the yellow validator. A second validation makes it invalid.
+  - Activate an app ticket at least 60 seconds before the trip.
+  - Contactless card payment works in the vehicles.
+- **Validity:** 24/72-hour tickets are not valid on AE. The Petřín funicular is included.
+- **Hours:** metro about 5:00–midnight; night trams 91–99.
+- **Fines:** 1,200 CZK paid on the spot / 1,500 CZK within 15 days / 2,000 CZK otherwise.
+- **Free travel:**
+  - under 6;
+  - 6–10 with no document;
+  - 10–15 with a valid card;
+  - 65+ with an ID showing the date of birth.
+
+**From the airport:**
+- Bus 59 to Veleslavín, then metro A: about 35 minutes to the centre in total (pid.cz's journey time is for bus + metro, not the bus alone), standard ticket.
+- AE to the main railway station, about 40 minutes ([prg.aero](https://www.prg.aero/en/airport-express)) or about 45 minutes (pid.cz), 200 CZK.
+- Standard PID tickets are not valid on AE (prg.aero).
+
+**Taxi** ([prague.eu getting around](https://prague.eu/en/getting-around/)):
+- Maximum rates: 60 CZK start, 36 CZK per km, 7 CZK per minute waiting.
+- Book by app or phone; hailing on the street is usually much more expensive. Ask for a receipt.
+- Apps: Liftago, Bolt, Uber.
+- Shared bikes and scooters: Rekola, Nextbike, Bolt, Lime.
+
+**Visitor rules** ([prague.eu Enjoy Respect](https://prague.eu/en/enjoy-respect/)):
+- No drinking alcohol in public in the centre.
+- Quiet hours after 22:00; the fine for disturbing the peace is €400.
+- Selling tours on the street in the centre is illegal.
+- Park shared bikes and scooters only in designated areas; do not ride on sidewalks.
+
+## Money ([Czech National Bank, ten golden rules for currency exchange](https://www.cnb.cz/en/supervision-financial-market/consumer-protection-and-financial-literacy/consumer-protection/ten_golden_rules_currency_exchange/))
+
+- No commission on exchange, except coins and cheques. Read the rate list. Ask for a receipt.
+- Right to cancel within 3 hours, free of charge, for up to the equivalent of €1,000.
+
+## Dishes ([VisitCzechia](https://www.visitczechia.com/en-us/things-to-do/places/gastronomic-tourism/czech-cuisine-and-regional-products))
+
+| Dish | What the source says | Page |
+|---|---|---|
+| Svíčková | Beef with cream sauce, dumplings, cranberries; "national dish" | [svíčková na smetaně](https://www.visitczechia.com/en-us/things-to-do/places/gastronomic-tourism/czech-cuisine-and-regional-products/g-svickova-na-smetane) |
+| Guláš | Usually beef, stewed with onions | [goulash recipe](https://www.visitczechia.com/en-us/things-to-do/places/gastronomic-tourism/recipes/g-goulash), [Czech cuisine news](https://www.visitczechia.com/en-us/news/2026/02/n-controversial-czech-cuisine) |
+| Smažený sýr | Breaded fried cheese, "probably the only meatless dish" on the menu | [Czech cuisine news](https://www.visitczechia.com/en-us/news/2026/02/n-controversial-czech-cuisine) |
+| Koláče | Sweet pastries | VisitCzechia traditions / cuisine pages |
+| Trdelník | Not presented as a traditional Czech pastry; roots probably in Transylvania | [trdelník](https://www.visitczechia.com/en-us/things-to-do/places/gastronomic-tourism/czech-cuisine-and-regional-products/c-trdelnik-chimney-cake-in-czechia) |
+
+The pork note is "depends, ask" for every dish: VisitCzechia says pork is the base of many Czech dishes.
+
+## Neighbourhoods ("وين تسكن؟")
+
+- **Vinohrady:** Art Nouveau buildings, Náměstí Míru ([prague.eu walk](https://prague.eu/en/from-vinohrady-to-zizkov-searching-for-bohemian-prague/)).
+- **Karlín:** fashionable since its rebirth after the 2002 floods, metro B ([prague.eu Karlín](https://prague.eu/en/the-karlin-story-from-rags-to-riches/)).
+- **Staré Město, Malá Strana, Nové Město:**
+  - No prague.eu district page could be read.
+  - The pros and cons are the guide's own short descriptions, based on the planner's areas and places (what is near, what is uphill).
+  - No figures and no unverified facts.
+
+## Evening venues ("براغ بالليل")
+
+Each venue's prague.eu detail page (name, address, description, hours, price where given):
+- **Jazz:** [Ungelt](https://prague.eu/en/objevujte/jazz-blues-club-ungelt/), [U Malého Glena](https://prague.eu/en/objevujte/u-maleho-glena/), [Jazz Dock](https://prague.eu/en/objevujte/jazz-dock/).
+- **Live music:** [Lucerna Music Bar](https://prague.eu/en/objevujte/lucerna-music-bar/), [Roxy](https://prague.eu/en/objevujte/roxy/), [Cross Club](https://prague.eu/en/objevujte/cross-club/).
+- **Views:** [Sky Lounge 360](https://prague.eu/en/objevujte/sky-lounge-360/), [Cloud 9](https://prague.eu/en/objevujte/cloud-9-sky-bar-lounge/), [Glass Bar (Dancing House)](https://prague.eu/en/objevujte/ginger-fred-dancing-house/).
+- **Beer halls:** [U Fleků](https://prague.eu/en/objevujte/u-fleku-brewery-and-restaurant/), [U Zlatého tygra](https://prague.eu/en/objevujte/u-zlateho-tygra-beerhall/).
+- **Official websites:** as linked from prague.eu.
+
+## Experiences, shopping
+
+**Image Theatre** ([official programme page](https://www.imagetheatre.cz/program-a-vstupenky/)):
+- Address: Národní 25.
+- Length: 75–90 minutes, no interval; evening shows at 20:00; box office from 16:00.
+- Prices: 590 / 450 CZK, and 660 / 500 CZK from 1 January 2027.
+
+**National Theatre** ([official site](https://www.narodni-divadlo.cz/en)): address Ostrovní 225/1, and the box office hours.
+
+**Estates Theatre** ([prague.eu](https://prague.eu/en/objevujte/estates-theatre-stavovske-divadlo/)): part of the National Theatre, address Železná, box office Železná 24.
+
+**Fashion Arena Prague Outlet** ([prague.eu](https://prague.eu/en/objevujte/fashion-arena-prague-outlet/)):
+- Zamenhofova 440, Štěrboholy.
+- Daily 10:00–20:00; closed 24 and 25 December and 1 January.
+- "largest outlet center in the Czech Republic".
+
+**Changing of the Guard** ([prague.eu Prague Castle](https://prague.eu/en/objevujte/prague-castle-prazsky-hrad/)):
+- Daily at noon in the first courtyard.
+- Every hour 9:00–18:00 at the gates.
+- hrad.cz could not be read (403).
+
+## Hotels (Google Maps, read 2026-11-29: address, area, rating, reviews, point)
+
+| Hotel | Address | Google rating |
+|---|---|---|
+| Four Seasons Hotel Prague | Veleslavínova 1098/2a | 4.7 (2292) |
+| Mandarin Oriental, Prague | Nebovidská 459/1 | 4.8 (967) |
+| Augustine Hotel, Prague | Letenská 12/33 | 4.7 (897) |
+| Hotel Paris Prague | U Obecního domu 1 | 4.6 (1526) |
+
+- **Websites:** Four Seasons's own site refused automated reading (403); Mandarin Oriental's loaded. The Augustine's site had a certificate error, so no link. The "hotelparis.cz" domain belongs to a different hotel in another town, so no link.
+- **Not included:** Aria Hotel Prague (no licensed photo; its site refused the connection).
+
+## Casino
+
+- **Licence:** [Ministry of Finance, permitted gambling games, as of 27 July 2026](https://mf.gov.cz/cs/kontrola-a-regulace/hazardni-hry/prehledy-a-statistiky/prehledy-hazardnich-her-dle-zhh/2026/informativni-prehled-povolenych-hazardnich-her-dle-64728). The XLSX was read locally as data: "živá hra" (live games) at Václavské náměstí 840/5, Praha 1, operator VIP CLUB a.s., 18 tables, permit until 21 November 2027.
+- **Name, hours, rating:** Google Maps, Casino Ambassador at the same address: open 24 hours, 3.7 (1032).
+- **Not stated in the guide:** entry conditions (no official source was read for them).
+
+## Pre-travel checklist
+
+- **EES:** fully operational since 10 April 2026 ([European Commission, Smart Borders](https://home-affairs.ec.europa.eu/policies/schengen/smart-borders_en)).
+- **ETIAS:** scheduled for the last quarter of 2026; the exact date is to be announced ([EES vs ETIAS, April 2026](https://home-affairs.ec.europa.eu/news/main-differences-between-ees-and-etias-what-travellers-need-know-2026-04-28_en)). No confirmed date found on 2026-11-29, so the guide says to check [travel-europe.europa.eu](https://travel-europe.europa.eu/) before travelling.
+- **Emergency number 112:** [prague.eu important contacts](https://prague.eu/en/important-contacts/).
+
+## Photos (Wikimedia Commons; licence from the Commons API; each photo looked at; local copies in `public/images-prague/guide/`)
+
+| File in the guide | Commons file | Author | Licence |
+|---|---|---|---|
+| dish-svickova.jpg | Restaurace Pod kaštanem, Hory, Czech Republic June 2022 - Svíčková na smetaně.jpg | Sharon Hahn Darlin | CC BY 2.0 |
+| dish-gulas.jpg | Karlovarské knedlíky.JPG | 01x07x2022000 | CC0 |
+| dish-smazeny-syr.jpg | Smažený sýr s tatarskou omáčkou a brambory.jpg | Oldsoft | CC0 |
+| dish-kolace.jpg | Traditional Czech koláče in Sušice.jpg | VictoriaRomarniuc | CC BY-SA 4.0 |
+| dish-trdelnik.jpg | Trdelník in Prague, Czech Republic - 20140712.jpg | Jacklee. | CC BY-SA 4.0 |
+| stay-stare-mesto.jpg | Prague 07-2016 View from Old Town Hall Tower img3.jpg | A.Savin | FAL |
+| stay-mala-strana.jpg | 20190817 View of Malá Strana from Petřín 1354 5556.jpg | Jakub Hałun | CC BY-SA 4.0 |
+| stay-nove-mesto.jpg | Praha - Václavské náměstí - View South.jpg | Txllxt TxllxT | CC BY-SA 4.0 |
+| stay-vinohrady.jpg | Praha - kostel sv. Ludmily, náměstí Míru.jpg | Alena Tučímová | CC BY-SA 4.0 |
+| stay-karlin.jpg | Karlín, Křižíkova 35.jpg | ŠJů | CC BY 4.0 |
+| hotel-four-seasons.jpg | Praha Four Seasons 1.jpg | VitVit | CC BY-SA 4.0 |
+| hotel-mandarin.jpg | Malá Strana Mandarin vstup.jpg | VitVit | CC BY-SA 4.0 |
+| hotel-augustine.jpg | Letenská, Augustine Hotel.jpg | ŠJů (cs:ŠJů) | CC BY-SA 3.0 |
+| hotel-paris.jpg | Praha, Staré Město, U Obecního domu, Hotel Paříž 02.jpg | Daniel Baránek | CC BY-SA 3.0 |
+| casino-ambassador.jpg | Hotel Ambassador Praha.jpg | Eliška Jindříšková | CC BY-SA 4.0 |
+| shop-fashion-arena.jpg | Štěrboholy, Fashion Arena, přes parkoviště.jpg | ŠJů (cs:ŠJů) | CC BY-SA 3.0 |
+
+- **Replaced:** the first fried-cheese photo showed a glass of beer, so it was swapped for a CC0 photo without alcohol.
+- **Photo spots:** they reuse the planner attractions' photos, already verified.
+
+## Review round 2026-12-05 (batch 1: guide, design, options, photos)
+
+### Hotels added
+
+Official site read 2026-12-05; address, area, rating and point from Google Maps the same day. The price is a tier only, never a figure.
+
+| Hotel | Tier | Address | Official site | Google rating |
+|---|---|---|---|---|
+| Hotel Josef | mid | Rybná 20, Staré Město | [hoteljosef.com](https://www.hoteljosef.com) (design hotel) | 4.7 (1282) |
+| Mosaic House | mid | Odborů 278/4, Nové Město | [mosaichouse.com](https://www.mosaichouse.com) (design hotel; hotel rooms only, no dorms) | 4.7 (4732) |
+| Mama Shelter Prague | mid | Veletržní 1502/20, Holešovice | [mamashelter.com/prague](https://mamashelter.com/prague/) (238 rooms) | 4.5 (4077) |
+| Czech Inn | budget | Francouzská 240/76, Vršovice | [czechinn.com](https://czechinn.com) (hostel: dorms, pod beds, private rooms, apartments) | 4.4 (2416) |
+| Sir Toby's Hostel | budget | Dělnická 24, Holešovice | [sirtobys.com](https://www.sirtobys.com) (hostel: dorms, pod beds, private rooms) | 4.5 (1427) |
+
+- **Luxury hotels:** the price text now starts with «فاخر».
+- **Augustine:** now "Augustine, a Luxury Collection Hotel, Prague".
+  - Official page: [marriott.com](https://www.marriott.com/hotels/travel/prglc-augustine-a-luxury-collection-hotel-prague/) (Letenská 12/33).
+  - augustinehotel.com timed out.
+- **Hotel Paris:** [hotel-paris.cz](https://www.hotel-paris.cz) (with a hyphen), U Obecního domu 1, five stars.
+  - This is not the "hotelparis.cz" domain noted above.
+- **Not added:** Hotel Hoffmeister (upscale, not mid-range).
+
+### Evening venues added
+
+**Beer halls:**
+- **U Medvídků** ([prague.eu](https://prague.eu/en/objevujte/u-medvidku-restaurant-and-brewery/)):
+  - Mon–Sat 11:30–23:00, Sun 12:00–22:00.
+  - Microbrewery with unfiltered beer in wooden barrels.
+- **Lokál Dlouhááá** ([prague.eu](https://prague.eu/en/objevujte/lokal-dlouhaaa/)):
+  - Mon–Sat 11:00–0:00, Sun 11:00–22:00.
+  - Pilsner on draught; booking recommended in the evening.
+
+**Live music:**
+- **Rock Café** ([prague.eu](https://prague.eu/en/objevujte/rock-cafe/)): hours by weekday.
+- **Palác Akropolis** ([palacakropolis.cz](https://www.palacakropolis.cz/)):
+  - Concerts on most days in the programme.
+  - No bar hours are published, so none are shown.
+
+**Views:**
+- **Terasa U Prince** ([terasauprince.com](https://www.terasauprince.com/)):
+  - Daily 9:00–23:30.
+  - Rooftop on the 5th floor of Hotel U Prince, with a view of the Astronomical Clock and Týn.
+  - Partly roofed and heated.
+  - Visitors who come only for the view may pay an entry with a drink.
+
+**Not added:**
+- Pivovarský dům: both domains redirect to other sites.
+- T-Anker: certificate error on its site.
+- The Syrian Chef: its domain does not resolve.
+- Pařížská and Wenceslas Square as shopping entries: no prague.eu place page found. Shopping stays at four places.
+
+### Food (guide only, never in the planner)
+
+**Damascus House** ([damascushouse.cz](https://damascushouse.cz/)):
+- Address: Hybernská 1011/28.
+- Hours: Sun–Thu 9:00–23:30; Fri–Sat 9:00–0:30; the kitchen closes at 23:00.
+- The site states "100% halal".
+- Google rating: 4.8 (3434).
+
+### Experiences
+
+**Czech Philharmonic, Rudolfinum:**
+- Box office ([practical information](https://ceskafilharmonie.cz/prakticke-informace/)): weekdays 10:00–18:00 (July–August 10:00–15:00), and on concert days until the concert starts.
+- Prices depend on the concert; see the [official site](https://ceskafilharmonie.cz/en/).
+
+**Prague Boats sightseeing cruise** ([prague-boats.cz](https://www.prague-boats.cz/one-hour-river-cruise/)):
+- 50 minutes. "Every day, year-round", with a heated main deck.
+- Departs from pier 3B at Čech Bridge, Dvořák Embankment. Ticket office daily 9:00–21:00.
+- €18 per adult (€16.20 online); children 3–11 €10.80 online.
+- December departure times were not readable.
+
+**Our planner cruise (Prague Steamboat Company)**, read on [paroplavba.cz](https://www.paroplavba.cz/) and [praguesteamboats.com](https://www.praguesteamboats.com/) on 2026-12-05:
+- The 55-minute "Hodinová plavba" has no winter 2026/27 dates. Dates and online sales start in February 2027.
+- The Rašínovo office is closed until the 2027 season.
+- The winter cruises listed on paroplavba.cz (Advent, New Year's Eve, lunch and dinner) are Prague Boats products from Dvořákovo nábřeží.
+- This agrees with the planner's "closed November–March" (prague.eu). The planner data is unchanged.
+
+### Photos
+
+Wikimedia Commons; licence and author from the Commons API on 2026-12-05. Each photo was looked at before use. 960 px copies are in `public/images-prague/guide/`.
+
+| File in the guide | Commons file | Author | Licence |
+|---|---|---|---|
+| hotel-josef.jpg | Praha Stare Mesto Hotel Josef 1.jpg | JiriMatejicek | CC BY-SA 3.0 |
+| hotel-mosaic-house.jpg | Praha Nove Mesto Odboru 4 Mosaic House a.jpg | JiriMatejicek | CC BY-SA 4.0 |
+| hotel-mama-shelter.jpg | 2023 Prague Mama Shelter.jpg | Qasinka | CC0 |
+| hotel-czech-inn.jpg | Praha Vinohrady Francouzska 76 Czech Inn.jpg | JiriMatejicek | CC BY-SA 3.0 |
+| hotel-sir-tobys.jpg | Praha Holesovice Delnicka 24 Sir Toby s.jpg | JiriMatejicek | CC BY-SA 3.0 |
+| night-jazz-ungelt.jpg | Praha Stare Mesto Tynska 10 Jazz Club Ungelt.jpg | JiriMatejicek | CC BY-SA 3.0 |
+| night-u-maleho-glena.jpg | Karmelitska 23 - U Maleho Glena.jpg | Matěj Baťha | CC BY-SA 2.5 |
+| night-jazz-dock.jpg | Praha, Jazz Dock.jpg | Palickap | CC BY-SA 4.0 |
+| night-cross-club.jpg | Cross Club Prague, Praha 7 - Holešovice.jpg | Fry72 | CC BY-SA 4.0 |
+| night-u-fleku.jpg | U Fleků (2).jpg | Elekes Andor | CC BY-SA 4.0 |
+| night-u-zlateho-tygra.jpg | U zlatého tygra (Staré Město).jpg | Yair Haklai | CC BY-SA 4.0 |
+| night-u-medvidku.jpg | Praha Staré Město U Medvídků.jpg | Ewwwa | CC BY-SA 3.0 |
+| night-rock-cafe.jpg | Rock Café music club (Prague).01.jpg | Nenea hartia | CC BY-SA 4.0 |
+| night-palac-akropolis.jpg | Palác Akropolis.jpg | cs:ŠJů | CC BY-SA 3.0 |
+| exp-rudolfinum.jpg | Koncertní dům Rudolfinum (Staré Město), Praha 1.JPG | Lehotsky | CC BY-SA 3.0 |
+| exp-national-theatre.jpg | Národní divadlo 1.jpg | Karelj | Public domain |
+| exp-estates-theatre.jpg | Stavovské divadlo 1b.jpg | VitVit | CC BY-SA 4.0 |
+
+**Cover photo:** `Prague (6365119737).jpg`, Moyan Brenn from Italy, CC BY 2.0. It is now listed on /photo-credits.
+
+**Looked at again and kept unchanged:**
+- Guláš (`Karlovarské knedlíky.JPG`): the photo shows guláš with Karlovy Vary dumplings, so it is the right dish despite the file name.
+- The planner's Charles Bridge and Petřín Tower photos: wide views, but they show the place.
+- Staré Město: Old Town Square seen from the Old Town Hall tower.
+
+**Rejected after looking:**
+- The Hotel U Prince entrance: its sign is for a different bar.
+- A "Black Light Theatre" sign: not Image Theatre.

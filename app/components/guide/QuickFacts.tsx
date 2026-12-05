@@ -6,7 +6,7 @@ export default function QuickFacts({ name, facts }: { name: string; facts: Quick
     <section className="py-10">
       <Container>
         <h2 className="text-lg font-bold text-slate-900">
-          <span dir="ltr" className="inline-block">
+          <span dir="auto" className="inline-block">
             {name}
           </span>{" "}
           بسرعة

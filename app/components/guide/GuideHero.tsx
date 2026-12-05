@@ -36,7 +36,7 @@ export default function GuideHero({
 
       <Container className="relative -mt-24 pb-4 sm:-mt-28">
         <div className="rounded-3xl bg-white p-6 shadow-xl sm:p-8">
-          <p dir="ltr" className="flex items-center gap-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">
+          <p dir="auto" className="flex items-center gap-2 text-2xl font-extrabold text-slate-900 sm:text-3xl">
             <span>{name}</span>
             <Flag code={countryCode} countryName={country} className="h-5 w-7" />
           </p>

@@ -53,11 +53,28 @@ function illustrativeCredits(g: DestinationGuideContent): Credited[] {
   );
 }
 
+/**
+ * City cover photos shown on the guide page (content.ts `image`, a Commons thumbnail). Prague: licence and author read from the Commons
+ * API on 2026-12-05. The Barcelona and Budapest covers are not listed yet (Barcelona photo work deferred by the owner, 2026-12-05).
+ */
+const COVER_CREDITS: Record<string, Credited> = {
+  prague: {
+    id: "cover-prague",
+    name: "براغ — صورة الغلاف",
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Prague_%286365119737%29.jpg/1280px-Prague_%286365119737%29.jpg",
+    imageAuthor: "Moyan Brenn from Italy",
+    imageSourceUrl: "https://commons.wikimedia.org/wiki/File:Prague_(6365119737).jpg",
+    imageLicense: "CC BY 2.0",
+    imageLicenseUrl: "https://creativecommons.org/licenses/by/2.0",
+    imageSource: "Wikimedia Commons",
+  },
+};
+
 function creditedPlaces(cityId: string): Credited[] {
   const city = getCityPlannerModule(cityId);
   if (!city) return [];
   const p = city.places;
-  const all = [...p.attractions, ...p.experiences, ...p.foodPlaces, ...p.nightlifeVenues, ...p.shoppingAreas, ...(p.beaches ?? []), ...guideOnlyCredited(cityId)] as unknown as Credited[];
+  const all = [...p.attractions, ...p.experiences, ...p.foodPlaces, ...p.nightlifeVenues, ...p.shoppingAreas, ...(p.beaches ?? []), ...guideOnlyCredited(cityId), ...(COVER_CREDITS[cityId] ? [COVER_CREDITS[cityId]] : [])] as unknown as Credited[];
   const seen = new Set<string>();
   return all
     .filter((x) => x.image && x.imageAuthor && !seen.has(x.image) && seen.add(x.image))

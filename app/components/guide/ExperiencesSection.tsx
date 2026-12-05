@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import ExperienceCard from "./ExperienceCard";
 import { useFavorites } from "../../lib/useFavorites";
 import type { Experience, ExperienceCategory } from "../../lib/guideTypes";
+import { guideTagLabel } from "../../lib/i18n/guideTags";
 
 /** Cross-cutting quick filters that match a tag, not a primary category — only shown when at least 2 experiences carry that tag. */
 const QUICK_TAGS = ["Sunset", "Couples", "Family"];
@@ -29,7 +30,7 @@ export default function ExperiencesSection({
     () => [
       { id: "all", label: "🔥 الكل" },
       ...categories.map((category) => ({ id: category.id, label: `${category.icon} ${category.label}` })),
-      ...availableQuickTags.map((tag) => ({ id: `tag:${tag}`, label: tag === "Sunset" ? "🌅 Sunset" : tag === "Couples" ? "💑 Couples" : "👨‍👩‍👧 Family" })),
+      ...availableQuickTags.map((tag) => ({ id: `tag:${tag}`, label: `${tag === "Sunset" ? "🌅" : tag === "Couples" ? "💑" : "👨‍👩‍👧"} ${guideTagLabel(tag)}` })),
     ],
     [categories, availableQuickTags]
   );

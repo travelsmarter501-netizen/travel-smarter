@@ -202,7 +202,7 @@ export default async function DestinationGuidePage({ config, searchParams }: { c
 
           <GuideHero
             image={destination.image}
-            name={destination.name}
+            name={cityName}
             countryCode={destination.countryCode}
             country={destination.country}
             title={title}
@@ -211,7 +211,7 @@ export default async function DestinationGuidePage({ config, searchParams }: { c
             showPurchaseCta={false}
           />
 
-          <QuickFacts name={destination.name} facts={guide.quickFacts} />
+          <QuickFacts name={cityName} facts={guide.quickFacts} />
 
           <Container>
             <h2 className="text-lg font-bold text-slate-900">وين تحب تبدأ؟</h2>

@@ -16,7 +16,7 @@ export default function MobileBottomNav({ basePath }: { basePath: string }) {
   const currentSection = searchParams.get("s");
 
   return (
-    <nav className="sticky bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md lg:hidden">
+    <nav className="theme-brand sticky bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md lg:hidden">
       <div className="mx-auto flex max-w-lg items-stretch justify-around">
         {items.map((item) => {
           const isActive = item.id === "home" ? pathname === basePath && !currentSection : currentSection === item.id;
