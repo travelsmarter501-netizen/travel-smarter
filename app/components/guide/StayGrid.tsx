@@ -16,7 +16,7 @@ export default function StayGrid({ areas }: { areas: StayArea[] }) {
           </div>
 
           <div className="p-4">
-            <p className="text-xs font-semibold text-slate-500">Best for</p>
+            <p className="text-xs font-semibold text-slate-500">مناسب لـ</p>
             <div className="mt-1 flex flex-wrap gap-1.5">
               {area.bestFor.map((label) => (
                 <span key={label} className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700">
@@ -25,8 +25,8 @@ export default function StayGrid({ areas }: { areas: StayArea[] }) {
               ))}
             </div>
 
-            <p className="mt-3 text-sm font-bold text-slate-900" dir="ltr">
-              Price: <span className="font-normal text-slate-600">{area.priceLevel}</span>
+            <p className="mt-3 text-sm font-bold text-slate-900">
+              الأسعار: <bdi dir="ltr" className="font-normal text-slate-600">{area.priceLevel}</bdi>
             </p>
 
             <div className="mt-2 space-y-1">
