@@ -37,6 +37,8 @@ const CC_BY_SA_4 = "https://creativecommons.org/licenses/by-sa/4.0";
 const CC_BY_SA_3 = "https://creativecommons.org/licenses/by-sa/3.0";
 const CC_BY_SA_25 = "https://creativecommons.org/licenses/by-sa/2.5";
 const CC0 = "https://creativecommons.org/publicdomain/zero/1.0/";
+/** Owner's decision 2026-12-06: a photo from the place's own site or a listing, no licence, credited to the site (see praguePhotos.ts). */
+const OWNER_SITE_RIGHTS = "© all rights reserved";
 
 /**
  * Area tiles (2026-12-06): photos already in the project, each licensed and credited on /photo-credits under the place or stay area that
@@ -75,7 +77,7 @@ export const PRAGUE_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
   venue({ id: "jazz-dock", image: "/images-prague/guide/night-jazz-dock.jpg", ...commons("Praha, Jazz Dock.jpg", "Palickap", "CC BY-SA 4.0", CC_BY_SA_4), name: "Jazz Dock", categoryId: "jazz", area: "Smíchov", address: "Janáčkovo nábřeží 2, 150 00 Praha 5", description: "نادي جاز حديث على ضفة نهر Vltava.", officialUrl: "https://www.jazzdock.cz", tags: ["jazz", "river"], hoursText: "الإثنين–الأربعاء 17:00–02:00 · الخميس–الجمعة 15:00–03:00 · السبت 13:00–03:00 · الأحد 13:00–02:00", sourceUrl: "https://prague.eu/en/objevujte/jazz-dock/" }),
   venue({ id: "lucerna-music-bar", image: "/images-prague/guide/night-lucerna-music-bar.jpg", ...commons("Kapela Balthazar.jpg", "Radek Schenk", "CC BY-SA 4.0", CC_BY_SA_4), name: "Lucerna Music Bar", categoryId: "live-music", area: "Nové Město", address: "Vodičkova 36, 110 00 Praha 1", description: "من أشهر نوادي الموسيقى الحية ببراغ، وإله تاريخ طويل.", officialUrl: "https://www.musicbar.cz", tags: ["live-music"], sourceUrl: "https://prague.eu/en/objevujte/lucerna-music-bar/" }),
   // 2026-12-06 (owner): a concert inside Roxy (The Silver Spoons, 10 Mar 2019). It shows the stage and the band, not the hall as it looks today.
-  venue({ id: "roxy", image: "/images-prague/guide/night-roxy.jpg", ...commons("The Silver Spoons v Roxy.jpg", "Patrik Veltruský / www.veltrusky.net", "CC BY-SA 4.0", CC_BY_SA_4), name: "Roxy", categoryId: "live-music", area: "Staré Město", address: "Dlouhá 33, 110 00 Praha 1", description: "نادي موسيقى عريق بوسط المدينة؛ المواعيد حسب الحفلات.", officialUrl: "https://www.roxy.cz", tags: ["live-music", "club"], sourceUrl: "https://prague.eu/en/objevujte/roxy/" }),
+  venue({ id: "roxy", image: "/images-prague/guide/night-roxy-hall.jpg", imageSource: "technoairlines.com", imageAuthor: "Techno Airlines", imageSourceUrl: "https://www.technoairlines.com/club/roxy-prague", imageLicense: OWNER_SITE_RIGHTS, name: "Roxy", categoryId: "live-music", area: "Staré Město", address: "Dlouhá 33, 110 00 Praha 1", description: "نادي موسيقى عريق بوسط المدينة؛ المواعيد حسب الحفلات.", officialUrl: "https://www.roxy.cz", tags: ["live-music", "club"], sourceUrl: "https://prague.eu/en/objevujte/roxy/" }),
   venue({ id: "cross-club", image: "/images-prague/guide/night-cross-club.jpg", ...commons("Cross Club Prague, Praha 7 - Holešovice.jpg", "Fry72", "CC BY-SA 4.0", CC_BY_SA_4), name: "Cross Club", categoryId: "live-music", area: "Holešovice", address: "Plynární 23, 170 00 Praha 7", description: "مركز ثقافي بتصميم مميز جدًا، بيخلط أنواع موسيقى وفنون مختلفة.", officialUrl: "https://www.crossclub.cz", tags: ["live-music", "design"], hoursText: "المقهى: الإثنين–الخميس 14:00–00:00 · الجمعة–السبت 14:00–01:30 · الأحد 14:00–23:00", sourceUrl: "https://prague.eu/en/objevujte/cross-club/" }),
   venue({ id: "sky-lounge-360", name: "Sky Lounge 360", categoryId: "views", area: "Nové Město", address: "náměstí Republiky 3/4, 110 00 Praha 1", description: "لاونج على سطح بإطلالة بانورامية، حلو وقت الغروب.", officialUrl: "https://skylounge360.cz", tags: ["views", "rooftop"], hoursText: "يوميًا حسب الطقس، تقريبًا 11:00–20:00", sourceUrl: "https://prague.eu/en/objevujte/sky-lounge-360/" }),
   venue({ id: "cloud-9", name: "Cloud 9 sky bar & lounge", categoryId: "views", area: "Karlín", address: "Pobřežní 1, 180 00 Praha 8", description: "بار على سطح فندق Hilton Prague، على ارتفاع 40 متر فوق نهر Vltava.", officialUrl: "https://cloud9.cz/en", tags: ["views", "rooftop"], hoursText: "الإثنين–السبت 18:00–01:00 · الأحد مسكّر", sourceUrl: "https://prague.eu/en/objevujte/cloud-9-sky-bar-lounge/" }),
@@ -92,7 +94,7 @@ export const PRAGUE_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
   venue({ id: "palac-akropolis", image: "/images-prague/guide/night-palac-akropolis.jpg", ...commons("Palác Akropolis.jpg", "cs:ŠJů", "CC BY-SA 3.0", CC_BY_SA_3), name: "Palác Akropolis", categoryId: "live-music", area: "Žižkov", address: "Kubelíkova 27, 130 00 Praha 3", description: "مكان حفلات ومسرح بحي Žižkov، فيه قاعة كبيرة ومسرح صغير وبار جاز؛ حفلات بمعظم الأيام حسب برنامجهم.", officialUrl: "https://www.palacakropolis.cz", tags: ["live-music", "jazz"], sourceUrl: "https://www.palacakropolis.cz/", checked: "2026-12-05" }),
   // 2026-12-06 (owner): the Hotel U Prince entrance on Old Town Square, 11 Apr 2021, not the rooftop terrace; the red sign is the hotel's
   // Black Angel's Bar, a different bar.
-  venue({ id: "terasa-u-prince", image: "/images-prague/guide/night-terasa-u-prince.jpg", imagePosition: "center 42%", ...commons("Praha Stare Mesto Staromestske namesti 29 Hotel U Prince.jpg", "JiriMatejicek", "CC BY-SA 3.0", CC_BY_SA_3), name: "Terasa U Prince", categoryId: "views", area: "Staré Město", address: "Staroměstské náměstí 460/29, 110 00 Praha 1", description: "تراس على سطح فندق U Prince (الطابق الخامس) بإطلالة على الساعة الفلكية وكنيسة Týn؛ مسقوف جزئيًا ومدفّى. اللي جاي بس للإطلالة أو صورة ممكن يدفع دخولية مع مشروب.", officialUrl: "https://www.terasauprince.com/en", tags: ["views", "rooftop"], hoursText: "يوميًا 9:00–23:30", sourceUrl: "https://www.terasauprince.com/", hoursSource: "terasauprince.com (official)", checked: "2026-12-05" }),
+  venue({ id: "terasa-u-prince", image: "/images-prague/guide/night-terasa-u-prince-terrace.jpg", imageSource: "terasauprince.com", imageAuthor: "Terasa U Prince", imageSourceUrl: "https://www.terasauprince.com/", imageLicense: OWNER_SITE_RIGHTS, name: "Terasa U Prince", categoryId: "views", area: "Staré Město", address: "Staroměstské náměstí 460/29, 110 00 Praha 1", description: "تراس على سطح فندق U Prince (الطابق الخامس) بإطلالة على الساعة الفلكية وكنيسة Týn؛ مسقوف جزئيًا ومدفّى. اللي جاي بس للإطلالة أو صورة ممكن يدفع دخولية مع مشروب.", officialUrl: "https://www.terasauprince.com/en", tags: ["views", "rooftop"], hoursText: "يوميًا 9:00–23:30", sourceUrl: "https://www.terasauprince.com/", hoursSource: "terasauprince.com (official)", checked: "2026-12-05" }),
 ];
 
 /** The planner's own evening venue (Reduta), read from the planner data. */
@@ -130,6 +132,10 @@ export const PRAGUE_GUIDE_FOOD_PLACES: FoodPlace[] = [
   {
     id: "damascus-house",
     name: "Damascus House",
+    // Owner's decision 2026-12-06: a table corner (painted panel, lanterns), from damascushouse.cz; portrait, anchored on the table.
+    image: "/images-prague/guide/food-damascus-house.jpg",
+    imagePosition: "center 58%",
+    imageSource: "damascushouse.cz", imageAuthor: "Damascus House", imageSourceUrl: "https://damascushouse.cz/", imageLicense: OWNER_SITE_RIGHTS,
     categoryId: "middle-eastern",
     area: "Nové Město (Hybernská)",
     address: "Hybernská 1011/28, 110 00 Praha 1",

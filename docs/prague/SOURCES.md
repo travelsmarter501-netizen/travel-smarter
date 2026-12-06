@@ -441,3 +441,21 @@ Holiday hours read on each official page on 2026-12-06 (2026-27 season; stored a
 | Hvězda → Nový Svět | Wed 13 Jan 2027 10:15 | 21 min | 29–43 (estimate, not changed) |
 | Petřín gardens → Petřín Tower (walk) | — | 381 m, 6 min | 4–6 |
 
+
+## Site photos 2026-12-06 (owner: «اعرضهم وانشر»), no licence
+
+The owner chose to publish these photos from the places' own sites or listings. **None has a licence and no written permission was
+obtained**; each is credited on `/photo-credits` to its site as "© all rights reserved". Each was matched to the file on the source
+(same picture, grayscale correlation ≥ 0.997) except Terasa U Prince (screenshot only), resized to 960 px wide.
+
+| Place | Where | Source | Notes |
+|---|---|---|---|
+| One-hour Vltava cruise (Prague Steamboat Company) | planner + guide | praguesteamboats.com (steamboat Vltava under Vyšehrad, "PRAGUE BOATS" watermark) | replaces the Commons pier photo (ŠJů); anchored right so the watermark stays whole |
+| Malý Buddha | planner + guide | malybuddha.cz (`interier1.jpg`, 720 px original, enlarged 2x with a mild sharpen) | anchored 15% so the Buddha mural stays |
+| Habibi Prague | planner + guide | habibipraguecafe.cz (2500 px original) | "Habibi Prague" watermark kept; anchored right |
+| U Cedru | planner + guide | avantgarde-prague.com U Cedru page (2560x3840 original, portrait) | anchored on the table |
+| Damascus House | guide | damascushouse.cz (`photo-03.jpg`, 1760x2352, portrait) | anchored on the table |
+| Roxy | guide | technoairlines.com Roxy page (1400 px) | the hall; replaces the 2019 concert photo |
+| Terasa U Prince | guide | terasauprince.com (Google image screenshot; the file was not found on the site) | the terrace; replaces the hotel-entrance photo; guests visible |
+
+Maverick Budapest Soho (Budapest guide) was published the same way from its Booking.com listing (screenshot only).

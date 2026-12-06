@@ -733,7 +733,12 @@ export const BUDAPEST_GUIDE_HOTELS: Hotel[] = [
   {
     id: "maverick-budapest-soho",
     name: "Maverick Budapest Soho",
-    image: "",
+    // Owner's decision 2026-12-06: the lobby with MAVERICK on the desk, from the Booking.com listing (no licence; only a phone screenshot
+    // was available: cropped, enlarged and lightly cleaned, nothing added). Credited to the listing as "© all rights reserved".
+    image: "/images-budapest/guide/hotel-maverick-budapest-soho.jpg",
+    imageSource: "Booking.com",
+    imageAuthor: "Maverick Budapest Soho",
+    imageLicense: "© all rights reserved",
     address: "Kazinczy u. 24–26, 1075 Budapest",
     area: "Erzsébetváros",
     coordinates: { lat: 47.497721, lng: 19.062809 },

@@ -130,12 +130,27 @@ export const PRAGUE_PHOTOS_2026_12_06_B: Record<string, PlacePhoto> = {
   // Owner, 2026-12-06: Lázeňská 7 and 5, 10 Nov 2011; the café is on the ground floor of the grey house, its name on the awning (small in the
   // frame). Anchored right and low so small crops keep the awning. Original (3151 px) resized to 960 px wide, not cropped.
   cukrkavalimonada: {"image":"/images-prague/cukrkavalimonada.jpg","imagePosition":"80% 70%","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Mal%C3%A1_Strana,_L%C3%A1ze%C5%88sk%C3%A1_7_a_5.jpg","imageAuthor":"ŠJů","imageLicense":"CC BY-SA 3.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"},
-  // Owner, 2026-12-06: the Rašínovo nábřeží pier the cruise leaves from, with moored boats, 7 Sep 2015 (the company name is not visible).
-  // Original file (5184 px) resized to 960 px wide, not cropped.
-  "vltava-one-hour-cruise": {"image":"/images-prague/vltava-one-hour-cruise.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:P%C5%99%C3%ADstavi%C5%A1t%C4%9B_Ra%C5%A1%C3%ADnovo_n%C3%A1b%C5%99e%C5%BE%C3%AD,_z_Jir%C3%A1skova_mostu_k_Palack%C3%A9ho.jpg","imageAuthor":"ŠJů","imageLicense":"CC BY 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by/4.0/"},
   "kavarna-lucerna": {"image":"/images-prague/kavarna-lucerna.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Praha_-_V%C3%A1clavsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD_-_Lucerna_Passage_-_Lucerna_Caf%C3%A9_-_Unrestored_Roaring_Twenties_Art_D%C3%A9co.jpg","imageAuthor":"Txllxt TxllxT","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/"},
 };
 Object.assign(PRAGUE_PHOTOS, PRAGUE_PHOTOS_2026_12_06_B);
+
+/**
+ * Added 2026-12-06 by the owner's decision («اعرضهم وانشر»): photos from the places' own sites or listings. NO licence: each is the
+ * site's photo, credited to it on /photo-credits as "© all rights reserved"; written permission was not obtained. Each was matched to
+ * the file on the source (same picture), resized to 960 px wide, not edited (Malý Buddha's original is 720 px: enlarged 2x, mild sharpen).
+ * The steamboat photo replaces the Commons pier photo (ŠJů, CC BY 4.0) used before. Details: docs/prague/SOURCES.md.
+ */
+export const PRAGUE_PHOTOS_2026_12_06_C: Record<string, PlacePhoto> = {
+  // The steamboat Vltava on the river under Vyšehrad, from praguesteamboats.com ("PRAGUE BOATS" watermark kept whole: anchored right).
+  "vltava-one-hour-cruise": {"image":"/images-prague/vltava-one-hour-cruise-steamboat.jpg","imagePosition":"right center","imageSource":"praguesteamboats.com","imageAuthor":"Prague Steamboats","imageSourceUrl":"https://www.praguesteamboats.com/","imageLicense":"© all rights reserved"},
+  // The vaulted room with the Buddha mural, from malybuddha.cz. Anchored left so the mural stays in square crops.
+  "maly-buddha": {"image":"/images-prague/maly-buddha.jpg","imagePosition":"15% center","imageSource":"malybuddha.cz","imageAuthor":"Malý Buddha","imageSourceUrl":"https://www.malybuddha.cz/","imageLicense":"© all rights reserved"},
+  // The lounge with pallet seating, from habibipraguecafe.cz ("Habibi Prague" watermark kept whole: anchored right).
+  "habibi-prague": {"image":"/images-prague/habibi-prague.jpg","imagePosition":"right center","imageSource":"habibipraguecafe.cz","imageAuthor":"Habibi Prague","imageSourceUrl":"https://www.habibipraguecafe.cz/","imageLicense":"© all rights reserved"},
+  // A corner of the dining room (red banquette, mirror), from Avantgarde Prague's U Cedru page. Portrait photo: anchored on the table.
+  "u-cedru": {"image":"/images-prague/u-cedru.jpg","imagePosition":"center 55%","imageSource":"avantgarde-prague.com","imageAuthor":"Avantgarde Prague","imageSourceUrl":"https://www.avantgarde-prague.com/u-cedru","imageLicense":"© all rights reserved"},
+};
+Object.assign(PRAGUE_PHOTOS, PRAGUE_PHOTOS_2026_12_06_C);
 
 /** Adds the photo and its credit to a place that has one (the place's own fields win only where no photo exists). */
 export function withPhoto<T extends { id: string; image?: string }>(place: T): T {
