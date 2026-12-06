@@ -8,7 +8,7 @@ import type { ImageCredit } from "../../guideTypes";
  * Each photo was matched to its place through the place's Wikidata item (or a search confirmed by distance) and then
  * looked at, so it shows that place. Places with no photo here have no free photo that could be confirmed.
  */
-export type PlacePhoto = ImageCredit & { image: string };
+export type PlacePhoto = ImageCredit & { image: string; imagePosition?: string };
 
 export const PRAGUE_PHOTOS: Record<string, PlacePhoto> = {
   "prague-castle": {"image":"/images-prague/prague-castle.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Castillo_de_Praga,_Praga,_Rep%C3%BAblica_Checa,_2022-07-02,_DD_209.jpg","imageAuthor":"Diego Delso","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/"},
@@ -127,6 +127,9 @@ Object.assign(PRAGUE_PHOTOS, PRAGUE_PHOTOS_2026_12_06);
  * Bar. Author and licence read on the Commons file page; the original file (1600 px) resized to 960 px wide, not cropped.
  */
 export const PRAGUE_PHOTOS_2026_12_06_B: Record<string, PlacePhoto> = {
+  // Owner, 2026-12-06: Lázeňská 7 and 5, 10 Nov 2011; the café is on the ground floor of the grey house, its name on the awning (small in the
+  // frame). Anchored right and low so small crops keep the awning. Original (3151 px) resized to 960 px wide, not cropped.
+  cukrkavalimonada: {"image":"/images-prague/cukrkavalimonada.jpg","imagePosition":"80% 70%","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Mal%C3%A1_Strana,_L%C3%A1ze%C5%88sk%C3%A1_7_a_5.jpg","imageAuthor":"ŠJů","imageLicense":"CC BY-SA 3.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"},
   // Owner, 2026-12-06: the Rašínovo nábřeží pier the cruise leaves from, with moored boats, 7 Sep 2015 (the company name is not visible).
   // Original file (5184 px) resized to 960 px wide, not cropped.
   "vltava-one-hour-cruise": {"image":"/images-prague/vltava-one-hour-cruise.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:P%C5%99%C3%ADstavi%C5%A1t%C4%9B_Ra%C5%A1%C3%ADnovo_n%C3%A1b%C5%99e%C5%BE%C3%AD,_z_Jir%C3%A1skova_mostu_k_Palack%C3%A9ho.jpg","imageAuthor":"ŠJů","imageLicense":"CC BY 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by/4.0/"},

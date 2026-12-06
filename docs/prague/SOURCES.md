@@ -394,6 +394,12 @@ the 2027 season.
   (new chairs), so it is not misleading. Original file (1600 px) resized to 960 px wide, not cropped.
 - Prague Steamboat one-hour cruise (planner and guide): `Přístaviště Rašínovo nábřeží, z Jiráskova mostu k Palackého.jpg` (ŠJů, CC BY 4.0, 7 Sep 2015), the Rašínovo nábřeží pier the cruise
   leaves from, with moored boats. The company name is not visible. Added by the owner the same day. Original (5184 px) resized to 960 px.
+- Four more added by the owner the same day (originals resized to 960 px wide, not cropped; `imagePosition` keeps the sign in the card):
+  - Cukrkávalimonáda (planner and guide): `Malá Strana, Lázeňská 7 a 5.jpg` (ŠJů, CC BY-SA 3.0, 2011), the café's awning is small in the frame.
+  - Pivovarský dům Benedict (guide): `Pivovarský dům, Ječná Street, Prague.JPG` (Juan de Vojníkov, CC BY-SA 3.0, 2009), old signs.
+  - Terasa U Prince (guide): `Praha Stare Mesto Staromestske namesti 29 Hotel U Prince.jpg` (JiriMatejicek, CC BY-SA 3.0, 2021), the
+    hotel entrance, not the terrace; the red «Black Angel's Bar» sign is another bar in the hotel.
+  - Glass Bar (guide): the Dancing House building photo already used by the planner (`Tančící dům, Prague 01.jpg`, John Samuel, CC BY-SA 4.0).
 - Roxy: `The Silver Spoons v Roxy.jpg` (Patrik Veltruský / www.veltrusky.net, CC BY-SA 4.0, 10 Mar 2019), a concert inside Roxy.
   Previewed first, then added by the owner the same day. It shows the band on stage, not the hall as it looks today. Original file
   (3680 px) resized to 960 px wide, not cropped; the card crops it to 16:9. The 2007 front photo stays rejected.
