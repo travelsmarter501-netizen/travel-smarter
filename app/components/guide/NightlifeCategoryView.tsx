@@ -5,6 +5,7 @@ import Link from "next/link";
 import NightlifeVenueCard from "./NightlifeVenueCard";
 import { useFavorites } from "../../lib/useFavorites";
 import { IconArrowRight } from "../icons";
+import { guideTagLabel } from "../../lib/i18n/guideTags";
 import type { NightlifeCategory, NightlifeVenue } from "../../lib/guideTypes";
 
 type SubFilter = "all" | "rating" | "budget" | "views" | "party" | "relaxed" | "beach";
@@ -13,7 +14,7 @@ const SUB_FILTER_LABELS: Record<SubFilter, string> = {
   all: "الكل",
   rating: "⭐ الأعلى تقييمًا",
   budget: "💸 أقل تكلفة",
-  views: "🌅 Views",
+  views: `🌅 ${guideTagLabel("views")}`,
   party: "🎉 Party",
   relaxed: "😌 Relaxed",
   beach: "🌊 Beach",
