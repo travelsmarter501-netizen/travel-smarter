@@ -55,7 +55,7 @@ function illustrativeCredits(g: DestinationGuideContent): Credited[] {
 
 /**
  * City cover photos shown on the guide page (content.ts `image`, a Commons thumbnail). Prague: licence and author read from the Commons
- * API on 2026-12-05. The Barcelona and Budapest covers are not listed yet (Barcelona photo work deferred by the owner, 2026-12-05).
+ * API on 2026-12-05; Budapest on 2026-12-06. The Barcelona cover is not listed yet (Barcelona photo work deferred by the owner, 2026-12-05).
  */
 const COVER_CREDITS: Record<string, Credited> = {
   prague: {
@@ -64,6 +64,16 @@ const COVER_CREDITS: Record<string, Credited> = {
     image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Prague_%286365119737%29.jpg/1280px-Prague_%286365119737%29.jpg",
     imageAuthor: "Moyan Brenn from Italy",
     imageSourceUrl: "https://commons.wikimedia.org/wiki/File:Prague_(6365119737).jpg",
+    imageLicense: "CC BY 2.0",
+    imageLicenseUrl: "https://creativecommons.org/licenses/by/2.0",
+    imageSource: "Wikimedia Commons",
+  },
+  budapest: {
+    id: "cover-budapest",
+    name: "بودابست — صورة الغلاف",
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/View_from_Gell%C3%A9rt_Hill_to_the_Danube%2C_Hungary_-_Budapest_%2828493220635%29.jpg/1280px-View_from_Gell%C3%A9rt_Hill_to_the_Danube%2C_Hungary_-_Budapest_%2828493220635%29.jpg",
+    imageAuthor: "Visions of Domino",
+    imageSourceUrl: "https://commons.wikimedia.org/wiki/File:View_from_Gell%C3%A9rt_Hill_to_the_Danube,_Hungary_-_Budapest_(28493220635).jpg",
     imageLicense: "CC BY 2.0",
     imageLicenseUrl: "https://creativecommons.org/licenses/by/2.0",
     imageSource: "Wikimedia Commons",

@@ -12,7 +12,8 @@ import type { ImageCredit } from "../../guideTypes";
  * 2026-11-21 (branch fix/budapest-experience): fakanal (its sign and terrace on the Great Market Hall gallery, Commons «Fakanál étterem (2)»,
  * 2017) added with the same checks (file page licence and author; looked at). Menza uses the photo published on main (2026-11-30).
  * No photo (not found, or the only photos do not show the place): danube-legend-cruise, hungarikum-bisztro, frici-papa (re-checked 2026-11-30: only menu / plate photos),
- * varosliget-cafe. Those places keep `image: ""`.
+ * varosliget-cafe, puder (re-checked 2026-12-06: no Commons photo of the place; Frici Papa's only files are its menu cover; the Városliget
+ * Café photos near its point show the ice-rink building, not the café; the Legenda boats are not tied to this cruise). Those places keep `image: ""`.
  */
 export type PlacePhoto = ImageCredit & { image: string };
 
@@ -69,6 +70,10 @@ export const BUDAPEST_PHOTOS: Record<string, PlacePhoto> = {
   "ludwig-museum": {"image":"/images-budapest/ludwig-museum.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Hungary-02030_-_Ludwig_Museum_(31670952804).jpg","imageAuthor":"Dennis G. Jarvis","imageLicense":"CC BY-SA 2.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/2.0"},
   "pinball-museum": {"image":"/images-budapest/pinball-museum.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Flipperm%C3%BAzeum_bej%C3%A1rat1.jpg","imageAuthor":"12akd","imageLicense":"CC0 1.0","imageLicenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/deed.en"},
   "aquincum": {"image":"/images-budapest/aquincum.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Aquincum_(Budapest)_(36771579180).jpg","imageAuthor":"Carole Raddato from FRANKFURT, Germany","imageLicense":"CC BY-SA 2.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/2.0"},
+  // 2026-12-06 (Budapest review, batch B): two restaurants of 8+-day trips. Commons file pages read 2026-12-06 (licence and author), each
+  // photo looked at: Kiskakukk's entrance with its name (Pozsonyi út 12, 2014); Kéhli's front with its name (Mókus utca 22, 2014).
+  "kiskakukk": {"image":"/images-budapest/kiskakukk.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Pozsonyi-ut-12-KiskakukkEtterem.JPG","imageAuthor":"Illustratedjc","imageLicense":"CC BY-SA 3.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},
+  "kehli": {"image":"/images-budapest/kehli.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Budapest_Restaurant_Kehli%2C_Mokus_utca_22.JPG","imageAuthor":"Globetrotter19","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},
 };
 
 /** Adds the photo and its credit to a place that has one. */

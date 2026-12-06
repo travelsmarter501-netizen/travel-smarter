@@ -9,7 +9,7 @@ and then looked at.
 `app/lib/planner/budapest/budapestPhotos.ts`; each place's details show the credit under the photo, linked to its entry on `/photo-credits` (Budapest is listed there only
 while the city can be chosen: public, or the local / Preview switch).
 
-**Coverage:** 28 of the 33 places a plan can show (the 9 area entries have no photo in any city). 2026-11-21 (branch `fix/budapest-experience`): + Menza and Fakanál (below); the places added that day have no photo yet.
+**Coverage:** 28 of the 33 places a plan can show (the 9 area entries have no photo in any city). 2026-11-21 (branch `fix/budapest-experience`): + Menza and Fakanál (below); the places added that day have no photo yet. 2026-12-06 (review batch B): + Kiskakukk and Kéhli (below); the planner places still without a photo are in the last table.
 
 | Place | File (source) | Author (as credited) | License | Terms | Matched by |
 |---|---|---|---|---|---|
@@ -99,13 +99,23 @@ Rejected after looking: the cave's rescue-exhibit mannequins (Szemlő-hegyi-barl
 | buda-arboretum | [Budai Arborétum. Alsó kert, tó, 2016 Újbuda](https://commons.wikimedia.org/wiki/File:Budai_Arbor%C3%A9tum._Als%C3%B3_kert,_t%C3%B3,_2016_%C3%9Ajbuda.jpg) (2016) | Globetrotter19 | CC BY-SA 3.0 | the lower garden's pond (file title and description name the Buda Arboretum lower garden); Commons 1280px thumbnail, unedited |
 
 
+## Added 2026-12-06 (review batch B; same checks: licence and author from the file page via the Commons API, each photo looked at)
+
+| Place | File (source) | Author (as credited) | License | Matched by |
+|---|---|---|---|---|
+| kiskakukk | [Pozsonyi-ut-12-KiskakukkEtterem](https://commons.wikimedia.org/wiki/File:Pozsonyi-ut-12-KiskakukkEtterem.JPG) (2014) | Illustratedjc | CC BY-SA 3.0 | the entrance with the restaurant's name, Pozsonyi út 12 |
+| kehli | [Budapest Restaurant Kehli, Mokus utca 22](https://commons.wikimedia.org/wiki/File:Budapest_Restaurant_Kehli%2C_Mokus_utca_22.JPG) (2014) | Globetrotter19 | CC BY-SA 4.0 | the front with the restaurant's name, Mókus utca 22 |
+
+Guide-only photos added the same day (hotel, evening venues, experiences) and the cover credit are listed in `docs/budapest/SOURCES.md`.
+
 ## Places without a photo (recorded as missing, no substitute)
 
 | Place | Why |
 |---|---|
-| danube-legend-cruise | No Commons file of a Legenda boat or cruise was found (a generic Danube boat would not be this cruise). |
-| hungarikum-bisztro | No Commons file found (re-searched 2026-11-21: name, address, files within 70 m). |
-| frici-papa | Re-searched 2026-11-21: only the menu cover and two dish photos (one with ham), not the restaurant. |
-| varosliget-cafe | No file of the café itself; the building it is in could not be confirmed, so a nearby building's photo was not used. |
+| danube-legend-cruise | No Commons file of a Legenda boat or cruise was found (a generic Danube boat would not be this cruise). Re-searched 2026-12-06: Legenda boat files exist but are not tied to the planner's cruise. |
+| hungarikum-bisztro | No Commons file found (re-searched 2026-11-21: name, address, files within 70 m; again 2026-12-06). |
+| frici-papa | Re-searched 2026-11-21 and 2026-12-06: only the menu cover and two dish photos (one with ham), not the restaurant. |
+| varosliget-cafe | No file of the café itself; the building it is in could not be confirmed, so a nearby building's photo was not used. Re-searched 2026-12-06: the files near its point show the ice-rink building. |
+| puder | No file that shows the bar (searched 2026-12-06 by name and within 25-60 m of its point). |
 
 These cards show no photo (every card handles `image: ""`). A photo can be added later only with the same checks.
