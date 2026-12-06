@@ -392,6 +392,8 @@ the 2027 season.
 - Kavárna Lucerna (planner and guide): `Praha - Václavské náměstí - Lucerna Passage - Lucerna Café - Unrestored Roaring Twenties Art Déco.jpg` (Txllxt TxllxT, CC BY-SA 4.0, taken 26 Jul 2004), the café inside: fringed chandeliers
   over the long bar. Not Lucerna Music Bar. Old and of middling quality; the café's own site shows the same chandeliers and bar today
   (new chairs), so it is not misleading. Original file (1600 px) resized to 960 px wide, not cropped.
+- Prague Steamboat one-hour cruise (planner and guide): `Přístaviště Rašínovo nábřeží, z Jiráskova mostu k Palackého.jpg` (ŠJů, CC BY 4.0, 7 Sep 2015), the Rašínovo nábřeží pier the cruise
+  leaves from, with moored boats. The company name is not visible. Added by the owner the same day. Original (5184 px) resized to 960 px.
 - Roxy: `The Silver Spoons v Roxy.jpg` (Patrik Veltruský / www.veltrusky.net, CC BY-SA 4.0, 10 Mar 2019), a concert inside Roxy.
   Previewed first, then added by the owner the same day. It shows the band on stage, not the hall as it looks today. Original file
   (3680 px) resized to 960 px wide, not cropped; the card crops it to 16:9. The 2007 front photo stays rejected.

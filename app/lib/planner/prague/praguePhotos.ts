@@ -127,6 +127,9 @@ Object.assign(PRAGUE_PHOTOS, PRAGUE_PHOTOS_2026_12_06);
  * Bar. Author and licence read on the Commons file page; the original file (1600 px) resized to 960 px wide, not cropped.
  */
 export const PRAGUE_PHOTOS_2026_12_06_B: Record<string, PlacePhoto> = {
+  // Owner, 2026-12-06: the Rašínovo nábřeží pier the cruise leaves from, with moored boats, 7 Sep 2015 (the company name is not visible).
+  // Original file (5184 px) resized to 960 px wide, not cropped.
+  "vltava-one-hour-cruise": {"image":"/images-prague/vltava-one-hour-cruise.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:P%C5%99%C3%ADstavi%C5%A1t%C4%9B_Ra%C5%A1%C3%ADnovo_n%C3%A1b%C5%99e%C5%BE%C3%AD,_z_Jir%C3%A1skova_mostu_k_Palack%C3%A9ho.jpg","imageAuthor":"ŠJů","imageLicense":"CC BY 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by/4.0/"},
   "kavarna-lucerna": {"image":"/images-prague/kavarna-lucerna.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Praha_-_V%C3%A1clavsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD_-_Lucerna_Passage_-_Lucerna_Caf%C3%A9_-_Unrestored_Roaring_Twenties_Art_D%C3%A9co.jpg","imageAuthor":"Txllxt TxllxT","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/"},
 };
 Object.assign(PRAGUE_PHOTOS, PRAGUE_PHOTOS_2026_12_06_B);
