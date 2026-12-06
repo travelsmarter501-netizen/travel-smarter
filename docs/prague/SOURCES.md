@@ -392,8 +392,9 @@ the 2027 season.
 - Kavárna Lucerna (planner and guide): `Praha - Václavské náměstí - Lucerna Passage - Lucerna Café - Unrestored Roaring Twenties Art Déco.jpg` (Txllxt TxllxT, CC BY-SA 4.0, taken 26 Jul 2004), the café inside: fringed chandeliers
   over the long bar. Not Lucerna Music Bar. Old and of middling quality; the café's own site shows the same chandeliers and bar today
   (new chairs), so it is not misleading. Original file (1600 px) resized to 960 px wide, not cropped.
-- Roxy: `The Silver Spoons v Roxy.jpg` (Patrik Veltruský / www.veltrusky.net, CC BY-SA 4.0, 10 Mar 2019) previewed only, not added:
-  it shows the band on stage, not the venue.
+- Roxy: `The Silver Spoons v Roxy.jpg` (Patrik Veltruský / www.veltrusky.net, CC BY-SA 4.0, 10 Mar 2019), a concert inside Roxy.
+  Previewed first, then added by the owner the same day. It shows the band on stage, not the hall as it looks today. Original file
+  (3680 px) resized to 960 px wide, not cropped; the card crops it to 16:9. The 2007 front photo stays rejected.
 
 ## Review round 2026-12-06 (batch 2: holiday hours, gardens after dark, transfer label)
 
