@@ -825,6 +825,10 @@ export const BUDAPEST_FOOD_PLACES: FoodPlace[] = [
 ];
 // Púder serves its published lunch menu on weekdays except public holidays: those dates are planning exclusions (not closures; the bar
 // itself may open), so no meal there is planned on a Hungarian public holiday.
+// Fakanál (review 2026-12-06): its own contact page (fakanaletterem.hu/en/contact-es-ajanlatkeres/, FAQ "When is the restaurant open?",
+// read 2026-12-06) says "On Sundays and red-letter holidays, the restaurant is closed." The weekly hours above keep Sunday closed; these
+// entries close every Hungarian public holiday. The years to 2040 extend that published rule; the restaurant does not confirm each year.
+for (const place of BUDAPEST_FOOD_PLACES) if (place.id === "fakanal" && place.hours?.type === "fixed") place.hours = { ...place.hours, dateExceptions: hungarianPublicHolidaysClosed(2026, 2040, "closed on public holidays (official fakanaletterem.hu/en/contact-es-ajanlatkeres/, read 2026-12-06: \"On Sundays and red-letter holidays, the restaurant is closed.\"); later years extend the published rule") };
 for (const place of BUDAPEST_FOOD_PLACES) if (place.id === "puder" && place.hours?.type === "fixed") place.hours = { ...place.hours, dateExceptions: hungarianPublicHolidaysClosed(2026, 2040, "PLANNING EXCLUSION (not a closure): the lunch menu is not served on public holidays (puderbar.hu/programok/ebedmenu/)") };
 
 // ── Shopping ─────────────────────────────────────────────────────────────────────────────────────────
