@@ -441,7 +441,7 @@ Holiday hours read on each official page on 2026-12-06 (2026-27 season; stored a
 | Hvězda → Nový Svět | Wed 13 Jan 2027 10:15 | 21 min | 29–43 (estimate, not changed) |
 | Petřín gardens → Petřín Tower (walk) | — | 381 m, 6 min | 4–6 |
 
-
+
 ## Site photos 2026-12-06 (owner: «اعرضهم وانشر»), no licence
 
 The owner chose to publish these photos from the places' own sites or listings. **None has a licence and no written permission was
