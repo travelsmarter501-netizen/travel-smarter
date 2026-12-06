@@ -130,7 +130,7 @@ Hebrew is off in Production (`releaseScope.ts`), so the Hebrew texts are not nee
 - the Gundel and Városliget Café texts (approved 2026-11-15).
 
 ## 5. Photos (deferred improvement, not a blocker)
-- **5 planner places have no photo (2026-12-06):** the Legenda cruise, Hungarikum, Frici Papa, Városliget Café and Púder. Menza has had a photo since 2026-12-01; Kiskakukk and Kéhli since 2026-12-06 (`docs/budapest/photo-rights.md`).
+- **4 planner places have no photo (2026-12-06):** the Legenda cruise, Hungarikum, Városliget Café and Púder. Menza has had a photo since 2026-12-01; Kiskakukk and Kéhli since 2026-12-06; Frici Papa since 2026-12-06 (Flickr) (`docs/budapest/photo-rights.md`).
 - **How the cards handle it:** they leave out the image block when there is no photo. These are the shared components Prague and Barcelona use (`FoodPlaceCard`, `SmartPlannerStopCardBody`).
 - **Seen (2026-11-16, local UI check):** the Hungarikum stop card and its details: no empty image box, no broken image, no overflow.
 

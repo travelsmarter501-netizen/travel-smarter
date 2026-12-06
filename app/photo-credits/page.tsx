@@ -27,8 +27,8 @@ const CITIES: { id: string; titleAr: string; titleEn: string; onlyWhenSelectable
     titleAr: "بودابست",
     titleEn: "Budapest",
     onlyWhenSelectable: true,
-    noteAr: "كل صورة نسخة مصغّرة (960 بكسل) من الملف الأصلي على Wikimedia Commons، بدون أي تعديل تاني.",
-    noteEn: "Each photo is a resized copy (960 px) of the original file on Wikimedia Commons, with no other change.",
+    noteAr: "كل صورة نسخة مصغّرة (لحد 960 بكسل عرض) من الملف الأصلي على Wikimedia Commons أو Flickr، بدون أي تعديل تاني.",
+    noteEn: "Each photo is a resized copy (up to 960 px wide) of the original file on Wikimedia Commons or Flickr, with no other change.",
   },
 ];
 
@@ -98,7 +98,7 @@ export default function PhotoCreditsPage() {
     <main className="theme-brand mx-auto w-full max-w-3xl px-5 pb-16 pt-8 sm:px-8">
       <h1 className="text-2xl font-bold text-slate-900">حقوق الصور</h1>
       <p dir="ltr" className="mt-1 text-sm text-slate-500">Photo credits</p>
-      <p className="mt-3 text-sm leading-6 text-slate-600">صور الأماكن بالخطط من Wikimedia Commons، كل صورة برخصتها واسم مصوّرها.</p>
+      <p className="mt-3 text-sm leading-6 text-slate-600">صور الأماكن بالخطط من Wikimedia Commons وFlickr، كل صورة برخصتها واسم مصوّرها.</p>
       {CITIES.map((c) => {
         // Shown while the city is served (its photos still appear in existing plans), even when closed to new requests.
         if (c.onlyWhenSelectable && !isServedPlannerDestinationId(c.id)) return null;

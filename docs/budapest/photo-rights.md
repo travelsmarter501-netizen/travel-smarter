@@ -108,13 +108,20 @@ Rejected after looking: the cave's rescue-exhibit mannequins (Szemlő-hegyi-barl
 
 Guide-only photos added the same day (hotel, evening venues, experiences) and the cover credit are listed in `docs/budapest/SOURCES.md`.
 
+## Added 2026-12-06 (photos round, Flickr; licence and author read on the Flickr photo page, the photo looked at)
+
+| Place | File (source) | Author (as credited) | License | Matched by |
+|---|---|---|---|---|
+| frici-papa | [Flickr 52578552297](https://www.flickr.com/photos/korom/52578552297/) (large size, 769 px wide, not edited) | Dr Korom | CC BY-SA 2.0 | the street front with the sign "Restaurant Frici Papa Kifőzdéje" (Király utca); the photo's description names the restaurant |
+
+The five guide-only photos of the same round are listed in `docs/budapest/SOURCES.md`.
+
 ## Places without a photo (recorded as missing, no substitute)
 
 | Place | Why |
 |---|---|
 | danube-legend-cruise | No Commons file of a Legenda boat or cruise was found (a generic Danube boat would not be this cruise). Re-searched 2026-12-06: Legenda boat files exist but are not tied to the planner's cruise. |
 | hungarikum-bisztro | No Commons file found (re-searched 2026-11-21: name, address, files within 70 m; again 2026-12-06). |
-| frici-papa | Re-searched 2026-11-21 and 2026-12-06: only the menu cover and two dish photos (one with ham), not the restaurant. |
 | varosliget-cafe | No file of the café itself; the building it is in could not be confirmed, so a nearby building's photo was not used. Re-searched 2026-12-06: the files near its point show the ice-rink building. |
 | puder | No file that shows the bar (searched 2026-12-06 by name and within 25-60 m of its point). |
 

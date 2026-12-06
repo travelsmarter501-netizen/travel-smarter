@@ -55,6 +55,11 @@ function commons(file: string, author: string, license: string, licenseUrl: stri
   return { imageSource: COMMONS, imageAuthor: author, imageSourceUrl: `https://commons.wikimedia.org/wiki/File:${encodeURIComponent(file.replace(/ /g, "_"))}`, imageLicense: license, imageLicenseUrl: licenseUrl };
 }
 
+/** A Flickr photo's credit (photo page read for the licence and author; the file is a resized copy of the photo). */
+function flickr(pageUrl: string, author: string, license: string, licenseUrl: string) {
+  return { imageSource: "Flickr", imageAuthor: author, imageSourceUrl: pageUrl, imageLicense: license, imageLicenseUrl: licenseUrl };
+}
+
 const CC_BY_SA_4 = "https://creativecommons.org/licenses/by-sa/4.0";
 const CC_BY_SA_3 = "https://creativecommons.org/licenses/by-sa/3.0";
 const CC_BY_SA_2 = "https://creativecommons.org/licenses/by-sa/2.0";
@@ -120,6 +125,8 @@ export const BUDAPEST_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
     categoryId: "live-music",
     area: "Újlipótváros",
     address: "Hollán Ernő u. 7, 1136 Budapest",
+    image: "/images-budapest/guide/night-bjc.jpg",
+    ...commons("KollektívBudapestJazzClub.jpg", "Szucsantalmor", "CC BY-SA 4.0", CC_BY_SA_4),
     description: "نادي جاز بحفلات حية أغلب الليالي، بتبلّش الساعة 20:00 حسب البرنامج، وبعد 22:00 أمسيات عزف مفتوح.",
     officialUrl: "https://www.bjc.hu/en/",
     entryPriceText: "الحفلات بتذاكر حسب الحفل · أمسيات العزف المفتوح ببلاش، بس الخميس–السبت في حد أدنى للطلب: 5,000 فورنت للشخص بالشرفة و4,000 بالجوانب",
@@ -276,6 +283,8 @@ export const BUDAPEST_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
     categoryId: "clubs",
     area: "Erzsébetváros (Klauzál utca)",
     address: "Klauzál u. 10, 1072 Budapest",
+    image: "/images-budapest/guide/night-doboz.jpg",
+    ...flickr("https://www.flickr.com/photos/jmilles/6601415749/", "James G. Milles", "CC BY 2.0", CC_BY_2),
     description: "نادي ليلي بالحي السابع فيه حديقة؛ بالشتا الحديقة مسقوفة ومدفّاة.",
     officialUrl: "https://doboz.co.hu/",
     ageRequirement: "18+ بس",
@@ -590,7 +599,7 @@ export const BUDAPEST_GUIDE_FOOD_PLACES: FoodPlace[] = [
   guideFood({ id: "rosenstein", name: "Rosenstein", categoryId: "local", area: "Józsefváros (جنب محطة Keleti)", address: "Mosonyi u. 3, 1087 Budapest", why: "مطبخ مجري ويهودي محلي بوجبة جلوس. إرسال طلب الحجز مش تأكيد لحد ما المطعم يرد. المطبخ اليهودي مش إثبات كوشير أو حلال.", officialUrl: "https://rosenstein.hu/en/", dietaryTags: ["meat"], hours: fixedHours(week([MON_SAT, "12:00", "23:00"]), "https://rosenstein.hu/en/", "rosenstein.hu (official)"), mapsQuery: "Rosenstein Mosonyi utca 3" }),
   guideFood({ id: "retro-langos", image: "/images-budapest/guide/food-retro-langos.jpg", ...commons("Retró Lángos - 2015.05.13.JPG", "Derzsi Elekes Andor", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"), name: "Retro Lángos (Bajcsy-Zsilinszky út)", categoryId: "local", area: "Terézváros (جنب الكاتدرائية)", address: "Bajcsy-Zsilinszky út 25, 1065 Budapest", why: "Lángos (عجينة مقلية) أكلة شارع محلية سريعة. فرع تاني: Vécsey u. 3 جنب البرلمان، بنفس الساعات. مسكّر 24–26 ديسمبر. الحشوات والمكونات بتختلف، فاسأل.", officialUrl: "https://retrolangos.hu/en/", dietaryTags: ["pork-maybe", "vegetarian"], hours: statedHours("يوميًا 11:00–22:00 · مسكّر 24–26 ديسمبر", "https://retrolangos.hu/en/faq/", "retrolangos.hu (official contact + FAQ)", CHECKED_30), mapsQuery: "Retro Lángos Bajcsy-Zsilinszky út 25" }),
   guideFood({ id: "mazel-tov", image: "/images-budapest/guide/food-mazel-tov.jpg", ...commons("MazelTovFotoThalerTamas.jpg", "Thaler Tamas", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"), name: "Mazel Tov", categoryId: "restaurants", area: "Erzsébetváros (Akácfa utca)", address: "Akácfa u. 47, 1073 Budapest", why: "مطعم بطابع شرقي (حمص ومزّة) بالحي السابع، مش أكل مجري تقليدي. الحمص 3,200 فورنت، وبيتضاف 15% خدمة. المطبخ لحد 22:00 (الجمعة والسبت 22:30). الطعم الشرقي مش إثبات حلال أو كوشير.", officialUrl: "https://mazeltov.hu/en/", dietaryTags: ["meat", "vegetarian"], hours: fixedHours(week([MON_THU, "12:00", "23:00"], [FRI_SUN, "12:00", "24:00"]), "https://mazeltov.hu/en/etlap", "mazeltov.hu (official)"), mapsQuery: "Mazel Tov Akácfa utca 47" }),
-  guideFood({ id: "espresso-embassy", name: "Espresso Embassy", categoryId: "cafes", area: "Lipótváros (Arany János utca)", address: "Arany János u. 15, 1051 Budapest", why: "قهوة مختصة قريب من الكاتدرائية. بدون حجوزات.", officialUrl: "https://espressoembassy.hu/", dietaryTags: ["coffee"], hours: fixedHours(week([MON_FRI, "07:30", "17:00"], [SAT_SUN, "08:30", "17:00"]), "https://espressoembassy.hu/", "espressoembassy.hu (official)"), mapsQuery: "Espresso Embassy Arany János utca 15" }),
+  guideFood({ id: "espresso-embassy", image: "/images-budapest/guide/food-espresso-embassy.jpg", ...flickr("https://www.flickr.com/photos/bexwalton/28087851207/", "Bex.Walton", "CC BY 2.0", CC_BY_2), name: "Espresso Embassy", categoryId: "cafes", area: "Lipótváros (Arany János utca)", address: "Arany János u. 15, 1051 Budapest", why: "قهوة مختصة قريب من الكاتدرائية. بدون حجوزات.", officialUrl: "https://espressoembassy.hu/", dietaryTags: ["coffee"], hours: fixedHours(week([MON_FRI, "07:30", "17:00"], [SAT_SUN, "08:30", "17:00"]), "https://espressoembassy.hu/", "espressoembassy.hu (official)"), mapsQuery: "Espresso Embassy Arany János utca 15" }),
   guideFood({ id: "madal-cafe-alkotmany", name: "Madal Cafe (Alkotmány utca)", categoryId: "cafes", area: "Lipótváros (جنب البرلمان)", address: "Alkotmány u. 4, 1054 Budapest", why: "قهوة مختصة قريب من البرلمان. فروع تانية: Ferenciek tere 3 وHollán Ernő u. 3 بنفس الساعات.", officialUrl: "https://madalcafe.hu/", dietaryTags: ["coffee"], hours: fixedHours(week([MON_FRI, "07:30", "19:30"], [SAT_SUN, "08:30", "19:30"]), "https://madalcafe.hu/contact/", "madalcafe.hu (official, per the owner's research of 30 Nov)"), mapsQuery: "Madal Cafe Alkotmány utca 4" }),
 ];
 
@@ -680,7 +689,8 @@ export const BUDAPEST_GUIDE_HOTELS: Hotel[] = [
   {
     id: "medos-hotel",
     name: "Medos Hotel",
-    image: "",
+    image: "/images-budapest/guide/hotel-medos.jpg",
+    ...commons("Medosz Hotel entrance and ATM, 9 Jokai square, 2016 Terezvaros.jpg", "Globetrotter19", "CC BY-SA 3.0", CC_BY_SA_3),
     address: "Jókai tér 9, 1061 Budapest",
     area: "Terézváros (جنب شارع Andrássy)",
     coordinates: { lat: 47.5054112, lng: 19.0611445 }, // OSM way/261301437 (Jókai tér 9)
@@ -710,7 +720,8 @@ export const BUDAPEST_GUIDE_HOTELS: Hotel[] = [
   {
     id: "wombats-city-hostel-budapest",
     name: "Wombat's City Hostel Budapest",
-    image: "",
+    image: "/images-budapest/guide/hotel-wombats.jpg",
+    ...flickr("https://www.flickr.com/photos/wombatshostels/13617759623/", "wombats.hostels", "CC BY-SA 2.0", CC_BY_SA_2),
     address: "Király u. 20, 1061 Budapest",
     area: "Terézváros (شارع Király)",
     coordinates: { lat: 47.4991383, lng: 19.0580138 }, // OSM node/443886731

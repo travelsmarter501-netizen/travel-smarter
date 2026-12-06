@@ -313,6 +313,23 @@ gave no usable text); City Park Ice Rink (no fitting category without mixing exp
 Rejected: Frici Papa (the only files show its menu cover), Városliget Café (the files near its point show the ice-rink building), the
 Legenda boats (not tied to the planner's cruise), Hotel Clark lobby (not the rooftop), Espresso Embassy's building (the café not visible).
 
-**Still without a photo (searched by name and within 25–60 m of the place's point; nothing that shows the place):** Danube cruise,
-Hungarikum Bisztró, Frici Papa, Városliget Café, Púder (planner); Rosenstein, Espresso Embassy, Madal Cafe, Maverick, Budapest Jazz Club
-(only a 1960s Fortepan street photo), High Note SkyBar, Doboz, Medos Hotel, Wombat's (guide).
+**Still without a photo after the second round below:** Danube cruise, Hungarikum Bisztró, Városliget Café, Púder (planner); Rosenstein,
+Madal Cafe, Maverick, High Note SkyBar (guide).
+
+### Photos, second round (2026-12-06): Commons and Flickr
+
+Searched again on Wikimedia Commons and on Flickr (Creative Commons licences only). Each Flickr photo page and each Commons file page was
+read for the licence and the author, and each photo was looked at. Files: up to 960 px wide (Commons' 960 px thumbnail; Flickr's large
+size resized to 960 px, smaller ones kept at their size), not otherwise edited. Credits on `/photo-credits`.
+
+| Place | Source | Author (as credited) | License | Shows |
+|---|---|---|---|---|
+| Frici Papa (planner and guide) | [Flickr 52578552297](https://www.flickr.com/photos/korom/52578552297/) | Dr Korom | CC BY-SA 2.0 | the street front with the sign "Restaurant Frici Papa Kifőzdéje"; the photo's description names it |
+| Medos Hotel | Commons: Medosz Hotel entrance and ATM, 9 Jokai square, 2016 Terezvaros.jpg | Globetrotter19 | CC BY-SA 3.0 | the entrance with the hotel's name, Jókai tér 9 |
+| Wombat's City Hostel | [Flickr 13617759623](https://www.flickr.com/photos/wombatshostels/13617759623/) "Wombats Budapest Kiraly u." | wombats.hostels | CC BY-SA 2.0 | the hostel's building on Király utca (the hostel's own account) |
+| Budapest Jazz Club | Commons: KollektívBudapestJazzClub.jpg | Szucsantalmor | CC BY-SA 4.0 | a concert on the club's stage, its name on the screen |
+| Doboz | [Flickr 6601415749](https://www.flickr.com/photos/jmilles/6601415749/) (taken 20 Dec 2011) | James G. Milles | CC BY 2.0 | the garden with its tree sculpture, at night |
+| Espresso Embassy | [Flickr 28087851207](https://www.flickr.com/photos/bexwalton/28087851207/) | Bex.Walton | CC BY 2.0 | the bar and the espresso machine inside |
+
+Not used: High Note SkyBar (the photos centre on people), Rosenstein (dishes only), Púder (the building only, the bar not visible),
+the Legenda boats (not tied to the planner's cruise). Nothing found: Hungarikum Bisztró, Városliget Café, Madal Cafe, Maverick.

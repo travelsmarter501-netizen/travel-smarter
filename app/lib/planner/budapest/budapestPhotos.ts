@@ -11,8 +11,9 @@ import type { ImageCredit } from "../../guideTypes";
  * place and its address) and then looked at, so it shows that place. Full record: docs/budapest/photo-rights.md.
  * 2026-11-21 (branch fix/budapest-experience): fakanal (its sign and terrace on the Great Market Hall gallery, Commons «Fakanál étterem (2)»,
  * 2017) added with the same checks (file page licence and author; looked at). Menza uses the photo published on main (2026-11-30).
- * No photo (not found, or the only photos do not show the place): danube-legend-cruise, hungarikum-bisztro, frici-papa (re-checked 2026-11-30: only menu / plate photos),
- * varosliget-cafe, puder (re-checked 2026-12-06: no Commons photo of the place; Frici Papa's only files are its menu cover; the Városliget
+ * 2026-12-06 (photos round): frici-papa from Flickr (not on Commons; Flickr photo page read for licence and author, photo looked at).
+ * No photo (not found, or the only photos do not show the place): danube-legend-cruise, hungarikum-bisztro,
+ * varosliget-cafe, puder (re-checked 2026-12-06: no photo of the place on Commons or Flickr; the Városliget
  * Café photos near its point show the ice-rink building, not the café; the Legenda boats are not tied to this cruise). Those places keep `image: ""`.
  */
 export type PlacePhoto = ImageCredit & { image: string };
@@ -74,6 +75,9 @@ export const BUDAPEST_PHOTOS: Record<string, PlacePhoto> = {
   // photo looked at: Kiskakukk's entrance with its name (Pozsonyi út 12, 2014); Kéhli's front with its name (Mókus utca 22, 2014).
   "kiskakukk": {"image":"/images-budapest/kiskakukk.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Pozsonyi-ut-12-KiskakukkEtterem.JPG","imageAuthor":"Illustratedjc","imageLicense":"CC BY-SA 3.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},
   "kehli": {"image":"/images-budapest/kehli.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Budapest_Restaurant_Kehli%2C_Mokus_utca_22.JPG","imageAuthor":"Globetrotter19","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},
+  // 2026-12-06 (photos round): Flickr photo page read 2026-12-06 (licence and author), photo looked at: the street front with the sign
+  // "Restaurant Frici Papa Kifőzdéje" (Király utca 55); the Flickr description names the restaurant.
+  "frici-papa": {"image":"/images-budapest/frici-papa.jpg","imageSource":"Flickr","imageSourceUrl":"https://www.flickr.com/photos/korom/52578552297/","imageAuthor":"Dr Korom","imageLicense":"CC BY-SA 2.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/2.0"},
 };
 
 /** Adds the photo and its credit to a place that has one. */
