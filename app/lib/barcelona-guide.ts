@@ -7287,7 +7287,8 @@ export const barcelonaGuide: DestinationGuideContent = {
  * Facts from Google Maps (name, address, rating, price band, website, read 2026-12-05) and the Michelin Guide (distinction);
  * beach facts from barcelona.cat ("Barcelona beach by beach"). No hours where the sources disagree or only one source
  * lists them: the card says to check. No photo of the restaurants themselves was found with a clear licence, so their
- * cards show the no-photo layout. Exception (owner, 2026-12-06): Lasarte, below.
+ * cards show the no-photo layout. Exceptions (owner, 2026-12-06): Lasarte, below; Berbena and AÜC (photos from an article and a
+ * listing, no licence, credited "© all rights reserved").
  */
 const BARCELONA_GUIDE_ONLY_FOOD_PLACES: DestinationGuideContent["foodPlaces"] = [
   {
@@ -7319,6 +7320,12 @@ const BARCELONA_GUIDE_ONLY_FOOD_PLACES: DestinationGuideContent["foodPlaces"] = 
   {
     id: "berbena",
     name: "Berbena",
+    // 2026-12-06 (owner): the open front and counter, from Culinary Backstreets' article; phone screenshot only (enlarged 2x, lightly cleaned).
+    image: "/images-barcelona/berbena.jpg",
+    imageSource: "culinarybackstreets.com",
+    imageAuthor: "Culinary Backstreets",
+    imageSourceUrl: "https://culinarybackstreets.com/",
+    imageLicense: "© all rights reserved",
     categoryId: "restaurants",
     area: "Gràcia",
     address: "Carrer de Minerva, 6, Gràcia, 08006 Barcelona, Spain",
@@ -7338,6 +7345,12 @@ const BARCELONA_GUIDE_ONLY_FOOD_PLACES: DestinationGuideContent["foodPlaces"] = 
   {
     id: "auc",
     name: "AÜC",
+    // 2026-12-06 (owner): the front with "AÜC" on the wall, from its TheFork listing; phone screenshot only (enlarged 2x, lightly cleaned).
+    image: "/images-barcelona/auc.jpg",
+    imageSource: "TheFork",
+    imageAuthor: "AÜC",
+    imageSourceUrl: "https://www.thefork.com/",
+    imageLicense: "© all rights reserved",
     categoryId: "restaurants",
     area: "Sant Gervasi",
     address: "Plaça del Camp, 7, Sarrià-Sant Gervasi, 08022 Barcelona, Spain",

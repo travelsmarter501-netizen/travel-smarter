@@ -15,8 +15,10 @@ import type { ImageCredit } from "../../guideTypes";
  * No photo (not found, or the only photos do not show the place): danube-legend-cruise, hungarikum-bisztro,
  * varosliget-cafe, puder (re-checked 2026-12-06: no photo of the place on Commons or Flickr; the Városliget
  * Café photos near its point show the ice-rink building, not the café; the Legenda boats are not tied to this cruise). Those places keep `image: ""`.
+ * 2026-12-06 (owner's decision «ضيف الباقي وانشر»): those four now have photos from their own sites, NO licence, credited
+ * "© all rights reserved" (block at the end of BUDAPEST_PHOTOS).
  */
-export type PlacePhoto = ImageCredit & { image: string };
+export type PlacePhoto = ImageCredit & { image: string; imagePosition?: string };
 
 export const BUDAPEST_PHOTOS: Record<string, PlacePhoto> = {
   "st-stephens-basilica": {"image":"/images-budapest/st-stephens-basilica.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:HUN-2015-Budapest-St._Stephen%27s_Basilica.jpg","imageAuthor":"Andrew Shiva / Wikipedia","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},
@@ -77,6 +79,16 @@ export const BUDAPEST_PHOTOS: Record<string, PlacePhoto> = {
   "kehli": {"image":"/images-budapest/kehli.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Budapest_Restaurant_Kehli%2C_Mokus_utca_22.JPG","imageAuthor":"Globetrotter19","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},
   // 2026-12-06 (photos round): Flickr photo page read 2026-12-06 (licence and author), photo looked at: the street front with the sign
   // "Restaurant Frici Papa Kifőzdéje" (Király utca 55); the Flickr description names the restaurant.
+  // 2026-12-06 (owner's decision): photos from the places' own sites, NO licence or written permission; credited to the site as
+  // "© all rights reserved". Matched to the file on the site and resized to 960 px wide, not edited (the cruise: phone screenshot only,
+  // enlarged 2x and lightly cleaned). Hungarikum: the staff at the door under the sign (portrait; anchored high so the sign stays).
+  "hungarikum-bisztro": {"image":"/images-budapest/hungarikum-bisztro.jpg","imagePosition":"center 30%","imageSource":"hungarikumbisztro.hu","imageAuthor":"Hungarikum Bisztró","imageSourceUrl":"https://hungarikumbisztro.hu/","imageLicense":"© all rights reserved"},
+  // The dining room looking out on Vajdahunyad Castle.
+  "varosliget-cafe": {"image":"/images-budapest/varosliget-cafe.jpg","imageSource":"varosligetcafe.hu","imageAuthor":"Városliget Café","imageSourceUrl":"https://varosligetcafe.hu/","imageLicense":"© all rights reserved"},
+  // The bar's interior.
+  puder: {"image":"/images-budapest/puder.jpg","imageSource":"puderbar.hu","imageAuthor":"Púder","imageSourceUrl":"https://puderbar.hu/","imageLicense":"© all rights reserved"},
+  // The boat "Legenda" under the Chain Bridge, from the cruise's site.
+  "danube-legend-cruise": {"image":"/images-budapest/danube-legend-cruise.jpg","imageSource":"budapestrivercruise.com","imageAuthor":"Legenda","imageSourceUrl":"https://www.budapestrivercruise.com/","imageLicense":"© all rights reserved"},
   "frici-papa": {"image":"/images-budapest/frici-papa.jpg","imageSource":"Flickr","imageSourceUrl":"https://www.flickr.com/photos/korom/52578552297/","imageAuthor":"Dr Korom","imageLicense":"CC BY-SA 2.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/2.0"},
 };
 

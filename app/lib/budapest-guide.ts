@@ -182,6 +182,13 @@ export const BUDAPEST_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
   venue({
     id: "high-note-skybar",
     name: "High Note SkyBar",
+    // 2026-12-06 (owner): the terrace at sunset with the basilica, "#ARIA HOTEL BUDAPEST" on the rail, from the bar's site; screenshot only
+    // (enlarged 2x, lightly cleaned). No licence.
+    image: "/images-budapest/guide/night-high-note-skybar.jpg",
+    imageSource: "highnoteskybar.hu",
+    imageAuthor: "High Note SkyBar",
+    imageSourceUrl: "https://highnoteskybar.hu/en/",
+    imageLicense: "© all rights reserved",
     categoryId: "views",
     area: "Lipótváros",
     address: "Hercegprímás u. 5, 1051 Budapest",
@@ -596,7 +603,8 @@ function guideFood(p: GuideFoodInput): FoodPlace {
   return { ...rest, ...maps(mapsQuery), lastVerified: CHECKED_30 };
 }
 export const BUDAPEST_GUIDE_FOOD_PLACES: FoodPlace[] = [
-  guideFood({ id: "rosenstein", name: "Rosenstein", categoryId: "local", area: "Józsefváros (جنب محطة Keleti)", address: "Mosonyi u. 3, 1087 Budapest", why: "مطبخ مجري ويهودي محلي بوجبة جلوس. إرسال طلب الحجز مش تأكيد لحد ما المطعم يرد. المطبخ اليهودي مش إثبات كوشير أو حلال.", officialUrl: "https://rosenstein.hu/en/", dietaryTags: ["meat"], hours: fixedHours(week([MON_SAT, "12:00", "23:00"]), "https://rosenstein.hu/en/", "rosenstein.hu (official)"), mapsQuery: "Rosenstein Mosonyi utca 3" }),
+  // 2026-12-06 (owner): the front with the name, from the restaurant's site; no licence.
+  guideFood({ id: "rosenstein", name: "Rosenstein", image: "/images-budapest/guide/food-rosenstein.jpg", imageSource: "rosenstein.hu", imageAuthor: "Rosenstein", imageSourceUrl: "https://rosenstein.hu/", imageLicense: "© all rights reserved", categoryId: "local", area: "Józsefváros (جنب محطة Keleti)", address: "Mosonyi u. 3, 1087 Budapest", why: "مطبخ مجري ويهودي محلي بوجبة جلوس. إرسال طلب الحجز مش تأكيد لحد ما المطعم يرد. المطبخ اليهودي مش إثبات كوشير أو حلال.", officialUrl: "https://rosenstein.hu/en/", dietaryTags: ["meat"], hours: fixedHours(week([MON_SAT, "12:00", "23:00"]), "https://rosenstein.hu/en/", "rosenstein.hu (official)"), mapsQuery: "Rosenstein Mosonyi utca 3" }),
   guideFood({ id: "retro-langos", image: "/images-budapest/guide/food-retro-langos.jpg", ...commons("Retró Lángos - 2015.05.13.JPG", "Derzsi Elekes Andor", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"), name: "Retro Lángos (Bajcsy-Zsilinszky út)", categoryId: "local", area: "Terézváros (جنب الكاتدرائية)", address: "Bajcsy-Zsilinszky út 25, 1065 Budapest", why: "Lángos (عجينة مقلية) أكلة شارع محلية سريعة. فرع تاني: Vécsey u. 3 جنب البرلمان، بنفس الساعات. مسكّر 24–26 ديسمبر. الحشوات والمكونات بتختلف، فاسأل.", officialUrl: "https://retrolangos.hu/en/", dietaryTags: ["pork-maybe", "vegetarian"], hours: statedHours("يوميًا 11:00–22:00 · مسكّر 24–26 ديسمبر", "https://retrolangos.hu/en/faq/", "retrolangos.hu (official contact + FAQ)", CHECKED_30), mapsQuery: "Retro Lángos Bajcsy-Zsilinszky út 25" }),
   guideFood({ id: "mazel-tov", image: "/images-budapest/guide/food-mazel-tov.jpg", ...commons("MazelTovFotoThalerTamas.jpg", "Thaler Tamas", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"), name: "Mazel Tov", categoryId: "restaurants", area: "Erzsébetváros (Akácfa utca)", address: "Akácfa u. 47, 1073 Budapest", why: "مطعم بطابع شرقي (حمص ومزّة) بالحي السابع، مش أكل مجري تقليدي. الحمص 3,200 فورنت، وبيتضاف 15% خدمة. المطبخ لحد 22:00 (الجمعة والسبت 22:30). الطعم الشرقي مش إثبات حلال أو كوشير.", officialUrl: "https://mazeltov.hu/en/", dietaryTags: ["meat", "vegetarian"], hours: fixedHours(week([MON_THU, "12:00", "23:00"], [FRI_SUN, "12:00", "24:00"]), "https://mazeltov.hu/en/etlap", "mazeltov.hu (official)"), mapsQuery: "Mazel Tov Akácfa utca 47" }),
   guideFood({ id: "espresso-embassy", image: "/images-budapest/guide/food-espresso-embassy.jpg", ...flickr("https://www.flickr.com/photos/bexwalton/28087851207/", "Bex.Walton", "CC BY 2.0", CC_BY_2), name: "Espresso Embassy", categoryId: "cafes", area: "Lipótváros (Arany János utca)", address: "Arany János u. 15, 1051 Budapest", why: "قهوة مختصة قريب من الكاتدرائية. بدون حجوزات.", officialUrl: "https://espressoembassy.hu/", dietaryTags: ["coffee"], hours: fixedHours(week([MON_FRI, "07:30", "17:00"], [SAT_SUN, "08:30", "17:00"]), "https://espressoembassy.hu/", "espressoembassy.hu (official)"), mapsQuery: "Espresso Embassy Arany János utca 15" }),

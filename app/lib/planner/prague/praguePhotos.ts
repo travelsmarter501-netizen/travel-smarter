@@ -152,6 +152,33 @@ export const PRAGUE_PHOTOS_2026_12_06_C: Record<string, PlacePhoto> = {
 };
 Object.assign(PRAGUE_PHOTOS, PRAGUE_PHOTOS_2026_12_06_C);
 
+/**
+ * Added 2026-12-06, same owner's decision («ضيف الباقي وانشر»), same terms as the block above: photos from the places' own sites or
+ * from articles and listings about them, NO licence, credited to the source as "© all rights reserved". Where the file on the source
+ * was found it was matched to the screenshot (same picture) and resized to 960 px wide, not edited; where only a phone screenshot
+ * existed (Vinohradský Parlament, Správovna, Café Ornament) it was cropped, enlarged 2x and lightly cleaned, nothing added or removed.
+ * Details: docs/prague/SOURCES.md.
+ */
+export const PRAGUE_PHOTOS_2026_12_06_D: Record<string, PlacePhoto> = {
+  // The courtyard terrace seen from above, from expats.cz (largest available: 900 px).
+  "lobkowicz-palace-cafe": {"image":"/images-prague/lobkowicz-palace-cafe.jpg","imageSource":"expats.cz","imageAuthor":"Expats.cz","imageSourceUrl":"https://www.expats.cz/","imageLicense":"© all rights reserved"},
+  // The door at Nový Svět 2 with staff and guests outside, from kudyznudy.cz.
+  "kavarna-novy-svet": {"image":"/images-prague/kavarna-novy-svet.jpg","imageSource":"kudyznudy.cz","imageAuthor":"Kudy z nudy","imageSourceUrl":"https://www.kudyznudy.cz/","imageLicense":"© all rights reserved"},
+  // The terrace over the city, from the restaurant's site.
+  kuchyn: {"image":"/images-prague/kuchyn.jpg","imageSource":"kuchyn.ambi.cz","imageAuthor":"Kuchyň","imageSourceUrl":"https://kuchyn.ambi.cz/","imageLicense":"© all rights reserved"},
+  // The garden courtyard, from livingprague.com (original 800 px).
+  "jaffa-restaurant": {"image":"/images-prague/jaffa-restaurant.jpg","imageSource":"livingprague.com","imageAuthor":"Living Prague","imageSourceUrl":"https://livingprague.com/","imageLicense":"© all rights reserved"},
+  // The front at night with "PARLAMENT" over the windows, from thepraguereview.com (screenshot only).
+  "vinohradsky-parlament": {"image":"/images-prague/vinohradsky-parlament.jpg","imageSource":"thepraguereview.com","imageAuthor":"The Prague Review","imageSourceUrl":"https://thepraguereview.com/","imageLicense":"© all rights reserved"},
+  // Dishes on a table, from the restaurant's menu page (screenshot only). Shows the food, not the place.
+  spravovna: {"image":"/images-prague/spravovna.jpg","imageSource":"spravovna.cz","imageAuthor":"Správovna","imageSourceUrl":"https://www.spravovna.cz/","imageLicense":"© all rights reserved"},
+  // The dining room and open kitchen, from the restaurant's site (photo: Foto studio Flusser).
+  "the-eatery": {"image":"/images-prague/the-eatery.jpg","imageSource":"theeatery.cz","imageAuthor":"The Eatery (Foto studio Flusser)","imageSourceUrl":"https://www.theeatery.cz/","imageLicense":"© all rights reserved"},
+  // The café pavilion in the Botanical Garden, from botanicka.cz (screenshot only).
+  "cafe-ornament": {"image":"/images-prague/cafe-ornament.jpg","imageSource":"botanicka.cz","imageAuthor":"Botanická zahrada Praha","imageSourceUrl":"https://www.botanicka.cz/","imageLicense":"© all rights reserved"},
+};
+Object.assign(PRAGUE_PHOTOS, PRAGUE_PHOTOS_2026_12_06_D);
+
 /** Adds the photo and its credit to a place that has one (the place's own fields win only where no photo exists). */
 export function withPhoto<T extends { id: string; image?: string }>(place: T): T {
   const photo = PRAGUE_PHOTOS[place.id];
