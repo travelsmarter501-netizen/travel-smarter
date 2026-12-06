@@ -7287,12 +7287,21 @@ export const barcelonaGuide: DestinationGuideContent = {
  * Facts from Google Maps (name, address, rating, price band, website, read 2026-12-05) and the Michelin Guide (distinction);
  * beach facts from barcelona.cat ("Barcelona beach by beach"). No hours where the sources disagree or only one source
  * lists them: the card says to check. No photo of the restaurants themselves was found with a clear licence, so their
- * cards show the no-photo layout.
+ * cards show the no-photo layout. Exception (owner, 2026-12-06): Lasarte, below.
  */
 const BARCELONA_GUIDE_ONLY_FOOD_PLACES: DestinationGuideContent["foodPlaces"] = [
   {
     id: "lasarte",
     name: "Lasarte",
+    // 2026-12-06 (owner): the restaurant's front on Carrer de Mallorca with "LASARTE" on the door, uploaded July 2025. Author and licence
+    // read on the Commons file page; the original file resized to 960 px wide, not cropped. Anchored right so a square crop keeps the name.
+    image: "/images-barcelona/lasarte.jpg",
+    imagePosition: "85% center",
+    imageSource: WIKIMEDIA,
+    imageAuthor: "Cataleirxs",
+    imageSourceUrl: "https://commons.wikimedia.org/wiki/File:Lasarte.jpg",
+    imageLicense: "CC BY-SA 3.0",
+    imageLicenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
     categoryId: "restaurants",
     area: "Eixample",
     address: "Carrer de Mallorca, 259, Eixample, 08008 Barcelona, Spain",

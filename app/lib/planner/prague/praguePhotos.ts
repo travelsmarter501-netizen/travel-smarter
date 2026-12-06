@@ -121,6 +121,16 @@ export const PRAGUE_PHOTOS_2026_12_06: Record<string, PlacePhoto> = {
 };
 Object.assign(PRAGUE_PHOTOS, PRAGUE_PHOTOS_2026_12_06);
 
+/**
+ * Added 2026-12-06 (owner): Kavárna Lucerna. Taken 26 Jul 2004: the café inside, its fringed chandeliers over the long bar; the café's own
+ * site (photos read 2026-12-06) shows the same chandeliers and bar today with new chairs, so the photo is not misleading. Not Lucerna Music
+ * Bar. Author and licence read on the Commons file page; the original file (1600 px) resized to 960 px wide, not cropped.
+ */
+export const PRAGUE_PHOTOS_2026_12_06_B: Record<string, PlacePhoto> = {
+  "kavarna-lucerna": {"image":"/images-prague/kavarna-lucerna.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Praha_-_V%C3%A1clavsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD_-_Lucerna_Passage_-_Lucerna_Caf%C3%A9_-_Unrestored_Roaring_Twenties_Art_D%C3%A9co.jpg","imageAuthor":"Txllxt TxllxT","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/"},
+};
+Object.assign(PRAGUE_PHOTOS, PRAGUE_PHOTOS_2026_12_06_B);
+
 /** Adds the photo and its credit to a place that has one (the place's own fields win only where no photo exists). */
 export function withPhoto<T extends { id: string; image?: string }>(place: T): T {
   const photo = PRAGUE_PHOTOS[place.id];

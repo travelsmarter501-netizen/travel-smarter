@@ -388,6 +388,13 @@ U Cedru, Čestr, Vinohradský Parlament, Spravovna, The Eatery, hOST, Malý Budd
 **Side note (data, not changed):** the Prague Steamboat Company page says the one-hour cruise does not sail off-season and resumes in
 the 2027 season.
 
+**Added later the same day (owner's files, 2026-12-06):**
+- Kavárna Lucerna (planner and guide): `Praha - Václavské náměstí - Lucerna Passage - Lucerna Café - Unrestored Roaring Twenties Art Déco.jpg` (Txllxt TxllxT, CC BY-SA 4.0, taken 26 Jul 2004), the café inside: fringed chandeliers
+  over the long bar. Not Lucerna Music Bar. Old and of middling quality; the café's own site shows the same chandeliers and bar today
+  (new chairs), so it is not misleading. Original file (1600 px) resized to 960 px wide, not cropped.
+- Roxy: `The Silver Spoons v Roxy.jpg` (Patrik Veltruský / www.veltrusky.net, CC BY-SA 4.0, 10 Mar 2019) previewed only, not added:
+  it shows the band on stage, not the venue.
+
 ## Review round 2026-12-06 (batch 2: holiday hours, gardens after dark, transfer label)
 
 Holiday hours read on each official page on 2026-12-06 (2026-27 season; stored as dated exceptions in `praguePlaces.ts`):
