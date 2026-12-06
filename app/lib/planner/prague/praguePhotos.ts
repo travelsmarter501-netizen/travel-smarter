@@ -105,6 +105,22 @@ export const PRAGUE_PHOTOS_2026_11_24: Record<string, PlacePhoto> = {
 };
 Object.assign(PRAGUE_PHOTOS, PRAGUE_PHOTOS_2026_11_24);
 
+/**
+ * Added 2026-12-06 (Prague photos round): five Christmas markets (a photo of the market itself, not the plain square), Restaurant Obecní
+ * dům and Lví dvůr. Author and licence read on each Commons file page (API extmetadata) the same day, each image looked at: the comment
+ * says what it shows. Commons' own 960px thumbnail, not edited.
+ */
+export const PRAGUE_PHOTOS_2026_12_06: Record<string, PlacePhoto> = {
+  "christmas-market-old-town-square": {"image":"/images-prague/christmas-market-old-town-square.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:V%C3%A1no%C4%8Dn%C3%AD_trhy_v_2023,_Starom%C4%9Bstsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD,_Praha_(01).jpg","imageAuthor":"Anaj7","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/"}, // the market stalls on the square, 9 Dec 2023, the Old Town Hall clock and Týn church behind
+  "christmas-market-wenceslas-square": {"image":"/images-prague/christmas-market-wenceslas-square.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:V%C3%A1no%C4%8Dn%C3%AD_trhy_v_2023,_V%C3%A1clavsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD,_Praha_(01).jpg","imageAuthor":"Anaj7","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/"}, // the market stalls and the tree on Wenceslas Square at night, Dec 2023
+  "christmas-market-marianske-square": {"image":"/images-prague/christmas-market-marianske-square.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:V%C3%A1no%C4%8Dn%C3%AD_trhy_v_2023,_Mari%C3%A1nsk%C3%A9_n%C3%A1m%C4%9Bst%C3%AD,_Praha_(03).jpg","imageAuthor":"Anaj7","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/"}, // the market and its tree on Mariánské Square, Dec 2023
+  "christmas-market-namesti-miru": {"image":"/images-prague/christmas-market-namesti-miru.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:V%C3%A1no%C4%8Dn%C3%AD_trhy_v_2023,_n%C3%A1m._M%C3%ADru,_Praha_(01).jpg","imageAuthor":"Anaj7","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/"}, // the market stalls and trees on Náměstí Míru, Dec 2023
+  "christmas-market-andel": {"image":"/images-prague/christmas-market-andel.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Praha,_Sm%C3%ADchov,_v%C3%A1no%C4%8Dn%C3%AD_trhy_na_And%C4%9Blu_II.jpg","imageAuthor":"Aktron","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/"}, // the market at Anděl with the angel lights, 18 Dec 2019
+  "restaurant-obecni-dum": {"image":"/images-prague/restaurant-obecni-dum.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Obecni_Dum_Restaurant,_Prague_-_8377.jpg","imageAuthor":"Jorge Royan","imageLicense":"CC BY-SA 3.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"}, // the 1912 restaurant hall in the Municipal House (gallery, set tables), 2008; not the café hall
+  "lvi-dvur": {"image":"/images-prague/lvi-dvur.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Hrad_96.JPG","imageAuthor":"Ergane","imageLicense":"CC BY-SA 3.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/"}, // the building with the sign "LVÍ DVŮR RESTAURACE", 2013
+};
+Object.assign(PRAGUE_PHOTOS, PRAGUE_PHOTOS_2026_12_06);
+
 /** Adds the photo and its credit to a place that has one (the place's own fields win only where no photo exists). */
 export function withPhoto<T extends { id: string; image?: string }>(place: T): T {
   const photo = PRAGUE_PHOTOS[place.id];

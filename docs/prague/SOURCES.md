@@ -322,7 +322,7 @@ These are planner records (`app/lib/planner/prague/praguePlaces.ts`), except Dam
 | Kavárna Lucerna | [official](https://kavarna.lucerna.cz) | Not found: only the Lucerna passage windows. |
 | Kuchyň | [official](https://kuchyn.ambi.cz) | Not found: only Hradčanské náměstí. |
 | U Modré kachničky (Old Town) | [official](https://www.umodrekachnicky.cz) | **Found, correct, added:** `Staré Město, Michalská 16 a 14.jpg` (ŠJů, CC BY-SA 3.0); the U Modré kachničky sign is on the ground floor. |
-| Restaurant Obecní dům | [official](https://www.restauraceod.cz) | **Candidate:** `Obecní dum - Restaurant.jpg` (Kocurik, CC BY-SA 3.0, 2010), a restaurant hall in Obecní dům; not yet confirmed which of its restaurants it shows. |
+| Restaurant Obecní dům | [official](https://www.restauraceod.cz) | **Added 2026-12-06:** `Obecni Dum Restaurant, Prague - 8377.jpg` (Jorge Royan, CC BY-SA 3.0, 2008), the 1912 restaurant hall (gallery, set tables), not the café hall. The 2010 `Obecní dum - Restaurant.jpg` candidate was not used. |
 | Hostinec Na Výtoni | [official](https://www.kachna.cz) | **Found, correct, added:** `Praha-Podskalská-celnice2011a.jpg` (Jirka23, CC BY-SA 3.0, 2011), the old customs house the restaurant is in. |
 | U Kroka | [official](https://www.ukroka.cz) | Rejected: `Praha Vysehrad Vratislavova 28.jpg` shows the house, but no restaurant. |
 | Habibi Prague (Restaurant & Shisha Lounge) | [official](https://www.habibipraguecafe.cz/) | Not found: only the Pánská pasáž passage. |
@@ -332,7 +332,7 @@ These are planner records (`app/lib/planner/prague/praguePlaces.ts`), except Dam
 | Vinohradský Parlament | [official](https://www.vinohradskyparlament.cz) | Not found: only Korunní street. |
 | Spravovna | [official](https://www.spravovna.cz) | Not found: only Ondříčkova street. |
 | U Mecenáše | [official](https://www.restauraceumecenase.com) | **Found, correct, added:** `Malostranské náměstí 10 (IMG 0265).jpg` (Simon Legner, CC BY-SA 4.0, 2019), with the «Restaurant U Mecenáše» sign. |
-| Lví dvůr | [official](https://www.restaurant-lvidvur.cz) | Not found: only general Prague Castle views. |
+| Lví dvůr | [official](https://www.restaurant-lvidvur.cz) | **Added 2026-12-06:** `Hrad 96.JPG` (Ergane, CC BY-SA 3.0, 2013), the building with the «LVÍ DVŮR RESTAURACE» sign. |
 | Hanavský pavilon | [official](https://hanavsky-pavilon.cz) | **Found, correct, added:** `Hanavský pavilon - Letenské sady.jpg` (Petr Doležal, CC BY-SA 3.0), the pavilion the restaurant is in. |
 | The Eatery | [map](https://www.google.com/maps/search/?api=1&query=The+Eatery%2C+Prague) | Not found. |
 | hOST Restaurant | [map](https://www.google.com/maps/search/?api=1&query=hOST+Restaurant%2C+Prague) | Not found: only Loretánská street. |
@@ -344,6 +344,49 @@ These are planner records (`app/lib/planner/prague/praguePlaces.ts`), except Dam
 **Other guide items still without a photo:**
 - Nightlife: Lucerna Music Bar, Roxy (above), Sky Lounge 360, Cloud 9, Glass Bar (Dancing House), Terasa U Prince (one entrance photo rejected earlier), Pivovarský dům Benedict: the only Commons photo (`Pivovarský dům, Ječná Street, Prague.JPG`, 2009) shows the old «Pivovarský dům» signs, and no newer photo shows the front since the Benedict name. Not used.
 - Experiences: the planner's Vltava cruise, Image Theatre, Prague Boats.
+- *Updated 2026-12-06: Lucerna Music Bar and Prague Boats now have a photo (section below).*
+
+## Photos round 2026-12-06 (owner: «ضيف وانشر»)
+
+Searched all 45 Prague entries without a photo (planner places first, then guide items): Wikimedia Commons by name, address and
+within a short distance of the stored point; Flickr through Openverse (commercial use and modification allowed only), which returned
+little. Each file page was read for the author and the licence (Commons API extmetadata, read again on download), and each photo was
+looked at and cropped to the card's shape. Files are Commons' own 960 px thumbnails, not edited. Credits on `/photo-credits`.
+
+**Added (18):**
+
+| Place | Where | File | Author | License | Shows |
+|---|---|---|---|---|---|
+| Old Town Square Christmas Market | planner | `Vánoční trhy v 2023, Staroměstské náměstí, Praha (01).jpg` | Anaj7 | CC BY-SA 4.0 | the market, 9 Dec 2023, Old Town Hall clock and Týn church behind |
+| Wenceslas Square Christmas Market | planner | `Vánoční trhy v 2023, Václavské náměstí, Praha (01).jpg` | Anaj7 | CC BY-SA 4.0 | the stalls and the tree at night |
+| Christmas at Mariánské Square | planner | `Vánoční trhy v 2023, Mariánské náměstí, Praha (03).jpg` | Anaj7 | CC BY-SA 4.0 | the market and its tree |
+| Náměstí Míru Christmas Market | planner | `Vánoční trhy v 2023, nám. Míru, Praha (01).jpg` | Anaj7 | CC BY-SA 4.0 | the stalls and trees |
+| Anděl Christmas Market | planner | `Praha, Smíchov, vánoční trhy na Andělu II.jpg` | Aktron | CC BY-SA 4.0 | the market with the angel lights, 18 Dec 2019 |
+| Restaurant Obecní dům | planner + guide | `Obecni Dum Restaurant, Prague - 8377.jpg` | Jorge Royan | CC BY-SA 3.0 | the restaurant hall |
+| Lví dvůr | planner + guide | `Hrad 96.JPG` | Ergane | CC BY-SA 3.0 | the sign «LVÍ DVŮR RESTAURACE» |
+| Lucerna Music Bar | guide | `Kapela Balthazar.jpg` | Radek Schenk | CC BY-SA 4.0 | a concert inside the venue, 2019 |
+| Sightseeing cruise (Prague Boats) | guide | `Loď Bella Bohemia.jpg` | DVMilan | CC BY-SA 4.0 | a Prague Boats electric boat on a cruise by Charles Bridge, 2019 |
+
+The Christmas markets are pushed into the experiences after the photo pass in `praguePlaces.ts`; they now get their photo too
+(`PRAGUE_MARKET_PLACES.map(withPhoto)`). The nine guide area tiles reuse photos already in the project and already credited
+(`AREA_PHOTOS` in `prague-guide.ts`, guide only): Hradčany = Prague Castle, Malá Strana / Staré Město / Nové Město = the stay-area
+photos, Josefov = Jewish Museum, Žižkov/Vinohrady = Riegrovy sady, Letná/Holešovice = Letná park, Troja = Troja Château, Hvězda =
+the Hvězda summer palace.
+
+**Check:** the Prague planner and guide data, with every `image*` field removed, is identical before and after; only these 18 photos
+were added. The engine does not read `image`.
+
+**Not added, owner's decision pending:** Prague Steamboat cruise (the pier only, no company name), Cukrkávalimonáda (the café is small
+in the frame), Pivovarský dům Benedict (2009, old signs), Roxy (2007 front, rejected 2026-12-05, see above), Terasa U Prince (hotel
+entrance, not the terrace), Glass Bar (the Dancing House building only).
+
+**Not found (searched):** Damascus House (the 2021 photo at Hybernská 28 shows another restaurant), Image Theatre (the Black Light
+Theatre photo is a different theatre), Habibi, Jaffa, Kavárna Nový Svět (house or passage only), Café Ornament (greenhouses only),
+Mansson Bakery, Lobkowicz Palace Café, Café Kupka, Kavárna Lucerna (the whole Lucerna Palace category not browsed), Kuchyň, U Kroka,
+U Cedru, Čestr, Vinohradský Parlament, Spravovna, The Eatery, hOST, Malý Buddha, Sky Lounge 360, Cloud 9.
+
+**Side note (data, not changed):** the Prague Steamboat Company page says the one-hour cruise does not sail off-season and resumes in
+the 2027 season.
 
 ## Review round 2026-12-06 (batch 2: holiday hours, gardens after dark, transfer label)
 

@@ -38,6 +38,22 @@ const CC_BY_SA_3 = "https://creativecommons.org/licenses/by-sa/3.0";
 const CC_BY_SA_25 = "https://creativecommons.org/licenses/by-sa/2.5";
 const CC0 = "https://creativecommons.org/publicdomain/zero/1.0/";
 
+/**
+ * Area tiles (2026-12-06): photos already in the project, each licensed and credited on /photo-credits under the place or stay area that
+ * uses the same file. Guide only; the planner's area data is unchanged.
+ */
+const AREA_PHOTOS: Record<string, string> = {
+  hradcany: "/images-prague/prague-castle.jpg",
+  "mala-strana": "/images-prague/guide/stay-mala-strana.jpg",
+  "stare-mesto": "/images-prague/guide/stay-stare-mesto.jpg",
+  josefov: "/images-prague/jewish-museum.jpg",
+  "nove-mesto": "/images-prague/guide/stay-nove-mesto.jpg",
+  "zizkov-vinohrady": "/images-prague/riegrovy-sady.jpg",
+  "letna-holesovice": "/images-prague/letna-park.jpg",
+  troja: "/images-prague/troja-chateau.jpg",
+  hvezda: "/images-prague/obora-hvezda.jpg",
+};
+
 /** A planner attraction's own photo and credit (already verified for the planner), for the photo spots. */
 function attractionPhoto(id: string): Pick<Attraction, "image" | "imageSource" | "imageAuthor" | "imageSourceUrl" | "imageLicense" | "imageLicenseUrl" | "address"> {
   const a = PRAGUE_PLACES.attractions.find((x) => x.id === id);
@@ -57,7 +73,7 @@ export const PRAGUE_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
   venue({ id: "jazz-ungelt", image: "/images-prague/guide/night-jazz-ungelt.jpg", ...commons("Praha Stare Mesto Tynska 10 Jazz Club Ungelt.jpg", "JiriMatejicek", "CC BY-SA 3.0", CC_BY_SA_3), name: "Jazz & Blues Club Ungelt", categoryId: "jazz", area: "Staré Město", address: "Týn 2, 110 00 Praha 1", description: "نادي جاز وبلوز بقلب البلدة القديمة، خطوات من ساحة البلدة القديمة.", officialUrl: "https://www.jazzungelt.cz", entryPriceText: "300 كرونة (250 كرونة بالحجز المسبق أونلاين)", tags: ["jazz", "live-music"], hoursText: "يوميًا 20:00–00:00", sourceUrl: "https://prague.eu/en/objevujte/jazz-blues-club-ungelt/" }),
   venue({ id: "u-maleho-glena", image: "/images-prague/guide/night-u-maleho-glena.jpg", ...commons("Karmelitska 23 - U Maleho Glena.jpg", "Matěj Baťha", "CC BY-SA 2.5", CC_BY_SA_25), name: "Jazz & Blues Club – U Malého Glena", categoryId: "jazz", area: "Malá Strana", address: "Karmelitská 23, 110 00 Praha 1", description: "نادي جاز صغير بأجواء مريحة بـMalá Strana؛ الحفلات بتبلّش 21:00.", officialUrl: "https://malyglen.cz", tags: ["jazz", "live-music"], hoursText: "يوميًا 19:30–02:00 (الحفلات من 21:00)", sourceUrl: "https://prague.eu/en/objevujte/u-maleho-glena/" }),
   venue({ id: "jazz-dock", image: "/images-prague/guide/night-jazz-dock.jpg", ...commons("Praha, Jazz Dock.jpg", "Palickap", "CC BY-SA 4.0", CC_BY_SA_4), name: "Jazz Dock", categoryId: "jazz", area: "Smíchov", address: "Janáčkovo nábřeží 2, 150 00 Praha 5", description: "نادي جاز حديث على ضفة نهر Vltava.", officialUrl: "https://www.jazzdock.cz", tags: ["jazz", "river"], hoursText: "الإثنين–الأربعاء 17:00–02:00 · الخميس–الجمعة 15:00–03:00 · السبت 13:00–03:00 · الأحد 13:00–02:00", sourceUrl: "https://prague.eu/en/objevujte/jazz-dock/" }),
-  venue({ id: "lucerna-music-bar", name: "Lucerna Music Bar", categoryId: "live-music", area: "Nové Město", address: "Vodičkova 36, 110 00 Praha 1", description: "من أشهر نوادي الموسيقى الحية ببراغ، وإله تاريخ طويل.", officialUrl: "https://www.musicbar.cz", tags: ["live-music"], sourceUrl: "https://prague.eu/en/objevujte/lucerna-music-bar/" }),
+  venue({ id: "lucerna-music-bar", image: "/images-prague/guide/night-lucerna-music-bar.jpg", ...commons("Kapela Balthazar.jpg", "Radek Schenk", "CC BY-SA 4.0", CC_BY_SA_4), name: "Lucerna Music Bar", categoryId: "live-music", area: "Nové Město", address: "Vodičkova 36, 110 00 Praha 1", description: "من أشهر نوادي الموسيقى الحية ببراغ، وإله تاريخ طويل.", officialUrl: "https://www.musicbar.cz", tags: ["live-music"], sourceUrl: "https://prague.eu/en/objevujte/lucerna-music-bar/" }),
   venue({ id: "roxy", name: "Roxy", categoryId: "live-music", area: "Staré Město", address: "Dlouhá 33, 110 00 Praha 1", description: "نادي موسيقى عريق بوسط المدينة؛ المواعيد حسب الحفلات.", officialUrl: "https://www.roxy.cz", tags: ["live-music", "club"], sourceUrl: "https://prague.eu/en/objevujte/roxy/" }),
   venue({ id: "cross-club", image: "/images-prague/guide/night-cross-club.jpg", ...commons("Cross Club Prague, Praha 7 - Holešovice.jpg", "Fry72", "CC BY-SA 4.0", CC_BY_SA_4), name: "Cross Club", categoryId: "live-music", area: "Holešovice", address: "Plynární 23, 170 00 Praha 7", description: "مركز ثقافي بتصميم مميز جدًا، بيخلط أنواع موسيقى وفنون مختلفة.", officialUrl: "https://www.crossclub.cz", tags: ["live-music", "design"], hoursText: "المقهى: الإثنين–الخميس 14:00–00:00 · الجمعة–السبت 14:00–01:30 · الأحد 14:00–23:00", sourceUrl: "https://prague.eu/en/objevujte/cross-club/" }),
   venue({ id: "sky-lounge-360", name: "Sky Lounge 360", categoryId: "views", area: "Nové Město", address: "náměstí Republiky 3/4, 110 00 Praha 1", description: "لاونج على سطح بإطلالة بانورامية، حلو وقت الغروب.", officialUrl: "https://skylounge360.cz", tags: ["views", "rooftop"], hoursText: "يوميًا حسب الطقس، تقريبًا 11:00–20:00", sourceUrl: "https://prague.eu/en/objevujte/sky-lounge-360/" }),
@@ -201,6 +217,9 @@ export const PRAGUE_GUIDE_EXPERIENCES: Experience[] = [
   {
     id: "prague-boats-sightseeing-cruise",
     name: "Sightseeing cruise (Prague Boats)",
+    // 2026-12-06: a Prague Boats electric boat on a sightseeing cruise by Charles Bridge, 2019 (the company's site says its boats are electric).
+    image: "/images-prague/guide/exp-prague-boats.jpg",
+    ...commons("Loď Bella Bohemia.jpg", "DVMilan", "CC BY-SA 4.0", CC_BY_SA_4),
     categoryId: "river",
     tags: ["river", "views"],
     description: "رحلة نهرية 50 دقيقة من شركة Prague Boats، بتنطلق من جسر Čech. القارب مدفّى من جوّا حتى بالشتا، وفوق في سطح مفتوح. حسب موقعهم بتطلع كل يوم طول السنة، ومواعيد الانطلاق على موقعهم. هاي رحلة غير رحلة Prague Steamboat Company الموسمية اللي ممكن تطلع بخطتك، وإلها رصيف ومواعيد تانية.",
@@ -469,7 +488,7 @@ export const pragueGuide: DestinationGuideContent = {
 
   // Planner places (read from the planner's data).
   attractions: PRAGUE_PLACES.attractions,
-  areas: PRAGUE_PLACES.areas,
+  areas: PRAGUE_PLACES.areas.map((a) => (AREA_PHOTOS[a.id] ? { ...a, image: AREA_PHOTOS[a.id] } : a)),
   foodCategories: PRAGUE_PLACES.foodCategories,
   foodPlaces: [...PRAGUE_PLACES.foodPlaces, ...PRAGUE_GUIDE_FOOD_PLACES],
   shoppingAreas: [...PRAGUE_PLACES.shoppingAreas, PARIZSKA, FASHION_ARENA],

@@ -1495,7 +1495,7 @@ addPhotos(PRAGUE_NIGHTLIFE_VENUES);
 
 // Christmas markets 2026/27 (pragueSeason.ts): resolvable places for the seasonal evening ideas only. They have no planner metadata, so
 // the day builder never schedules them, and no planning hours (never a stop).
-PRAGUE_EXPERIENCES.push(...PRAGUE_MARKET_PLACES);
+PRAGUE_EXPERIENCES.push(...PRAGUE_MARKET_PLACES.map(withPhoto));
 
 export const PRAGUE_PLACES: CityPlaceData = {
   attractions: PRAGUE_ATTRACTIONS,
