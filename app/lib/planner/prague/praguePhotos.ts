@@ -179,6 +179,26 @@ export const PRAGUE_PHOTOS_2026_12_06_D: Record<string, PlacePhoto> = {
 };
 Object.assign(PRAGUE_PHOTOS, PRAGUE_PHOTOS_2026_12_06_D);
 
+/**
+ * Added 2026-12-06 (owner's screenshots, same terms as the two blocks above: NO licence, credited "© all rights reserved"). U Kroka and
+ * Čestr: the file on the restaurant's own site, matched to the screenshot and resized to 960 px wide, not edited. Café Kupka, Mansson
+ * and hOST: phone screenshots only (cropped, enlarged 2x, lightly cleaned, nothing added or removed). Details: docs/prague/SOURCES.md.
+ */
+export const PRAGUE_PHOTOS_2026_12_06_E: Record<string, PlacePhoto> = {
+  // The café hall with its bar, from the Military History Institute (VHU Praha), which runs the Army Museum Žižkov.
+  "cafe-kupka": {"image":"/images-prague/cafe-kupka.jpg","imageSource":"vhu.cz","imageAuthor":"VHU Praha","imageSourceUrl":"https://www.vhu.cz/","imageLicense":"© all rights reserved"},
+  // The shop front on Bílkova with the "Mansson" sign, the pretzel and the Danish flag, posted by the bakery itself on its Google listing.
+  // Portrait: anchored at the top so the sign stays.
+  "mansson-bakery": {"image":"/images-prague/mansson-bakery.jpg","imagePosition":"center 5%","imageSource":"Google Maps (Mansson's Bakery)","imageAuthor":"Mansson's Bakery","imageSourceUrl":"https://www.mansson-bakery.com/","imageLicense":"© all rights reserved"},
+  // The dining room under the brick arch, from the restaurant's site.
+  "u-kroka": {"image":"/images-prague/u-kroka.jpg","imageSource":"ukroka.cz","imageAuthor":"U Kroka","imageSourceUrl":"https://www.ukroka.cz/","imageLicense":"© all rights reserved"},
+  // The dining room, from the restaurant's site (Ambiente).
+  cestr: {"image":"/images-prague/cestr.jpg","imageSource":"cestr.ambi.cz","imageAuthor":"Čestr (Ambiente)","imageSourceUrl":"https://cestr.ambi.cz/en","imageLicense":"© all rights reserved"},
+  // The glass-roofed terrace over the city, from pragueweddings.com's hOST page. Portrait: anchored a little high (roof and view).
+  "host-restaurant": {"image":"/images-prague/host-restaurant.jpg","imagePosition":"center 35%","imageSource":"pragueweddings.com","imageAuthor":"Prague Weddings","imageSourceUrl":"https://www.pragueweddings.com/","imageLicense":"© all rights reserved"},
+};
+Object.assign(PRAGUE_PHOTOS, PRAGUE_PHOTOS_2026_12_06_E);
+
 /** Adds the photo and its credit to a place that has one (the place's own fields win only where no photo exists). */
 export function withPhoto<T extends { id: string; image?: string }>(place: T): T {
   const photo = PRAGUE_PHOTOS[place.id];
