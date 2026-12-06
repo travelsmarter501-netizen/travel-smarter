@@ -1231,9 +1231,90 @@ const PLANNING_HOURS: Record<string, PlanningHours> = {
     seasonalSchedules: [season("01-01", "12-31", everyDay(["11:00", "18:00"]), "17:00")],
     conflict: "Stored before as 10:00-19:00 (prague.eu): that is the box office. obecnidum.cz/en/tours lists guided tours (about 1 h) at set times, 8-21 Nov 2026 between 11:00 and 17:00 (e.g. 20 Nov 13:00, 15:00, 16:00 EN; 13:30 FR; 17:00), published a few weeks ahead. Planning window 11:00-18:00, last start 17:00; the visit stays 'subject to booking'.",
   },
-  "old-town-bridge-tower": { seasonalSchedules: TOWERS },
-  "powder-tower": { seasonalSchedules: TOWERS },
-  "old-town-hall": { seasonalSchedules: [season("01-01", "03-31", everyDay(["10:00", "19:00"])), season("04-01", "12-31", everyDay(["09:00", "20:00"]))] },
+  // Christmas / New Year 2026-27 (read 2026-12-06 on each place's prague.eu page, "changes to opening hours over the christmas period";
+  // Prague City Tourism runs all four monuments). Only the 2026-27 dates, never repeated for other years. A dated exception narrows the
+  // regular hours, so the wider published hours (Old Town Hall 1 Jan to 20:00; 2-6 Jan 2027 longer than January's) are not used.
+  // Powder Tower: its page prints the 1 January row as "1. 1. 2026" (between 31. 12. 2026 and 2. 1. 2027), so that row is not used.
+  "old-town-bridge-tower": {
+    seasonalSchedules: TOWERS,
+    dateExceptions: [
+      { from: "2026-12-24", to: "2026-12-24", hours: R("10:00", "14:30"), note: "prague.eu, Christmas 2026" },
+      { from: "2026-12-25", to: "2026-12-25", hours: R("11:00", "17:30"), note: "prague.eu, Christmas 2026" },
+      { from: "2026-12-26", to: "2026-12-26", hours: R("10:00", "19:00"), note: "prague.eu, Christmas 2026" },
+      { from: "2026-12-31", to: "2026-12-31", hours: R("10:00", "16:00"), note: "prague.eu, Christmas 2026" },
+      { from: "2027-01-01", to: "2027-01-01", hours: R("11:00", "18:00"), note: "prague.eu, Christmas 2026" },
+    ],
+  },
+  "powder-tower": {
+    seasonalSchedules: TOWERS,
+    dateExceptions: [
+      { from: "2026-12-24", to: "2026-12-24", hours: R("10:00", "14:30"), note: "prague.eu, Christmas 2026" },
+      { from: "2026-12-25", to: "2026-12-25", hours: R("11:00", "17:30"), note: "prague.eu, Christmas 2026" },
+      { from: "2026-12-26", to: "2026-12-26", hours: R("10:00", "19:00"), note: "prague.eu, Christmas 2026" },
+      { from: "2026-12-31", to: "2026-12-31", hours: R("10:00", "16:00"), note: "prague.eu, Christmas 2026" },
+    ],
+    conflict: "prague.eu (2026-12-06): the 1 January row reads '1. 1. 2026 11:00-18:00' in the 2026-27 Christmas block; the year is not confirmed, so New Year's Day 2027 keeps the regular hours.",
+  },
+  "old-town-hall": {
+    seasonalSchedules: [season("01-01", "03-31", everyDay(["10:00", "19:00"])), season("04-01", "12-31", everyDay(["09:00", "20:00"]))],
+    dateExceptions: [
+      { from: "2026-12-24", to: "2026-12-24", hours: R("09:00", "15:00"), note: "prague.eu, Christmas 2026" },
+      { from: "2026-12-25", to: "2026-12-25", hours: R("11:00", "18:00"), note: "prague.eu, Christmas 2026" },
+      { from: "2026-12-31", to: "2026-12-31", hours: R("09:00", "16:00"), note: "prague.eu, Christmas 2026" },
+      { from: "2027-01-01", to: "2027-01-01", hours: R("11:00", "20:00"), note: "prague.eu, Christmas 2026" },
+    ],
+  },
+  // National Museum, Historical Building: nm.cz "Adjusting the opening hours", read 2026-12-06 (25 and 26 Dec are the regular 10-18;
+  // 31 Dec is not listed, so it keeps the regular hours).
+  "national-museum": {
+    source: "nm.cz (official)",
+    sourceUrl: "https://www.nm.cz/en/visit-us/buildings/museum-complex-of-the-national-museum",
+    lastVerified: "2026-12-06",
+    dateExceptions: [
+      { from: "2026-12-24", to: "2026-12-24", closed: true, note: "nm.cz" },
+      { from: "2027-01-01", to: "2027-01-01", closed: true, note: "nm.cz" },
+    ],
+  },
+  // National Gallery Prague: ngprague.cz "Opening hours during holidays in 2026 + 31. 12. 2026 and 1. 1. 2027" (one table for all its
+  // buildings), read 2026-12-06. 26 Dec is the regular 10-18.
+  "trade-fair-palace": {
+    lastVerified: "2026-12-06",
+    dateExceptions: [
+      { from: "2026-12-24", to: "2026-12-25", closed: true, note: "ngprague.cz" },
+      { from: "2026-12-31", to: "2026-12-31", hours: R("10:00", "16:00"), note: "ngprague.cz" },
+      { from: "2027-01-01", to: "2027-01-01", closed: true, note: "ngprague.cz" },
+    ],
+  },
+  "convent-st-agnes": {
+    lastVerified: "2026-12-06",
+    dateExceptions: [
+      { from: "2026-12-24", to: "2026-12-25", closed: true, note: "ngprague.cz" },
+      { from: "2026-12-31", to: "2026-12-31", hours: R("10:00", "16:00"), note: "ngprague.cz" },
+      { from: "2027-01-01", to: "2027-01-01", closed: true, note: "ngprague.cz" },
+    ],
+  },
+  // Museum Kampa: museumkampa.cz/visit "Christmas opening hours", read 2026-12-06 (the page shows no year; it is the current notice, with
+  // "from January 2 regular opening hours"). "Last entry is 30 minutes before closing time" (same page): not stored on these dates, because a
+  // dated lastEntry applies to the whole trip in tripHours.ts (applyExceptions), and the planned 60-minute visit already has to end by closing.
+  "museum-kampa": {
+    lastVerified: "2026-12-06",
+    dateExceptions: [
+      { from: "2026-12-24", to: "2026-12-24", hours: R("10:00", "15:00"), note: "museumkampa.cz" },
+      { from: "2026-12-25", to: "2026-12-25", closed: true, note: "museumkampa.cz" },
+      { from: "2026-12-31", to: "2026-12-31", hours: R("10:00", "15:00"), note: "museumkampa.cz" },
+      { from: "2027-01-01", to: "2027-01-01", hours: R("13:00", "18:00"), note: "museumkampa.cz" },
+    ],
+  },
+  // Loreta: loreta.cz "Opening hours on Advent and Christmas 2026 / 2027", read 2026-12-06. 25 Dec 10-17 is the regular. Its New Year row
+  // reads "1st January 2025 ... 1 pm - 5 pm": the year contradicts the title, so 1 Jan 2027 keeps the regular hours until a source settles it.
+  loreta: {
+    lastVerified: "2026-12-06",
+    dateExceptions: [
+      { from: "2026-12-24", to: "2026-12-24", hours: R("10:00", "15:00"), note: "loreta.cz" },
+      { from: "2026-12-31", to: "2026-12-31", hours: R("10:00", "15:00"), note: "loreta.cz" },
+    ],
+    conflict: "loreta.cz (2026-12-06): the 2026/2027 notice lists '1st January 2025 ... 1 pm - 5 pm'; not used for 1 Jan 2027.",
+  },
   // jewishmuseum.cz, checked 2026-11-10: 24 Dec 2026 9:00-14:00, 1 Jan 2027 11:00-16:30; the 2026 holiday closures are all past and
   // the 2027 holiday dates are not published yet (the stop keeps its "closed on Jewish holidays" warning).
   "jewish-museum": {

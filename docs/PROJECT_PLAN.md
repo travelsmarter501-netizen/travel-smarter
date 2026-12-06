@@ -446,6 +446,37 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
     - Lokál Dlouhááá photo added; the 2007 Roxy photo rejected (old front).
     - The Barcelona comparison differed only in `ms` (generation time); plan content identical.
     - Details in `docs/prague/SOURCES.md`.
+- **Prague review, batch 2: holiday hours, gardens after dark, transfer label (2026-12-06, branch `fix/prague-review-2026-12`, committed locally, NOT published).** Owner-approved fixes 1–3 of the batch-2 report; no engine rebuild, no change to waits, Hvězda or day composition.
+  - **Holiday hours (`praguePlaces.ts` `PLANNING_HOURS`, 24 Dec 2026 – 1 Jan 2027 only):**
+    - Old Town Hall, Old Town Bridge Tower and Powder Tower from prague.eu.
+    - National Museum from nm.cz.
+    - Trade Fair Palace and Convent of St Agnes from ngprague.cz.
+    - Museum Kampa from museumkampa.cz.
+    - Loreta (24 and 31 Dec) from loreta.cz.
+    - Dated exceptions only narrow the regular hours, so the wider published hours (2–6 Jan 2027) are not used.
+    - Not used, because the page's year contradicts its title: the 1 Jan rows of Loreta ("2025") and the Powder Tower ("2026").
+    - Kampa's "last entry 30 min before closing" is not stored on the dates: a dated `lastEntry` applies to the whole trip in `tripHours.ts`, and the first run showed the add button refusing Kampa on ordinary days.
+  - **Gardens after dark:** Havlíčkovy sady and Riegrovy sady are in the new `PRAGUE_DAYLIGHT_NOTE_ONLY` class (`pragueDaylight.ts`).
+    - They get the same sunset note, and an added place prefers a position before it.
+    - A new plan's daylight review never reorders a day for them.
+    - Their opening hours are unchanged.
+  - **Transfer label:** a leg whose time is the opposite direction's Google check now says so (`CHECKED_TRANSIT_REVERSE_NOTE_AR`, with en/he in `planCatalog.ts`). Minutes are unchanged.
+    - John Lennon Wall → Strahov was checked separately: 24 min on 10 Dec 2026, 13:00. It is recorded in `pragueCheckedTransit.ts` and not used.
+  - **Results (44 Prague sample plans; the 32 from the regression sample plus 12 hotel, season and holiday cases):**
+    - Visits outside official hours on the corrected dates: 10 → 0. One remaining Loreta stop on 31 Dec is a 15-minute outside view (`visitMode: outside`), not an entry.
+    - 19 plans touching 24 Dec – 6 Jan changed visibly, because the data change re-distributes those trips:
+      - 9 places left a whole trip and 10 entered (e.g. the National Museum left the 24 Dec trip; the zoo left two trips).
+      - 7 days lost 60 minutes or more of visits.
+      - Largest trip change: `surprise-7` from 24 Dec, 1735 → 1585 visit minutes.
+      - No empty day.
+    - The two gardens got the note on one day (31 Dec).
+    - 4 legs now carry the reverse-direction label.
+    - Add button on 24 Dec – 6 Jan (1326 adds): closed dates refused (National Museum, National Gallery, Kampa); the gardens added earlier or with the note; no other change.
+  - **Checks:**
+    - Plans without dates, from February or from summer: unchanged apart from the stored hours record on the stop.
+    - Barcelona (63) identical, apart from generation time; Budapest (24) identical.
+    - Stored plans without edits are shown as stored (44/44). Edited days of a saved plan are rebuilt with current data, as before.
+    - `tsc`, `eslint` and `next build --webpack` are clean.
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).
 - **Image rights:** confirm the source and licence of `bunkers-del-carmel.jpg` and `sagrada-familia.jpg`, and add the attribution that the Wikimedia Commons photos (Mercat de la Sagrada Família, Recinte de Sant Pau) require, or replace them.
@@ -458,7 +489,11 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   - **Restaurant photos (owner-approved 2026-12-05, added):** Hanavský pavilon, Hostinec Na Výtoni, U Modré kachničky (Old Town), U Mecenáše, in `praguePhotos.ts`; the sample plans changed only in photo and credit fields. Still open: the Obecní dům restaurant photo needs confirming which restaurant.
   - **Still without a photo after searching:** guide nightlife Lucerna Music Bar, Roxy, Sky Lounge 360, Cloud 9, Glass Bar (Dancing House), Terasa U Prince, Pivovarský dům Benedict; experiences Image Theatre and the Prague Boats cruise; Damascus House; planner items (Vltava cruise, Reduta, 24 planner restaurants) left untouched so plans stay identical.
   - **Not added (no reliable official source):** Syrian Chef, T-Anker, Wenceslas Square as a shopping entry.
-  - **Batch 2 (plans and transfers):** seasonal and holiday hours against official sources, gardens after dark (Havlíčkovy, Riegrovy first), most-used routes on a real routing source, Hvězda numbers, weak days with an optional suggestion only (dinner stays 18:00); limited sample with a recorded baseline.
+  - **Batch 2 (2026-12-06):** fixes 1–3 are committed on the branch, not published (see the entry above). Still open:
+    - Hours not proven, because the sources were unreadable or silent on holidays: Prague Castle (hrad.cz), Mucha, Kafka, Lobkowicz, VHÚ (Vítkov, Heydrich memorial), Žižkov Tower, the National Technical Museum (holiday table is an image), restaurants on 24 and 31 Dec.
+    - 1 Jan 2027 at Loreta and the Powder Tower (year typo on the source).
+    - Deferred by the owner: waits for Municipal House tour slots, Hvězda transfer estimates (over-estimated against Google), re-composing days.
+    - Engine note, not changed: a dated `lastEntry` applies to the whole trip (`tripHours.ts` `applyExceptions`).
 - **Barcelona meal-time batch follow-ups (2026-12-04, not in the published batch):** visits that left plans for lunch time are not restored (sample: 90 removed, 68 kept as optional suggestions with a checked slot, 22 gone; e.g. MNAC on a Sunday that needed two removals); a 2-stop day can wait before 12:30 (2 sample days, also after an edit); removing the paella class in an edit leaves that day without a dinner suggestion.
 - **Barcelona: Museu d'Història de Catalunya hours as planner data (2026-12-05, main `f3d0515`, deploy `dpl_3fvyuqEW…`; rollback = Vercel rollback to `dpl_7uWQpiGo…` (`71f8323`) or revert `f3d0515`).** Owner-approved data fix; the engine is unchanged. Source: the museum's official opening-times page (https://www.mhcat.cat/enmhc/visiting_the_museum/ubicacion_horarios_tarifas/opening_times), read on 2026-12-05 through its Web Archive copy of 2025-10-05 because the site refused connections. Stored: Tuesday-Saturday 10:00-19:00, Wednesday 10:00-20:00, Sundays and public holidays 10:00-14:30, last entry 18:30 ("entrance closed 30 minutes before closing"; one value per season, so Wednesday is planned earlier than allowed, never later); closed Mondays, 1 and 6 January, 1 May, 25 and 26 December (1 January fully closed, no holiday window); the Generalitat public holidays of 2026-2027 that fall Tuesday-Saturday get 10:00-14:30. Not copied: the year-specific special-hours table and 18 May / 1 June on the closures line (dates of a past year). Known limits: a Monday public holiday (open 10:00-14:30 per the page) stays closed in plans; Barcelona's two local holidays are not listed; dates after 6 January 2028 fall back to the weekly hours; plans without dates use the window common to every open day (10:00-14:30); the ticket prices on the page (€6 / €4) differ from the guide's (€4.50 / €3.50) and were not changed. Guide text (ar/en/he) matches the data. Checked: the request 31/12-2/1 (Surprise, no hotel) has no MHC visit or suggestion on 1 January; on a plan whose 1 January day is near the museum, the add button offered and accepted it before the fix (18:45-20:00) and neither offers nor accepts it now; on an open day (31/12) it is still accepted (17:30-18:45); 63-plan sample: MHC visits against the official rule 31 of 43 -> 0 of 38 (before: 12 on a closed day, 11 undated after 14:30, 5 before 10:00, 3 after closing), no day under 2 stops, 34 plans re-ordered, no proven hours error before or after on the classified places («لا أخطاء ضمن القواعد المتحقق منها»: not a claim that every Barcelona opening hour is proven); Prague/Budapest 56/56 identical; old saved plans identical (open, edit, PDF). New read-only check `scripts/check-hours-coverage.mts` lists places the planner can schedule that have visit hours but no checkable schedule (now Barcelona 3: sunset catamaran, Gaudí bike tour, tapas tour; Prague 0; Budapest 0; MHC was the 4th before this fix); outdoor places with no stored hours or stored as always open are listed apart.
 - **Barcelona, deferred by the owner (2026-12-05):** paella class and tapas tour on the same day (3 sample days), lighter bike-tour days, later dinners (days ending after 22:00: 12 → 28), the meal-time follow-ups above, and widening the transfer-distance audit. Not started.

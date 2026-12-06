@@ -3,7 +3,7 @@ import { resolvePlannerPlace } from "../../readyPlan";
 import { haversineDistanceKm, type GeoPoint } from "../geoDistance";
 import { buildEstimatedLeg, estimatedWalkingMinutes } from "../estimatedRouteLegs";
 import { PRAGUE_ROUTED_WALKS } from "./pragueRoutedWalks";
-import { CHECKED_TRANSIT_NOTE_AR, checkedTransitMinutes, UNCHECKED_TRANSIT_FACTOR } from "./pragueCheckedTransit";
+import { CHECKED_TRANSIT_NOTE_AR, CHECKED_TRANSIT_REVERSE_NOTE_AR, checkedTransitMinutes, isCheckedDirection, UNCHECKED_TRANSIT_FACTOR } from "./pragueCheckedTransit";
 import type { PlannerRouteLeg, TransportOption } from "../plannerTransportTypes";
 
 // ── Transfers: straight-line estimate, except sensitive ones measured on a real walking route (pragueRoutedWalks.ts) ──
@@ -31,7 +31,12 @@ function withTransitCheck(leg: PlannerRouteLeg): PlannerRouteLeg {
   const checked = checkedTransitMinutes(leg.fromPlaceId, leg.toPlaceId);
   const old = leg.options[index];
   const transit: TransportOption = checked !== null
-    ? { ...old, durationMinutesMin: Math.round(checked * 0.95), durationMinutesMax: Math.round(checked * 1.15), note: CHECKED_TRANSIT_NOTE_AR }
+    ? {
+        ...old,
+        durationMinutesMin: Math.round(checked * 0.95),
+        durationMinutesMax: Math.round(checked * 1.15),
+        note: isCheckedDirection(leg.fromPlaceId, leg.toPlaceId) ? CHECKED_TRANSIT_NOTE_AR : CHECKED_TRANSIT_REVERSE_NOTE_AR,
+      }
     : { ...old, durationMinutesMin: Math.round(old.durationMinutesMin * UNCHECKED_TRANSIT_FACTOR), durationMinutesMax: Math.round(old.durationMinutesMax * UNCHECKED_TRANSIT_FACTOR) };
   const options = leg.options.map((option, i) => (i === index ? transit : option));
   const walking = options.find((option) => option.mode === "walking");
@@ -85,7 +90,7 @@ import type { DayGeographyRepairContext } from "../cityPlannerModule";
 import { ENABLE_MUST_SEE_PRIORITY, FLAGSHIP_MUST_SEE_BOOST, FLAGSHIP_TIER_B_BOOST, FLAGSHIP_TIER_B_SURPRISE_ME_BOOST } from "../barcelonaMustSeePolicy";
 import { V2_PLANNER_INTERESTS, type V2PlannerInterest } from "../v2PlannerTypes";
 import { PRAGUE_PLACES, PRAGUE_PLACE_COORDINATES } from "./praguePlaces";
-import { pragueDaylightLateMinutes, pragueDaylightNoteAr } from "./pragueDaylight";
+import { pragueDaylightLateMinutes, pragueDaylightNoteAr, pragueDaylightReorderLateMinutes } from "./pragueDaylight";
 import { pragueSeason } from "./pragueSeason";
 import { PRAGUE_PLANNER_METADATA, getPraguePlannerMetadataById, praguePlannerMetadataForInterests, praguePlaceRelevance } from "./pragueMetadata";
 import type { CityPlannerModule } from "../cityPlannerModule";
@@ -377,7 +382,7 @@ function orderTravel(ids: readonly string[]): number {
 
 function resolvedDayFacts(day: V2Plan["days"][number], month: number): { late: number; travel: number; problems: number } {
   const timeline = day.timeline;
-  const late = day.stops.reduce((sum, stop, i) => sum + pragueDaylightLateMinutes(stop.id, timeline?.stops[i]?.endMinutes ?? 0, month), 0);
+  const late = day.stops.reduce((sum, stop, i) => sum + pragueDaylightReorderLateMinutes(stop.id, timeline?.stops[i]?.endMinutes ?? 0, month), 0);
   const mid = (leg: PlannerRouteLeg | undefined) => {
     const option = leg?.options?.find((o) => o.mode === leg.recommendedMode);
     return option ? (option.durationMinutesMin + option.durationMinutesMax) / 2 : 0;
@@ -400,7 +405,7 @@ function pragueDaylightReview(input: PragueReviewInput): ReturnType<NonNullable<
     if (resolvedDayFacts(resolved, month).late === 0) return null;
     const ids = day.stops.map((stop) => stop.placeId);
     const outside = new Set(day.stops.filter((stop) => stop.visitMode === "outside").map((stop) => stop.placeId));
-    const lateOf = (r: DayOnClock) => r.windows.reduce((sum, w) => sum + pragueDaylightLateMinutes(w.placeId, w.end, month), 0);
+    const lateOf = (r: DayOnClock) => r.windows.reduce((sum, w) => sum + pragueDaylightReorderLateMinutes(w.placeId, w.end, month), 0);
     const current = onClock(ids, day.dayNumber, outside);
     const currentLate = lateOf(current);
     const currentTravel = orderTravel(ids);

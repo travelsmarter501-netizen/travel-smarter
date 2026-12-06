@@ -6,6 +6,9 @@
  *   before the estimate when the day allows one, and a stop left after the estimate on a dated day shows a note naming the estimate.
  *   Only outdoor places WITHOUT published hours are here; a place with hours (gardens that close, the zoo, the botanical garden) is
  *   held by its own hours.
+ * - "note only" (PRAGUE_DAYLIGHT_NOTE_ONLY, owner 2026-12-06): gardens whose published hours run long after dark. Open is not the same
+ *   as worth it in the dark, so the stop gets the same note and an added place prefers a position before the estimate, but a new plan's
+ *   review never reorders a day for them (their hours stay as published).
  * - Every other place: no rule (indoor, or a street / bridge / square / viewpoint seen at any hour, or a place held by its own hours).
  *
  * The sunset is a MONTHLY ESTIMATE: the sunset of the 15th of each month at Prague's centre (50.0875 N, 14.4214 E), computed with the
@@ -29,10 +32,21 @@ export const PRAGUE_DAYLIGHT_PREFERS: Record<string, string> = {
   "novy-svet": "A lane seen for its houses and house signs (prague.eu); best in daylight (place data: «قبل الظهر»); no hours (a public street).",
 };
 
-/** Minutes a "prefers daylight" visit ending at `endMinutes` runs after the monthly sunset estimate (0 otherwise, or without a date). */
+/** Gardens open long after dark (prague.eu hours) but seen for their views and paths: the note, never a reorder of a new plan. */
+export const PRAGUE_DAYLIGHT_NOTE_ONLY: Record<string, string> = {
+  "havlicek-gardens": "Havlíčkovy sady (Grébovka): prague.eu, winter 6:00-22:00. Open after dark, but the vineyard and views are a daylight visit.",
+  "riegrovy-sady": "Riegrovy sady: a hillside park visited for the view over the city (place data); open after dark, the view is a daylight one.",
+};
+
+/** Minutes a daylight-note visit ending at `endMinutes` runs after the monthly sunset estimate (0 otherwise, or without a date). */
 export function pragueDaylightLateMinutes(placeId: string, endMinutes: number, month: number | null): number {
-  if (!PRAGUE_DAYLIGHT_PREFERS[placeId] || !month) return 0;
+  if ((!PRAGUE_DAYLIGHT_PREFERS[placeId] && !PRAGUE_DAYLIGHT_NOTE_ONLY[placeId]) || !month) return 0;
   return Math.max(0, endMinutes - PRAGUE_SUNSET_ESTIMATE_BY_MONTH[month]);
+}
+
+/** The same minutes for the "prefers" places only: what a new plan's daylight review may reorder a day for. */
+export function pragueDaylightReorderLateMinutes(placeId: string, endMinutes: number, month: number | null): number {
+  return PRAGUE_DAYLIGHT_PREFERS[placeId] ? pragueDaylightLateMinutes(placeId, endMinutes, month) : 0;
 }
 
 const hhmm = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;

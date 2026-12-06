@@ -344,3 +344,41 @@ These are planner records (`app/lib/planner/prague/praguePlaces.ts`), except Dam
 **Other guide items still without a photo:**
 - Nightlife: Lucerna Music Bar, Roxy (above), Sky Lounge 360, Cloud 9, Glass Bar (Dancing House), Terasa U Prince (one entrance photo rejected earlier), Pivovarský dům Benedict: the only Commons photo (`Pivovarský dům, Ječná Street, Prague.JPG`, 2009) shows the old «Pivovarský dům» signs, and no newer photo shows the front since the Benedict name. Not used.
 - Experiences: the planner's Vltava cruise, Image Theatre, Prague Boats.
+
+## Review round 2026-12-06 (batch 2: holiday hours, gardens after dark, transfer label)
+
+Holiday hours read on each official page on 2026-12-06 (2026-27 season; stored as dated exceptions in `praguePlaces.ts`):
+
+| Place | Source | 24 Dec | 25 Dec | 26 Dec | 31 Dec | 1 Jan 2027 |
+|---|---|---|---|---|---|---|
+| Old Town Hall | [prague.eu](https://prague.eu/en/objevujte/old-town-hall-with-astronomical-clock-staromestska-radnice-s-orlojem/) | 9:00–15:00 | 11:00–18:00 | 9:00–20:00 | 9:00–16:00 | 11:00–20:00 |
+| Old Town Bridge Tower | [prague.eu](https://prague.eu/en/objevujte/old-town-bridge-tower-staromestska-mostecka-vez/) | 10:00–14:30 | 11:00–17:30 | 10:00–19:00 | 10:00–16:00 | 11:00–18:00 |
+| Powder Tower | [prague.eu](https://prague.eu/en/objevujte/powder-gate-tower-prasna-brana/) | 10:00–14:30 | 11:00–17:30 | 10:00–19:00 | 10:00–16:00 | page reads "1. 1. 2026" — not used |
+| National Museum (Historical Building) | [nm.cz](https://www.nm.cz/en/visit-us/buildings/museum-complex-of-the-national-museum) | closed | 10:00–18:00 | 10:00–18:00 | not listed | closed |
+| National Gallery (Trade Fair Palace, St Agnes) | [ngprague.cz](https://www.ngprague.cz/en/about/page/opening-hours) | closed | closed | 10:00–18:00 | 10:00–16:00 | closed |
+| Museum Kampa | [museumkampa.cz](https://www.museumkampa.cz/visit/) | 10:00–15:00 | closed | 10:00–18:00 | 10:00–15:00 | 13:00–18:00 |
+| Loreta | [loreta.cz](https://www.loreta.cz/en/news/a/opening-hours-on-advent-and-christmas-2026-2027) | 10:00–15:00 | 10:00–17:00 | — | 10:00–15:00 | page reads "1st January 2025" — not used |
+
+**Wider hours, not used:** prague.eu also lists 2–6 Jan 2027 hours longer than the regular January hours. A dated exception only narrows the regular hours, so these are not stored.
+
+**Not confirmed, hours unchanged:**
+- **Sites that could not be read:**
+  - hrad.cz returned 403/404.
+  - Žižkov Tower: the site refused the connection.
+  - National Technical Museum: its holiday table is an image.
+- **Sites showing regular hours only:** Mucha Museum, Franz Kafka Museum, Lobkowicz Palace, VHÚ (Vítkov, Heydrich memorial).
+- **Restaurants on 24 and 31 Dec:**
+  - Letenský zámeček, Spravovna and Vinohradský Parlament: no holiday hours on their sites.
+  - U Modré kachničky: the site could not be reached.
+
+**Transfers:** Google Maps Routes TRANSIT, between the stored coordinates, read 2026-12-05.
+
+| Route | Departure | Google | Plan shows |
+|---|---|---|---|
+| John Lennon Wall → Strahov | Thu 10 Dec 2026 13:00 | 24 min | 20–24 (now labelled as the opposite direction's check) |
+| Strahov → John Lennon Wall | Thu 10 Dec 2026 13:00 | 21 min | 20–24 (checked direction) |
+| Museum Kampa → Hvězda | Wed 6 Jan 2027 14:30 | 32 min | 34–51 (estimate, not changed) |
+| Malý Buddha → Hvězda | Wed 6 Jan 2027 14:45 | 13 min | 29–43 (estimate, not changed) |
+| Hvězda → Nový Svět | Wed 13 Jan 2027 10:15 | 21 min | 29–43 (estimate, not changed) |
+| Petřín gardens → Petřín Tower (walk) | — | 381 m, 6 min | 4–6 |
+
