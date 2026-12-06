@@ -483,6 +483,18 @@ cropped, enlarged 2x (lanczos), median 3, mild sharpen, nothing added or removed
 Budapest (Hungarikum, Városliget Café, Púder, Danube Legend cruise, Rosenstein, High Note SkyBar) and Barcelona (Berbena, AÜC): same
 round, recorded in `docs/budapest/photo-rights.md` and `docs/barcelona/photos-2026-12-04.md`.
 
+**Five more the same day (owner's screenshots, «انشر الخمسة»), main `de9e4e9`:** same terms (no licence, "© all rights reserved").
+
+| Place | Source | File | Notes |
+|---|---|---|---|
+| Café Kupka | vhu.cz (VHU Praha, runs the Army Museum Žižkov) | screenshot | the café hall and bar |
+| Mansson Bakery | Google Maps, photo posted by Mansson's Bakery itself | screenshot (portrait) | front with the sign; anchored 5% from the top; owner approved this Google Maps photo by name |
+| U Kroka | ukroka.cz | original 1603 px (match 0.999) | dining room under the brick arch |
+| Čestr | cestr.ambi.cz | original 1334 px (match 0.999) | dining room |
+| hOST Restaurant | pragueweddings.com hOST page | screenshot (portrait) | glass-roofed terrace; anchored 35% |
+
+A sixth screenshot (glass terrace in a courtyard, no caption) is the same picture as preview 81: place not identified, not used.
+
 Left out on purpose (would mislead): paddleboard/kayak Barceloneta (a generic sunrise silhouette from another operator; ours is Manihi
 Surf School), jet ski Port Fòrum (the photo shows the W Hotel / Barceloneta), Madal Cafe Alkotmány (likely another branch). No preview
-at all: gaudi-bike-tour, mansson-bakery, cafe-kupka, u-kroka, cestr, host-restaurant.
+at all: gaudi-bike-tour (the five other Prague places got photos later the same day, above).
