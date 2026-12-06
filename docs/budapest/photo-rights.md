@@ -126,3 +126,11 @@ The five guide-only photos of the same round are listed in `docs/budapest/SOURCE
 | puder | No file that shows the bar (searched 2026-12-06 by name and within 25-60 m of its point). |
 
 These cards show no photo (every card handles `image: ""`). A photo can be added later only with the same checks.
+
+**Update 2026-12-06 (owner's decision «ضيف الباقي وانشر», main `88d64d4`):** the four above now show photos from their own sites,
+**no licence, no written permission**, credited "© all rights reserved" on `/photo-credits`: Hungarikum Bisztró (hungarikumbisztro.hu,
+the staff at the door under the sign; portrait, `imagePosition: "center 30%"`), Városliget Café (varosligetcafe.hu, dining room facing
+Vajdahunyad Castle), Púder (puderbar.hu, interior), Danube Legend cruise (budapestrivercruise.com, the boat "Legenda" under the Chain
+Bridge; phone screenshot only, enlarged 2x). Guide only, same terms: Rosenstein (rosenstein.hu, the front) and High Note SkyBar
+(highnoteskybar.hu, the terrace at sunset; screenshot only). Originals matched to the screenshots (correlation ≥ 0.999), resized to 960 px.
+Madal Cafe (Alkotmány u. 4) left without a photo: the only photo found is probably another branch.

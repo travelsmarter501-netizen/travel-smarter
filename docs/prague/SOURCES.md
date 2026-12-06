@@ -459,3 +459,30 @@ obtained**; each is credited on `/photo-credits` to its site as "© all rights r
 | Terasa U Prince | guide | terasauprince.com (Google image screenshot; the file was not found on the site) | the terrace; replaces the hotel-entrance photo; guests visible |
 
 Maverick Budapest Soho (Budapest guide) was published the same way from its Booking.com listing (screenshot only).
+
+### The rest, same day (owner: «ضيف الباقي وانشر»), no licence
+
+Same terms: no licence, no written permission, credited to the source as "© all rights reserved". "Original" = the file found on the
+source and matched to the screenshot (correlation ≥ 0.996), resized to 960 px wide; "screenshot" = only a phone screenshot existed:
+cropped, enlarged 2x (lanczos), median 3, mild sharpen, nothing added or removed. Main `88d64d4`.
+
+| Place | Where | Source | File | Notes |
+|---|---|---|---|---|
+| Lobkowicz Palace Café | planner + guide | expats.cz | original 900 px | courtyard terrace from above |
+| Kavárna Nový Svět | planner + guide | kudyznudy.cz | original | the door, staff and guests (identifiable) |
+| Kuchyň | planner + guide | kuchyn.ambi.cz | original | terrace over the city |
+| Jaffa | planner + guide | livingprague.com | original 800 px | garden courtyard |
+| Vinohradský Parlament | planner + guide | thepraguereview.com | screenshot | front at night, "PARLAMENT" sign |
+| Správovna | planner + guide | spravovna.cz (menu page) | screenshot | dishes only, not the place |
+| The Eatery | planner + guide | theeatery.cz (Foto studio Flusser) | original 1255 px | dining room |
+| Café Ornament | planner + guide | botanicka.cz | screenshot | the pavilion in the Botanical Garden |
+| Sky Lounge 360 | guide | ra.co (Resident Advisor) | screenshot | event crowd (identifiable) |
+| Cloud 9 | guide | therooftopguide.com | original 600 px, enlarged 2x | the terrace with the CLOUD sign; anchored 30% |
+| Image Theatre | guide | civitatis.com | screenshot | the show in UV light |
+
+Budapest (Hungarikum, Városliget Café, Púder, Danube Legend cruise, Rosenstein, High Note SkyBar) and Barcelona (Berbena, AÜC): same
+round, recorded in `docs/budapest/photo-rights.md` and `docs/barcelona/photos-2026-12-04.md`.
+
+Left out on purpose (would mislead): paddleboard/kayak Barceloneta (a generic sunrise silhouette from another operator; ours is Manihi
+Surf School), jet ski Port Fòrum (the photo shows the W Hotel / Barceloneta), Madal Cafe Alkotmány (likely another branch). No preview
+at all: gaudi-bike-tour, mansson-bakery, cafe-kupka, u-kroka, cestr, host-restaurant.
