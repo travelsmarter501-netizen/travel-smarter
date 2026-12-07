@@ -2,6 +2,8 @@ import "server-only";
 import { PRAGUE_PHOTOS, type PlacePhoto } from "./prague/praguePhotos";
 import { BUDAPEST_PHOTOS } from "./budapest/budapestPhotos";
 import type { V2Plan } from "./barcelonaV2Resolve";
+import { barcelonaGuide } from "../barcelona-guide";
+import type { Experience } from "../guideTypes";
 
 /**
  * Display only: a saved plan keeps the place data of the day it was made, so a Prague plan saved before the photos existed has
@@ -22,7 +24,33 @@ function fill(value: unknown, photos: Record<string, PlacePhoto>): unknown {
   return out;
 }
 
+/**
+ * 2026-12-07 (owner): Barcelona experiences without a photo of their own show their illustrative photo in plans too, labelled
+ * (`imageIllustrative`, see IllustrativeBadge). New plans get it from summarizeResolvedPlace; a plan saved before keeps its
+ * summaries, so here (display only, nothing written back) a card summary (has `categoryLabel`) of such an experience without an
+ * image gets the photo and the flag, and its details record (has `categoryId`) gets `illustrativeImage` if it lacks it. The details
+ * record never gets `image`: the details card shows the illustrative photo with its full caption.
+ */
+const ILLUSTRATIVE_BY_ID: Record<string, NonNullable<Experience["illustrativeImage"]>> = Object.fromEntries(
+  barcelonaGuide.experiences.flatMap((e) => (!e.image && e.illustrativeImage ? [[e.id, e.illustrativeImage]] : []))
+);
+
+function fillIllustrative(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(fillIllustrative);
+  if (!value || typeof value !== "object") return value;
+  const obj = value as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const [key, child] of Object.entries(obj)) out[key] = fillIllustrative(child);
+  const illustrative = typeof obj.id === "string" ? ILLUSTRATIVE_BY_ID[obj.id] : undefined;
+  if (illustrative && !obj.image) {
+    if ("categoryLabel" in obj) Object.assign(out, { image: illustrative.src, imageIllustrative: true });
+    else if ("categoryId" in obj && !obj.illustrativeImage) out.illustrativeImage = illustrative;
+  }
+  return out;
+}
+
 export function withCurrentPlacePhotos(plan: V2Plan): V2Plan {
+  if (plan.destination === "barcelona") return fillIllustrative(plan) as V2Plan;
   const photos = PHOTOS_BY_CITY[plan.destination];
   return photos ? (fill(plan, photos) as V2Plan) : plan;
 }

@@ -98,6 +98,8 @@ export type ResolvedPlaceSummary = {
   name: string;
   image?: string;
   imagePosition?: string;
+  /** 2026-12-07: `image` is another operator's illustrative photo (experience without its own); cards show a short label on it. */
+  imageIllustrative?: boolean;
   categoryLabel: string;
   address?: string;
   coordinates?: { lat: number; lng: number };
@@ -124,8 +126,12 @@ export function summarizeResolvedPlace(resolved: ResolvedPlace): ResolvedPlaceSu
   switch (resolved.type) {
     case "attraction":
       return { ...base, imagePosition: resolved.place.imagePosition, address: resolved.place.address, coordinates: resolved.place.coordinates };
-    case "food":
     case "experience":
+      // No photo of its own: the illustrative photo (another operator, same kind of activity), always labelled where it is shown.
+      if (!resolved.place.image && resolved.place.illustrativeImage)
+        return { ...base, image: resolved.place.illustrativeImage.src, imageIllustrative: true, address: resolved.place.address };
+      return { ...base, imagePosition: resolved.place.imagePosition, address: resolved.place.address };
+    case "food":
     case "nightlife":
     case "beach":
       return { ...base, imagePosition: resolved.place.imagePosition, address: resolved.place.address };

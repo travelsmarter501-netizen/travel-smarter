@@ -361,7 +361,8 @@ export type Experience = ImageCredit &
     /**
      * 2026-12-05: a licensed photo of the same KIND of activity by another operator, for an experience with no photo of its own.
      * Shown only on the experience card, always with the caption "illustrative photo" (PLACE_CARD_TEXT.illustrativePhoto); never
-     * the experience's own `image`, so plans, plan PDFs and saved plans keep their no-photo layout. Credited on /photo-credits.
+     * the experience's own `image`. Since 2026-12-07 (owner) plan cards show it too, labelled (summarizeResolvedPlace sets
+     * `imageIllustrative`; saved plans get it at display time in planPhotos.ts); plan PDFs show no photos. Credited on /photo-credits.
      */
     illustrativeImage?: { src: string; author: string; sourceUrl: string; license: string; licenseUrl: string; /** Default "Wikimedia Commons". */ source?: string };
     imagePosition?: string;

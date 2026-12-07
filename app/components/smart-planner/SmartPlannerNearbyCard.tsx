@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import IllustrativeBadge from "./IllustrativeBadge";
 import type { ResolvedPlaceSummary } from "../../lib/readyPlan";
+import type { PlanLanguage } from "../../lib/i18n/planText";
 
 /**
  * Compact "اختياري قريب منك" suggestion card — image, type label, name, short reason only.
@@ -19,6 +21,7 @@ export default function SmartPlannerNearbyCard({
   reason,
   onClick,
   photoUnavailableLabel,
+  lang,
 }: {
   summary: ResolvedPlaceSummary;
   typeLabel: string;
@@ -26,6 +29,8 @@ export default function SmartPlannerNearbyCard({
   onClick: () => void;
   /** Read out when the photo fails to load (2026-11-22). Callers that omit it get the same neutral tile without a label. */
   photoUnavailableLabel?: string;
+  /** Language of the illustrative-photo label (2026-12-07); Arabic when omitted. */
+  lang?: PlanLanguage;
 }) {
   // Per URL; a failed photo is never retried and never replaced by another place's photo (2026-11-22 review): a neutral tile instead.
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
@@ -67,6 +72,7 @@ export default function SmartPlannerNearbyCard({
               style={summary.imagePosition ? { objectPosition: summary.imagePosition } : undefined}
               className={`h-full w-full object-cover transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
             />
+            {summary.imageIllustrative && <IllustrativeBadge lang={lang} />}
           </>
         ) : (
           null

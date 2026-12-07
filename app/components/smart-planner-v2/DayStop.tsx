@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import IllustrativeBadge from "../smart-planner/IllustrativeBadge";
 import { PLAN_TEXT, nameDir, type PlanLanguage } from "../../lib/i18n/planText";
 import type { ResolvedPlaceSummary } from "../../lib/readyPlan";
 
@@ -90,6 +91,7 @@ export function DayStopCard({
               style={summary.imagePosition ? { objectPosition: summary.imagePosition } : undefined}
               className={`h-full w-full object-cover transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
             />
+            {summary.imageIllustrative && <IllustrativeBadge lang={lang} />}
           </div>
         ) : (
           <div role="img" aria-label={failed ? ui.photoUnavailable : ui.noPhoto} className={`flex h-full w-full items-center justify-center rounded-xl text-2xl ${failed ? "border border-dashed border-slate-300 bg-slate-50" : "bg-teal-50"}`}>

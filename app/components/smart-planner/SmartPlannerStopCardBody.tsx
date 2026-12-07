@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import IllustrativeBadge from "./IllustrativeBadge";
 import { IconArrowRight, IconClock } from "../icons";
 import { formatMinutes, nameDir, PLAN_TEXT, type PlanLanguage } from "../../lib/i18n/planText";
 import { TimesText } from "./planDisplay";
@@ -114,6 +115,7 @@ export default function SmartPlannerStopCardBody({
                 style={summary.imagePosition ? { objectPosition: summary.imagePosition } : undefined}
                 className={`h-full w-full object-cover transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
               />
+              {summary.imageIllustrative && <IllustrativeBadge lang={lang} />}
             </>
           ) : (
             null

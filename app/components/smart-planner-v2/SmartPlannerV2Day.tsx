@@ -368,7 +368,7 @@ export default function SmartPlannerV2Day({
             <div className="flex gap-2.5 overflow-x-auto pb-1">
               {editing.addOptions.map((option) => (
                 <div key={option.id} className="flex shrink-0 flex-col gap-1.5">
-                  <SmartPlannerNearbyCard summary={option} typeLabel={ui.addPlaceType} onClick={() => setActivePlaceId(option.id)} photoUnavailableLabel={ui.photoUnavailable} />
+                  <SmartPlannerNearbyCard summary={option} typeLabel={ui.addPlaceType} onClick={() => setActivePlaceId(option.id)} lang={lang} photoUnavailableLabel={ui.photoUnavailable} />
                   <button type="button" onClick={() => change({ kind: "add", dayNumber: day.dayNumber, placeId: option.id })} className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-700 disabled:opacity-50">
                     {ui.addToDay}
                   </button>
@@ -422,7 +422,7 @@ export default function SmartPlannerV2Day({
               <p className="mb-2 text-xs font-bold text-slate-500">{ui.foodSuggestions}</p>
               <div className="flex gap-2.5 overflow-x-auto pb-1">
                 {day.foodSuggestions.map((food) => (
-                  <SmartPlannerNearbyCard key={food.id} summary={food} typeLabel={ui.foodMeal[food.mealType as FoodMeal]} onClick={() => setActivePlaceId(food.id)} photoUnavailableLabel={ui.photoUnavailable} />
+                  <SmartPlannerNearbyCard key={food.id} summary={food} typeLabel={ui.foodMeal[food.mealType as FoodMeal]} onClick={() => setActivePlaceId(food.id)} lang={lang} photoUnavailableLabel={ui.photoUnavailable} />
                 ))}
               </div>
             </div>
@@ -433,7 +433,7 @@ export default function SmartPlannerV2Day({
               <p className="mb-2 text-xs font-bold text-slate-500">{ui.shopping}</p>
               <div className="flex gap-2.5 overflow-x-auto pb-1">
                 {day.shoppingSuggestions.map((shop) => (
-                  <SmartPlannerNearbyCard key={shop.id} summary={shop} typeLabel={ui.shopping} reason={shop.bestFor} onClick={() => setActivePlaceId(shop.id)} photoUnavailableLabel={ui.photoUnavailable} />
+                  <SmartPlannerNearbyCard key={shop.id} summary={shop} typeLabel={ui.shopping} reason={shop.bestFor} onClick={() => setActivePlaceId(shop.id)} lang={lang} photoUnavailableLabel={ui.photoUnavailable} />
                 ))}
               </div>
             </div>
@@ -444,7 +444,7 @@ export default function SmartPlannerV2Day({
               <p className="mb-2 text-xs font-bold text-slate-500">{ui.nightlife}</p>
               <div className="flex gap-2.5 overflow-x-auto pb-1">
                 {day.nightlifeSuggestions.map((venue) => (
-                  <SmartPlannerNearbyCard key={venue.id} summary={venue} typeLabel={ui.nightlife} reason={ui.nightlifeReason} onClick={() => setActivePlaceId(venue.id)} photoUnavailableLabel={ui.photoUnavailable} />
+                  <SmartPlannerNearbyCard key={venue.id} summary={venue} typeLabel={ui.nightlife} reason={ui.nightlifeReason} onClick={() => setActivePlaceId(venue.id)} lang={lang} photoUnavailableLabel={ui.photoUnavailable} />
                 ))}
               </div>
             </div>
@@ -456,7 +456,7 @@ export default function SmartPlannerV2Day({
               <div className="flex gap-2.5 overflow-x-auto pb-1">
                 {day.optionalNearby.map((nearby) => (
                   <div key={nearby.id} className="flex shrink-0 flex-col gap-1.5">
-                    <SmartPlannerNearbyCard summary={nearby} typeLabel={ui.suggestionType[nearby.type as SuggestionType]} reason={stripFreeTimePrefix(nearby.reason)} onClick={() => setActivePlaceId(nearby.id)} photoUnavailableLabel={ui.photoUnavailable} />
+                    <SmartPlannerNearbyCard summary={nearby} typeLabel={ui.suggestionType[nearby.type as SuggestionType]} reason={stripFreeTimePrefix(nearby.reason)} onClick={() => setActivePlaceId(nearby.id)} lang={lang} photoUnavailableLabel={ui.photoUnavailable} />
                   </div>
                 ))}
               </div>
