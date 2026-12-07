@@ -133,4 +133,5 @@ the staff at the door under the sign; portrait, `imagePosition: "center 30%"`), 
 Vajdahunyad Castle), Púder (puderbar.hu, interior), Danube Legend cruise (budapestrivercruise.com, the boat "Legenda" under the Chain
 Bridge; phone screenshot only, enlarged 2x). Guide only, same terms: Rosenstein (rosenstein.hu, the front) and High Note SkyBar
 (highnoteskybar.hu, the terrace at sunset; screenshot only). Originals matched to the screenshots (correlation ≥ 0.999), resized to 960 px.
-Madal Cafe (Alkotmány u. 4) left without a photo: the only photo found is probably another branch.
+Madal Cafe (Alkotmány u. 4) left without a photo: the only photo found is probably another branch. **2026-12-07:** the owner's screenshot from
+specialty.hu's "Madal - Alkotmány" page (window with "Madal COFFEE CO.") added, same terms, main `9aa6044`; `imagePosition: "center 20%"`.
