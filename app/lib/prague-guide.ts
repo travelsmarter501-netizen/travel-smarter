@@ -54,6 +54,8 @@ const AREA_PHOTOS: Record<string, string> = {
   "letna-holesovice": "/images-prague/letna-park.jpg",
   troja: "/images-prague/troja-chateau.jpg",
   hvezda: "/images-prague/obora-hvezda.jpg",
+  // 2026-12-07: the Vyšehrad attraction's photo (fortress, Commons; credited under the attraction), the last area tile without one.
+  vysehrad: "/images-prague/vysehrad.jpg",
 };
 
 /** A planner attraction's own photo and credit (already verified for the planner), for the photo spots. */
