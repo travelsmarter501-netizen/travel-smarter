@@ -6625,8 +6625,14 @@ export const barcelonaGuide: DestinationGuideContent = {
     {
       id: "jetski-port-forum",
       name: "جت سكي بدون رخصة قيادة",
-      // Missing photo (2026-12-04): the previous Commons photo showed a lifeguard's jet ski in Oceanside, California, not this experience. Removed until a correct
-      // photo with a clear licence is found (the card shows its no-photo layout).
+      // Missing photo (2026-12-04): the previous Commons photo showed a lifeguard's jet ski in Oceanside, California, not this experience.
+      // 2026-12-07 (owner's decision): a jet ski off Port Fòrum (the Diagonal Mar towers behind), from Manawa's "Jet Ski Rental in the Port
+      // Forum of Barcelona" page; phone screenshot only (enlarged 2x, lightly cleaned). No licence: credited "© all rights reserved".
+      image: "/images-barcelona/jetski-port-forum.jpg",
+      imageSource: "manawa.com",
+      imageAuthor: "Manawa",
+      imageSourceUrl: "https://www.manawa.com/",
+      imageLicense: "© all rights reserved",
       categoryId: "adventure",
       tags: ["بحر", "أدرينالين"],
       description: "تجربة جت سكي على ساحل برشلونة، بدون حاجة لرخصة قيادة بحرية — بتعطيك الشركة تعليمات قبل ما تبلش.",
@@ -6642,8 +6648,18 @@ export const barcelonaGuide: DestinationGuideContent = {
     {
       id: "paddleboard-kayak-barceloneta",
       name: "تأجير Paddleboard / Kayak — شاطئ Barceloneta",
-      // Missing photo (2026-12-04): the previous Commons photo showed paddleboarding in Trincomalee, Sri Lanka, not this experience. Removed until a correct
-      // photo with a clear licence is found (the card shows its no-photo layout).
+      // Missing photo (2026-12-04): the previous Commons photo showed paddleboarding in Trincomalee, Sri Lanka, not this experience.
+      // 2026-12-07 (owner's decision): an ILLUSTRATIVE photo: a SUP yoga class off Sant Sebastià beach (the W Hotel behind) by another
+      // operator, SUP Yoga Cat, not Manihi's rental; shown only on the guide card with its caption. The file on supyoga.cat (1560 px),
+      // matched to the owner's screenshot and resized to 960 px. No licence: credited "© all rights reserved".
+      illustrativeImage: {
+        src: "/images-barcelona/paddleboard-barceloneta-sup.jpg",
+        author: "SUP Yoga Cat",
+        sourceUrl: "https://supyoga.cat/",
+        license: "© all rights reserved",
+        licenseUrl: "",
+        source: "supyoga.cat",
+      },
       categoryId: "sea",
       tags: ["Family", "نشاط خفيف"],
       description: "تأجير لوح Paddleboard أو كاياك ساعة أو أكثر مباشرة من شاطئ Barceloneta — مناسب حتى لو أول مرة تجرب.",

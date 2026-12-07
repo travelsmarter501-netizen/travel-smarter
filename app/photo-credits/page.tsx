@@ -48,7 +48,7 @@ function guideOnlyCredited(cityId: string): Credited[] {
 function illustrativeCredits(g: DestinationGuideContent): Credited[] {
   return g.experiences.flatMap((e) =>
     e.illustrativeImage
-      ? [{ id: e.id, name: `${e.name} (صورة توضيحية)`, image: e.illustrativeImage.src, imageAuthor: e.illustrativeImage.author, imageSourceUrl: e.illustrativeImage.sourceUrl, imageLicense: e.illustrativeImage.license, imageLicenseUrl: e.illustrativeImage.licenseUrl, imageSource: "Wikimedia Commons" }]
+      ? [{ id: e.id, name: `${e.name} (صورة توضيحية)`, image: e.illustrativeImage.src, imageAuthor: e.illustrativeImage.author, imageSourceUrl: e.illustrativeImage.sourceUrl, imageLicense: e.illustrativeImage.license, imageLicenseUrl: e.illustrativeImage.licenseUrl, imageSource: e.illustrativeImage.source ?? "Wikimedia Commons" }]
       : []
   );
 }

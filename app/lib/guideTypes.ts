@@ -363,7 +363,7 @@ export type Experience = ImageCredit &
      * Shown only on the experience card, always with the caption "illustrative photo" (PLACE_CARD_TEXT.illustrativePhoto); never
      * the experience's own `image`, so plans, plan PDFs and saved plans keep their no-photo layout. Credited on /photo-credits.
      */
-    illustrativeImage?: { src: string; author: string; sourceUrl: string; license: string; licenseUrl: string };
+    illustrativeImage?: { src: string; author: string; sourceUrl: string; license: string; licenseUrl: string; /** Default "Wikimedia Commons". */ source?: string };
     imagePosition?: string;
     categoryId: string;
     /** Cross-cutting descriptive tags (e.g. "Sunset", "Couples", "Family") used by quick filters — not a primary category. */
