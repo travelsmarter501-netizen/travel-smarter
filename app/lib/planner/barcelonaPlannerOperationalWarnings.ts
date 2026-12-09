@@ -48,9 +48,9 @@ export type PlannerOperationalWarning = {
 // facts (Boqueria/MNAC's own Monday closure) are untouched -- they're true regardless of which
 // day this specific visit lands on, so there's nothing to suppress.
 const BARCELONA_PLANNER_OPERATIONAL_WARNINGS: Record<string, PlannerOperationalWarning[]> = {
-  boqueria: [{ textAr: "⚠️ La Boqueria مغلقة كل يوم أحد — تأكد من التاريخ لو بتخطط تزورها يوم أحد." }],
+  boqueria: [{ textAr: "⚠️ La Boqueria مسكّرة كل أحد." }],
   "barcelona-cathedral": [
-    { textAr: "⚠️ أيام الأحد، ساعات الزيارة السياحية محدودة تقريبًا 14:00–16:30 — افحص الساعات قبل ما توصل لو كانت زيارتك يوم أحد.", onlyRelevantOnWeekday: "sunday" },
+    { textAr: "⚠️ أيام الأحد الزيارة السياحية محدودة، حوالي 14:00–16:30.", onlyRelevantOnWeekday: "sunday" },
   ],
   mnac: [
     { textAr: "⚠️ MNAC مغلق كل يوم اثنين." },
@@ -59,15 +59,15 @@ const BARCELONA_PLANNER_OPERATIONAL_WARNINGS: Record<string, PlannerOperationalW
   "camp-nou": [
     {
       textAr:
-        "الحجز ضروري مسبقًا. ⚠️ Camp Nou ما زال ضمن أعمال Espai Barça، لذلك نوع الجولة والتجربة المتاحة ممكن يتغير. افحص التوفر والتفاصيل قبل الحجز.",
+        "الحجز ضروري مسبقًا. ⚠️ الملعب تحت التجديد (Espai Barça)، ونوع الجولة بيبيّن وقت الحجز.",
     },
   ],
   "museu-historia-catalunya": [{ textAr: "⚠️ Museu d'Història de Catalunya مغلق كل يوم اثنين." }],
   // 2026-12-04: the official calendar publishes Tibidabo's days and times only a few weeks ahead (tibidabo.cat); a plan without dates, or
   // on a date not yet published, has no confirmed time.
-  tibidabo: [{ textAr: "⚠️ Tibidabo بيفتح بأيام محددة وساعاته بتتغيّر حسب اليوم. إذا رحلتك بدون تاريخ أو تاريخها لسا مش منشور، الوقت بالخطة مش مؤكد: شوف تقويم tibidabo.cat لتاريخك قبل ما تطلع." }],
+  tibidabo: [{ textAr: "⚠️ Tibidabo بيفتح بأيام محددة وساعاته بتتغيّر: تقويم أيامه على tibidabo.cat." }],
   "cook-and-taste-paella-class": [
-    { textAr: "⚠️ التجربة تحتاج حجز مسبق ومرتبطة بموعد/جلسة متاحة. افحص التوفر قبل تثبيت يومك." },
+    { textAr: "⚠️ بحجز مسبق وبموعد محدد: احجز الموعد اللي بيناسب يومك." },
   ],
 };
 

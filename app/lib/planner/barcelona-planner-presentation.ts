@@ -57,7 +57,7 @@ const PRESENTATION_EXCLUDED_PLACE_IDS = new Set(["montjuic", "tablao-cordobes-fl
  * never counted twice. Excluded above from the generic "nearby" pick, so it is never shown twice or with a generic reason.
  */
 const FLAMENCO_ID = "tablao-cordobes-flamenco";
-export const FLAMENCO_SUGGESTION_REASON = "عرض مسائي اختياري، بس إذا حجزت: «عرض + مشروب» حوالي 75 دقيقة. العروض المنشورة مسائية ومش كلها كل يوم، والموعد بيتأكد بس وقت الحجز. عشا اليوم بيضل بالخطة؛ إذا حجزت باقة فيها عشا، إنت بتقرر إذا بتستغني عنه.";
+export const FLAMENCO_SUGGESTION_REASON = "عرض مسائي اختياري، بس إذا حجزت: «عرض + مشروب» حوالي 75 دقيقة. العروض المنشورة مسائية ومش كلها كل يوم، والموعد والسعر بيبيّنوا وقت الحجز. عشا اليوم بيضل بالخطة؛ إذا حجزت باقة فيها عشا، إنت بتقرر إذا بتستغني عنه.";
 /** Same wording as Prague (translated in PLAN_PHRASES, "prague/optional/full-day"). */
 const FULL_DAY_OPTIONAL_REASON = "اختياري: اليوم مليان، زوره إذا ضل عندك وقت";
 const FLAMENCO_INTERESTS: readonly PlannerInterest[] = ["cultureLocal", "foodShoppingNightlife"];
@@ -68,7 +68,7 @@ const FLAMENCO_INTERESTS: readonly PlannerInterest[] = ["cultureLocal", "foodSho
  * suggestion gives no time. Excluded above from the generic "nearby" pick, so it is never shown twice or with a generic reason.
  */
 const SUNSET_SAIL_ID = "sunset-catamaran-sail";
-export const SUNSET_SAIL_SUGGESTION_REASON = "إبحار اختياري وقت الغروب، بس إذا حجزت: حوالي ساعتين من Marina Vela (Port Vell). مواعيد الإبحار والتوفر مش منشورة وبتتأكد بس وقت الحجز.";
+export const SUNSET_SAIL_SUGGESTION_REASON = "إبحار اختياري وقت الغروب، بس إذا حجزت: حوالي ساعتين من Marina Vela (Port Vell). الموعد والسعر بيبيّنوا وقت الحجز.";
 const SUNSET_SAIL_INTERESTS: readonly PlannerInterest[] = ["viewsNature", "beachRelax"];
 const SEA_CLUSTERS = new Set(["seafront", "seafront-east"]);
 const OLD_CITY_CLUSTERS = new Set(["old-city", "city-center", "born"]);

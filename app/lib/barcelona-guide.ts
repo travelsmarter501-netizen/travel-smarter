@@ -714,7 +714,7 @@ export const barcelonaGuide: DestinationGuideContent = {
       priceText: "من €20 (جولة ذاتية) — من €24 (جولة مع مرشد)",
       hours: {
         type: "variable",
-        display: "الجولات يوميًا 09:00–15:30 (تحقق من التوفر عند الحجز)",
+        display: "الجولات يوميًا 09:00–15:30 (التوفّر بيبيّن وقت الحجز)",
         // Planner (official 'Prepare the visit' page, 2026-12-04): "Visit opening times: Every day from 09:00 to 15:30"; the last tour start is not
         // published, so 15:30 is planned as the end of the visit window (conservative). The Christmas lines on that page are ticket-office hours.
         seasonalSchedules: [
@@ -1218,7 +1218,7 @@ export const barcelonaGuide: DestinationGuideContent = {
       priceType: "paid",
       bookingStatus: "ضروري مسبقًا",
       bestTime: "يعتمد على جدول المباريات وساعات الجولة",
-      tip: "الملعب لسا قيد التجديد الكبير (Espai Barça) وبسعة جزئية — الجولات رجعت من 27/1/2026، تحقق من التوفر قبل ما تحجز.",
+      tip: "الملعب لسا قيد التجديد الكبير (Espai Barça) وبسعة جزئية — الجولات رجعت من 27/1/2026، والتوفّر بيبيّن وقت الحجز.",
       mapsUrl: "https://www.google.com/maps/search/?api=1&query=Camp+Nou+Barcelona",
       appleMapsUrl: "https://maps.apple.com/?q=Camp+Nou+Barcelona",
       officialUrl: "https://www.fcbarcelona.com",
@@ -1265,14 +1265,14 @@ export const barcelonaGuide: DestinationGuideContent = {
       priceType: "paid",
       bookingStatus: "يفضل مسبقًا",
       bestTime: "بعد الظهر لحد الغروب",
-      tip: "تحقق من أيام وساعات الفتح قبل ما تطلع — موسمية ومحدودة.",
+      tip: "بيفتح بأيام محددة حسب الموسم: التقويم على tibidabo.cat.",
       mapsUrl: "https://www.google.com/maps/search/?api=1&query=Tibidabo+Barcelona",
       appleMapsUrl: "https://maps.apple.com/?q=Tibidabo+Barcelona",
       officialUrl: "https://www.tibidabo.cat",
       priceText: "من €39 (المدينة كاملة) — من €21.50 (المنطقة البانورامية فقط)",
       hours: {
         type: "variable",
-        display: "موسمية ومحدودة — تحقق من الموقع الرسمي",
+        display: "موسمية ومحدودة: التقويم على tibidabo.cat",
         // Panoramic Area (the viewpoint; the amusement park opens on fewer days). Official calendar read 2026-12-04, day by day: it
         // publishes times through 5 Jan 2027 only (later months show every day closed, against the page's own text "March to
         // December: every day"), so only these dates have hours. Closed by both the calendar and the text: 25-26 Dec, 1 Jan, 6-31 Jan,
@@ -1447,7 +1447,7 @@ export const barcelonaGuide: DestinationGuideContent = {
       description: "متحف بيكاسو الرسمي في El Born — مجموعة ضخمة من أعماله المبكرة، جوه 5 قصور من العصور الوسطى.",
       whyRecommend: "أكبر مجموعة لأعمال بيكاسو المبكرة بالعالم، وجوه مبنى تاريخي مميز بحد ذاته.",
       areaId: "el-born",
-      duration: "1.5–2 ساعة تقريبًا (تقدير)",
+      duration: "1.5–2 ساعة تقريبًا",
       priceType: "paid",
       bookingStatus: "يفضل مسبقًا",
       bestTime: "الصباح الباكر لتفادي الزحمة",
@@ -1492,7 +1492,7 @@ export const barcelonaGuide: DestinationGuideContent = {
       description: "متحف Joan Miró على تلة Montjuïc — مبنى أبيض من تصميم Josep Lluís Sert، مع تراس فيه منحوتات وإطلالة على المدينة.",
       whyRecommend: "من أهم متاحف الفن الحديث ببرشلونة، وسهل تدمجه مع MNAC ونفس يوم Montjuïc.",
       areaId: "montjuic",
-      duration: "2 ساعة تقريبًا (تقدير)",
+      duration: "2 ساعة تقريبًا",
       priceType: "paid",
       bookingStatus: "يفضل مسبقًا",
       bestTime: "الصباح",
@@ -1535,7 +1535,7 @@ export const barcelonaGuide: DestinationGuideContent = {
       description: "قرية بمساحة كبيرة على Montjuïc فيها نسخ حقيقية الحجم من عمارة أسبانية من كل المناطق — ورش حرفيين ومطاعم جواها.",
       whyRecommend: "تجربة نصف يوم كاملة — عمارة، حرف يدوية، وأكل — مناسبة كمرساة طويلة ليوم أطول بالرحلة.",
       areaId: "montjuic",
-      duration: "2.5 ساعة تقريبًا (تقدير)",
+      duration: "2.5 ساعة تقريبًا",
       priceType: "paid",
       bookingStatus: "يفضل مسبقًا",
       bestTime: "بعد الظهر لين المساء",
@@ -1581,7 +1581,7 @@ export const barcelonaGuide: DestinationGuideContent = {
       description: "متحف علوم تفاعلي جنب Tibidabo — غابة استوائية داخلية حقيقية، وأقسام تفاعلية تناسب العائلات.",
       whyRecommend: "خيار تفاعلي/عائلي نادر بالمقارنة مع باقي المتاحف التاريخية ببرشلونة.",
       areaId: "other",
-      duration: "2.5 ساعة تقريبًا (تقدير)",
+      duration: "2.5 ساعة تقريبًا",
       priceType: "paid",
       bookingStatus: "بدون حجز",
       bestTime: "الصباح",
@@ -1635,7 +1635,7 @@ export const barcelonaGuide: DestinationGuideContent = {
       description: "متحف بحري جوه Drassanes Reials — أحواض بناء سفن ملكية من العصور الوسطى، من أهم المباني الصناعية التاريخية بأوروبا.",
       whyRecommend: "المبنى نفسه (أحواض بناء سفن قوطية) تجربة تاريخية نادرة، ومختلف كليًا عن أي متحف ثاني بالقائمة.",
       areaId: "gothic-quarter",
-      duration: "1.5–2 ساعة تقريبًا (تقدير)",
+      duration: "1.5–2 ساعة تقريبًا",
       priceType: "paid",
       bookingStatus: "بدون حجز",
       bestTime: "الصباح",
@@ -1684,7 +1684,7 @@ export const barcelonaGuide: DestinationGuideContent = {
       description: "سوق محلي حقيقي (مو سياحي زي Boqueria) بسقف موزاييك ملون مشهور — أول سوق مغطى ببرشلونة.",
       whyRecommend: "بديل محلي أصيل لسوق Boqueria، وسقفه الملون تصميم معماري مميز بحد ذاته.",
       areaId: "el-born",
-      duration: "30–40 دقيقة تقريبًا (تقدير)",
+      duration: "30–40 دقيقة تقريبًا",
       priceType: "free",
       bookingStatus: "بدون حجز",
       bestTime: "الصباح",
@@ -1731,7 +1731,7 @@ export const barcelonaGuide: DestinationGuideContent = {
       description: "الساحة المركزية لحي Gràcia — برج ساعة Rovira i Trias، محاطة بمقاهي محلية بعيدة عن الزحمة السياحية.",
       whyRecommend: "نقطة انطلاق طبيعية لتجول حر بأزقة Gràcia الهادئة — أجواء محلية مختلفة عن الحي القوطي.",
       areaId: "gracia",
-      duration: "1.5 ساعة تقريبًا (تقدير لتجول حر)",
+      duration: "1.5 ساعة تقريبًا (لتجول حر)",
       priceType: "free",
       bookingStatus: "بدون حجز",
       bestTime: "بعد الظهر لين المساء",
@@ -1765,7 +1765,7 @@ export const barcelonaGuide: DestinationGuideContent = {
       description: "الممشى الرئيسي لحي Poblenou — طابع محلي وحديث، بعيد عن المسار السياحي التقليدي، قريب من شواطئ Bogatell وNova Icària.",
       whyRecommend: "أفضل مدخل لبرشلونة الحديثة/الصناعية سابقًا (منطقة 22@) بعيدًا عن Gothic Quarter وGaudí.",
       areaId: "other",
-      duration: "45–60 دقيقة تقريبًا (تقدير لتجول حر)",
+      duration: "45–60 دقيقة تقريبًا (لتجول حر)",
       priceType: "free",
       bookingStatus: "بدون حجز",
       bestTime: "بعد الظهر لين المساء",
@@ -6611,7 +6611,7 @@ export const barcelonaGuide: DestinationGuideContent = {
       bookingRequired: true,
       hours: {
         type: "event",
-        display: "مواعيد الإبحار مش منشورة — الموعد والتوفر بيتأكدوا بس وقت الحجز",
+        display: "الموعد بيتحدد وقت الحجز",
         source: "Barcelona Vela, Sunset Cruise page",
         sourceUrl: "https://www.barcelonavela.com/sunset-barcelona",
         lastVerified: "2026-12-05",
@@ -6715,7 +6715,7 @@ export const barcelonaGuide: DestinationGuideContent = {
       priceText: "من €40 (حسب الموسم)",
       priceVaries: true,
       bookingRequired: true,
-      hours: { type: "variable", display: "حسب الموسم — تحقق من الموقع الرسمي قبل الزيارة", lastVerified: "2026-08" },
+      hours: { type: "variable", display: "حسب الموسم: المواعيد على الموقع الرسمي", lastVerified: "2026-08" },
       mapsUrl: "https://www.google.com/maps/search/?api=1&query=PortAventura+World",
       appleMapsUrl: "https://maps.apple.com/?q=PortAventura+World",
       officialUrl: "https://www.portaventuraworld.com/en",
@@ -6746,7 +6746,7 @@ export const barcelonaGuide: DestinationGuideContent = {
       // The planner window (09:40-20:30) is the operator's span; the exact session is chosen when booking.
       hours: {
         type: "variable",
-        display: "الإثنين–السبت: جلسة 11:00 أو 17:00 (3–3.5 ساعات)؛ جولة السوق الثلاثاء–السبت مع الجلسة الصباحية — تحقق من التوفر",
+        display: "الإثنين–السبت: جلسة 11:00 أو 17:00 (3–3.5 ساعات)؛ جولة السوق الثلاثاء–السبت مع الجلسة الصباحية — احجز الجلسة اللي بتناسبك",
         closedWeekdays: ["sunday"],
         seasonalSchedules: [
           // Two sessions a day (11:00 / 17:00, 3-3.5 h); each interval is one session (startsAtOpening), so a plan starts the class only at

@@ -73,7 +73,7 @@ export const PRAGUE_PLANNER_METADATA: PlannerPlaceMetadata[] = [
   // Riverside (Nové Město, south)
   place("dancing-house", "riverside", [6, 3, 2, 0, 0, 0], 5, "anytime", 15),
   place("naplavka", "riverside", [3, 3, 5, 6, 1, 3], 4, "afternoon", 45),
-  { ...place("vltava-one-hour-cruise", "riverside", [6, 2, 8, 3, 8, 0], 6, "afternoon", 60), arrivalBufferMinutes: 15, showWindow: { everyMinutes: 60, minutes: 1, maxWaitMinutes: 45, missNoteAr: "الرحلات بتنطلق على رأس الساعة (جدول 2026؛ 2027 لسا مش منشور). وقت الخطة تقريبي: خلّي موعدك على أقرب انطلاق وكون عالرصيف قبله." } },
+  { ...place("vltava-one-hour-cruise", "riverside", [6, 2, 8, 3, 8, 0], 6, "afternoon", 60), arrivalBufferMinutes: 15, showWindow: { everyMinutes: 60, minutes: 1, maxWaitMinutes: 45, missNoteAr: "الرحلات بتنطلق على رأس الساعة: احجز أقرب انطلاق لوقتها بالخطة وكون عالرصيف قبله." } },
   // Vyšehrad
   place("vysehrad", "vysehrad", [6, 7, 9, 3, 0, 0], 7, "afternoon", 90),
   // Žižkov / Vinohrady

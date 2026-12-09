@@ -1,7 +1,7 @@
 import "server-only";
 import { barcelonaGuide } from "../barcelona-guide";
 import { resolvePlace, summarizeResolvedPlace, type ResolvedPlaceSummary } from "../readyPlan";
-import { isPlaceClosedOnWeekday } from "./barcelonaV2DateEligibility";
+import { isPlaceClosedOnWeekday, isPlaceTemporarilyClosed } from "./barcelonaV2DateEligibility";
 import { canServeMealAt, findCoveringInterval, isLikelyOpenForMealType, MEAL_ASSUMED_DURATION_MINUTES, MEAL_TARGET_WINDOW, type MealType } from "./barcelonaV2Timeline";
 import { BARCELONA_CLUSTER_COMPATIBILITY } from "./barcelona-planner-day-builder";
 import type { FoodCategory, FoodPlace } from "../guideTypes";
@@ -227,7 +227,8 @@ function clusterFit(city: MealStopCityContext, a: string, b: string): number {
 }
 
 function isEligibleNow(hours: HoursInfo | undefined, weekday: Weekday | null): boolean {
-  if (!weekday) return true; // flexible mode: no real calendar date, never hours-exclude
+  // Flexible mode: no real calendar date, so no weekday exclusion; a temporarily closed place is still never picked.
+  if (!weekday) return !isPlaceTemporarilyClosed(hours);
   return !isPlaceClosedOnWeekday(hours, weekday);
 }
 
@@ -499,7 +500,7 @@ export function buildMealStopsForDay(
     const reused = pickBestForSlot(city, categories, before, after, relaxed, usedFoodCategoryIds, weekday, mealType, false, expectedStart, around);
     return reused ? { place: reused, reused: true } : null;
   };
-  const REUSED_REASON = "نفس مطعم يوم سابق: ما في مطعم تاني قريب ومفتوح بهالوقت";
+  const REUSED_REASON = "نفس مطعم يوم سابق: الأقرب لمسارك والفاتح بهالوقت";
 
   around = stopIds ? { beforeId: null, afterId: stopIds[0] ?? null } : undefined;
   const breakfastPick = foodChosen ? pick(rules.breakfastCategories, null, stopClusters[0], "breakfast", slotHints?.breakfastStart) : null;
@@ -538,7 +539,7 @@ export function buildMealStopsForDay(
     }
     const lunchPlace = lunchPick?.place ?? null;
     if (lunchPlace) {
-      const made = toMealStop(city, lunchPlace, "lunch", lunchAfterIndex, lightLunch ? "غدا خفيف بمقهى قريب: ما في مطعم قريب مفتوح بهالوقت" : lunchPick?.reused ? REUSED_REASON : flexibleMeals && !foodChosen ? "وقت الغدا: مطعم قريب من مسارك إذا حابب" : REASON_BY_MEAL_TYPE.lunch);
+      const made = toMealStop(city, lunchPlace, "lunch", lunchAfterIndex, lightLunch ? "غدا خفيف بمقهى قريب من مسارك" : lunchPick?.reused ? REUSED_REASON : flexibleMeals && !foodChosen ? "وقت الغدا: مطعم قريب من مسارك إذا حابب" : REASON_BY_MEAL_TYPE.lunch);
       const stop = made && rules.lunchFromTimeline ? { ...made, placedByClock: true as const } : made;
       if (stop) {
         mealStops.push(stop);
@@ -555,14 +556,14 @@ export function buildMealStopsForDay(
     const lunchAfterIndex = slotHints?.lunchAfterIndex ?? Math.floor((mainStopCount - 1) / 2);
     // flexibleMeals.optionalLunchBreakAfterProgram: a break after the LAST visit is optional, after the program (never one between visits).
     const afterProgram = !!flexibleMeals.optionalLunchBreakAfterProgram && lunchAfterIndex === mainStopCount - 1;
-    mealStops.push({ id: "lunch-break", name: "استراحة غدا بالمنطقة", categoryLabel: "", kind: "meal", mealType: "lunch", afterStopIndex: lunchAfterIndex, reason: afterProgram ? "اقتراح غداء اختياري بعد انتهاء برنامج اليوم" :"ما لقينا مطعم مناسب قريب ومفتوح بهالوقت؛ خذ ساعة غدا بأي مكان قريب من مسارك", categoryIcon: "🍽️", priceLevel: undefined, flexible: true, ...(afterProgram ? { optional: true } : {}) } as V2MealStop);
+    mealStops.push({ id: "lunch-break", name: "استراحة غدا بالمنطقة", categoryLabel: "", kind: "meal", mealType: "lunch", afterStopIndex: lunchAfterIndex, reason: afterProgram ? "اقتراح غداء اختياري بعد انتهاء برنامج اليوم" :"ساعة غدا حرّة بالمنطقة: اختار أي مطعم قريب من مسارك.", categoryIcon: "🍽️", priceLevel: undefined, flexible: true, ...(afterProgram ? { optional: true } : {}) } as V2MealStop);
   }
 
   // Cities with lunchFromTimeline (no flexibleMeals): no restaurant fits -> a lunch break in the area, only when the real timeline puts it
   // inside the lunch window (a later "lunch" is not offered: the day has no practical lunch time and the timing guard / report sees it).
   const lunchBreakStart = slotHints?.lunchStart;
   if (!flexibleMeals && rules.lunchFromTimeline && !slotHints?.lunchCovered && mainStopCount >= 2 && !mealStops.some((meal) => meal.mealType === "lunch") && slotHints?.lunchAfterIndex !== undefined && lunchBreakStart !== undefined && lunchBreakStart <= MEAL_TARGET_WINDOW.lunch.latest) {
-    mealStops.push({ id: "lunch-break", name: "استراحة غدا بالمنطقة", categoryLabel: "", kind: "meal", mealType: "lunch", afterStopIndex: slotHints.lunchAfterIndex, reason: "ما لقينا مطعم مناسب قريب ومفتوح بهالوقت؛ خذ ساعة غدا بأي مكان قريب من مسارك", categoryIcon: "🍽️", priceLevel: undefined, flexible: true, placedByClock: true } as V2MealStop);
+    mealStops.push({ id: "lunch-break", name: "استراحة غدا بالمنطقة", categoryLabel: "", kind: "meal", mealType: "lunch", afterStopIndex: slotHints.lunchAfterIndex, reason: "ساعة غدا حرّة بالمنطقة: اختار أي مطعم قريب من مسارك.", categoryIcon: "🍽️", priceLevel: undefined, flexible: true, placedByClock: true } as V2MealStop);
   }
 
   if (flexibleMeals && !foodChosen) return mealStops;

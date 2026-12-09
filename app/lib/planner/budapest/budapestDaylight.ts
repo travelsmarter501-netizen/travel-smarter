@@ -90,5 +90,5 @@ const hhmm = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2
  * month's estimate, never as the exact sunset of the date.
  */
 export function budapestDaylightNoteAr(month: number): string {
-  return `الأفضل تزوره بضوّ النهار. الغروب حوالي ${hhmm(SUNSET_ESTIMATE_BY_MONTH[month])} حسب تقدير الشهر، وقد يختلف بتاريخ رحلتك.`;
+  return `الأفضل تزوره بضوّ النهار (الغروب بهالشهر حوالي ${hhmm(SUNSET_ESTIMATE_BY_MONTH[month])}).`;
 }

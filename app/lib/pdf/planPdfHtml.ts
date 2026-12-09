@@ -4,7 +4,7 @@ import path from "node:path";
 import type { V2Day, V2Plan } from "../planner/barcelonaV2Resolve";
 import type { PlannerRouteLeg } from "../planner/plannerTransportTypes";
 import { buildUnifiedTimelineEntries, type UnifiedTimelineEntry } from "../planner/v2TimelineItems";
-import { PLAN_TEXT, formatDayHeader, formatMinutes, formatMinutesRange, storedTextDir, type PlanLanguage } from "../i18n/planText";
+import { PLAN_TEXT, formatDayHeader, formatMinutes, storedTextDir, type PlanLanguage } from "../i18n/planText";
 
 /**
  * The saved plan as one printable HTML document (A4), turned into the customer's PDF by htmlToPdf.ts. Everything a traveller needs
@@ -36,7 +36,7 @@ const LABELS = {
     ideas: "أفكار قريبة إذا ضل وقت",
     notes: "ملاحظات اليوم",
     madeOn: "أُنشئت في",
-    footer: "Travel Smarter · travelsmarters.com · أوقات التنقل والدوام تقريبية، تأكد قبل الذهاب.",
+    footer: "Travel Smarter · travelsmarters.com",
     optionalMeal: "اختياري",
   },
   en: {
@@ -49,7 +49,7 @@ const LABELS = {
     ideas: "Nearby ideas if you have time",
     notes: "Notes for the day",
     madeOn: "Made on",
-    footer: "Travel Smarter · travelsmarters.com · Travel times and opening hours are approximate; check before you go.",
+    footer: "Travel Smarter · travelsmarters.com",
     optionalMeal: "optional",
   },
   he: {
@@ -62,7 +62,7 @@ const LABELS = {
     ideas: "רעיונות קרובים אם נשאר זמן",
     notes: "הערות ליום",
     madeOn: "נוצר ב־",
-    footer: "Travel Smarter · travelsmarters.com · זמני הנסיעה ושעות הפתיחה משוערים, כדאי לבדוק לפני היציאה.",
+    footer: "Travel Smarter · travelsmarters.com",
     optionalMeal: "לא חובה",
   },
 } as const;
@@ -116,7 +116,7 @@ function legText(lang: PlanLanguage, leg: PlannerRouteLeg | undefined): string |
   if (!leg || leg.options.length === 0) return null;
   const option = leg.options.find((o) => o.mode === leg.recommendedMode) ?? leg.options[0];
   const modes = PLAN_TEXT[lang].modes as Record<string, string>;
-  return `${modes[option.mode] ?? option.mode} · ${formatMinutesRange(lang, option.durationMinutesMin, option.durationMinutesMax)}`;
+  return `${modes[option.mode] ?? option.mode} · ${formatMinutes(lang, (option.durationMinutesMin + option.durationMinutesMax) / 2)}`;
 }
 
 function dayHtml(lang: PlanLanguage, day: V2Day): string {
@@ -171,7 +171,6 @@ function dayHtml(lang: PlanLanguage, day: V2Day): string {
     ${day.title ? `<p class="title"${storedTextDir(day.title, lang) ? ` dir="rtl"` : ""}><bdi>${esc(plain(day.title))}</bdi></p>` : ""}
     ${notes.length ? `<div class="notes"><b>${L.notes}</b>${notes.map((n) => `<p>${esc(n)}</p>`).join("")}</div>` : ""}
     <div class="timeline">${rows.join("\n")}</div>
-    ${day.timeline?.approximate ? `<p class="approx">${L.approx}</p>` : ""}
     ${ideas.length ? `<p class="ideas"><b>${L.ideas}:</b> ${ideas.map((n) => `<bdi>${esc(n)}</bdi>`).join(lang === "ar" ? "، " : ", ")}</p>` : ""}
   </section>`;
 }

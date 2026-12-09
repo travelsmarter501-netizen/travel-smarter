@@ -79,7 +79,7 @@ export const BARCELONA_CITY_MODULE: CityPlannerModule = {
   postProcessDatedPlan: ({ plan, legsByDay, config, resolveHoursForPlace, weekdayForDayNumber }) =>
     applyBeachTimingGuard(plan, legsByDay, config.plannerMetadata, weekdayForDayNumber, resolveHoursForPlace, config.buildPlanRouteLegs),
   capacityWarning: (daysGenerated) =>
-    `قدرنا نبني خطة قوية لـ ${daysGenerated} أيام من البيانات المتاحة حاليًا لبرشلونة. عم نوسّع المحتوى للأيام الأطول.`,
+    `خطتك فيها ${daysGenerated} أيام مرتّبة؛ باقي الأيام حرّة إلك.`,
   // The owner's minimum of visits a day (2026-11-22, all cities). For Barcelona only step 6f of the balance runs (heavyMinutes Infinity
   // and lightMinutes 0 leave the other steps off), with a day budget of 7 hours (visits + travel + lunch). A plan whose days all meet
   // the minimum is returned unchanged.

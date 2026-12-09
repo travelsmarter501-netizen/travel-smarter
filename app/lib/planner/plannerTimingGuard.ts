@@ -21,7 +21,7 @@ import { timelineLegBetween } from "./timelineLegs";
  * weekday -- or, in a plan without dates, a schedule that is the same every day.
  */
 
-export const TIMING_WARNING_AR = "⚠️ الوقت ضيق: حسب ساعات العمل ممكن ما يكفي الوقت لهالزيارة قبل الإغلاق أو آخر دخول. ابدأ فيها بدري أو بدّل ترتيبها.";
+export const TIMING_WARNING_AR = "⚠️ الوقت ضيق قبل الإغلاق: قدّم هالزيارة بالترتيب أو ابدأ فيها بدري.";
 
 export type TimingViolation = { dayNumber: number; kind: "stop" | "meal"; placeId: string; reason: "closed" | "past-closing" | "after-last-entry"; start: number; end: number };
 

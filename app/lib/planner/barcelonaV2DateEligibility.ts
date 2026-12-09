@@ -36,6 +36,11 @@ import { planningHoursOf, type HoursInfo, type Weekday } from "../hours";
  * private/main-stop-specific, while the pure boolean rule itself is shared.
  */
 
+/** A place marked temporarily closed: never picked, with or without trip dates (2026-12-09: an undated plan picked a closed café). */
+export function isPlaceTemporarilyClosed(rawHours: HoursInfo | undefined): boolean {
+  return planningHoursOf(rawHours)?.type === "temporarily-closed";
+}
+
 export function isPlaceClosedOnWeekday(rawHours: HoursInfo | undefined, weekday: Weekday): boolean {
   // Seasonal places carry a per-trip planning schedule (hours.ts planningHoursOf); every other place is unchanged.
   const hours = planningHoursOf(rawHours);

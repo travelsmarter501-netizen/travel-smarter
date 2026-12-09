@@ -1,7 +1,7 @@
 import "server-only";
 import { barcelonaGuide } from "../barcelona-guide";
 import { resolvePlace, summarizeResolvedPlace, type ResolvedPlaceSummary } from "../readyPlan";
-import { isPlaceClosedOnWeekday } from "./barcelonaV2DateEligibility";
+import { isPlaceClosedOnWeekday, isPlaceTemporarilyClosed } from "./barcelonaV2DateEligibility";
 import type { FoodPlace, NightlifeVenue, ShoppingArea } from "../guideTypes";
 import type { HoursInfo, Weekday } from "../hours";
 import type { V2PlannerInterest } from "./v2PlannerTypes";
@@ -34,7 +34,8 @@ export type V2NightlifeSuggestion = ResolvedPlaceSummary & { kind: "nightlife" }
 const MAX_FOOD_PER_DAY = 2;
 
 function isEligibleNow(hours: HoursInfo | undefined, weekday: Weekday | null): boolean {
-  if (!weekday) return true; // flexible mode: no real calendar date, never hours-exclude
+  // Flexible mode: no real calendar date, so no weekday exclusion; a temporarily closed place is still never picked.
+  if (!weekday) return !isPlaceTemporarilyClosed(hours);
   return !isPlaceClosedOnWeekday(hours, weekday);
 }
 

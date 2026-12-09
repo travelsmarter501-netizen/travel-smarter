@@ -24,9 +24,9 @@ import type { PersonalizedPlanAnswers } from "../lib/planner/personalizedPlanAns
 import type { StartCheckoutResult } from "../checkout/actions";
 
 /** Customer text (2026-12-03), AI-written, not reviewed by the owner. The page shows its own translation of the code. */
-const PLAN_NOT_BUILDABLE_AR = "ما قدرنا نبني خطة كاملة لهالتواريخ والاهتمامات (في يوم ما إله برنامج). جرّب تغيّر التواريخ أو تضيف اهتمامات. ما انطلب منك أي دفع.";
+const PLAN_NOT_BUILDABLE_AR = "بهالتواريخ والاهتمامات في يوم ما إله برنامج كامل. غيّر التواريخ أو زيد اهتمام. ما انخصم منك أي مبلغ.";
 const PLAN_DAY_REFUSED_AR = "لهالاختيار منقترح تضيف اهتمامات أو تغيّر مدة الرحلة، لتطلع خطتك بأحلى شكل.";
-const PLAN_CHECK_UNAVAILABLE_AR = "ما قدرنا نجهّز فحص خطتك هلق. جرّب بعد شوي. ما انطلب منك أي دفع.";
+const PLAN_CHECK_UNAVAILABLE_AR = "ما قدرنا نجهّز خطتك هلق. جرّب كمان شوي — ما انخصم منك أي مبلغ.";
 
 /**
  * The check before any order (owner, 2026-12-03; planPreflight.ts): the server builds the request's actual plan and, in the acceptance

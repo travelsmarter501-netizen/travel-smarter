@@ -235,7 +235,7 @@ const TRAM_NOTE_AR = "الترام المضيء (خدمة BKK الموسمية) 
  * Shopping streets on a year-end holiday (owner 2026-12-03, round 3): a walk outside, never a promise of open shops (no source for the
  * shops' holiday hours). Customer text: AI-written, not reviewed by the owner.
  */
-export const HOLIDAY_STREET_STROLL_NOTE_AR = "بالعيد منمشيه كجولة برّا: ما تأكدنا إنه المحلات فاتحة بهاليوم.";
+export const HOLIDAY_STREET_STROLL_NOTE_AR = "بالعيد هالشارع جولة برّا، مش يوم تسوّق.";
 const HOLIDAY_STROLL_STREETS: ReadonlySet<string> = new Set(["andrassy-avenue", "vaci-utca", "gozsdu-udvar"]);
 
 export const BUDAPEST_SEASON_DAY_NOTES: readonly SeasonDayNote[] = [
@@ -277,13 +277,13 @@ export const BUDAPEST_SEASON_DAY_NOTES: readonly SeasonDayNote[] = [
     // Owner 2026-12-03 (round 4); official page read the same day: buffet dinner 20:00-23:00, live music to 00:30, midnight buffet,
     // 46,000 Ft adult / 32,000 Ft child to 11.99 years (service and VAT included), booking at the hotel reception, webshop or e-mail.
     // Outside the schedule; no seat availability or night transport promised (the return note below stays).
-    textAr: "عشاء رأس السنة بـPosner Bistro (جوّا Up Hotel، Csengery utca 31) — تجربة اختيارية بتذكرة مستقلة: عشا بوفيه 20:00–23:00، والبرنامج المنشور مستمر لحد 00:30 باليوم التالي. 46,000 فورنت للبالغ (للطفل لحد 11 سنة 32,000). الحجز من صفحتهم أو استقبال الفندق، وما منقدر نأكد إنه في أماكن.",
+    textAr: "عشاء رأس السنة بـPosner Bistro (جوّا Up Hotel، Csengery utca 31) — تجربة اختيارية بتذكرة مستقلة: عشا بوفيه 20:00–23:00، والبرنامج المنشور مستمر لحد 00:30 باليوم التالي. 46,000 فورنت للبالغ (للطفل لحد 11 سنة 32,000). الحجز من صفحتهم أو استقبال الفندق، والأماكن حسب التوفّر فاحجز بكّير.",
     sourceUrl: "https://posnerbistro.hu/termek/szilveszter-a-posner-bisztro-barban-2026/",
     checked: READ,
   },
   {
     date: "2026-12-31",
-    textAr: "الرجعة ليلة رأس السنة: ما فحصنا جدول كل خط مواصلات، فما منوعد بمترو طول الليل. خطّط رجعتك للفندق على go.bkk.hu أو رتّب تاكسي.",
+    textAr: "الرجعة ليلة رأس السنة: رتّب رجعتك للفندق من قبل على go.bkk.hu أو بتاكسي.",
     sourceUrl: "https://go.bkk.hu/",
     checked: READ,
   },
@@ -300,7 +300,7 @@ export const BUDAPEST_SEASON_EXHIBITIONS: readonly SeasonExhibition[] = [
     description:
       "Bonjour Monsieur Gauguin: معرض مؤقت بمتحف الفنون الجميلة، مدته المنشورة 90 دقيقة، بتذكرة المعرض نفسه. المعارض الدائمة للمتحف مسكّرة أيام 21 و24–27 و31 ديسمبر و1 يناير.",
     displayAr: "جدول العيد 2026: 21–23 ديسمبر 10:00–18:00 · 24 و25 ديسمبر مسكّر · 26–30 ديسمبر 09:00–19:00 · 31 ديسمبر 09:00–16:00 · 1 يناير 12:00–19:00 · 2 و3 يناير 09:00–19:00 · آخر دخول قبل الإغلاق بساعة",
-    priceText: "6,800 فورنت أيام الأسبوع / 7,800 الويكند (بالغ، كامل) · المخفّض 3,400 / 3,900 · سعر أيام العيد مش متأكدين منه",
+    priceText: "6,800 فورنت أيام الأسبوع / 7,800 الويكند (بالغ، كامل) · المخفّض 3,400 / 3,900 · أسعار أيام العيد على موقع المتحف",
     bookingUrl: "https://www.mfab.hu/exhibitions/bonjour-monsieur-gauguin/",
     byDate: {
       "2026-12-21": { open: "10:00", close: "18:00" },
@@ -354,7 +354,7 @@ export function marketHoursOn(m: SeasonMarket, date: string): Window | "closed" 
 // ── Customer texts (fixed shapes, so the translation templates in budapestCatalog.ts match them exactly) ─────────────────
 export const marketOnSquareNote = (open: string, close: string) => `سوق الكريسماس على الساحة بهاليوم: ${open}–${close} حسب المنظّمين.`;
 export const marketOnSquareNoteNextDay = (open: string, close: string) => `سوق الكريسماس على الساحة بهاليوم: ${open}–${close} (بعد منتصف الليل) حسب المنظّمين.`;
-export const MARKET_HOURS_NOT_PUBLISHED_NOTE_AR = "سوق الكريسماس على الساحة: مواعيده بهاليوم مش منشورة رسميًا، فما منقدر نأكد إنه فاتح.";
+export const MARKET_HOURS_NOT_PUBLISHED_NOTE_AR = "سوق الكريسماس على الساحة: المنظّمين ما نشروا مواعيد هاليوم، فاعتبره زيارة إضافية.";
 export const marketEveningReason = (close: string) => `اختياري بالمسا: سوق كريسماس قريب من آخر محطة، فاتح لحد ${close} حسب المنظّمين`;
 export const marketEveningReasonNextDay = (close: string) => `اختياري بالمسا: سوق كريسماس قريب من آخر محطة، فاتح لحد ${close} بعد منتصف الليل حسب المنظّمين`;
 export const eventEveningReason = (start: string, end: string) =>
@@ -423,7 +423,7 @@ function marketExperience(m: SeasonMarket): Experience {
     description: m.description,
     area: m.area,
     address: m.address,
-    duration: "ساعة تقريبًا (تقديرنا)",
+    duration: "حوالي ساعة",
     priceText: "مجاني",
     priceVaries: false,
     priceType: "free",
@@ -569,8 +569,8 @@ export function budapestSeasonCoordinates(): Record<string, { lat: number; lng: 
  * hours that day (budapestCityModule.ts withHolidayIndoorAlternative) the note points to it; without one it says there is none.
  * Customer texts: AI-written, not reviewed by the owner.
  */
-export const OUTDOOR_DAY_WITH_ALTERNATIVE_NOTE_AR = "كل محطات هاليوم بالخارج، فشوف الطقس قبل. إذا كان سيء، في بالاقتراحات متحف داخلي مواعيده بهاليوم مؤكدة.";
-export const OUTDOOR_DAY_NO_ALTERNATIVE_NOTE_AR = "كل محطات هاليوم بالخارج، وما لقينا بديل داخلي مواعيده بهاليوم مؤكدة. اليوم مش مناسب لكل طقس: شوف الطقس قبل وخطّط على أساسه.";
+export const OUTDOOR_DAY_WITH_ALTERNATIVE_NOTE_AR = "كل محطات هاليوم برّا. إذا الطقس سيء، في متحف داخلي بالاقتراحات تحت.";
+export const OUTDOOR_DAY_NO_ALTERNATIVE_NOTE_AR = "كل محطات هاليوم برّا، فشوف الطقس قبل ما تطلع.";
 function outdoorDayNote(date: string, stopIds: readonly string[] | undefined, optionalIds: readonly string[] | undefined): string[] {
   if (!isYearEndHoliday(date) || !stopIds?.length || stopIds.some((id) => budapestRoof(id) !== "outdoor")) return [];
   return [optionalIds?.some((id) => budapestRoof(id) === "indoor") ? OUTDOOR_DAY_WITH_ALTERNATIVE_NOTE_AR : OUTDOOR_DAY_NO_ALTERNATIVE_NOTE_AR];

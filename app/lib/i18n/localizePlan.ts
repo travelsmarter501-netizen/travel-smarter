@@ -81,6 +81,12 @@ function template(text: string, lang: "en" | "he"): string | null {
   let m = /^اليوم (\d+)$/.exec(text);
   if (m) return lang === "en" ? `Day ${m[1]}` : `יום ${m[1]}`;
 
+  // Final review 2026-12-09 wording (every city): capacity note and daylight note. English / Hebrew: AI-written, not reviewed.
+  m = /^خطتك فيها (\d+) أيام مرتّبة؛ باقي الأيام حرّة إلك\.$/.exec(text);
+  if (m) return lang === "en" ? `Your plan has ${m[1]} planned days; the other days are yours to enjoy freely.` : `בתוכנית שלכם ${m[1]} ימים מתוכננים; שאר הימים חופשיים לכם.`;
+  m = /^الأفضل تزوره بضوّ النهار \(الغروب بهالشهر حوالي (\d{2}:\d{2})\)\.$/.exec(text);
+  if (m) return lang === "en" ? `Best visited in daylight (sunset this month is around ${m[1]}).` : `עדיף לבקר באור יום (השקיעה בחודש הזה בסביבות ${m[1]}).`;
+
   // Capacity warning (Barcelona / Prague wording)
   m = /^قدرنا نبني خطة قوية لـ (\d+) أيام من البيانات المتاحة حاليًا ل(برشلونة|براغ|فيينا)\. عم نوسّع المحتوى للأيام الأطول\.$/.exec(text);
   if (m) {

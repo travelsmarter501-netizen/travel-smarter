@@ -123,7 +123,7 @@ const MARKETS: Market[] = [
 /** Note on the square's stop on a date the market is confirmed open (same text for both squares, so one translation). */
 export const MARKET_ON_SQUARE_NOTE_AR = "موسم الكريسماس: سوق الكريسماس على الساحة من 28 نوفمبر 2026 لـ6 يناير 2027، يوميًا 10:00–22:00 حسب المنظّمين.";
 /** Note on the square's stop on a date inside the market's season whose hours are not published. */
-export const MARKET_HOURS_NOT_PUBLISHED_NOTE_AR = "سوق الكريسماس على الساحة: مواعيده بهاليوم مش منشورة رسميًا، فما منقدر نأكد إنه فاتح.";
+export const MARKET_HOURS_NOT_PUBLISHED_NOTE_AR = "سوق الكريسماس على الساحة: المنظّمين ما نشروا مواعيد هاليوم، فاعتبره زيارة إضافية.";
 /** Evening suggestion reasons, one per closing time (fixed texts, so they translate exactly). */
 const EVENING_REASON_AR: Record<string, string> = {
   "22:00": "اختياري بالمسا: سوق كريسماس قريب من آخر محطة، فاتح لحد 22:00 حسب المنظّمين",

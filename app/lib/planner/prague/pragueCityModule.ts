@@ -645,12 +645,12 @@ const FOOD_PLACE_CLUSTER: Record<string, string> = {
 
 // ── Warnings shown on a stop ────────────────────────────────────────────────────────────────────────
 const WARNINGS: Record<string, PlannerOperationalWarning[]> = {
-  "vltava-one-hour-cruise": [{ textAr: "⚠️ الرحلات موسمية حسب prague.eu: أبريل–سبتمبر يوميًا، أكتوبر بالويكند فقط، ومتوقفة نوفمبر–مارس." }, { textAr: "فحصنا موقع الشركة (10 نوفمبر 2026): بموسم 2026 الرحلات كانت كل ساعة على رأس الساعة من رصيف رقم 2 (Rašínovo nábřeží)، ومواعيد وأسعار 2027 لسا مش منشورة. وقت الخطة تقريبي: ثبّته على موعد انطلاق وكون عالرصيف قبله." }],
+  "vltava-one-hour-cruise": [{ textAr: "⚠️ الرحلات موسمية حسب prague.eu: أبريل–سبتمبر يوميًا، أكتوبر بالويكند فقط، ومتوقفة نوفمبر–مارس." }, { textAr: "الرحلات بتنطلق على رأس الساعة من رصيف رقم 2 (Rašínovo nábřeží): احجز أقرب انطلاق لوقتها بالخطة وكون عالرصيف قبله." }],
   // The tower closure of 7-14 Nov 2026 is a one-off date range; warnings here are not date-aware, so it lives in the place
   // tip (praguePlaces.ts) instead of showing on every plan.
   "jewish-museum": [{ textAr: "⚠️ مغلق كل سبت وبالأعياد اليهودية." }],
   "tyn-church": [{ textAr: "⚠️ الزيارة بفترتين قصيرتين (10:00–13:00 و15:00–17:00)، ومغلقة الاثنين، والأحد كمان من مارس لنوفمبر." }],
-  clementinum: [{ textAr: "⚠️ مشروطة بالحجز: الزيارة بجولة مرشدة بموعد محدد، ووقت الخطة تقريبي. احجز جولة قريبة منه ورتّب يومك حسبها." }],
+  clementinum: [{ textAr: "⚠️ الزيارة بجولة مرشدة بموعد محدد: احجز الجولة الأقرب لوقتها بالخطة." }],
   "municipal-house": [{ textAr: "⚠️ مشروطة بالحجز: القاعات بجولة مرشدة (ساعة) بمواعيد ثابتة منشورة لكل يوم على obecnidum.cz/en/tours. احجز الجولة الأقرب لوقتها بالخطة." }],
   "troja-chateau": [{ textAr: "⚠️ القصر بيفتح بموسمه بس (2026: 1 أبريل–29 أكتوبر)؛ برّا الموسم مسكّر." }],
   "prague-zoo": [{ textAr: "المواعيد بتتغير حسب الشهر (بالشتاء لحد 16:00)." }],
@@ -821,5 +821,5 @@ export const PRAGUE_CITY_MODULE: CityPlannerModule = {
   exclusiveGroups: PRAGUE_EXCLUSIVE_GROUPS,
   reviewResolvedPlan: (input) => pragueDaylightReview(input),
   editedDayText: pragueDayText,
-  capacityWarning: (daysGenerated) => `قدرنا نبني خطة قوية لـ ${daysGenerated} أيام من البيانات المتاحة حاليًا لبراغ. عم نوسّع المحتوى للأيام الأطول.`,
+  capacityWarning: (daysGenerated) => `خطتك فيها ${daysGenerated} أيام مرتّبة؛ باقي الأيام حرّة إلك.`,
 };

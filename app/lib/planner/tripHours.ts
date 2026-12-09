@@ -103,6 +103,20 @@ function inSeason(isoDate: string, season: SeasonalSchedule): boolean {
   return season.from <= season.to ? day >= season.from && day <= season.to : day >= season.from || day <= season.to;
 }
 
+/** Days looked ahead for a plan without dates: the trip most likely falls in the coming months. */
+const UNDATED_LOOKAHEAD_DAYS = 90;
+
+/** True when a season in which the place is closed every day overlaps the coming UNDATED_LOOKAHEAD_DAYS (from today). */
+function closedSeasonSoon(seasons: readonly SeasonalSchedule[], today: string = new Date().toISOString().slice(0, 10)): boolean {
+  const closed = seasons.filter((season) => WEEKDAYS.every((weekday) => (season.schedule[weekday] ?? []).length === 0));
+  if (closed.length === 0) return false;
+  for (let n = 0; n < UNDATED_LOOKAHEAD_DAYS; n++) {
+    const date = addDaysToIsoDate(today, n);
+    if (date && closed.some((season) => inSeason(date, season))) return true;
+  }
+  return false;
+}
+
 function exceptionCovers(isoDate: string, exception: HoursDateException): boolean {
   return isoDate >= exception.from && isoDate <= exception.to;
 }
@@ -220,6 +234,10 @@ export function resolveHoursForTrip(hours: HoursInfo | undefined, dates: readonl
     // every day (a daily tour, Barcelona 2026-12-05): the sessions are the same for any date, so they are planned (dated closures
     // still need dates, as for every place).
     if (!dates && hours.startsAtOpening && !sameSessionsEveryDayAllYear(hours.seasonalSchedules)) return { ...hours, planningSchedule: {} };
+    // No dates (owner, 2026-12-09): a place closed for a whole season that falls in the coming months (e.g. Prague Castle Gardens,
+    // closed November-February) is not planned, so a plan made now does not send the customer to a closed place. A plan made in
+    // another season keeps it. The place's own seasonal text is unchanged.
+    if (!dates && closedSeasonSoon(hours.seasonalSchedules)) return { ...hours, planningSchedule: {} };
     const seasons = hours.seasonalSchedules;
     const schedule: WeeklySchedule = {};
     const used = new Set<SeasonalSchedule>();

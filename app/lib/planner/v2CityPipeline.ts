@@ -151,7 +151,7 @@ async function generateCityPlanV2Once(baseCity: CityPlannerModule, input: Genera
         return { ok: false, error: "تاريخ المغادرة لازم يكون بعد أو بنفس تاريخ الوصول." };
       }
       if (count > MAX_SUPPORTED_DAYS) {
-        return { ok: false, error: "أقصى مدة مدعومة حاليًا 10 أيام. اختار تواريخ أقرب." };
+        return { ok: false, error: "الخطة بتغطي لحد 10 أيام. اختار تواريخ لحد 10 أيام." };
       }
 
       days = count;

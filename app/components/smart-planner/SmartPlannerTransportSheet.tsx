@@ -5,7 +5,7 @@ import ExternalLink from "../guide/ExternalLink";
 import { IconExternalLink } from "../icons";
 import { buildAppleMapsDirectionsUrl, buildDirectionsUrl } from "../../lib/readyPlan";
 import type { ResolvedPlaceSummary } from "../../lib/readyPlan";
-import { PLANNER_TRANSPORT_MODE_META, PLANNER_TRANSPORT_MODE_ORDER, formatPlannerTransportOptionLabel, plannerTransportModeLabel } from "../../lib/planner/plannerTransportFormat";
+import { PLANNER_TRANSPORT_MODE_META, PLANNER_TRANSPORT_MODE_ORDER, formatPlannerConnectorLabel, plannerTransportModeLabel } from "../../lib/planner/plannerTransportFormat";
 import { PLACE_CARD_TEXT, PLAN_TEXT, type PlanLanguage } from "../../lib/i18n/planText";
 import { transportNoteText } from "../../lib/i18n/transportNotes";
 import type { PlannerRouteLeg, TransportMode } from "../../lib/planner/plannerTransportTypes";
@@ -73,7 +73,7 @@ export default function SmartPlannerTransportSheet({
                   {recommended && <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-bold text-teal-700">{ui.suggested}</span>}
                 </span>
                 <span className="text-end text-xs font-semibold text-slate-600">
-                  <span className="block">{formatPlannerTransportOptionLabel(option, lang)}</span>
+                  <span className="block">{formatPlannerConnectorLabel(option, lang)}</span>
                   {note && <span dir="auto" className="mt-0.5 block max-w-40 font-medium text-slate-400">{note}</span>}
                 </span>
               </button>
@@ -97,13 +97,7 @@ export default function SmartPlannerTransportSheet({
           {ui.openApple}
           <IconExternalLink className="h-3.5 w-3.5 opacity-60" />
         </ExternalLink>
-        {/* routeUrl is the walking route the distance was measured on: shown with the walking option only, never as transit directions. */}
-        {leg.routeUrl && selectedMode === "walking" && (
-          <ExternalLink href={leg.routeUrl} className="flex items-center justify-center gap-1 py-1 text-xs font-semibold text-teal-700 underline decoration-dotted underline-offset-2">
-            {ui.openRouteSource}
-            <IconExternalLink className="h-3 w-3 opacity-70" />
-          </ExternalLink>
-        )}
+        {/* The OpenStreetMap route link (leg.routeUrl) is no longer shown (owner, 2026-12-09): a technical detail, not directions. */}
       </div>
 
       <p className="mt-3 text-center text-[11px] leading-5 text-slate-400">{ui.transportDisclaimer}</p>

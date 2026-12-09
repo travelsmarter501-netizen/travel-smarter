@@ -574,7 +574,7 @@ const CLUSTER_LABEL_AR: Record<string, string> = {
 /** Conditional activities (no planner metadata): shown as suggestions on a day that visits their area, with their condition. */
 const CONDITIONAL_BY_CLUSTER: Record<string, { placeId: string; reason: string }[]> = {
   "city-park": [{ placeId: "szechenyi-bath", reason: "اختياري بشرط: ممنوع تحت 14 سنة، مختلط وبلباس سباحة؛ مش ضمن الجدول" }],
-  "castle-hill": [{ placeId: "hospital-in-the-rock", reason: "اختياري بشرط: ممنوع تحت 6 سنين، والجولة بموعد ما تحققنا منه؛ مش ضمن الجدول" }],
+  "castle-hill": [{ placeId: "hospital-in-the-rock", reason: "اختياري بشرط: ممنوع تحت 6 سنين، والزيارة بجولة بموعد؛ مش ضمن الجدول" }],
 };
 
 function placeName(placeId: string): string {
@@ -742,7 +742,7 @@ function nearestCluster(point: GeoPoint): { cluster: string; distanceKm: number 
 // ── Warnings shown on a stop ────────────────────────────────────────────────────────────────────────
 const WARNINGS: Record<string, PlannerOperationalWarning[]> = {
   "opera-house-tour": [{ textAr: "⚠️ الجولات بس 13:30 و15:00 و16:30، حسب توفّر التذاكر، والتذاكر بتنزل قبل أسبوع. ما في جولات وقت العروض." }],
-  "danube-legend-cruise": [{ textAr: "⚠️ الموعد المنشور مش ضمان مكان، حسب التوفّر. المشروب المشمول ممكن يكون مي أو مشروب غازي." }],
+  "danube-legend-cruise": [{ textAr: "⚠️ الأماكن حسب التوفّر، فاحجز بكّير. المشروب المشمول مي أو مشروب غازي." }],
   "house-of-music": [{ textAr: "⚠️ الدخول بفترات كل نص ساعة (:15 و:45)، وتذاكر الويكند بتخلص بسرعة. خزانة الملابس إلزامية." }],
   "budapest-zoo": [{ textAr: "المواعيد بتتغير حسب الشهر (بالشتا لحد 16:00 وآخر دخول 15:00)." }],
   "st-stephens-basilica": [{ textAr: "الأحد: الكنيسة بتفتح من 13:00 بس (التراس من 9:00).", onlyRelevantOnWeekday: "sunday" }],
@@ -795,7 +795,7 @@ const CRUISE_ID = "danube-legend-cruise";
 /** The season's places (budapestSeason.ts) and the timetabled cruise: they exist on their dated entries only (datedOnlyPlaceIds). */
 const BUDAPEST_DATED_ONLY_PLACE_IDS: readonly string[] = [CRUISE_ID, "advent-bazilika", "vorosmarty-xmas", "mfab-gauguin"];
 /** Owner-approved text (2026-11-14) for the cruise on dates whose timetable the operator has not published. */
-const CRUISE_UNPUBLISHED_REASON_AR = "رحلة مسائية على الدانوب — خيار إضافي. تأكّد من المواعيد والتوفّر لتاريخ سفرك قبل الحجز.";
+const CRUISE_UNPUBLISHED_REASON_AR = "رحلة مسائية على الدانوب — خيار إضافي. احجز الموعد اللي بيناسب تاريخك من موقعهم.";
 const RIVER_CLUSTERS = new Set(["belvaros", "lipotvaros"]);
 
 /** A place's hours are not published for this date: the "PLANNING EXCLUSION" entries of its data (budapestPlaces.ts). */
@@ -844,7 +844,7 @@ function unconfirmedOn(placeId: string, isoDate: string): boolean {
  * Customer text (2026-11-16) of the former suggestion. Since 2026-12-03 (owner) no new plan carries it: kept only so that a plan saved
  * before then, whose day still has a "holidayUnconfirmed" reason, reads the same.
  */
-const HOLIDAY_UNCONFIRMED_REASON_AR = "اختياري: مواعيد العطلة لهاليوم مش مؤكدة. تأكّد من الموقع الرسمي قبل ما تروح.";
+const HOLIDAY_UNCONFIRMED_REASON_AR = "اختياري: المكان ما نشر مواعيد العطلة لهاليوم؛ موقعه الرسمي بيعطيك الجواب.";
 
 /**
  * 2026-12-03 (owner): a place whose holiday hours are not confirmed is no longer suggested in the customer's plan (no item, no text), and
@@ -2881,7 +2881,7 @@ export const BUDAPEST_CITY_MODULE: CityPlannerModule = {
   },
   outsideVisit: (placeId) => (OUTSIDE_STOP_MINUTES[placeId] ? { visitDurationMinutes: OUTSIDE_STOP_MINUTES[placeId] } : undefined),
   rejectEmptyDays: true,
-  capacityWarning: (daysGenerated) => `قدرنا نبني خطة قوية لـ ${daysGenerated} أيام من البيانات المتاحة حاليًا لبودابست.`,
+  capacityWarning: (daysGenerated) => `خطتك فيها ${daysGenerated} أيام مرتّبة؛ باقي الأيام حرّة إلك.`,
 };
 
 /**

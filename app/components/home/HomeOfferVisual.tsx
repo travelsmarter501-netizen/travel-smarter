@@ -5,7 +5,7 @@ import Image from "next/image";
 import Container from "../Container";
 import HomePhotoCredits from "./HomePhotoCredits";
 import { Rail, StopContent } from "./HomeExample";
-import { formatPlannerTransportOptionLabel, PLANNER_TRANSPORT_MODE_META, PLANNER_TRANSPORT_MODE_ORDER, plannerTransportModeLabel } from "../../lib/planner/plannerTransportFormat";
+import { formatPlannerConnectorLabel, PLANNER_TRANSPORT_MODE_META, PLANNER_TRANSPORT_MODE_ORDER, plannerTransportModeLabel } from "../../lib/planner/plannerTransportFormat";
 import { homeSampleForLanguage } from "../../lib/home/homeSamplePlan";
 import { isRtlLanguage } from "../../lib/homepageTranslations";
 import { useLanguage } from "../../lib/language";
@@ -182,7 +182,7 @@ export default function HomeOfferVisual() {
                     {index === 0 && (
                       <p className="mb-2 ms-[3.25rem] flex items-center gap-1.5 text-xs font-semibold text-muted sm:ms-14">
                         <span aria-hidden="true">{PLANNER_TRANSPORT_MODE_META[firstLegOption.mode].icon}</span>
-                        {formatPlannerTransportOptionLabel(firstLegOption, language)}
+                        {formatPlannerConnectorLabel(firstLegOption, language)}
                       </p>
                     )}
                   </div>
@@ -251,7 +251,7 @@ export default function HomeOfferVisual() {
                           </span>
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-bold text-white">{plannerTransportModeLabel(option.mode, language)}</p>
-                            <p className="text-sm text-on-deep">{formatPlannerTransportOptionLabel(option, language)}</p>
+                            <p className="text-sm text-on-deep">{formatPlannerConnectorLabel(option, language)}</p>
                           </div>
                           {recommended && <span className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-brand">{planCopy.product.recommended}</span>}
                         </li>

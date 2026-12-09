@@ -17,14 +17,14 @@ const N = (en: string, ar: string, he: string): NoteText => ({ en, ar, he });
 
 export const TRANSPORT_NOTES: Record<string, NoteText | null> = {
   // Walks / car distances measured on a real route (barcelonaRoutedLegs.ts, 2026-11-12).
-  "Distance: a walking route on the street network (OpenStreetMap) between the points used for the two places, plus a short straight-line estimate from each point to the street. Time estimated at 4.5 km/h. Not checked on Google or Apple Maps.": N("Walking route on the street network (OpenStreetMap), plus a short straight-line estimate to the street. Time estimated at 4.5 km/h; not checked on Google or Apple Maps.", "المسافة: مسار مشي فعلي على شبكة الشوارع (OpenStreetMap) بين نقطتي المكانين، مع تقدير قصير بخط مستقيم من كل نقطة للشارع. الوقت محسوب على مشي 4.5 كم بالساعة. ما انفحص على Google أو Apple Maps.", "מרחק: מסלול הליכה ברשת הרחובות (OpenStreetMap) בין הנקודות של שני המקומות, ועוד הערכה קצרה בקו ישר מכל נקודה לרחוב. הזמן מחושב לפי הליכה של 4.5 קמ\"ש. לא נבדק ב־Google או Apple Maps."),
-  "Distance: a walking route on the street network (OpenStreetMap) between the points used for the two places, plus a short straight-line estimate from each point to the street. Time estimated at 4.5 km/h, plus 20% for the climb. Not checked on Google or Apple Maps.": N("Walking route on the street network (OpenStreetMap), plus a short straight-line estimate to the street. Time estimated at 4.5 km/h, plus 20% for the climb; not checked on Google or Apple Maps.", "المسافة: مسار مشي فعلي على شبكة الشوارع (OpenStreetMap) بين نقطتي المكانين، مع تقدير قصير بخط مستقيم من كل نقطة للشارع. الوقت محسوب على مشي 4.5 كم بالساعة مع 20% زيادة للطلعة. ما انفحص على Google أو Apple Maps.", "מרחק: מסלול הליכה ברשת הרחובות (OpenStreetMap) בין הנקודות של שני המקומות, ועוד הערכה קצרה בקו ישר מכל נקודה לרחוב. הזמן מחושב לפי הליכה של 4.5 קמ\"ש, ועוד 20% בגלל העלייה. לא נבדק ב־Google או Apple Maps."),
+  "Distance: a walking route on the street network (OpenStreetMap) between the points used for the two places, plus a short straight-line estimate from each point to the street. Time estimated at 4.5 km/h. Not checked on Google or Apple Maps.": null, // method note: hidden (owner, 2026-12-09: the customer sees the time only)
+  "Distance: a walking route on the street network (OpenStreetMap) between the points used for the two places, plus a short straight-line estimate from each point to the street. Time estimated at 4.5 km/h, plus 20% for the climb. Not checked on Google or Apple Maps.": null, // method note: hidden (owner, 2026-12-09: the customer sees the time only)
   // Estimates for pairs with no checked or routed value (barcelonaRoutedLegs.ts, 2026-11-12).
-  "Estimate: the straight-line distance between the two places x 1.3 for the streets, walking at 4.5 km/h. Not a checked route: check a maps app before you go.": N("Estimate: straight-line distance x 1.3 for the streets, walking at 4.5 km/h. Not a checked route: check a maps app before you go.", "تقدير: المسافة بخط مستقيم بين المكانين × 1.3 للشوارع، ومشي 4.5 كم بالساعة. مش طريق مفحوص: شوف تطبيق الخرائط قبل ما تتحرك.", "הערכה: המרחק בקו ישר בין שני המקומות × 1.3 בגלל הרחובות, הליכה של 4.5 קמ\"ש. זה לא מסלול שנבדק: בדקו באפליקציית מפות לפני שיוצאים."),
-  "Estimate from the distance: 18 km/h plus 10 minutes to reach and wait at the stop, x 1.25 (the gap measured against Barcelona's checked times). The line is not checked: look it up in a maps app.": N("Estimate from the distance: 18 km/h plus 10 minutes to reach and wait at the stop, x 1.25 (the gap measured against Barcelona's checked times). The line is not checked: look it up in a maps app.", "تقدير حسب المسافة: 18 كم بالساعة و10 دقائق للوصول للمحطة والانتظار، × 1.25 (الفرق اللي طلع بالمقارنة مع أوقات برشلونة المفحوصة). الخط مش مفحوص: شوفه بتطبيق الخرائط.", "הערכה לפי המרחק: 18 קמ\"ש ועוד 10 דקות להגיע לתחנה ולחכות, × 1.25 (הפער שנמדד מול הזמנים שנבדקו בברצלונה). הקו לא נבדק: חפשו אותו באפליקציית מפות."),
-  "Rough estimate: one of the two is a large place (park, beach, quarter...) with no single entrance point, so only a time is given, measured to a central point. Check a maps app.": N("Rough estimate: one of the two is a large place (park, beach, quarter…) with no single entrance point, so only a time is given, measured to a central point. Check a maps app.", "تقدير تقريبي: واحد من المكانين مكان كبير (حديقة، شط، حي…) ما إله مدخل واحد، فبنعطي وقت بس، محسوب لنقطة بالنص. شوف تطبيق الخرائط.", "הערכה גסה: אחד משני המקומות גדול (פארק, חוף, שכונה…) בלי נקודת כניסה אחת, ולכן מוצג רק זמן, שנמדד לנקודה מרכזית. בדקו באפליקציית מפות."),
+  "Estimate: the straight-line distance between the two places x 1.3 for the streets, walking at 4.5 km/h. Not a checked route: check a maps app before you go.": null, // method note: hidden (owner, 2026-12-09: the customer sees the time only)
+  "Estimate from the distance: 18 km/h plus 10 minutes to reach and wait at the stop, x 1.25 (the gap measured against Barcelona's checked times). The line is not checked: look it up in a maps app.": null, // method note: hidden (owner, 2026-12-09: the customer sees the time only)
+  "Rough estimate: one of the two is a large place (park, beach, quarter...) with no single entrance point, so only a time is given, measured to a central point. Check a maps app.": null, // method note: hidden (owner, 2026-12-09: the customer sees the time only)
   "Same building: a few minutes inside, no street route.": N("Same building: a few minutes inside, no street route.", "نفس المبنى: كم دقيقة جوّا، بدون طريق بالشارع.", "אותו בניין: כמה דקות בפנים, בלי מסלול ברחוב."),
-  "Car distance from the road network (OpenStreetMap) between the points used for the two places; the car time is the checked one.": N("Car distance from the road network (OpenStreetMap); the car time is the checked one.", "مسافة السيارة من شبكة الطرق (OpenStreetMap)؛ ووقت السيارة هو المفحوص.", "מרחק הנסיעה מרשת הכבישים (OpenStreetMap); זמן הנסיעה הוא הזמן שנבדק."),
+  "Car distance from the road network (OpenStreetMap) between the points used for the two places; the car time is the checked one.": null, // method note: hidden (owner, 2026-12-09: the customer sees the time only)
   "Direct L5->L4, one-stop change, every 5-6min.": N("Metro L5 then L4, one change; trains every 5–6 min.", "مترو L5 ثم L4، تبديل واحد؛ قطار كل 5–6 دقائق.", "מטרו L5 ואז L4, החלפה אחת; רכבת כל 5–6 דקות."),
   "Uphill route.": N("Uphill route.", "الطريق صاعد.", "הדרך בעלייה."),
   "Direct bus — range includes wait time, not just ride time.": N("Direct bus; the time includes waiting for it.", "باص مباشر؛ الوقت يشمل الانتظار.", "אוטובוס ישיר; הזמן כולל המתנה."),
@@ -160,7 +160,7 @@ export const TRANSPORT_NOTES: Record<string, NoteText | null> = {
   "Direct L3 from Palau Reial station.": N("Metro L3, direct from Palau Reial station.", "مترو L3 مباشر من محطة Palau Reial.", "מטרו L3 ישיר מתחנת Palau Reial."),
   "No single fast line -- several metro+bus combos, e.g. L3+113 or L3+V5.": N("No single fast line: metro plus bus, for example L3 then bus 113 or V5.", "ما في خط واحد سريع: مترو ثم باص، مثلًا L3 ثم باص 113 أو V5.", "אין קו מהיר אחד: מטרו ואז אוטובוס, למשל L3 ואז אוטובוס 113 או V5."),
   "L5+L1 or L3 combo, several viable routes.": N("Several good options, for example metro L5 then L1, or L3.", "في أكثر من خيار مناسب، مثلًا مترو L5 ثم L1، أو L3.", "יש כמה אפשרויות טובות, למשל מטרו L5 ואז L1, או L3."),
-  "Google flagged heavier-than-usual traffic on every route checked -- treat as approximate.": N("Traffic is often heavy here, so treat the time as approximate.", "الزحمة غالبًا قوية هون، فاعتبر الوقت تقريبي.", "יש כאן לרוב עומסי תנועה, אז הזמן משוער."),
+  "Google flagged heavier-than-usual traffic on every route checked -- treat as approximate.": N("Traffic is often heavy here.", "الزحمة غالبًا قوية هون.", "יש כאן לרוב עומסי תנועה."),
   "Fastest: direct L3 from Liceu station.": N("Fastest: metro L3 from Liceu station.", "الأسرع: مترو L3 من محطة Liceu.", "הכי מהיר: מטרו L3 מתחנת Liceu."),
   "Direct L2, or L1/L3+L5 combos, from Passeig de Gràcia station.": N("From Passeig de Gràcia station: metro L2 direct, or L1/L3 then L5.", "من محطة Passeig de Gràcia: مترو L2 مباشر، أو L1/L3 ثم L5.", "מתחנת Passeig de Gràcia: מטרו L2 ישיר, או L1/L3 ואז L5."),
   "Resolved from the tour's own Plaça Reial meeting point.": N("Measured from the tour's meeting point at Plaça Reial.", "محسوب من نقطة تجمّع الجولة في Plaça Reial.", "מחושב מנקודת המפגש של הסיור ב־Plaça Reial."),
@@ -237,9 +237,6 @@ export const TRANSPORT_NOTES: Record<string, NoteText | null> = {
 /** Internal marker appended by plannerRouteLegs.resolveLeg when a walking time is reused in the other direction. */
 const INTERNAL_REVERSE = /\s*Reverse-direction reuse of \S+ -> \S+ \(walking only, short\/flat path\)\.\s*/g;
 
-const ARABIC = /[؀-ۿ]/;
-const HEBREW = /[֐-׿]/;
-const inLanguageScript = (text: string, lang: PlanLanguage) => (lang === "ar" ? ARABIC.test(text) : lang === "he" ? HEBREW.test(text) : !ARABIC.test(text) && !HEBREW.test(text));
 const missing = new Set<string>();
 export function getMissingTransportNotes(): string[] {
   return [...missing];
@@ -257,11 +254,8 @@ export function transportNoteText(note: string | undefined, lang: PlanLanguage):
     const entry = TRANSPORT_NOTES[cleaned];
     return entry ? entry[lang] : null;
   }
-  // Not a Barcelona research note: Prague's estimate note (Arabic source, already translated by localizePlan) is shown as is.
-  // A note whose script does not match the page language has no reviewed wording: shown as stored and logged, never guessed.
-  if (!inLanguageScript(cleaned, lang) && !missing.has(cleaned)) {
-    missing.add(cleaned);
-    if (typeof console !== "undefined") console.warn("[plan-i18n] missing transport note:", cleaned);
-  }
-  return cleaned;
+  // Every other note (Prague and Budapest: walking-route method, Google check, distance estimate) says how the time was worked
+  // out, not where to go: not shown (owner, 2026-12-09: the customer sees the time only, without estimate wording). Saved plans
+  // carry these notes too, so hiding them here also cleans older plans.
+  return null;
 }

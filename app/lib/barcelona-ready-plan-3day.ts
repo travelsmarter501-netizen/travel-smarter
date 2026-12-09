@@ -215,7 +215,7 @@ export const barcelonaReadyPlan3Day: ReadyPlan = {
           placeId: "camp-nou",
           placeType: "attraction",
           suggestedDuration: "90–150 دقيقة",
-          note: "الحجز ضروري مسبقًا. ⚠️ Camp Nou ما زال ضمن أعمال Espai Barça، لذلك نوع الجولة والتجربة المتاحة ممكن يتغير. افحص التوفر والتفاصيل قبل الحجز.",
+          note: "الحجز ضروري مسبقًا. ⚠️ الملعب تحت التجديد (Espai Barça)، ونوع الجولة بيبيّن وقت الحجز.",
         },
         { placeId: "la-rambla", placeType: "attraction", suggestedDuration: "45–60 دقيقة" },
         {

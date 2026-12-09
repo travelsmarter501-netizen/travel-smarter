@@ -55,5 +55,5 @@ const hhmm = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2
  * keeps that wording and its existing English / Hebrew translation (localizePlan's template), with Prague's monthly time.
  */
 export function pragueDaylightNoteAr(month: number): string {
-  return `الأفضل تزوره بضوّ النهار. الغروب حوالي ${hhmm(PRAGUE_SUNSET_ESTIMATE_BY_MONTH[month])} حسب تقدير الشهر، وقد يختلف بتاريخ رحلتك.`;
+  return `الأفضل تزوره بضوّ النهار (الغروب بهالشهر حوالي ${hhmm(PRAGUE_SUNSET_ESTIMATE_BY_MONTH[month])}).`;
 }
