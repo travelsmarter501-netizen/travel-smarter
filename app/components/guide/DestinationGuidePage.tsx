@@ -230,7 +230,7 @@ export default async function DestinationGuidePage({ config, searchParams }: { c
       <main className="theme-brand pb-10">
         <Container className="space-y-5 pt-4">
           <BackToGuide basePath={basePath} />
-          <h1 className="text-xl font-bold text-slate-900">{sectionTitles(cityName)[section] ?? "الدليل"}</h1>
+          <h1 className="text-xl font-bold text-slate-900">{section === "casino" && guide.casinos.length > 1 ? "الكازينوهات" : sectionTitles(cityName)[section] ?? "الدليل"}</h1>
           <GuideTimeZone guideSlug={guide.slug}>
             <CategoryContent guide={guide} basePath={basePath} cityName={cityName} section={section} areaId={areaId} foodCategoryId={foodCategoryId} nightlifeCategoryId={nightlifeCategoryId} />
           </GuideTimeZone>

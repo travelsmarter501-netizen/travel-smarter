@@ -24,6 +24,7 @@ const CHECKED = "2026-11-29";
 const CHECKED_30 = "2026-11-30";
 /** Batch B of the Budapest review (2026-12-06): pages read that day; listed in docs/budapest/SOURCES.md. */
 const CHECKED_06 = "2026-12-06";
+const CHECKED_09 = "2026-12-09";
 const COMMONS = "Wikimedia Commons";
 
 function maps(query: string) {
@@ -784,6 +785,46 @@ export const BUDAPEST_GUIDE_CASINOS: Casino[] = [
     ratingUrl: "https://maps.google.com/maps?cid=4964297199782474819",
     ratingLastVerified: CHECKED,
   },
+  // 2026-12-09 (owner: up to 3 casinos per guide). Both on the SZTFH register (Játékkaszinók tab, last change 2026-12-01; operator
+  // LVC Diamond Játékkaszinó Üzemeltető Kft.): permit 255 "SOFISTIQ CASINO, Széchenyi István tér 2." and permit 233 "Las Vegas Casino
+  // Corvin Sétány, Leonardo da Vinci u. 23.". Sofistiq's own site sits behind an age gate, so its hours are Google Maps' (as Ambassador's
+  // in Prague); its Commons photo (2023) still shows the former "Las Vegas" sign, which the description says.
+  {
+    id: "sofistiq-casino",
+    name: "Sofistiq Casino",
+    image: "/images-budapest/guide/casino-sofistiq.jpg",
+    ...commons("Budapest, Széchenyi István tér 2, Las Vegas Casino, karácsonyfa.jpg", "Random photos 1989", "CC0", CC0),
+    address: "Széchenyi István tér 2, 1051 Budapest",
+    coordinates: { lat: 47.4979977, lng: 19.0478457 },
+    description:
+      "كازينو جنب جسر السلاسل (بمبنى فندق Sofitel)، كان اسمه Las Vegas Casino؛ مرخّص (بالسجل الرسمي لهيئة SZTFH الهنغارية). روليت وبلاك جاك وبوكر وماكينات. سن الدخول 18+، وأول زيارة بتتسجل بجواز سفر.",
+    hours: statedHours("مفتوح 24 ساعة", "https://maps.google.com/maps?cid=14393057793223436914", "Google Maps", CHECKED_09),
+    officialUrl: "https://www.sofistiq.hu/",
+    ...maps("Széchenyi István tér 2 casino"),
+    rating: 3.7,
+    reviewCount: 2854,
+    ratingSource: "Google",
+    ratingUrl: "https://maps.google.com/maps?cid=14393057793223436914",
+    ratingLastVerified: CHECKED_09,
+  },
+  {
+    id: "las-vegas-casino-corvin",
+    name: "Las Vegas Casino Corvin Sétány",
+    image: "/images-budapest/guide/casino-corvin.jpg",
+    ...commons("Las Vegas Casino. E. - Budapest.JPG", "Globetrotter19", "CC BY-SA 3.0", CC_BY_SA_3),
+    address: "Corvin sétány 4 (Leonardo da Vinci u. 23), 1082 Budapest",
+    coordinates: { lat: 47.4860426, lng: 19.0762853 },
+    description:
+      "كازينو كبير على ممشى Corvin بالحي التامن، قريب من مترو M3 (Corvin-negyed)؛ مرخّص (بالسجل الرسمي لهيئة SZTFH الهنغارية). أول زيارة لازم تتسجل: لغير مواطني أوروبا (EEA) بجواز سفر ساري.",
+    hours: statedHours("مفتوح 24 ساعة · طاولات اللعب الحية يوميًا 12:00–04:00", "https://lasvegascasino.hu/en/casinos/corvin-setany/", "lasvegascasino.hu (official)", CHECKED_09),
+    officialUrl: "https://lasvegascasino.hu/en/casinos/corvin-setany/",
+    ...maps("Las Vegas Casino Corvin Sétány"),
+    rating: 3.9,
+    reviewCount: 1762,
+    ratingSource: "Google",
+    ratingUrl: "https://maps.google.com/maps?cid=6071667621381403233",
+    ratingLastVerified: CHECKED_09,
+  },
 ];
 
 // ── Guide-only: practical sections ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -898,7 +939,7 @@ export const budapestGuide: DestinationGuideContent = {
     { id: "shopping", icon: "🛍️", label: "التسوق", subtitle: "من السوق المركزي للمولات" },
     { id: "photo-spots", icon: "📸", label: "أماكن التصوير", subtitle: "أحلى الإطلالات وأماكن الغروب" },
     { id: "nightlife", icon: "🌙", label: "بودابست بالليل", subtitle: "بارات الأطلال، جاز، وإطلالات" },
-    { id: "casino", icon: "🎰", label: "الكازينو", subtitle: "مكان قمار مرخّص وحقيقي" },
+    { id: "casino", icon: "🎰", label: "كازينوهات", subtitle: "أماكن قمار مرخّصة وحقيقية" },
     { id: "experiences", icon: "🔥", label: "فعاليات وتجارب", subtitle: "حمّامات حرارية، حفلات ونهر" },
     { id: "free", icon: "🆓", label: "بودابست ببلاش", subtitle: "تجارب حلوة بدون ما تدفع" },
     { id: "save-money", icon: "💸", label: "وفّر مصاري", subtitle: "نصائح عملية وسريعة" },

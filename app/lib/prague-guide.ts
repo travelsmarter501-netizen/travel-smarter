@@ -430,7 +430,8 @@ export const PRAGUE_GUIDE_CASINOS: Casino[] = [
     ...commons("Hotel Ambassador Praha.jpg", "Eliška Jindříšková", "CC BY-SA 4.0", CC_BY_SA_4),
     address: "Václavské náměstí 840/5, 110 00 Praha 1",
     coordinates: { lat: 50.0838012, lng: 14.4247817 },
-    description: "كازينو بمبنى فندق Ambassador على ساحة Wenceslas؛ مرخّص (موجود بقائمة وزارة المالية التشيكية للألعاب المرخّصة، تحديث 27 يوليو 2026). روليت وبلاك جاك وبوكر وماكينات.",
+    // 2026-12-09: "وماكينات" removed: the Ministry of Finance list (state 21.9.2026) has no slot machines anywhere in Prague, only live tables.
+    description: "كازينو بمبنى فندق Ambassador على ساحة Wenceslas؛ مرخّص (موجود بقائمة وزارة المالية التشيكية للألعاب المرخّصة، تحديث 27 يوليو 2026). روليت وبلاك جاك وبوكر.",
     hours: statedHours("مفتوح 24 ساعة", "https://maps.google.com/maps?cid=9551145196841824967", "Google Maps"),
     ...maps("Casino Ambassador Vaclavske namesti"),
     rating: 3.7,
@@ -438,6 +439,27 @@ export const PRAGUE_GUIDE_CASINOS: Casino[] = [
     ratingSource: "Google",
     ratingUrl: "https://maps.google.com/maps?cid=9551145196841824967",
     ratingLastVerified: CHECKED,
+  },
+  // 2026-12-09 (owner: up to 3 casinos per guide). Licence: Ministry of Finance list "Informativní přehled povolených hazardních her
+  // dle ZHH – stav k 21.9.2026" (mf.gov.cz), Praha 8 – Karlín, Pobřežní 311/1, King's Entertainment a.s., permit to 2027-08-01.
+  // The official site states no hours: Google Maps' are shown. Not added: Banco (its licensed address is now held by another operator,
+  // brand unconfirmed) and Casino Royalty (licensed, but no official site, hours or photo of the venue could be checked).
+  {
+    id: "kings-casino-prague",
+    name: "King's Casino Prague",
+    image: "/images-prague/guide/casino-kings.jpg",
+    ...commons("King's Casino Prague.jpg", "Jürgen P. 73", "CC BY-SA 4.0", CC_BY_SA_4),
+    address: "Pobřežní 311/1, 186 00 Praha 8 – Karlín (جوّا فندق Hilton Prague)",
+    coordinates: { lat: 50.0932022, lng: 14.4395035 },
+    description: "كازينو كبير جوّا فندق Hilton Prague، مشهور بصالة البوكر وبطولاتها، ومعها روليت وبلاك جاك؛ مرخّص (موجود بقائمة وزارة المالية التشيكية للألعاب المرخّصة، تحديث 21 سبتمبر 2026). سن الدخول 18+، والدخول بهوية أو جواز سفر.",
+    hours: statedHours("مفتوح 24 ساعة", "https://maps.google.com/maps?cid=6418748038304673299", "Google Maps", "2026-12-09"),
+    officialUrl: "https://www.kings-resort.com/prague",
+    ...maps("King's Casino Prague Pobřežní 1"),
+    rating: 3.7,
+    reviewCount: 253,
+    ratingSource: "Google",
+    ratingUrl: "https://maps.google.com/maps?cid=6418748038304673299",
+    ratingLastVerified: "2026-12-09",
   },
 ];
 
@@ -498,7 +520,7 @@ export const pragueGuide: DestinationGuideContent = {
     { id: "shopping", icon: "🛍️", label: "التسوق", subtitle: "من شارع الماركات الفاخرة للمولات والأوتلت" },
     { id: "photo-spots", icon: "📸", label: "أماكن التصوير", subtitle: "أحلى الإطلالات وأماكن الغروب" },
     { id: "nightlife", icon: "🌙", label: "براغ بالليل", subtitle: "جاز، إطلالات، وبيوت بيرة عريقة" },
-    { id: "casino", icon: "🎰", label: "الكازينو", subtitle: "مكان قمار مرخّص وحقيقي" },
+    { id: "casino", icon: "🎰", label: "كازينوهات", subtitle: "أماكن قمار مرخّصة وحقيقية" },
     { id: "experiences", icon: "🔥", label: "فعاليات وتجارب", subtitle: "أشياء تعملها، مش بس تشوفها" },
     { id: "free", icon: "🆓", label: "براغ ببلاش", subtitle: "تجارب حلوة بدون ما تدفع" },
     { id: "save-money", icon: "💸", label: "وفّر مصاري", subtitle: "نصائح عملية وسريعة" },
