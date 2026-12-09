@@ -28,9 +28,10 @@ plan: culture only 10 days → "7 days", whose plan fails `judgeBudapestPlan` on
 
 ## Known temporary gap (documented on purpose)
 
-A customer who types a short length directly (for example culture only 7 days) gets the published scope: the plan is NOT judged, while the
-same length offered as a suggestion is judged and would be refused. So it is **not** true that every Budapest plan sold passes the judge.
-Today, 1-7-day Budapest requests are sold without the judge, **except** nature only from 3 days and dated trips touching the year-end days.
+The only Budapest requests not judged before payment: requests the customer asks for directly, of 1-7 days, that are not nature only (natureViews/beachRelax only) from 3 days and do not touch 24-26 Dec, 31 Dec or 1 Jan. Everything else is judged by `judgeBudapestPlan` before the order: every 8-10-day request, nature only from 3 days, every trip touching those dates, and every length the checkout suggests (also when paid for). Plans an owner of the Personalized Plan creates from the account follow the same scope.
+
+So a customer who types culture only 7 days directly gets an unjudged plan, while the same length offered as a suggestion is judged (and
+refused). It is **not** true that every Budapest plan sold passes the judge.
 
 ## Impact of judging all direct requests later (from the 400 existing plans, current engine; not done here)
 
@@ -61,8 +62,8 @@ No closed place was put in these six days. Criteria were not changed.
 
 ## Checkout simulation (real server action, real preflight and judge; order, storage, Allpay and cookies mocked in memory)
 
-Harness kept outside the repository (scratch `bud-open/actsim`, Node module hooks redirect the action's database, payment and cookie
-modules to stubs). No database, no Allpay, no production. Results:
+Re-runnable in the repository: `docs/budapest/tools/checkout-sim/` (README there; exits 1 on any failed expectation). Node module hooks
+redirect the action's database, payment and cookie modules to in-memory stubs. No database, no Allpay, no production, no secrets. Results:
 
 | Scenario | Steps | Result |
 |---|---|---|
