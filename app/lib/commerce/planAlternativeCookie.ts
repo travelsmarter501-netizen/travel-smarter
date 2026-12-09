@@ -8,7 +8,10 @@ import { cookies } from "next/headers";
  *
  * Set and read on the server only (httpOnly): together with the draft's own "shortenedFrom" it means the check of an alternative does not
  * hang on one browser value. Neither can loosen anything: either one only ADDS the check; without both, a request is a direct request with
- * the published scope. It grants nothing and expires by itself.
+ * the published scope. It grants nothing.
+ *
+ * Lifetime: replaced by the next suggestion, removed once an order exists for that same request (clearPlanAlternativeCookieFor; an
+ * order for other answers leaves it), else expires after 6 hours. It matches only the exact answers it was made for (destination, interests, length/dates, stay): any change is a direct request.
  */
 const PLAN_ALTERNATIVE_COOKIE = "ts_plan_alternative";
 const PLAN_ALTERNATIVE_MAX_AGE_SECONDS = 6 * 60 * 60;
@@ -23,6 +26,12 @@ export async function setPlanAlternativeCookie(answersHash: string): Promise<voi
     path: "/",
     maxAge: PLAN_ALTERNATIVE_MAX_AGE_SECONDS,
   });
+}
+
+/** Server Action only: removes the marker if it is the one for these answers. */
+export async function clearPlanAlternativeCookieFor(answersHash: string): Promise<void> {
+  const store = await cookies();
+  if (store.get(PLAN_ALTERNATIVE_COOKIE)?.value === answersHash) store.delete(PLAN_ALTERNATIVE_COOKIE);
 }
 
 export async function isSuggestedAlternative(answersHash: string): Promise<boolean> {

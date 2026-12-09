@@ -19,7 +19,7 @@ import {
 } from "../lib/commerce/personalizedPlan";
 import { normalizePersonalizedAnswers } from "../lib/planner/personalizedPlanAnswers";
 import { personalizedAnswersHash, preflightPersonalizedPlan, suggestedPlanLength, withTripLength, type AcceptedPlan } from "../lib/planner/planPreflight";
-import { isSuggestedAlternative, setPlanAlternativeCookie } from "../lib/commerce/planAlternativeCookie";
+import { clearPlanAlternativeCookieFor, isSuggestedAlternative, setPlanAlternativeCookie } from "../lib/commerce/planAlternativeCookie";
 import type { PersonalizedPlanAnswers } from "../lib/planner/personalizedPlanAnswers";
 import type { StartCheckoutResult } from "../checkout/actions";
 
@@ -54,10 +54,14 @@ async function checkBeforeOrder(
   return { ok: false, result: { ok: false, error: PLAN_NOT_BUILDABLE_AR, code: "plan_not_buildable" } };
 }
 
-/** After the order exists, before the payment page: the accepted plan is bound to the order's request. Required plans must be stored. */
+/**
+ * After the order exists, before the payment page: the accepted plan is bound to the order's request. Required plans must be stored. The
+ * suggestion marker for these answers is then spent (the order carries its judged plan); a marker for other answers is left as it is.
+ */
 async function bindAcceptedPlan(orderId: string, accepted: AcceptedPlan | null): Promise<boolean> {
   if (!accepted) return true;
   const stored = await storeAcceptedPlan({ orderId }, accepted);
+  if (stored) await clearPlanAlternativeCookieFor(accepted.answersHash);
   return stored || !accepted.required;
 }
 

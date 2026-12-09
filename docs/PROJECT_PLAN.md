@@ -503,6 +503,12 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   - **Checked:** 191 Budapest plans against the live version: 78 identical, 113 differ only in Frici Papa's image fields, 0 other differences; Prague and Barcelona (18 + 18) identical. `tsc`, `eslint`, `next build --webpack` clean; data check: only the known `advent-bazilika` problem. Local headless screenshots (375 and 1280 px, emulated): hotels, live music, clubs, local food, cafés, `/photo-credits`; every image loads, no overflow.
   - **Still without a photo:** 4 planner places (Legenda cruise, Hungarikum, Városliget Café, Púder) and 4 guide entries (Rosenstein, Madal Cafe, Maverick, High Note SkyBar).
 - **Budapest: every interest up to 10 days (owner 2026-12-09: «اي اهتمام تكون مثل براغ وبرشلونة», no weak plan, confident wording).** Length rules removed; the check before payment also covers nature only from 3 days; a refused checkout request gets one calm suggestion with the longest passing length and a button. Engine and plans unchanged. Measured and checked: `docs/budapest/any-interest-2026-12-09.md`. **LIVE:** main `dcd688e`, `dpl_Ck62hAK5exNQtagSAmspQLBRvqyt`. Rollback = `dpl_BJeDDXpdcJCTwhojcNULXRoeDWTG` (`3c76be9`).
+- **Budapest: every suggested length judged (owner 2026-12-09, limited fix).** Defect on dcd688e: a suggestion could be an unjudged length
+  (culture 10 → 7, failing 4 of 7 days). Now each suggested length is built and judged, and judged again on the server when paid for, with
+  the judged plan stored; none passes → only "change the interests". Direct requests keep the published scope (documented gap). Checkout
+  wording, coverage dates and checking state. Engine and judge bar unchanged. `docs/budapest/judge-alternatives-2026-12-09.md`.
+  Remaining (separate task, owner): review of day quality and judge criteria before judging all direct requests (138 of 260 sample plans
+  outside the scope would be refused).
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).
 - **Image rights:** confirm the source and licence of `bunkers-del-carmel.jpg` and `sagrada-familia.jpg`, and add the attribution that the Wikimedia Commons photos (Mercat de la Sagrada Família, Recinte de Sant Pau) require, or replace them.
@@ -775,6 +781,7 @@ See `docs/PRODUCT_SPEC.md` section 6: future-destination inclusion; the ₪59 re
 
 | Date | Decision |
 |---|---|
+| 2026-12-09 | Budapest suggestions: every suggested length is judged, also at payment; direct requests keep the published scope for now (owner rejected judging every request before a review of day quality and criteria). |
 | 2026-12-09 | Budapest: every interest up to 10 days like Prague and Barcelona (owner). No weak plan sold: 8+-day, year-end and nature-only 3+-day requests are judged before payment; a refused request is offered the longest passing length, worded with confidence (no failed day, no reasons). |
 | 2026-12-03 | Budapest long and year-end trips: the server judges the customer's actual plan before payment and delivers the accepted plan (owner). Opening (step 2): 9 days, 10 only with every interest (owner correction, round 2), culture only 7, popular only 8, food only 8, nature only 1; the date block replaced by the check; published only after the migration. |
 | 2026-12-01 | Guide cards show a place's real hours for the date from its own dated exceptions, never the planner's narrowed planning hours; unconfirmed hours show no live status (owner review). Released as `17e158e`. |
