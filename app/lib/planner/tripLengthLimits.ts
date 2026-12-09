@@ -23,6 +23,9 @@ import { V2_PLANNER_INTERESTS, type V2PlannerInterest } from "./v2PlannerTypes";
  * long plans passed), popular only and food only 8 (9 days: 0 and 2 of 5), nature only 1. Eligibility is per request: a request the
  * limits allow can still be refused by the check (for example most trips over 24-26 Dec), which the questionnaire says (tripLengthNote).
  * An interest rule applies only when EVERY chosen interest is inside its list. "Surprise me" has no interest rule.
+ * Every interest, up to 10 days (owner 2026-12-09: "any interest, like Prague and Barcelona"): Budapest has no length rule any more. The
+ * check before payment (budapestPlanAcceptance.ts) still judges 8+-day, year-end and nature-only 3+-day requests, and a request that does
+ * not pass is offered the longest length that does (planPreflight.ts suggestedPlanLength), so no weak plan is sold.
  */
 export type TripLengthLimit =
   | { maxDays: number; reason: "destination" }
@@ -34,15 +37,7 @@ export type TripLengthLimit =
 /** `unlessAllInterests`: applies once interests are chosen (or "surprise me"), unless every interest is chosen. */
 type TripLengthRule = { maxDays: number; onlyInterests?: readonly V2PlannerInterest[]; groupIds?: string[]; unlessAllInterests?: boolean };
 
-const TRIP_LENGTH_RULES: Record<string, TripLengthRule[]> = {
-  budapest: [
-    { maxDays: 9, unlessAllInterests: true },
-    { maxDays: 7, onlyInterests: ["cultureHistory"], groupIds: ["cultureHistory"] },
-    { maxDays: 8, onlyInterests: ["popular"], groupIds: ["popular"] },
-    { maxDays: 8, onlyInterests: ["food"], groupIds: ["food"] },
-    { maxDays: 1, onlyInterests: ["natureViews", "beachRelax"], groupIds: ["natureBeaches"] },
-  ],
-};
+const TRIP_LENGTH_RULES: Record<string, TripLengthRule[]> = {};
 
 type Lang = "ar" | "en" | "he";
 
@@ -124,13 +119,8 @@ export function tripLengthLimit(destinationId: string | null | undefined, intere
  * A destination whose long trips are judged before payment: the line the questionnaire shows on the length step (null elsewhere), so
  * no length reads as guaranteed for every request. Arabic and English/Hebrew by Claude, not reviewed.
  */
-const TRIP_LENGTH_NOTES: Record<string, Record<Lang, string>> = {
-  budapest: {
-    ar: "بودابست: لحد 9 أيام، و10 أيام بس إذا اخترت كل الاهتمامات. من 8 أيام وأكثر، وبتواريخ الأعياد، منفحص خطتك يوم بيوم قبل الدفع، وإذا في يوم ما بيوصل للمستوى منحكيلك قبل ما تدفع.",
-    en: "Budapest: up to 9 days, and 10 days only with every interest chosen. For 8 days or more, and on holiday dates, we check your plan day by day before payment and tell you before you pay if a day falls short.",
-    he: "בודפשט: עד 9 ימים, ו־10 ימים רק אם בוחרים את כל תחומי העניין. מ־8 ימים ומעלה, ובתאריכי החגים, אנחנו בודקים את התוכנית יום אחר יום לפני התשלום, ואם יום לא עומד ברמה נגיד לכם לפני שתשלמו.",
-  },
-};
+// Budapest's note ("up to 9 days, 10 with every interest") went with its length rules on 2026-12-09; no destination has one now.
+const TRIP_LENGTH_NOTES: Record<string, Record<Lang, string>> = {};
 
 export function tripLengthNote(destinationId: string | null | undefined, language: Lang): string | null {
   return destinationId ? (TRIP_LENGTH_NOTES[destinationId]?.[language] ?? null) : null;

@@ -207,13 +207,31 @@ export function judgeBudapestPlan(plan: Pick<V2Plan, "days">, request: { interes
 export const BUDAPEST_ACCEPTANCE_VERSION = "budapest-accept-2026-12-03";
 /** Trips of this many days or more are sold only when every day passes (the 1-7-day release keeps its own bar). */
 export const BUDAPEST_ACCEPTANCE_FROM_DAYS = 8;
+/**
+ * Nature-only requests (every chosen interest is nature / beach, not "surprise me") are judged from this many days (owner 2026-12-09,
+ * when every interest opened to 10 days): measured on 400 plans (1-10 days x 10 sets x 4 date cases, 2026-12-09) nature only passes at
+ * 1-2 days and fails at 3-10 (Budapest has about two days of nature content), so a longer nature-only trip is never sold unchecked.
+ */
+export const BUDAPEST_NATURE_ONLY_CHECK_FROM_DAYS = 3;
+const NATURE_ONLY: readonly string[] = ["natureViews", "beachRelax"];
 
 /**
  * True for the requests the judge decides before payment: 8+ days, or a dated trip that touches 24-26 Dec, 31 Dec or 1 Jan (it replaced
- * the old date block). Other requests keep the 1-7-day release bar (a day without any visit is still refused, planPreflight.ts).
+ * the old date block), and nature-only requests of BUDAPEST_NATURE_ONLY_CHECK_FROM_DAYS or more. Other requests keep the 1-7-day release
+ * bar (a day without any visit is still refused, planPreflight.ts).
  */
-export function budapestAcceptanceRequired(request: { days: number; dateMode: "flexible" | "specific"; arrivalDate?: string; departureDate?: string }): boolean {
+export function budapestAcceptanceRequired(request: {
+  days: number;
+  dateMode: "flexible" | "specific";
+  arrivalDate?: string;
+  departureDate?: string;
+  interests?: readonly string[];
+  surpriseMe?: boolean;
+}): boolean {
   if (request.days >= BUDAPEST_ACCEPTANCE_FROM_DAYS) return true;
+  const interests = request.interests ?? [];
+  const natureOnly = !request.surpriseMe && interests.length > 0 && interests.every((interest) => NATURE_ONLY.includes(interest));
+  if (natureOnly && request.days >= BUDAPEST_NATURE_ONLY_CHECK_FROM_DAYS) return true;
   if (request.dateMode !== "specific" || !request.arrivalDate || !request.departureDate) return false;
   const day = new Date(`${request.arrivalDate}T00:00:00Z`);
   const end = new Date(`${request.departureDate}T00:00:00Z`);

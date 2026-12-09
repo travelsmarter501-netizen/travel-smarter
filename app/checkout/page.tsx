@@ -10,6 +10,10 @@ import { isSellableProductSlug } from "../lib/commerce/catalog";
 import { getAllpayMode } from "../lib/allpay/config";
 import { createClient } from "../../utils/supabase/server";
 
+// The Personalized Plan check before payment builds the plan on the server, and a refused request also looks for the longest length that
+// passes (planPreflight.ts suggestedPlanLength, up to ~20 s more; 2026-12-09). Server actions on this page get this limit.
+export const maxDuration = 60;
+
 export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ product?: string; plan?: string }> }) {
   const { product, plan } = await searchParams;
   const extraProductSlug = product && isSellableProductSlug(product) ? product : undefined;

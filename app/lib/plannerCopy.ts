@@ -177,7 +177,15 @@ export type PlannerCopy = {
   generateErrors: Record<PlannerGenerateErrorCode, string>;
   complimentaryErrors: Record<PlannerComplimentaryErrorCode, string>;
   acceptance: {
-    dayRefused: string;
+    /**
+     * Before payment, a request whose plan does not pass (owner 2026-12-09: confident wording, what works instead of what failed).
+     * {city} {days}; "dated" when the trip has dates (the shorter plan keeps the arrival day and covers the first days).
+     */
+    suggestFlexible: string;
+    suggestDated: string;
+    suggestButton: string;
+    /** No shorter trip passes (rare). */
+    noSuggestion: string;
     /** A customer who already bought (creating or editing a plan from the account): the day and the reason, never "the standard we sell". */
     ownerDayRefused: string;
     reasons: Record<"content" | "closed" | "food" | "schedule" | "daylight", string>;
@@ -348,12 +356,15 @@ export const plannerCopyAr: PlannerCopy = {
     invalid_planner_answers: "بيانات الخطة غير صالحة. راجع إجاباتك وحاول مرة أخرى.",
     plan_not_buildable: "ما قدرنا نبني خطة كاملة لهالتواريخ والاهتمامات (في يوم ما إله برنامج). جرّب تغيّر التواريخ أو تضيف اهتمامات. ما انطلب منك أي دفع.",
     create_failed: "تعذّر تجهيز الطلب. حاول مرة أخرى.",
-    plan_day_refused: "خطتك ما بتوصل للمستوى اللي منبيعه بأحد الأيام. عدّل التواريخ أو الاهتمامات وجرّب مرة ثانية.",
+    plan_day_refused: "لهالاختيار منقترح تضيف اهتمامات أو تغيّر مدة الرحلة، لتطلع خطتك بأحلى شكل.",
     plan_check_unavailable: "ما قدرنا نجهّز فحص خطتك هلق. جرّب بعد شوي.",
   },
   // Before payment (2026-12-03): the day the server's check refused. AI-written, not reviewed by the owner.
   acceptance: {
-    dayRefused: "اليوم {day}{date} من خطتك ما بيوصل للمستوى اللي منبيعه: {reason}. ما انطلب منك أي دفع. عدّل التواريخ أو الاهتمامات أو مدة الرحلة وجرّب مرة ثانية.",
+    suggestFlexible: "لاهتماماتك، أحلى خطة منعملها ل{city} بتكون {days}.",
+    suggestDated: "لاهتماماتك، أحلى خطة منعملها ل{city} بتغطي أول {days} من رحلتك.",
+    suggestButton: "خلّيها {days}",
+    noSuggestion: "لهالاختيار منقترح تضيف اهتمامات أو تغيّر مدة الرحلة، لتطلع خطتك بأحلى شكل.",
     ownerDayRefused: "اليوم {day}{date}: {reason}. اختار تواريخ أو اهتمامات أو مدة تانية وجرّب كمان مرة؛ ما في أي دفع إضافي.",
     reasons: {
       content: "ما لقينا أماكن كفاية لاهتماماتك بهاليوم",
@@ -517,11 +528,14 @@ export const plannerCopyEn: PlannerCopy = {
     invalid_planner_answers: "Your plan details aren’t valid. Please review your answers and try again.",
     plan_not_buildable: "We couldn’t build a complete plan for these dates and interests (one day would have no program). Try other dates or add interests. You haven’t been charged.",
     create_failed: "We couldn’t prepare the request. Please try again.",
-    plan_day_refused: "One day of your plan doesn’t meet the standard we sell. Change the dates or interests and try again.",
+    plan_day_refused: "For this choice, we suggest adding interests or changing the trip length, so your plan comes out at its best.",
     plan_check_unavailable: "We couldn’t check your plan right now. Please try again shortly.",
   },
   acceptance: {
-    dayRefused: "Day {day}{date} of your plan doesn’t meet the standard we sell: {reason}. You haven’t been charged. Change the dates, interests or trip length and try again.",
+    suggestFlexible: "For your interests, the best {city} plan we make is {days}.",
+    suggestDated: "For your interests, the best {city} plan we make covers the first {days} of your trip.",
+    suggestButton: "Make it {days}",
+    noSuggestion: "For this choice, we suggest adding interests or changing the trip length, so your plan comes out at its best.",
     ownerDayRefused: "Day {day}{date}: {reason}. Choose other dates, interests or trip length and try again; there’s no extra charge.",
     reasons: {
       content: "we didn’t find enough places for your interests on that day",
@@ -685,11 +699,14 @@ export const plannerCopyHe: PlannerCopy = {
     invalid_planner_answers: "פרטי התוכנית לא תקינים. בדקו את התשובות ונסו שוב.",
     plan_not_buildable: "לא הצלחנו לבנות תוכנית מלאה לתאריכים ולתחומי העניין האלה (יום אחד יישאר בלי תוכנית). נסו תאריכים אחרים או הוסיפו תחומי עניין. לא חויבתם.",
     create_failed: "לא הצלחנו להכין את הבקשה. נסו שוב.",
-    plan_day_refused: "יום אחד בתוכנית שלכם לא עומד ברמה שאנחנו מוכרים. שנו את התאריכים או תחומי העניין ונסו שוב.",
+    plan_day_refused: "לבחירה הזאת אנחנו ממליצים להוסיף תחומי עניין או לשנות את משך הטיול, כדי שהתוכנית תצא במיטבה.",
     plan_check_unavailable: "לא הצלחנו לבדוק את התוכנית כרגע. נסו שוב בעוד רגע.",
   },
   acceptance: {
-    dayRefused: "יום {day}{date} בתוכנית שלכם לא עומד ברמה שאנחנו מוכרים: {reason}. לא חויבתם. שנו את התאריכים, תחומי העניין או משך הטיול ונסו שוב.",
+    suggestFlexible: "לתחומי העניין שלכם, התוכנית הכי טובה שאנחנו בונים ל{city} היא ל־{days}.",
+    suggestDated: "לתחומי העניין שלכם, התוכנית הכי טובה שאנחנו בונים ל{city} מכסה {days} מתחילת הטיול.",
+    suggestButton: "לקצר ל־{days}",
+    noSuggestion: "לבחירה הזאת אנחנו ממליצים להוסיף תחומי עניין או לשנות את משך הטיול, כדי שהתוכנית תצא במיטבה.",
     ownerDayRefused: "יום {day}{date}: {reason}. בחרו תאריכים, תחומי עניין או משך טיול אחרים ונסו שוב; אין שום תשלום נוסף.",
     reasons: {
       content: "לא מצאנו מספיק מקומות לתחומי העניין שלכם ביום הזה",

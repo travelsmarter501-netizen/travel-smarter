@@ -18,13 +18,13 @@ import {
   type OwnerPlanResult,
 } from "../lib/commerce/personalizedPlan";
 import { normalizePersonalizedAnswers } from "../lib/planner/personalizedPlanAnswers";
-import { preflightPersonalizedPlan, type AcceptedPlan } from "../lib/planner/planPreflight";
+import { preflightPersonalizedPlan, suggestedPlanLength, type AcceptedPlan } from "../lib/planner/planPreflight";
 import type { PersonalizedPlanAnswers } from "../lib/planner/personalizedPlanAnswers";
 import type { StartCheckoutResult } from "../checkout/actions";
 
 /** Customer text (2026-12-03), AI-written, not reviewed by the owner. The page shows its own translation of the code. */
 const PLAN_NOT_BUILDABLE_AR = "ما قدرنا نبني خطة كاملة لهالتواريخ والاهتمامات (في يوم ما إله برنامج). جرّب تغيّر التواريخ أو تضيف اهتمامات. ما انطلب منك أي دفع.";
-const PLAN_DAY_REFUSED_AR = "خطتك ما بتوصل للمستوى اللي منبيعه بأحد الأيام. عدّل التواريخ أو الاهتمامات وجرّب مرة ثانية. ما انطلب منك أي دفع.";
+const PLAN_DAY_REFUSED_AR = "لهالاختيار منقترح تضيف اهتمامات أو تغيّر مدة الرحلة، لتطلع خطتك بأحلى شكل.";
 const PLAN_CHECK_UNAVAILABLE_AR = "ما قدرنا نجهّز فحص خطتك هلق. جرّب بعد شوي. ما انطلب منك أي دفع.";
 
 /**
@@ -34,7 +34,11 @@ const PLAN_CHECK_UNAVAILABLE_AR = "ما قدرنا نجهّز فحص خطتك ه
 async function checkBeforeOrder(destinationId: string, answers: PersonalizedPlanAnswers): Promise<{ ok: true; accepted: AcceptedPlan | null } | { ok: false; result: StartCheckoutResult }> {
   const check = await preflightPersonalizedPlan(destinationId, answers);
   if (check.ok) return { ok: true, accepted: check.accepted };
-  if (check.code === "plan_day_refused") return { ok: false, result: { ok: false, error: PLAN_DAY_REFUSED_AR, code: "plan_day_refused", dayRefusal: check.day } };
+  if (check.code === "plan_day_refused") {
+    // Owner 2026-12-09: offer the length that works (one button on the page), never a list of what failed.
+    const suggestedDays = (await suggestedPlanLength(destinationId, answers)) ?? undefined;
+    return { ok: false, result: { ok: false, error: PLAN_DAY_REFUSED_AR, code: "plan_day_refused", dayRefusal: check.day, suggestedDays } };
+  }
   return { ok: false, result: { ok: false, error: PLAN_NOT_BUILDABLE_AR, code: "plan_not_buildable" } };
 }
 

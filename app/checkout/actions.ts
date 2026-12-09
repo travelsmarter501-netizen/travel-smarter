@@ -18,6 +18,8 @@ export type StartCheckoutResult =
       requiresLogin?: boolean;
       /** plan_day_refused (Personalized Plan, 2026-12-03): the day the server's check refused and its customer reason. */
       dayRefusal?: CheckoutPlanDayRefusal;
+      /** plan_day_refused (2026-12-09): the longest shorter trip (same arrival and interests) whose plan passes, when one does. */
+      suggestedDays?: number;
     };
 
 function clientProfile(user: { email?: string | null; user_metadata?: Record<string, unknown> }) {

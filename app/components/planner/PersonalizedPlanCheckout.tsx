@@ -12,22 +12,23 @@ import { useLanguage } from "../../lib/language";
 import { usePlannerCopy } from "../../lib/usePlannerCopy";
 import { useResetOnPageShow } from "../../lib/useResetOnPageShow";
 import { fillCopy, type PlannerGenerateErrorCode } from "../../lib/plannerCopy";
-import { clearPlannerDraft, parsePlannerDraft, readPlannerDraftRaw } from "../../lib/planner/plannerDraft";
+import { clearPlannerDraft, parsePlannerDraft, readPlannerDraftRaw, writePlannerDraft } from "../../lib/planner/plannerDraft";
 import { readAttribution } from "../../lib/attribution";
 import { loginHref } from "../../lib/authRedirect";
 import { destinationIncludesGuide } from "../../lib/planner/personalizedPlanAnswers";
 import { interestGroupLabelForDestination } from "../../lib/planner/plannerDestinations";
 import { V2_INTEREST_DISPLAY_GROUPS, isV2DisplayGroupActive } from "../../lib/planner/v2PlannerTypes";
-import type { CheckoutErrorCode, CheckoutPlanDayRefusal } from "../../lib/commerce/checkoutErrors";
+import type { CheckoutErrorCode } from "../../lib/commerce/checkoutErrors";
 import type { ComplimentaryErrorCode } from "../../lib/commerce/personalizedPlan";
 
 const noopSubscribe = () => () => {};
 
 /** " (24 December)" in the page's language, or "" without a date (display only). */
-function dayDate(iso: string | null, language: string): string {
-  if (!iso) return "";
-  const locale = language === "ar" ? "ar-u-nu-latn" : language === "he" ? "he" : "en-GB";
-  return ` (${new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", timeZone: "UTC" })})`;
+/** "YYYY-MM-DD" plus n days. */
+function addDays(iso: string, n: number): string {
+  const day = new Date(`${iso}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + n);
+  return day.toISOString().slice(0, 10);
 }
 
 /**
@@ -66,7 +67,7 @@ export default function PersonalizedPlanCheckout({
 
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<{ code?: CheckoutErrorCode; message: string; dayRefusal?: CheckoutPlanDayRefusal } | null>(null);
+  const [error, setError] = useState<{ code?: CheckoutErrorCode; message: string; suggestedDays?: number } | null>(null);
   const [complimentaryError, setComplimentaryError] = useState<ComplimentaryErrorCode | null>(null);
   const [generateError, setGenerateError] = useState<PlannerGenerateErrorCode | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -77,6 +78,19 @@ export default function PersonalizedPlanCheckout({
   const resetLoading = useCallback(() => setLoading(false), []);
   useResetOnPageShow(resetLoading);
 
+  /**
+   * The suggestion after a request that does not pass (owner 2026-12-09): the same answers with the suggested length, saved as the draft
+   * this page reads, so the summary shows the new length and the customer pays for exactly that. A dated trip keeps its arrival day.
+   */
+  function applySuggestedLength(days: number) {
+    if (!draft) return;
+    const raw = { ...draft.rawAnswers };
+    if (draft.answers.dateMode === "flexible") raw.durationDays = days;
+    else if (draft.answers.arrivalDate) raw.departureDate = addDays(draft.answers.arrivalDate, days - 1);
+    if (!writePlannerDraft({ destinationId: draft.destinationId, answers: raw, accommodationStatus: draft.accommodationStatus })) return;
+    setError(null);
+  }
+
   async function handlePay() {
     if (!draft) return;
     setLoading(true);
@@ -85,7 +99,7 @@ export default function PersonalizedPlanCheckout({
       const result = await startPersonalizedPlanCheckout({ destinationId: draft.destinationId, answers: draft.rawAnswers, email: signedIn ? undefined : email, attribution: readAttribution() });
       if (!result.ok) {
         setLoading(false);
-        setError({ code: result.code, message: result.error, dayRefusal: result.dayRefusal });
+        setError({ code: result.code, message: result.error, suggestedDays: result.suggestedDays });
         return;
       }
       window.location.href = result.paymentUrl;
@@ -134,6 +148,7 @@ export default function PersonalizedPlanCheckout({
 
   const destinationName = draft ? (copy.wizard.destinationNames[draft.destinationId] ?? draft.destinationId) : "";
   const days = draft?.answers.days ?? 0;
+  const daysPhrase = (n: number) => (n === 1 ? copy.wizard.daysPhraseOne : n === 2 ? copy.wizard.daysPhraseTwo : fillCopy(copy.wizard.daysPhraseMany, { n }));
   const daysText = days === 1 ? `1 ${copy.wizard.dayOne}` : fillCopy(copy.mine.daysCount, { n: days });
   const interestsText = !draft
     ? ""
@@ -259,16 +274,45 @@ export default function PersonalizedPlanCheckout({
               </div>
             )}
 
-            {error && (
+            {error?.code === "plan_day_refused" && draft && (
+              // Owner 2026-12-09: what works, said with confidence (not an error colour, no failed day, no reasons).
+              <div role="status" className="mt-4 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm leading-6 text-teal-900">
+                {error.suggestedDays ? (
+                  <>
+                    <p className="font-semibold">
+                      {fillCopy(draft.answers.dateMode === "flexible" ? copy.acceptance.suggestFlexible : copy.acceptance.suggestDated, {
+                        city: destinationName,
+                        days: daysPhrase(error.suggestedDays),
+                      })}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+                      <button
+                        type="button"
+                        onClick={() => applySuggestedLength(error.suggestedDays as number)}
+                        className="rounded-full bg-teal-700 px-4 py-2 text-xs font-bold text-white hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                      >
+                        {fillCopy(copy.acceptance.suggestButton, { days: daysPhrase(error.suggestedDays) })}
+                      </button>
+                      <Link href="/planner?edit=1" className="text-xs font-semibold text-teal-700 hover:underline">
+                        {summary.editAnswers}
+                      </Link>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-semibold">{copy.acceptance.noSuggestion}</p>
+                    <Link href="/planner?edit=1" className="mt-2 inline-block text-xs font-semibold text-teal-700 hover:underline">
+                      {summary.editAnswers}
+                    </Link>
+                  </>
+                )}
+              </div>
+            )}
+
+            {error && error.code !== "plan_day_refused" && (
               <div role="alert" className="mt-4 text-sm font-semibold text-rose-600">
-                <p>
-                  {error.code === "plan_day_refused" && error.dayRefusal
-                    ? fillCopy(copy.acceptance.dayRefused, { day: error.dayRefusal.dayNumber, date: dayDate(error.dayRefusal.date, language), reason: copy.acceptance.reasons[error.dayRefusal.reason] })
-                    : error.code
-                      ? t.checkout.errors[error.code]
-                      : error.message}
-                </p>
-                {(error.code === "plan_day_refused" || error.code === "plan_not_buildable") && (
+                <p>{error.code ? t.checkout.errors[error.code] : error.message}</p>
+                {error.code === "plan_not_buildable" && (
                   <Link href="/planner?edit=1" className="mt-2 inline-block text-teal-700 hover:underline">
                     {summary.editAnswers}
                   </Link>

@@ -95,3 +95,29 @@ export async function preflightPersonalizedPlan(destinationId: string, answers: 
   }
   return { ok: true, accepted: { plan, answersHash: personalizedAnswersHash(destinationId, answers), checkVersion: BUDAPEST_ACCEPTANCE_VERSION, required } };
 }
+
+/** The same request with a shorter trip: the same arrival date (a dated trip ends earlier), the same interests and stay. */
+function withTripLength(answers: PersonalizedPlanAnswers, days: number): PersonalizedPlanAnswers {
+  if (answers.dateMode === "flexible") return { ...answers, durationDays: days, days };
+  const end = new Date(`${answers.arrivalDate}T00:00:00Z`);
+  end.setUTCDate(end.getUTCDate() + days - 1);
+  return { ...answers, departureDate: end.toISOString().slice(0, 10), days };
+}
+
+/** Upper bound on the search below (it runs only after a refusal, before any order): builds take about 0.3-4 s each. */
+const SUGGESTION_BUDGET_MS = 20_000;
+
+/**
+ * After a refusal before payment (owner, 2026-12-09: every interest open to 10 days, no weak plan sold, and the customer is offered what
+ * works instead of a failure): the longest shorter trip, same arrival and interests, whose actual plan passes the same preflight. null when
+ * none passes within the budget. Only the checkout calls it; delivery after payment never does.
+ */
+export async function suggestedPlanLength(destinationId: string, answers: PersonalizedPlanAnswers): Promise<number | null> {
+  const started = Date.now();
+  for (let days = answers.days - 1; days >= 1; days--) {
+    if (Date.now() - started > SUGGESTION_BUDGET_MS) return null;
+    const check = await preflightPersonalizedPlan(destinationId, withTripLength(answers, days));
+    if (check.ok) return days;
+  }
+  return null;
+}

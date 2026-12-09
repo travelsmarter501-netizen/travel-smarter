@@ -18,7 +18,7 @@ Paths are relative to the repo root. Prefer function and file names over line nu
 - Price stays **₪39, one-time** (Allpay, ILS).
 - One purchase should give access to **all supported cities**. There is no per-city charge.
 - Customers keep the ability to **create and edit multiple plans**, with the current maximum of **30 saved plans per customer**. Never describe this as unlimited.
-- **Supported destinations: Barcelona, Prague and Budapest** (Prague public since 2026-11-08; Budapest from its launch commit, with a limited scope: since 2026-12-03 1–7 days for every interest except nature only (1 day), and no dated trips touching 24–26 Dec 2026, 31 Dec 2026 or 1 Jan 2027, see 2.6c). The city guide is included with a purchase for that city's plan: Barcelona → Barcelona guide, Prague → Prague guide, Budapest → Budapest guide (the Budapest guide since 2026-11-29). Since 2026-12-04 (owner decision) an owner of the Personalized Plan also gets the guide of every city they have a saved plan for, worked out when the page is shown (`app/lib/planCityGuides.ts`; no rows written; a refund removes it). No guide is sold on its own except the Barcelona guide.
+- **Supported destinations: Barcelona, Prague and Budapest** (Prague public since 2026-11-08; Budapest from its launch commit, since 2026-12-09 every interest up to 10 days like Prague and Barcelona; 8+-day, year-end and nature-only 3+-day requests are judged before payment and a refused request is offered the longest length that passes, see 2.6c and `docs/budapest/any-interest-2026-12-09.md`). The city guide is included with a purchase for that city's plan: Barcelona → Barcelona guide, Prague → Prague guide, Budapest → Budapest guide (the Budapest guide since 2026-11-29). Since 2026-12-04 (owner decision) an owner of the Personalized Plan also gets the guide of every city they have a saved plan for, worked out when the page is shown (`app/lib/planCityGuides.ts`; no rows written; a refund removes it). No guide is sold on its own except the Barcelona guide.
 - Target destinations: Barcelona, Rome, Prague, Budapest, Dubai, Batumi, Istanbul, Vienna, Paris, London. These are targets, not a claim of support.
 - A destination stays unavailable until its data, generation, saving, viewing and quality checks are ready.
 - Priority: a simple **mobile-first** experience. A visitor should quickly understand the product, what they receive, the price, and the next step.
@@ -140,6 +140,10 @@ Public once the launch commit reaches `main` (`available: true`); research and c
   suggestion and does not take a later day's lunch restaurant. No filling with sights outside the chosen interests (not approved, removed);
   no later start before a museum (removed). Still blocking longer lengths: nature-only content, lunch restaurants, 8–10 days
   (`docs/budapest/long-trips.md` section 7).
+- **Every interest up to 10 days (2026-12-09, owner; `docs/budapest/any-interest-2026-12-09.md`):** no Budapest length rule. The check
+  before payment also covers nature-only requests from 3 days. A refused request sees, at checkout, «لاهتماماتك، أحلى خطة منعملها لبودابست
+  بتكون {N أيام}.» with one button «خلّيها {N أيام}» (the longest shorter trip whose plan passes), never a failed day or reason. The
+  step-2 limits below are history.
 - **Up to 10 days and the check before payment (2026-12-03, `docs/budapest/ten-days-2026-12-03.md`):**
   - Step 1 (published): 4 places (Dohány Street Synagogue moved from the guide, Ludwig Museum, Pinball Museum, Aquincum) and 3 lunch
     restaurants (Kiskakukk, Kéhli, Púder) used by 8+-day trips only; 1–7-day plans unchanged. The server builds and judges the
