@@ -461,6 +461,27 @@ export const PRAGUE_GUIDE_CASINOS: Casino[] = [
     ratingUrl: "https://maps.google.com/maps?cid=6418748038304673299",
     ratingLastVerified: "2026-12-09",
   },
+  // 2026-12-09 (owner: one more for Prague). Licence: same MF list, Praha 1, Na poříčí 1052/42, GELP s.r.o., 10 live games, permit to
+  // 2029-02-02 (the venue's own site writes 1050/42; same hotel). Hours, entry rules and the first-visit fee from gamerscasino.cz. The
+  // Commons photo (2019) shows the hotel with its ground-floor "CASINO" front, from before the current name.
+  {
+    id: "gamers-casino",
+    name: "Gamers Casino",
+    image: "/images-prague/guide/casino-gamers.jpg",
+    imagePosition: "50% 82%",
+    ...commons("Praha Nove Mesto Na Porici 42 Hotel Grandior.jpg", "JiriMatejicek", "CC BY-SA 3.0", CC_BY_SA_3),
+    address: "Na Poříčí 1050/42, 110 00 Praha 1 (بفندق Grandior، جنب مترو Florenc)",
+    coordinates: { lat: 50.0901572, lng: 14.4360019 },
+    description: "كازينو صغير بالطابق الأرضي لفندق Grandior: روليت وبلاك جاك وبوكر؛ مرخّص (موجود بقائمة وزارة المالية التشيكية للألعاب المرخّصة، تحديث 21 سبتمبر 2026). سن الدخول 18+ بهوية أو جواز سفر، واللبس Smart Casual. أول زيارة إلها رسم مرة وحدة 500 كرونة بيشمل المشروبات بالبار.",
+    hours: statedHours("يوميًا 19:00–05:00 · مسكّر 24 و25 ديسمبر", "https://www.gamerscasino.cz/", "gamerscasino.cz (official)", "2026-12-09"),
+    officialUrl: "https://www.gamerscasino.cz/",
+    ...maps("Gamers Casino Na Poříčí 42"),
+    rating: 4.6,
+    reviewCount: 41,
+    ratingSource: "Google",
+    ratingUrl: "https://maps.google.com/maps?cid=10555580195100313108",
+    ratingLastVerified: "2026-12-09",
+  },
 ];
 
 // ── Guide-only: practical sections ──────────────────────────────────────────────────────────────────────────────
