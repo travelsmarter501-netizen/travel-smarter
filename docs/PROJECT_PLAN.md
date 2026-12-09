@@ -508,7 +508,7 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   the judged plan stored; none passes → only "change the interests". Direct requests keep the published scope (documented gap). Checkout
   wording, coverage dates and checking state. Engine and judge bar unchanged. `docs/budapest/judge-alternatives-2026-12-09.md`.
   Remaining (separate task, owner): review of day quality and judge criteria before judging all direct requests (138 of 260 sample plans
-  outside the scope would be refused).
+  outside the scope would be refused). **LIVE:** main `bb0602e`, `dpl_D7KKqkLutX9V3wpR27b44d36frSf`. Rollback = `dpl_68CsgEs3CWRKDgVLBMoPSNxaNpct` (`7d44df1`, has the defect) or `dpl_BJeDDXpdcJCTwhojcNULXRoeDWTG` (`3c76be9`).
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).
 - **Image rights:** confirm the source and licence of `bunkers-del-carmel.jpg` and `sagrada-familia.jpg`, and add the attribution that the Wikimedia Commons photos (Mercat de la Sagrada Família, Recinte de Sant Pau) require, or replace them.

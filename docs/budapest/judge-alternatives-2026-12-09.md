@@ -101,3 +101,7 @@ the flag was dropped: those answers are exactly the suggestion the server alread
 
 - Rollback target before publishing: `dpl_68CsgEs3CWRKDgVLBMoPSNxaNpct` (main 7d44df1, = dcd688e code, which has the unjudged-suggestion
   defect). To remove the suggestions entirely as well: `dpl_BJeDDXpdcJCTwhojcNULXRoeDWTG` (3c76be9, old length rules).
+- **LIVE 2026-12-09:** main `bb0602e` (code `0cad9b3` + `bb0602e`), deployment `dpl_D7KKqkLutX9V3wpR27b44d36frSf`. Production check
+  (guest, no order): culture only 14-23 Jan with a hotel → «قدرنا نجهّز خطة مناسبة لـ3 أيام من أصل 10…» (dcd688e offered 7 unjudged days);
+  nature only 1-3 Jan 2027 → only the interests option; the page stayed on the checkout, no request to Allpay; no runtime errors in the
+  first 30 minutes. Pay on a chosen suggestion was not pressed in production.
