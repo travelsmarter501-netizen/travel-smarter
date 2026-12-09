@@ -520,6 +520,25 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   **LIVE:** main `38075f8`, `dpl_5obWYQrKxi2944YigDbZ3kGng3gt` (READY; checked live: `/photo-credits` lists the 7 credits and anchors, the
   new images return 200, no runtime errors in the hour after the deploy; a plan page was not opened: it needs a signed-in saved plan).
   Rollback = `dpl_6zUcMA3R9Ucbf5vmdaSYsBJet5V6` (`fb7fa06`).
+- **Final improvements: design pass (2026-12-09, owner: «صلّح وخلّي قريبًا», «انشر وكمل»; main `7061a14` + `1b26f87`).** Owner order:
+  final site improvements first; choosing the payment provider and the Vercel plan come last (the production purchase test waits).
+  Pass over the live site (home, questionnaire up to checkout without paying; mobile and desktop, emulated). Fixed:
+  - Home scroll reveal starts at the bottom edge (`top 97%`, was 88%) and lasts 0.4 s (was 0.5 s). Measured on a local production
+    build, mobile, 900 px jumps: elements still hidden 250 ms after the jump 15 → 7, after 350 ms 4 → 2, none after 500 ms (both).
+    The first report of "1-2 s blank" was a screenshot taken mid-animation; the real gap is under half a second.
+  - Questionnaire accommodation step: the hint keeps its space when the step is complete, so the continue button no longer moves
+    up ~20 px under the finger after "لسا ما حجزت".
+  - Hero from 768 px: start button beside the headline (visitors "اشترِ الآن | ₪39", owners "إنشاء خطة جديدة", nothing until known);
+    from 1280 px larger headline and video. Phones unchanged. Desktop now shows two start buttons on the first screen (hero + floating
+    bar); hiding the bar until the hero is passed was offered, not done.
+  - Pricing list: the guide line said the guide comes "only when you buy for a Barcelona / Prague / Budapest plan", contradicting
+    "opens every supported city" (owner spotted it). Now matches the rule since `b8a208b`: the guide of every city the buyer makes a
+    plan for (ar/en/he; Hebrew for native review). Text only.
+  Kept by owner decision: the questionnaire's «قريبًا» chips (Rome, Dubai, Batumi, Istanbul, Vienna, Paris, London).
+  Left for the legal/texts track: footer legal links shown in both languages, the formal Arabic amount line on checkout, no terms /
+  refund note near the pay button. Not checked: English beyond the hero, plan and account pages after purchase, real phones.
+  **LIVE:** `dpl_DeAmsGZUd8teS5oRvpMJfBYUe9ct` (READY; checked live: desktop hero button, new guide line, mobile unchanged, no runtime
+  errors). Rollback = `dpl_6dHqauP9bzmjX8v8DTq9ERMyoXm6` (`9aea99c`).
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).
 - **Image rights:** confirm the source and licence of `bunkers-del-carmel.jpg` and `sagrada-familia.jpg`, and add the attribution that the Wikimedia Commons photos (Mercat de la Sagrada Família, Recinte de Sant Pau) require, or replace them.
