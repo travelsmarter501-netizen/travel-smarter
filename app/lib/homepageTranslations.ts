@@ -421,7 +421,7 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
         points: [
           "اعمل أكثر من خطة، وعدّلها وأعد بناءها بدون دفع إضافي، حتى 30 خطة محفوظة.",
           "بتفتح كل المدن المدعومة: برشلونة وبراغ وبودابست.",
-          "دليل المدينة الكامل مرفق فقط لما تشتري لخطة برشلونة (دليل برشلونة) أو براغ (دليل براغ) أو بودابست (دليل بودابست).",
+          "دليل المدينة الكامل بيفتحلك لكل مدينة بتعمل إلها خطة: برشلونة أو براغ أو بودابست.",
         ],
         notIncluded: "السعر للخطة فقط، ومش شامل الطيران أو الإقامة أو تذاكر الأماكن.",
         ownerTitle: "الخطة المخصصة إلك ✓",
@@ -695,7 +695,7 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
         points: [
           "Create more than one plan, then edit and rebuild them at no extra cost, up to 30 saved plans.",
           "One payment unlocks all supported cities: Barcelona, Prague and Budapest.",
-          "The full city guide is included only when you buy for a Barcelona plan (Barcelona guide), a Prague plan (Prague guide) or a Budapest plan (Budapest guide).",
+          "The full city guide opens for every city you make a plan for: Barcelona, Prague or Budapest.",
         ],
         notIncluded: "The price is for the plan only. It doesn't include flights, accommodation or tickets for places.",
         ownerTitle: "Your personalized plan is unlocked ✓",
@@ -968,7 +968,7 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
         points: [
           "יוצרים יותר מתוכנית אחת, עורכים ובונים מחדש בלי תשלום נוסף, עד 30 תוכניות שמורות.",
           "תשלום אחד פותח את כל הערים הנתמכות. זמינה עכשיו: ברצלונה.",
-          "המדריך המלא לעיר כלול רק ברכישה לתוכנית לברצלונה (מדריך ברצלונה), לפראג (מדריך פראג) או לבודפשט (מדריך בודפשט).",
+          "המדריך המלא לעיר נפתח לכל עיר שאתם יוצרים לה תוכנית: ברצלונה, פראג או בודפשט.",
         ],
         notIncluded: "המחיר הוא על התוכנית בלבד, ולא כולל טיסות, לינה או כרטיסי כניסה.",
         ownerTitle: "התוכנית האישית שלכם פתוחה ✓",
