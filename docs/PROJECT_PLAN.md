@@ -573,6 +573,11 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   removed (no slots on Prague's licence list). Barcelona stays at one (the only casino in the city). Photos from Commons, credited.
   **LIVE:** main dd28804, dpl_DYns55ToPEpxYDtTYRpgimfZbZCz (checked live: both casino sections, all photos load, no runtime errors).
   Rollback target: dpl_6HJpsJ2XJw7mK7PXbKgXuYxT8Vf8 (d758406).
+  Round 2 (owner: «زيد كازينو لبراغ وبرشلونة 2», «انشر»): every guide now has 3. Barcelona + Casino Tarragona and Gran Casino
+  Costa Brava (Lloret de Mar), both on the Generalitat list of authorised casino halls (procedure 9517, 14.07.2026), shown as trips
+  from Barcelona (train / bus, last bus back 19:15); Peralada left out (150 km). Prague + Gamers Casino (Hotel Grandior; MF list,
+  GELP s.r.o.; official hours 19:00-05:00, 500 CZK first-visit fee). LIVE main 8b5cf4d, dpl_3D4FKuotM6MYVNL4tkkqHis8x25H (checked
+  live: all 9 casino photos load, no runtime errors). Rollback target: dpl_5MDXFACT86b1uQmcVcrf1YQeiwa9 (1ffd34e).
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).
 - **Image rights:** confirm the source and licence of `bunkers-del-carmel.jpg` and `sagrada-familia.jpg`, and add the attribution that the Wikimedia Commons photos (Mercat de la Sagrada Família, Recinte de Sant Pau) require, or replace them.
