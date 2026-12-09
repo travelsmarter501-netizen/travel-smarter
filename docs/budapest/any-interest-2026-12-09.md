@@ -30,5 +30,9 @@ Checkout check + suggestion (`docs/budapest/tools/bud-suggest.mts`, 10 sets x no
   now with a suggestion).
 - Time: preflight 0.1-6 s; refusal + suggestion worst 17 s (mixed 10 days, January) on this machine.
 
+**LIVE 2026-12-09:** main `dcd688e`, deployment `dpl_Ck62hAK5exNQtagSAmspQLBRvqyt` (the push did not start a Vercel build; the same commit was
+deployed from GitHub through the Vercel API). READY, no runtime errors in the first 15 minutes. Live questionnaire (guest, no order):
+Budapest, 10 days, culture only → no limit block, «التالي» enabled. Rollback = Vercel rollback to `dpl_BJeDDXpdcJCTwhojcNULXRoeDWTG` (`3c76be9`).
+
 Checked: tsc, eslint, `next build --webpack`; local checkout (dev, test Supabase project, payments disabled): culture only 10 days →
 card «… بتكون 7 أيام» → «خلّيها 7 أيام» → summary 7 days. Pay not pressed again (no order). Not checked: a real phone, a live purchase.
