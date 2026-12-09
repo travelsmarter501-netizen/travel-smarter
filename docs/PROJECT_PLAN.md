@@ -548,6 +548,9 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   signing in with the same email (was "You need an account to buy"). Checkout (both views): one line under the pay button linking
   the Terms (refund policy) and the Privacy Policy (text only, no gating); amount line in dialect («المبلغ اللي رح تدفعه اليوم»).
   Footer labels Arabic only in Arabic. Legal review of the Arabic text by a lawyer recommended (owner).
+  **LIVE 2026-12-09:** main a99ff5e, deployment dpl_Fn4b9kDyNprPsVpxsujx7Tz7zo9k (owner: «انشر وكمل»). Checked live: both pages in
+  Arabic dated 9 Dec 2026, no WhatsApp, ts_plan_alternative described, Terms §3 guest wording, Arabic footer labels, no runtime
+  errors. Rollback target: dpl_FVvSpynTpVhruAkT4d78V5YQsCjp (25a09cf).
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).
 - **Image rights:** confirm the source and licence of `bunkers-del-carmel.jpg` and `sagrada-familia.jpg`, and add the attribution that the Wikimedia Commons photos (Mercat de la Sagrada Família, Recinte de Sant Pau) require, or replace them.
