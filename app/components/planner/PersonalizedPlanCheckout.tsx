@@ -20,6 +20,7 @@ import { interestGroupLabelForDestination } from "../../lib/planner/plannerDesti
 import { V2_INTEREST_DISPLAY_GROUPS, isV2DisplayGroupActive } from "../../lib/planner/v2PlannerTypes";
 import type { CheckoutErrorCode } from "../../lib/commerce/checkoutErrors";
 import type { ComplimentaryErrorCode } from "../../lib/commerce/personalizedPlan";
+import CheckoutConsent from "../checkout/CheckoutConsent";
 
 const noopSubscribe = () => () => {};
 
@@ -374,6 +375,7 @@ export default function PersonalizedPlanCheckout({
             >
               {loading ? (redirecting ? t.checkout.redirecting : copy.acceptance.checking) : testMode ? t.checkout.payButtonTest : t.checkout.payButton}
             </button>
+            <CheckoutConsent className="mt-2" />
 
             </>
           )}

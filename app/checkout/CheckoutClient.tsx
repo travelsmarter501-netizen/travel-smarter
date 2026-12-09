@@ -13,6 +13,7 @@ import { referencePriceIfDiscounted } from "../lib/commerce/pricing";
 import { quoteCheckout, type CheckoutQuote } from "./quote";
 import { startCartCheckout } from "./actions";
 import type { CheckoutErrorCode } from "../lib/commerce/checkoutErrors";
+import CheckoutConsent from "../components/checkout/CheckoutConsent";
 
 export default function CheckoutClient({
   extraProductSlug,
@@ -190,6 +191,7 @@ export default function CheckoutClient({
           >
             {loading ? t.checkout.redirecting : testMode ? t.checkout.payButtonTest : t.checkout.payButton}
           </button>
+          <CheckoutConsent className="mt-2" />
         </>
       )}
     </div>

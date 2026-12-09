@@ -185,6 +185,10 @@ export type HomepageCopy = {
     payButton: string;
     /** Shown instead of payButton while ALLPAY_MODE=test. */
     payButtonTest: string;
+    /** Under the pay button: "{terms}" and "{privacy}" become links to the legal pages. */
+    consent: string;
+    consentTerms: string;
+    consentPrivacy: string;
     testBadge: string;
     /** Pay-button text while the payment page is being opened. */
     redirecting: string;
@@ -445,6 +449,9 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
       title: "إتمام الشراء",
       payButton: "الدفع عبر Allpay",
       payButtonTest: "الدفع عبر Allpay (تجريبي)",
+      consent: "بالدفع إنت موافق على {terms} (ومنها سياسة الاسترجاع) و{privacy}.",
+      consentTerms: "شروط الخدمة",
+      consentPrivacy: "سياسة الخصوصية",
       testBadge: "وضع اختبار Allpay — بدون دفع حقيقي",
       redirecting: "جاري التحويل للدفع...",
       selectedProduct: "منتج محدد للدفع",
@@ -472,8 +479,8 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
     },
     pricing: {
       previousPrice: "السعر السابق",
-      amountToPay: "المبلغ الذي سيتم خصمه اليوم",
-      chargedInIls: "يتم الدفع بالشيكل (₪)",
+      amountToPay: "المبلغ اللي رح تدفعه اليوم",
+      chargedInIls: "الدفع بالشيكل (₪)",
       includedInPlan: "مشمول ضمن خطتك",
       alreadyOwned: "لديك هذا المنتج مسبقًا",
     },
@@ -498,8 +505,8 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
       rights: "© 2026 Travel Smarter. جميع الحقوق محفوظة.",
       descriptor: "خطط رحلات مخصصة حسب أيامك واهتماماتك ومكان سكنك.",
       descriptorSecondary: "Personalized trip plans built around your days, interests and where you stay.",
-      privacyLabel: "Privacy Policy · سياسة الخصوصية",
-      termsLabel: "Terms of Service · شروط الخدمة",
+      privacyLabel: "سياسة الخصوصية",
+      termsLabel: "شروط الخدمة",
     },
   },
   en: {
@@ -719,6 +726,9 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
       title: "Checkout",
       payButton: "Pay with Allpay",
       payButtonTest: "Pay with Allpay (Test)",
+      consent: "By paying you agree to the {terms} (including the refund policy) and the {privacy}.",
+      consentTerms: "Terms of Service",
+      consentPrivacy: "Privacy Policy",
       testBadge: "Allpay test mode — no real payment",
       redirecting: "Redirecting to payment...",
       selectedProduct: "Selected product",
@@ -992,6 +1002,9 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
       title: "תשלום",
       payButton: "תשלום ב־Allpay",
       payButtonTest: "תשלום ב־Allpay (בדיקה)",
+      consent: "בתשלום אתם מסכימים ל{terms} (כולל מדיניות ההחזרים) ול{privacy}.",
+      consentTerms: "תנאי השימוש",
+      consentPrivacy: "מדיניות הפרטיות",
       testBadge: "מצב בדיקה של Allpay — אין חיוב אמיתי",
       redirecting: "מעבירים אתכם לתשלום...",
       selectedProduct: "המוצר שנבחר",

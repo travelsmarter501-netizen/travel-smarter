@@ -539,6 +539,15 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   refund note near the pay button. Not checked: English beyond the hero, plan and account pages after purchase, real phones.
   **LIVE:** `dpl_DeAmsGZUd8teS5oRvpMJfBYUe9ct` (READY; checked live: desktop hero button, new guide line, mobile unchanged, no runtime
   errors). Rollback = `dpl_6dHqauP9bzmjX8v8DTq9ERMyoXm6` (`9aea99c`).
+- **Final improvements: legal texts (2026-12-09, owner: «موافق وشيل الواتسب»; branch `fix/legal-texts-2026-12`).** Privacy Policy and
+  Terms of Service now in Arabic (formal Arabic, clause-by-clause translation of the English, same meaning; a note at the end says so;
+  `LegalByLanguage` shows Arabic for Arabic visitors, English for English and Hebrew). Content changes, both languages, dated
+  9 Dec 2026: Privacy: WhatsApp removed from contact details; the `ts_plan_alternative` cookie (6 h, one-way code of the suggested
+  answers, deleted when that order is created) and the 24-hour local-storage copy of the planner answers are described; plans built
+  and checked before payment are stored then. Terms §3: you can pay without signing in with an email, and access what you bought by
+  signing in with the same email (was "You need an account to buy"). Checkout (both views): one line under the pay button linking
+  the Terms (refund policy) and the Privacy Policy (text only, no gating); amount line in dialect («المبلغ اللي رح تدفعه اليوم»).
+  Footer labels Arabic only in Arabic. Legal review of the Arabic text by a lawyer recommended (owner).
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).
 - **Image rights:** confirm the source and licence of `bunkers-del-carmel.jpg` and `sagrada-familia.jpg`, and add the attribution that the Wikimedia Commons photos (Mercat de la Sagrada Família, Recinte de Sant Pau) require, or replace them.
@@ -793,7 +802,7 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
 - **Vienna before public launch (owner):** the same list as Prague — review the content and wording, decide on estimated transport, image rights (no photos yet), dietary expectations — plus: no Middle-Eastern or halal-verified restaurant yet, no nightlife venue, prices missing where the official page loads them with scripts (Schönbrunn, Ferris wheel, Albertina, several cafés), and a few seasonal facts that need re-checking each season (Sisi Museum reopening 19 Nov 2026, State Hall winter Monday closure, Danube Tower hours). Then set `available: true` for Vienna and re-run the audit.
 - ~~Next city (recommendation): Vienna.~~ Done as phase 5c. Same walkable-centre shape as Prague, so the estimate model and the area rules transfer directly, and the official tourism portal publishes addresses, hours and prices per place. Istanbul and Dubai matter to this audience but need ferry / car-first transport modelling before their estimates are trustworthy; Budapest is the other quick follow-up. The order is the owner's decision (spec section 6, item 4).
 - Audit findings not yet scheduled to a phase: unverified Supabase email (SMTP) and Google consent-screen settings for new customers, and the missing automated tests in the repository (see `docs/PRODUCT_SPEC.md` section 3 and the pre-launch audit).
-- **Languages, remaining scope:** legal pages (translation only, legal content unchanged, owner review) and legacy products; see phase 5L.
+- **Languages, remaining scope:** legacy products; see phase 5L. Legal pages: Arabic done 2026-12-09 (branch `fix/legal-texts-2026-12`, see the legal texts entry); Hebrew visitors get English.
 - **Vercel Preview returns 500 on every route (suspected cause, not confirmed by logs).** The Preview build of `feature/homepage-single-product` succeeds but every route, even `robots.txt`, answers 500, while Production answers 200. Suspected: the Preview environment has no `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, which the middleware (`utils/supabase/middleware.ts`) needs on every request. To confirm: the Vercel runtime log of one failing request. **Settings needed (owner, separately; do not copy Production values and do not connect Preview to customer data):** a separate test Supabase project with the migrations applied; Preview-scoped `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SERVICE_ROLE_KEY` (the test project's own key) pointing at that test project; `ALLPAY_MODE=disabled` (or `test` with Allpay test credentials) for Preview; optional `NEXT_PUBLIC_PLANNER_PREVIEW_DESTINATIONS` is ignored on Vercel by design.
 
 ### Known issues left by phase 3
@@ -802,7 +811,7 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
 - ~~The browser tab title is Arabic in English mode~~ Follows the language since phase 5L part 3 (in the browser; search engines still see Arabic).
 - The example plan snapshot must be regenerated when the engine or Barcelona data change materially. The video is a snapshot too (it shows the older teal questionnaire and the Arabic plan view).
 - ~~The plan view, details sheets and homepage example are Arabic-only~~ Translated in phase 5L (ar / en / he). The temporary video still shows the Arabic plan (noted under it in en / he).
-- The Privacy Policy still mentions WhatsApp (open decision).
+- ~~The Privacy Policy still mentions WhatsApp~~: removed 2026-12-09 (owner: «شيل الواتسب»).
 
 ### Unresolved decisions (owned by the business)
 See `docs/PRODUCT_SPEC.md` section 6: future-destination inclusion; the ₪59 reference price; new questionnaire questions; rollout order and content validation; WhatsApp policy and the "15 countries" claim; presentation of the other four products.
