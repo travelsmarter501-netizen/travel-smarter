@@ -51,6 +51,7 @@ export default function PersonalizedPlanWizard({
   initialDraft = null,
   owner = false,
   editPlanId = null,
+  startOnInterests = false,
 }: {
   initialDestinationId?: string;
   initialDraft?: PlannerDraft | null;
@@ -61,6 +62,8 @@ export default function PersonalizedPlanWizard({
   owner?: boolean;
   /** An owner editing one of their plans: the same questionnaire, pre-filled, whose last step regenerates THAT plan in place. */
   editPlanId?: string | null;
+  /** A restored draft opens on the interests step instead of the last one (checkout: keep every day, change the interests). */
+  startOnInterests?: boolean;
 }) {
   const { language } = useLanguage();
   const router = useRouter();
@@ -68,7 +71,7 @@ export default function PersonalizedPlanWizard({
   const wizard = plannerCopy.wizard;
   const generateErrors = plannerCopy.generateErrors;
 
-  const [step, setStep] = useState<Step>(initialDraft ? 4 : 1);
+  const [step, setStep] = useState<Step>(initialDraft ? (startOnInterests ? 3 : 4) : 1);
   const [destinationId, setDestinationId] = useState<string>(
     initialDraft?.destinationId ?? (isAvailablePlannerDestinationId(initialDestinationId) ? (initialDestinationId as string) : DEFAULT_PLANNER_DESTINATION_ID)
   );

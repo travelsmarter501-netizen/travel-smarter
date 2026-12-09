@@ -68,7 +68,16 @@ export function refusedDay(destinationId: string, answers: PersonalizedPlanAnswe
   return failing ? { dayNumber: failing.dayNumber, date: failing.date, reason: budapestRefusalReason(failing.failures) } : null;
 }
 
-export async function preflightPersonalizedPlan(destinationId: string, answers: PersonalizedPlanAnswers): Promise<PlanPreflightResult> {
+/**
+ * options.judgeAsAlternative (owner, 2026-12-09): a shorter length the site itself suggested is judged by judgeBudapestPlan whatever its
+ * length, also below the acceptance scope, and its judged plan must then be stored. Direct requests keep the scope above (8+ days,
+ * year-end dates, nature only 3+). Known temporary gap: a customer who types the same shorter length directly is not judged.
+ */
+export async function preflightPersonalizedPlan(
+  destinationId: string,
+  answers: PersonalizedPlanAnswers,
+  options: { judgeAsAlternative?: boolean } = {},
+): Promise<PlanPreflightResult> {
   if (!getCityPlannerModule(destinationId)?.rejectEmptyDays) return { ok: true, accepted: null };
   let plan: V2Plan;
   try {
@@ -87,7 +96,7 @@ export async function preflightPersonalizedPlan(destinationId: string, answers: 
   } catch {
     return { ok: false, code: "plan_not_buildable" };
   }
-  const required = acceptanceRequired(destinationId, answers);
+  const required = acceptanceRequired(destinationId, answers) || (destinationId === "budapest" && options.judgeAsAlternative === true);
   if (required) {
     const verdict = judgeBudapestPlan(plan, { interests: answers.interests, surpriseMe: answers.surpriseMe });
     const failing = verdict.days.find((day) => !day.pass);
@@ -97,7 +106,7 @@ export async function preflightPersonalizedPlan(destinationId: string, answers: 
 }
 
 /** The same request with a shorter trip: the same arrival date (a dated trip ends earlier), the same interests and stay. */
-function withTripLength(answers: PersonalizedPlanAnswers, days: number): PersonalizedPlanAnswers {
+export function withTripLength(answers: PersonalizedPlanAnswers, days: number): PersonalizedPlanAnswers {
   if (answers.dateMode === "flexible") return { ...answers, durationDays: days, days };
   const end = new Date(`${answers.arrivalDate}T00:00:00Z`);
   end.setUTCDate(end.getUTCDate() + days - 1);
@@ -109,14 +118,16 @@ const SUGGESTION_BUDGET_MS = 20_000;
 
 /**
  * After a refusal before payment (owner, 2026-12-09: every interest open to 10 days, no weak plan sold, and the customer is offered what
- * works instead of a failure): the longest shorter trip, same arrival and interests, whose actual plan passes the same preflight. null when
- * none passes within the budget. Only the checkout calls it; delivery after payment never does.
+ * works instead of a failure): the longest shorter trip, same arrival, interests and stay, whose actual plan is built AND passes
+ * judgeBudapestPlan, whatever its length (judgeAsAlternative). null when none passes within the budget: the page then offers only to change
+ * the interests. Only the checkout calls it; delivery after payment never does. Nothing here marks the plan as passed for later: when the
+ * customer pays for the suggested length the server builds and judges it again (startPersonalizedPlanCheckout) and stores that plan.
  */
 export async function suggestedPlanLength(destinationId: string, answers: PersonalizedPlanAnswers): Promise<number | null> {
   const started = Date.now();
   for (let days = answers.days - 1; days >= 1; days--) {
     if (Date.now() - started > SUGGESTION_BUDGET_MS) return null;
-    const check = await preflightPersonalizedPlan(destinationId, withTripLength(answers, days));
+    const check = await preflightPersonalizedPlan(destinationId, withTripLength(answers, days), { judgeAsAlternative: true });
     if (check.ok) return days;
   }
   return null;

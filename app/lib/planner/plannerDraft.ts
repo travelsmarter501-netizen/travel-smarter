@@ -44,6 +44,8 @@ export type PlannerDraftInput = {
   destinationId: string;
   answers: Record<string, unknown>;
   accommodationStatus: PlannerAccommodationStatus;
+  /** Checkout only: the customer chose the suggested shorter plan; the length they first asked for. Sent on pay (adds the check). */
+  shortenedFrom?: number;
 };
 
 /** What readers get back: the raw payload (to send on pay) and a validated copy (for display / restoring the wizard). */
@@ -52,6 +54,7 @@ export type PlannerDraft = {
   rawAnswers: Record<string, unknown>;
   answers: PersonalizedPlanAnswers;
   accommodationStatus: PlannerAccommodationStatus;
+  shortenedFrom?: number;
 };
 
 const STATUSES: readonly string[] = ["hotel", "apartment", "not_booked"];
@@ -62,7 +65,7 @@ export function parsePlannerDraft(raw: string | null, options: { servingExisting
   try {
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return null;
-    const { destinationId, answers, accommodationStatus } = parsed as Record<string, unknown>;
+    const { destinationId, answers, accommodationStatus, shortenedFrom } = parsed as Record<string, unknown>;
     if (typeof destinationId !== "string" || !answers || typeof answers !== "object" || Array.isArray(answers)) return null;
     const normalized = normalizePersonalizedAnswers(answers, destinationId, options);
     if (!normalized.ok) return null;
@@ -72,6 +75,7 @@ export function parsePlannerDraft(raw: string | null, options: { servingExisting
       rawAnswers: answers as Record<string, unknown>,
       answers: normalized.answers,
       accommodationStatus: status ?? (normalized.answers.accommodation.booked ? "hotel" : "not_booked"),
+      ...(typeof shortenedFrom === "number" && Number.isInteger(shortenedFrom) && shortenedFrom > normalized.answers.days ? { shortenedFrom } : {}),
     };
   } catch {
     return null;

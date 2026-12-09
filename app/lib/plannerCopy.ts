@@ -138,6 +138,8 @@ export type PlannerCopy = {
     /** Guests only: sign in instead (the questionnaire answers stay in this tab / device and the page comes back after sign-in). */
     haveAccount: string;
     editAnswers: string;
+    /** Dated trips: the days the plan covers ({start} {end}), never called the return date. */
+    coverage: string;
     missingTitle: string;
     missingBody: string;
     backToPlanner: string;
@@ -178,14 +180,19 @@ export type PlannerCopy = {
   complimentaryErrors: Record<PlannerComplimentaryErrorCode, string>;
   acceptance: {
     /**
-     * Before payment, a request whose plan does not pass (owner 2026-12-09: confident wording, what works instead of what failed).
-     * {city} {days}; "dated" when the trip has dates (the shorter plan keeps the arrival day and covers the first days).
+     * Before payment, a request whose plan does not pass (owner wording 2026-12-09): {days} = the shorter plan ("7 أيام"), {total} = the
+     * requested number of days. Dated trips add the coverage line ({start} {end}); the customer's own travel dates are not changed.
      */
-    suggestFlexible: string;
-    suggestDated: string;
+    suggest: string;
+    suggestDatedCoverage: string;
+    /** Choosing the shorter plan explicitly. {days} */
     suggestButton: string;
-    /** No shorter trip passes (rare). */
+    /** Back to the interests step with the original length, dates and stay. */
+    keepDaysButton: string;
+    /** No shorter plan passes the check: only the interests option. */
     noSuggestion: string;
+    /** The pay button while the server builds and checks the plan (before any redirect). */
+    checking: string;
     /** A customer who already bought (creating or editing a plan from the account): the day and the reason, never "the standard we sell". */
     ownerDayRefused: string;
     reasons: Record<"content" | "closed" | "food" | "schedule" | "daylight", string>;
@@ -304,6 +311,7 @@ export const plannerCopyAr: PlannerCopy = {
     emailHint: "استخدم نفس البريد عند تسجيل الدخول عشان تفتح خطتك.",
     haveAccount: "عندك حساب؟ سجّل دخولك وكمّل",
     editAnswers: "تعديل الإجابات",
+    coverage: "الخطة بتغطي من {start} لـ{end}",
     missingTitle: "ما لقينا تفاصيل خطتك",
     missingBody: "ابدأ من صفحة المخطط: جاوب على الأسئلة وبترجع لهون لإتمام الدفع.",
     backToPlanner: "ابدأ من المخطط",
@@ -361,10 +369,12 @@ export const plannerCopyAr: PlannerCopy = {
   },
   // Before payment (2026-12-03): the day the server's check refused. AI-written, not reviewed by the owner.
   acceptance: {
-    suggestFlexible: "لاهتماماتك، أحلى خطة منعملها ل{city} بتكون {days}.",
-    suggestDated: "لاهتماماتك، أحلى خطة منعملها ل{city} بتغطي أول {days} من رحلتك.",
-    suggestButton: "خلّيها {days}",
-    noSuggestion: "لهالاختيار منقترح تضيف اهتمامات أو تغيّر مدة الرحلة، لتطلع خطتك بأحلى شكل.",
+    suggest: "قدرنا نجهّز خطة مناسبة لـ{days} من أصل {total}.",
+    suggestDatedCoverage: "بتغطي من {start} لـ{end}، وباقي أيام رحلتك مش مشمولة.",
+    suggestButton: "اعتمد خطة {days}",
+    keepDaysButton: "عدّل الاهتمامات واحتفظ بكل الأيام",
+    noSuggestion: "لهالاهتمامات منقترح تضيف اهتمامات تانية، لتطلع خطة مناسبة لكل أيام رحلتك.",
+    checking: "عم نجهّز خطتك ونتأكد منها…",
     ownerDayRefused: "اليوم {day}{date}: {reason}. اختار تواريخ أو اهتمامات أو مدة تانية وجرّب كمان مرة؛ ما في أي دفع إضافي.",
     reasons: {
       content: "ما لقينا أماكن كفاية لاهتماماتك بهاليوم",
@@ -477,6 +487,7 @@ export const plannerCopyEn: PlannerCopy = {
     emailHint: "Use the same email when you sign in, so you can open your plan.",
     haveAccount: "Have an account? Sign in and continue",
     editAnswers: "Edit answers",
+    coverage: "The plan covers {start} to {end}",
     missingTitle: "We couldn’t find your plan details",
     missingBody: "Start from the planner: answer the questions and you’ll come back here to pay.",
     backToPlanner: "Start from the planner",
@@ -532,10 +543,12 @@ export const plannerCopyEn: PlannerCopy = {
     plan_check_unavailable: "We couldn’t check your plan right now. Please try again shortly.",
   },
   acceptance: {
-    suggestFlexible: "For your interests, the best {city} plan we make is {days}.",
-    suggestDated: "For your interests, the best {city} plan we make covers the first {days} of your trip.",
-    suggestButton: "Make it {days}",
-    noSuggestion: "For this choice, we suggest adding interests or changing the trip length, so your plan comes out at its best.",
+    suggest: "We could prepare a suitable plan for {days} out of {total}.",
+    suggestDatedCoverage: "It covers {start} to {end}; the rest of your trip isn’t included.",
+    suggestButton: "Use the {days} plan",
+    keepDaysButton: "Change interests and keep all days",
+    noSuggestion: "For these interests, we suggest adding more interests so the plan suits every day of your trip.",
+    checking: "Preparing and checking your plan…",
     ownerDayRefused: "Day {day}{date}: {reason}. Choose other dates, interests or trip length and try again; there’s no extra charge.",
     reasons: {
       content: "we didn’t find enough places for your interests on that day",
@@ -648,6 +661,7 @@ export const plannerCopyHe: PlannerCopy = {
     emailHint: "השתמשו באותו אימייל כשתתחברו, כדי שתוכלו לפתוח את התוכנית.",
     haveAccount: "יש לכם חשבון? התחברו והמשיכו",
     editAnswers: "עריכת התשובות",
+    coverage: "התוכנית מכסה מ־{start} עד {end}",
     missingTitle: "לא מצאנו את פרטי התוכנית שלכם",
     missingBody: "התחילו מהמתכנן: ענו על השאלות ותחזרו לכאן לתשלום.",
     backToPlanner: "להתחיל מהמתכנן",
@@ -703,10 +717,12 @@ export const plannerCopyHe: PlannerCopy = {
     plan_check_unavailable: "לא הצלחנו לבדוק את התוכנית כרגע. נסו שוב בעוד רגע.",
   },
   acceptance: {
-    suggestFlexible: "לתחומי העניין שלכם, התוכנית הכי טובה שאנחנו בונים ל{city} היא ל־{days}.",
-    suggestDated: "לתחומי העניין שלכם, התוכנית הכי טובה שאנחנו בונים ל{city} מכסה {days} מתחילת הטיול.",
-    suggestButton: "לקצר ל־{days}",
-    noSuggestion: "לבחירה הזאת אנחנו ממליצים להוסיף תחומי עניין או לשנות את משך הטיול, כדי שהתוכנית תצא במיטבה.",
+    suggest: "הכנו תוכנית מתאימה ל־{days} מתוך {total}.",
+    suggestDatedCoverage: "היא מכסה מ־{start} עד {end}, ושאר ימי הטיול לא כלולים.",
+    suggestButton: "לאשר תוכנית ל־{days}",
+    keepDaysButton: "לשנות תחומי עניין ולשמור את כל הימים",
+    noSuggestion: "לתחומי העניין האלה אנחנו ממליצים להוסיף תחומי עניין, כדי שהתוכנית תתאים לכל ימי הטיול.",
+    checking: "מכינים את התוכנית ובודקים אותה…",
     ownerDayRefused: "יום {day}{date}: {reason}. בחרו תאריכים, תחומי עניין או משך טיול אחרים ונסו שוב; אין שום תשלום נוסף.",
     reasons: {
       content: "לא מצאנו מספיק מקומות לתחומי העניין שלכם ביום הזה",

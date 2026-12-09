@@ -24,6 +24,15 @@ import type { ComplimentaryErrorCode } from "../../lib/commerce/personalizedPlan
 const noopSubscribe = () => () => {};
 
 /** " (24 December)" in the page's language, or "" without a date (display only). */
+/** "14 January" in the page language (Latin digits in Arabic, like the rest of the checkout). */
+function shortDate(iso: string, language: string): string {
+  const locale = language === "ar" ? "ar-u-nu-latn" : language === "he" ? "he" : "en-GB";
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", timeZone: "UTC" });
+}
+
+/** Back to the interests step with the same answers (length, dates and stay unchanged; no interest is added). */
+const EDIT_INTERESTS_HREF = "/planner?edit=1&focus=interests";
+
 /** "YYYY-MM-DD" plus n days. */
 function addDays(iso: string, n: number): string {
   const day = new Date(`${iso}T00:00:00Z`);
@@ -67,7 +76,9 @@ export default function PersonalizedPlanCheckout({
 
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<{ code?: CheckoutErrorCode; message: string; suggestedDays?: number } | null>(null);
+  // While the server builds and checks the plan the button says so; "redirecting" only once a payment page actually exists.
+  const [redirecting, setRedirecting] = useState(false);
+  const [error, setError] = useState<{ code?: CheckoutErrorCode; message: string; suggestedDays?: number; requestedDays?: number } | null>(null);
   const [complimentaryError, setComplimentaryError] = useState<ComplimentaryErrorCode | null>(null);
   const [generateError, setGenerateError] = useState<PlannerGenerateErrorCode | null>(null);
   const [generating, setGenerating] = useState(false);
@@ -75,36 +86,53 @@ export default function PersonalizedPlanCheckout({
   const [createdRequestId, setCreatedRequestId] = useState<string | null>(null);
 
   // Back from the payment page can restore this page from Safari's back/forward cache with the button still in its processing state.
-  const resetLoading = useCallback(() => setLoading(false), []);
+  const resetLoading = useCallback(() => {
+    setLoading(false);
+    setRedirecting(false);
+  }, []);
   useResetOnPageShow(resetLoading);
 
   /**
-   * The suggestion after a request that does not pass (owner 2026-12-09): the same answers with the suggested length, saved as the draft
-   * this page reads, so the summary shows the new length and the customer pays for exactly that. A dated trip keeps its arrival day.
+   * The customer's explicit choice of the suggested shorter plan (owner 2026-12-09): the same answers with the shorter length, saved as the
+   * draft this page reads, so the summary shows the new coverage. Nothing is marked as checked here: pressing pay sends these answers (and
+   * shortenedFrom, which with the server's own cookie makes it judge this length) and the server builds and judges that plan again, and
+   * stores the judged plan for delivery. A dated plan keeps its first day.
    */
   function applySuggestedLength(days: number) {
     if (!draft) return;
     const raw = { ...draft.rawAnswers };
     if (draft.answers.dateMode === "flexible") raw.durationDays = days;
     else if (draft.answers.arrivalDate) raw.departureDate = addDays(draft.answers.arrivalDate, days - 1);
-    if (!writePlannerDraft({ destinationId: draft.destinationId, answers: raw, accommodationStatus: draft.accommodationStatus })) return;
+    const shortenedFrom = draft.shortenedFrom ?? draft.answers.days;
+    if (!writePlannerDraft({ destinationId: draft.destinationId, answers: raw, accommodationStatus: draft.accommodationStatus, shortenedFrom })) return;
     setError(null);
   }
 
   async function handlePay() {
     if (!draft) return;
     setLoading(true);
+    setRedirecting(false);
     setError(null);
     try {
-      const result = await startPersonalizedPlanCheckout({ destinationId: draft.destinationId, answers: draft.rawAnswers, email: signedIn ? undefined : email, attribution: readAttribution() });
+      const result = await startPersonalizedPlanCheckout({
+        destinationId: draft.destinationId,
+        answers: draft.rawAnswers,
+        email: signedIn ? undefined : email,
+        attribution: readAttribution(),
+        shortenedFrom: draft.shortenedFrom,
+      });
       if (!result.ok) {
         setLoading(false);
-        setError({ code: result.code, message: result.error, suggestedDays: result.suggestedDays });
+        setError({ code: result.code, message: result.error, suggestedDays: result.suggestedDays, requestedDays: draft.answers.days });
         return;
       }
+      setRedirecting(true);
       window.location.href = result.paymentUrl;
       // If the browser never actually leaves (an in-app browser that blocks the navigation), do not leave the button disabled forever.
-      window.setTimeout(() => setLoading(false), 15000);
+      window.setTimeout(() => {
+        setLoading(false);
+        setRedirecting(false);
+      }, 15000);
     } catch {
       setLoading(false);
       setError({ message: copy.generateErrors.unexpected });
@@ -186,6 +214,9 @@ export default function PersonalizedPlanCheckout({
             </h2>
             <ul className="mt-3 space-y-1.5 text-sm text-slate-700">
               <li>{daysText}</li>
+              {draft.answers.dateMode === "specific" && draft.answers.arrivalDate && draft.answers.departureDate && (
+                <li>{fillCopy(summary.coverage, { start: shortDate(draft.answers.arrivalDate, language), end: shortDate(draft.answers.departureDate, language) })}</li>
+              )}
               <li dir="auto">{fillCopy(summary.interests, { interests: interestsText })}</li>
               <li dir="auto">{fillCopy(summary.accommodation, { accommodation: accommodationText })}</li>
             </ul>
@@ -275,15 +306,22 @@ export default function PersonalizedPlanCheckout({
             )}
 
             {error?.code === "plan_day_refused" && draft && (
-              // Owner 2026-12-09: what works, said with confidence (not an error colour, no failed day, no reasons).
+              // Owner 2026-12-09: what works, said with confidence (not an error colour, no failed day, no reasons). Shortening is an explicit
+              // choice; the other option keeps every day and goes back to the interests.
               <div role="status" className="mt-4 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm leading-6 text-teal-900">
                 {error.suggestedDays ? (
                   <>
                     <p className="font-semibold">
-                      {fillCopy(draft.answers.dateMode === "flexible" ? copy.acceptance.suggestFlexible : copy.acceptance.suggestDated, {
-                        city: destinationName,
-                        days: daysPhrase(error.suggestedDays),
-                      })}
+                      {fillCopy(copy.acceptance.suggest, { days: daysPhrase(error.suggestedDays), total: error.requestedDays ?? draft.answers.days })}
+                      {draft.answers.dateMode === "specific" && draft.answers.arrivalDate && (
+                        <>
+                          {" "}
+                          {fillCopy(copy.acceptance.suggestDatedCoverage, {
+                            start: shortDate(draft.answers.arrivalDate, language),
+                            end: shortDate(addDays(draft.answers.arrivalDate, error.suggestedDays - 1), language),
+                          })}
+                        </>
+                      )}
                     </p>
                     <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
                       <button
@@ -293,16 +331,19 @@ export default function PersonalizedPlanCheckout({
                       >
                         {fillCopy(copy.acceptance.suggestButton, { days: daysPhrase(error.suggestedDays) })}
                       </button>
-                      <Link href="/planner?edit=1" className="text-xs font-semibold text-teal-700 hover:underline">
-                        {summary.editAnswers}
+                      <Link href={EDIT_INTERESTS_HREF} className="text-xs font-semibold text-teal-700 hover:underline">
+                        {copy.acceptance.keepDaysButton}
                       </Link>
                     </div>
                   </>
                 ) : (
                   <>
                     <p className="font-semibold">{copy.acceptance.noSuggestion}</p>
-                    <Link href="/planner?edit=1" className="mt-2 inline-block text-xs font-semibold text-teal-700 hover:underline">
-                      {summary.editAnswers}
+                    <Link
+                      href={EDIT_INTERESTS_HREF}
+                      className="mt-2 inline-block rounded-full bg-teal-700 px-4 py-2 text-xs font-bold text-white hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                    >
+                      {copy.acceptance.keepDaysButton}
                     </Link>
                   </>
                 )}
@@ -331,7 +372,7 @@ export default function PersonalizedPlanCheckout({
               disabled={loading || (!signedIn && email.trim().length === 0)}
               className="mt-6 flex w-full items-center justify-center rounded-full bg-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-teal-800 disabled:opacity-60"
             >
-              {loading ? t.checkout.redirecting : testMode ? t.checkout.payButtonTest : t.checkout.payButton}
+              {loading ? (redirecting ? t.checkout.redirecting : copy.acceptance.checking) : testMode ? t.checkout.payButtonTest : t.checkout.payButton}
             </button>
 
             </>

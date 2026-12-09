@@ -18,7 +18,8 @@ import {
   type OwnerPlanResult,
 } from "../lib/commerce/personalizedPlan";
 import { normalizePersonalizedAnswers } from "../lib/planner/personalizedPlanAnswers";
-import { preflightPersonalizedPlan, suggestedPlanLength, type AcceptedPlan } from "../lib/planner/planPreflight";
+import { personalizedAnswersHash, preflightPersonalizedPlan, suggestedPlanLength, withTripLength, type AcceptedPlan } from "../lib/planner/planPreflight";
+import { isSuggestedAlternative, setPlanAlternativeCookie } from "../lib/commerce/planAlternativeCookie";
 import type { PersonalizedPlanAnswers } from "../lib/planner/personalizedPlanAnswers";
 import type { StartCheckoutResult } from "../checkout/actions";
 
@@ -31,12 +32,23 @@ const PLAN_CHECK_UNAVAILABLE_AR = "ما قدرنا نجهّز فحص خطتك ه
  * The check before any order (owner, 2026-12-03; planPreflight.ts): the server builds the request's actual plan and, in the acceptance
  * scope, judges every day. A refusal never creates an order or a payment page.
  */
-async function checkBeforeOrder(destinationId: string, answers: PersonalizedPlanAnswers): Promise<{ ok: true; accepted: AcceptedPlan | null } | { ok: false; result: StartCheckoutResult }> {
-  const check = await preflightPersonalizedPlan(destinationId, answers);
+async function checkBeforeOrder(
+  destinationId: string,
+  answers: PersonalizedPlanAnswers,
+  shortenedFrom: unknown,
+): Promise<{ ok: true; accepted: AcceptedPlan | null } | { ok: false; result: StartCheckoutResult }> {
+  // A length the site suggested is judged whatever its length (owner, 2026-12-09). Known as such from the server's own cookie OR the
+  // draft's "shortenedFrom"; either only adds the check, so neither can be used to skip it.
+  const judgeAsAlternative =
+    destinationId === "budapest" &&
+    ((typeof shortenedFrom === "number" && Number.isInteger(shortenedFrom) && shortenedFrom > answers.days) ||
+      (await isSuggestedAlternative(personalizedAnswersHash(destinationId, answers))));
+  const check = await preflightPersonalizedPlan(destinationId, answers, { judgeAsAlternative });
   if (check.ok) return { ok: true, accepted: check.accepted };
   if (check.code === "plan_day_refused") {
-    // Owner 2026-12-09: offer the length that works (one button on the page), never a list of what failed.
+    // Owner 2026-12-09: offer a length that works only when its own plan was built and judged; otherwise only "change the interests".
     const suggestedDays = (await suggestedPlanLength(destinationId, answers)) ?? undefined;
+    if (suggestedDays) await setPlanAlternativeCookie(personalizedAnswersHash(destinationId, withTripLength(answers, suggestedDays)));
     return { ok: false, result: { ok: false, error: PLAN_DAY_REFUSED_AR, code: "plan_day_refused", dayRefusal: check.day, suggestedDays } };
   }
   return { ok: false, result: { ok: false, error: PLAN_NOT_BUILDABLE_AR, code: "plan_not_buildable" } };
@@ -59,7 +71,14 @@ async function bindAcceptedPlan(orderId: string, accepted: AcceptedPlan | null):
  * stored answers are created in one SQL transaction. Nothing is granted by this action; entitlements still come
  * only from the verified Allpay webhook (signed-in) or the guest claim.
  */
-export async function startPersonalizedPlanCheckout(input: { destinationId?: unknown; answers?: unknown; email?: unknown; attribution?: unknown }): Promise<StartCheckoutResult> {
+export async function startPersonalizedPlanCheckout(input: {
+  destinationId?: unknown;
+  answers?: unknown;
+  email?: unknown;
+  attribution?: unknown;
+  /** The draft's original length when the customer chose the suggested shorter plan; only ever adds the check. */
+  shortenedFrom?: unknown;
+}): Promise<StartCheckoutResult> {
   const normalized = normalizePersonalizedAnswers(input?.answers, input?.destinationId);
   if (!normalized.ok) {
     return { ok: false, error: "بيانات الخطة غير صالحة. راجع إجاباتك وحاول مرة أخرى.", code: "invalid_planner_answers" };
@@ -77,7 +96,7 @@ export async function startPersonalizedPlanCheckout(input: { destinationId?: unk
       return { ok: false, error: "مخطط الرحلات المخصص مفتوح لك مسبقًا — أنشئ خطتك بدون أي دفع جديد.", code: "planner_already_unlocked" };
     }
     // Before any order (owner, 2026-12-03): a request whose actual plan is not buildable, or fails the check, is refused here.
-    const check = await checkBeforeOrder(normalized.destinationId, normalized.answers);
+    const check = await checkBeforeOrder(normalized.destinationId, normalized.answers, input?.shortenedFrom);
     if (!check.ok) return check.result;
     const order = await createPersonalizedPlanOrder({ userId: user.id, destinationId: normalized.destinationId, answers: normalized.answers });
     if (!order.ok) return { ok: false, error: order.error, code: order.code };
@@ -97,7 +116,7 @@ export async function startPersonalizedPlanCheckout(input: { destinationId?: unk
     return { ok: false, error: "أدخل بريدًا إلكترونيًا صحيحًا — بنرسل عليه تأكيد الدفع.", code: "invalid_email" };
   }
 
-  const check = await checkBeforeOrder(normalized.destinationId, normalized.answers);
+  const check = await checkBeforeOrder(normalized.destinationId, normalized.answers, input?.shortenedFrom);
   if (!check.ok) return check.result;
 
   const claimToken = generateClaimToken();

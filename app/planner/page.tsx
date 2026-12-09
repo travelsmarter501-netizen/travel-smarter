@@ -27,9 +27,9 @@ export const metadata: Metadata = {
 export default async function PlannerPage({
   searchParams,
 }: {
-  searchParams: Promise<{ destination?: string; new?: string; edit?: string; editPlan?: string | string[]; order?: string | string[] }>;
+  searchParams: Promise<{ destination?: string; new?: string; edit?: string; focus?: string; editPlan?: string | string[]; order?: string | string[] }>;
 }) {
-  const { destination, new: wantsNew, edit, editPlan: editPlanParam, order } = await searchParams;
+  const { destination, new: wantsNew, edit, focus, editPlan: editPlanParam, order } = await searchParams;
   // The one purchase attempt this visit is about, if any (a well-formed order id). Only that order can ever show "awaiting payment confirmation".
   const orderParam = Array.isArray(order) ? order[0] : order;
   const pendingOrderId = typeof orderParam === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderParam) ? orderParam : null;
@@ -77,6 +77,8 @@ export default async function PlannerPage({
       view={view}
       initialDestinationId={initialDestinationId}
       restoreDraft={edit === "1" && !owner}
+      // Checkout's «عدّل الاهتمامات واحتفظ بكل الأيام» (2026-12-09): the restored answers open on the interests step.
+      startOnInterests={edit === "1" && !owner && focus === "interests"}
       signedIn={!!user}
       owner={owner}
       editPlan={editPlan}

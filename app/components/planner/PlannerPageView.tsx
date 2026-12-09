@@ -20,12 +20,14 @@ const noopSubscribe = () => () => {};
 function WizardSlot({
   initialDestinationId,
   restoreDraft,
+  startOnInterests = false,
   serverDraft,
   owner,
   editPlanId,
 }: {
   initialDestinationId?: string;
   restoreDraft: boolean;
+  startOnInterests?: boolean;
   /** An owner editing a plan: its answers, read on the server. Wins over anything this tab remembers. */
   serverDraft: PlannerDraft | null;
   owner: boolean;
@@ -37,6 +39,7 @@ function WizardSlot({
     <PersonalizedPlanWizard
       initialDestinationId={initialDestinationId}
       initialDraft={serverDraft ?? (restoreDraft ? readPlannerDraft() : null)}
+      startOnInterests={startOnInterests}
       owner={owner}
       editPlanId={editPlanId}
     />
@@ -54,6 +57,7 @@ export default function PlannerPageView({
   view,
   initialDestinationId,
   restoreDraft = false,
+  startOnInterests = false,
   signedIn,
   owner = false,
   editPlan = null,
@@ -64,6 +68,8 @@ export default function PlannerPageView({
   initialDestinationId?: string;
   /** Came back from checkout via "Edit answers": pre-fill the questionnaire from this tab's saved draft. */
   restoreDraft?: boolean;
+  /** With restoreDraft: open the questionnaire on the interests step (length, dates and stay kept as saved). */
+  startOnInterests?: boolean;
   signedIn: boolean;
   /** The signed-in customer owns the Personalized Plan (decided on the server). */
   owner?: boolean;
@@ -108,6 +114,7 @@ export default function PlannerPageView({
               <WizardSlot
                 initialDestinationId={initialDestinationId}
                 restoreDraft={restoreDraft}
+                startOnInterests={startOnInterests}
                 serverDraft={editPlan?.draft ?? null}
                 owner={owner}
                 editPlanId={editPlan?.id ?? null}
