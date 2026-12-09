@@ -565,6 +565,14 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   **LIVE 2026-12-09:** deployment dpl_HpytdZYqrZsN7p59k36CZme8vdLR (READY; checked live: credits text, homepage legs single value
   without "≈", a saved plan's transfer sheet without estimate notes, no runtime errors; saved plans keep their stored texts, e.g. an old
   Hospital-in-the-Rock reason). Rollback target: dpl_HkYAn9dBjLS8GfkjxSFohX4Ttx35 (428fa92).
+- **Guide casinos (2026-12-09, owner: «زيد الكازينو لكل وجهة مع صور» → up to 3 per guide, guides only, not plans; «انشر»).**
+  Budapest +2: Sofistiq Casino (Széchenyi István tér 2, formerly Las Vegas Casino; SZTFH permit 255; hours from Google Maps because
+  the official site is age-gated) and Las Vegas Casino Corvin Sétány (permit 233; official hours). Prague +1: King's Casino Prague in
+  the Hilton (MF list state 21.9.2026; hours from Google Maps, the official site states none). Not added: Banco (licensed address now
+  under another operator, brand unconfirmed), Casino Royalty (no official site/hours/venue photo). Ambassador: "slot machines"
+  removed (no slots on Prague's licence list). Barcelona stays at one (the only casino in the city). Photos from Commons, credited.
+  **LIVE:** main dd28804, dpl_DYns55ToPEpxYDtTYRpgimfZbZCz (checked live: both casino sections, all photos load, no runtime errors).
+  Rollback target: dpl_6HJpsJ2XJw7mK7PXbKgXuYxT8Vf8 (d758406).
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).
 - **Image rights:** confirm the source and licence of `bunkers-del-carmel.jpg` and `sagrada-familia.jpg`, and add the attribution that the Wikimedia Commons photos (Mercat de la Sagrada Família, Recinte de Sant Pau) require, or replace them.
