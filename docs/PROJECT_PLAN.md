@@ -561,7 +561,7 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   (6) Photo credits page states the real sources. (4) NOT done: the five Google re-checked legs reshuffled other plans (Prague
   shopping 8 days -4.5 h visits, Budapest 10-day holidays +100-200 min transit, Barcelona 24/60 reordered); owner: wait for the full
   Google time table. Sample 180 plans before/after (scratchpad): Budapest 0 changed, Barcelona 4, Prague 11 (visits -0.4%).
-  Open: 34 Barcelona LOCAL_IMAGES photos without a source on the credits page (owner decision); 5 hours lines without en/he (pre-existing).
+  34 Barcelona LOCAL_IMAGES photos without a source on the credits page: kept as they are (owner 2026-12-09: «خليهن الصور»); 5 hours lines without en/he (pre-existing).
   **LIVE 2026-12-09:** deployment dpl_HpytdZYqrZsN7p59k36CZme8vdLR (READY; checked live: credits text, homepage legs single value
   without "≈", a saved plan's transfer sheet without estimate notes, no runtime errors; saved plans keep their stored texts, e.g. an old
   Hospital-in-the-Rock reason). Rollback target: dpl_HkYAn9dBjLS8GfkjxSFohX4Ttx35 (428fa92).
