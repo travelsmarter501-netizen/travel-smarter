@@ -551,6 +551,20 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   **LIVE 2026-12-09:** main a99ff5e, deployment dpl_Fn4b9kDyNprPsVpxsujx7Tz7zo9k (owner: «انشر وكمل»). Checked live: both pages in
   Arabic dated 9 Dec 2026, no WhatsApp, ts_plan_alternative described, Terms §3 guest wording, Arabic footer labels, no runtime
   errors. Rollback target: dpl_FVvSpynTpVhruAkT4d78V5YQsCjp (25a09cf).
+- **Final review, the six must-fix items (2026-12-09, owner: «ابدا بالست قبل النشر», then «خليها وانشر»; branch
+  `fix/prelaunch-six-2026-12`, commit 9061402).** Report: untracked `docs/final-review-2026-12/REPORT.md` (main folder).
+  (1) A temporarily closed place is never picked, also without dates (Satan's café: 5 sample plans -> 0). (2) Undated plans skip a
+  place whose seasonal closure falls within 90 days (`tripHours.closedSeasonSoon`; Prague Castle Gardens now only in May/July
+  plans); expired Petřín closure tip removed. (3) Transfer: one number per leg, no "≈", estimate/check notes hidden at display time
+  (`transportNoteText` returns null for any note not in its table; saved plans too), PDF "approximate times" footer removed, homepage
+  example single value. (5) ~45 doubt texts reworded with new en/he catalog rows (`final-review-2026-12-09/*`), old rows kept.
+  (6) Photo credits page states the real sources. (4) NOT done: the five Google re-checked legs reshuffled other plans (Prague
+  shopping 8 days -4.5 h visits, Budapest 10-day holidays +100-200 min transit, Barcelona 24/60 reordered); owner: wait for the full
+  Google time table. Sample 180 plans before/after (scratchpad): Budapest 0 changed, Barcelona 4, Prague 11 (visits -0.4%).
+  Open: 34 Barcelona LOCAL_IMAGES photos without a source on the credits page (owner decision); 5 hours lines without en/he (pre-existing).
+  **LIVE 2026-12-09:** deployment dpl_HpytdZYqrZsN7p59k36CZme8vdLR (READY; checked live: credits text, homepage legs single value
+  without "≈", a saved plan's transfer sheet without estimate notes, no runtime errors; saved plans keep their stored texts, e.g. an old
+  Hospital-in-the-Rock reason). Rollback target: dpl_HkYAn9dBjLS8GfkjxSFohX4Ttx35 (428fa92).
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).
 - **Image rights:** confirm the source and licence of `bunkers-del-carmel.jpg` and `sagrada-familia.jpg`, and add the attribution that the Wikimedia Commons photos (Mercat de la Sagrada Família, Recinte de Sant Pau) require, or replace them.
