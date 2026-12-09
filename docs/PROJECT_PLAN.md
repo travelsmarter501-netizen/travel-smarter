@@ -509,7 +509,7 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   wording, coverage dates and checking state. Engine and judge bar unchanged. `docs/budapest/judge-alternatives-2026-12-09.md`.
   Remaining (separate task, owner): review of day quality and judge criteria before judging all direct requests (138 of 260 sample plans
   outside the scope would be refused). **LIVE:** main `bb0602e`, `dpl_D7KKqkLutX9V3wpR27b44d36frSf`. Rollback = `dpl_68CsgEs3CWRKDgVLBMoPSNxaNpct` (`7d44df1`, has the defect) or `dpl_BJeDDXpdcJCTwhojcNULXRoeDWTG` (`3c76be9`).
-- **Photo gaps round (2026-12-09, branch `feat/photos-gaps-2026-12`, not published).** Every regular planner place and guide entry of the
+- **Photo gaps round (2026-12-09, owner: «انشر»).** Every regular planner place and guide entry of the
   three cities already had a photo (several Budapest/Prague/Barcelona ones are the owner-approved site photos without a licence, 2026-12-06/07).
   The gap was the 7 Budapest year-end season places (`budapestSeason.ts`): both Christmas markets, their food stalls, Posner Bistro,
   VarázsLiget food stalls, the Gauguin exhibition. Now photos from Wikimedia Commons (CC BY / CC BY-SA, file pages read, each looked at;
@@ -517,6 +517,9 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   Plans: Budapest 77 (35 identical, 42 image fields only), Prague 42 and Barcelona 42 identical. Barcelona unchanged (owner 2026-12-05:
   keep existing photos; nothing licensed found for the paddleboard / Gaudí bike tour operators; `canete` stays at 351 px). Details:
   `docs/budapest/photo-rights.md` (Added 2026-12-09), `docs/barcelona/photos-2026-12-04.md` (2026-12-09).
+  **LIVE:** main `38075f8`, `dpl_5obWYQrKxi2944YigDbZ3kGng3gt` (READY; checked live: `/photo-credits` lists the 7 credits and anchors, the
+  new images return 200, no runtime errors in the hour after the deploy; a plan page was not opened: it needs a signed-in saved plan).
+  Rollback = `dpl_6zUcMA3R9Ucbf5vmdaSYsBJet5V6` (`fb7fa06`).
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).
 - **Image rights:** confirm the source and licence of `bunkers-del-carmel.jpg` and `sagrada-familia.jpg`, and add the attribution that the Wikimedia Commons photos (Mercat de la Sagrada Família, Recinte de Sant Pau) require, or replace them.
