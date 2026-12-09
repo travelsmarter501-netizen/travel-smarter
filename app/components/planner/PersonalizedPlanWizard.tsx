@@ -455,7 +455,10 @@ export default function PersonalizedPlanWizard({
               />
             </label>
           )}
-          {!stepValid[4] && <p className="mt-2 text-xs text-slate-400">{wizard.accommodationHint}</p>}
+          {/* The hint keeps its space once the step is complete (hidden, not removed), so the continue button does not jump up under the finger. */}
+          <p aria-hidden={stepValid[4]} className={`mt-2 text-xs text-slate-400 ${stepValid[4] ? "invisible" : ""}`}>
+            {wizard.accommodationHint}
+          </p>
           {lengthLimitBlock}
           {datesUnavailableBlock}
         </div>

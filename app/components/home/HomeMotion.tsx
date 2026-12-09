@@ -2,9 +2,10 @@
 
 import { useEffect } from "react";
 
-// Reveal timing (ui-ux-pro-max "Scroll Reveal / Standard"): 20px rise, 0.5s, 0.1s between items that enter together.
+// Reveal timing (ui-ux-pro-max "Scroll Reveal / Standard"): 20px rise, 0.4s, 0.1s between items that enter together. It starts as soon as an
+// element enters the bottom edge (top 97%), so a quick scroll never lands on an empty band for long (measured 2026-12-09, mobile).
 const RISE = 20;
-const DURATION = 0.5;
+const DURATION = 0.4;
 const STAGGER = 0.1;
 
 /**
@@ -56,7 +57,7 @@ export default function HomeMotion() {
           gsap.set(pending, { opacity: 0, y: RISE });
           // onEnter animates what the visitor reaches; onLeave catches whatever a fast jump skipped over (it is shown at once, off screen), so a
           // quick scroll never leaves hidden content behind. show() ignores elements already shown, so each element is revealed only once.
-          ScrollTrigger.batch(pending, { start: "top 88%", onEnter: (batch) => show(batch, true), onLeave: (batch) => show(batch, false) });
+          ScrollTrigger.batch(pending, { start: "top 97%", onEnter: (batch) => show(batch, true), onLeave: (batch) => show(batch, false) });
         }
 
         const onFocus = (event: FocusEvent) => {
