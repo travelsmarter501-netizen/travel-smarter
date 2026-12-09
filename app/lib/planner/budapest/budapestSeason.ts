@@ -2,6 +2,7 @@ import type { Experience, FoodPlace } from "../../guideTypes";
 import type { HoursDateException, HoursInfo } from "../../hours";
 import type { CityPlaceData, CitySeason, SeasonDay } from "../cityPlannerModule";
 import { budapestRoof, isYearEndHoliday } from "./budapestHolidays";
+import { withBudapestPhoto } from "./budapestPhotos";
 
 /**
  * Budapest Christmas / New Year season 2026/27. Data: the owner's research read on 2026-12-03 (Budapest-Holiday-Research-2026-12-03.md,
@@ -413,7 +414,7 @@ function exhibitionPlannedDates(e: SeasonExhibition): HoursDateException[] {
 const mapsUrl = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${q}, Budapest`)}`;
 
 function marketExperience(m: SeasonMarket): Experience {
-  return {
+  return withBudapestPhoto({
     id: m.id,
     name: m.name,
     image: "",
@@ -431,11 +432,11 @@ function marketExperience(m: SeasonMarket): Experience {
     hours: seasonHours(m.displayAr, m.from, m.to, marketPlannedDates(m), m.sourceUrl, m.checked),
     mapsUrl: mapsUrl(m.name),
     officialUrl: m.sourceUrl,
-  } as Experience;
+  } as Experience);
 }
 
 function marketFood(m: SeasonMarket): FoodPlace {
-  return {
+  return withBudapestPhoto({
     id: m.food.id,
     name: m.food.name,
     image: "",
@@ -449,12 +450,12 @@ function marketFood(m: SeasonMarket): FoodPlace {
     dietaryTags: ["meat", "pork-maybe"],
     hours: seasonHours(m.displayAr, m.from, m.to, marketPlannedDates(m), m.sourceUrl, m.checked),
     lastVerified: m.checked,
-  } as FoodPlace;
+  } as FoodPlace);
 }
 
 function restaurantFood(r: SeasonRestaurant): FoodPlace {
   const dates = Object.keys(r.byDate).sort();
-  return {
+  return withBudapestPhoto({
     id: r.id,
     name: r.name,
     image: "",
@@ -468,12 +469,12 @@ function restaurantFood(r: SeasonRestaurant): FoodPlace {
     dietaryTags: ["meat", "pork-maybe"],
     hours: seasonHours(r.displayAr, dates[0], dates[dates.length - 1], Object.entries(r.byDate).map(([date, w]) => planningException(date, w)), r.sourceUrl, r.checked),
     lastVerified: r.checked,
-  } as FoodPlace;
+  } as FoodPlace);
 }
 
 function exhibitionExperience(e: SeasonExhibition): Experience {
   const dates = Object.keys(e.byDate).sort();
-  return {
+  return withBudapestPhoto({
     id: e.id,
     name: e.name,
     image: "",
@@ -492,11 +493,11 @@ function exhibitionExperience(e: SeasonExhibition): Experience {
     hours: seasonHours(e.displayAr, dates[0], dates[dates.length - 1], exhibitionPlannedDates(e), e.sourceUrl, e.checked),
     mapsUrl: mapsUrl("Museum of Fine Arts"),
     officialUrl: e.bookingUrl,
-  } as Experience;
+  } as Experience);
 }
 
 function eventExperience(e: SeasonEvent): Experience {
-  return {
+  return withBudapestPhoto({
     id: e.id,
     name: e.name,
     image: "",
@@ -519,7 +520,7 @@ function eventExperience(e: SeasonEvent): Experience {
     },
     mapsUrl: mapsUrl(e.name),
     officialUrl: e.sourceUrl,
-  } as Experience;
+  } as Experience);
 }
 
 const overlaps = (from: string, to: string, first: string, last: string) => from <= last && first <= to;

@@ -90,6 +90,22 @@ export const BUDAPEST_PHOTOS: Record<string, PlacePhoto> = {
   // The boat "Legenda" under the Chain Bridge, from the cruise's site.
   "danube-legend-cruise": {"image":"/images-budapest/danube-legend-cruise.jpg","imageSource":"budapestrivercruise.com","imageAuthor":"Legenda","imageSourceUrl":"https://www.budapestrivercruise.com/","imageLicense":"© all rights reserved"},
   "frici-papa": {"image":"/images-budapest/frici-papa.jpg","imageSource":"Flickr","imageSourceUrl":"https://www.flickr.com/photos/korom/52578552297/","imageAuthor":"Dr Korom","imageLicense":"CC BY-SA 2.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/2.0"},
+  // 2026-12-09 (photo gaps round): the year-end season places (budapestSeason.ts), which had no photo. Wikimedia Commons, licence and author
+  // read on each file page (wikitext) on 2026-12-09, each photo looked at; Commons' own 960px thumbnails, not edited. Two reuse a photo the
+  // site already credits for the same place: the Basilica market (the guide's Advent Bazilika photo) and the Gauguin exhibition (the Museum
+  // of Fine Arts building, where the exhibition is held). Posner Bistro is inside Up Hotel Budapest, entered through the hotel's main door.
+  "advent-bazilika": {"image":"/images-budapest/guide/exp-advent-bazilika.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Basilica_Christmas_Fair_2025.jpg","imageAuthor":"Elekes Andor","imageLicense":"CC BY 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by/4.0"},
+  // A lángos stand with Christmas decorations at the Szent István tér market (December 2024).
+  "advent-bazilika-food": {"image":"/images-budapest/advent-bazilika-food.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:L%C3%A1ngos%2C_St.-Stephans-Platz-Weihnachtsmarkt%2C_2024_Lip%C3%B3tv%C3%A1ros.jpg","imageAuthor":"Globetrotter19","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},
+  // The market's stalls on Vörösmarty tér at night (21 November 2024; Flickr original, FlickreviewR passed on Commons).
+  "vorosmarty-xmas": {"image":"/images-budapest/vorosmarty-xmas.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Budapest_V%C3%B6r%C3%B6smarty_Square_Christmas_Fair_(54205893015).jpg","imageAuthor":"Jorge Franganillo","imageLicense":"CC BY 2.0","imageLicenseUrl":"https://creativecommons.org/licenses/by/2.0"},
+  // A grill stall of the Vörösmarty market (24 December 2023), customers seen from behind.
+  "vorosmarty-xmas-food": {"image":"/images-budapest/vorosmarty-xmas-food.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:V%C3%B6r%C3%B6smarty_Christmas_Fair_2023_(8).jpg","imageAuthor":"Elekes Andor","imageLicense":"CC BY 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by/4.0"},
+  // Up Hotel Budapest's entrance with its name (Csengery utca 31, 2023); portrait, anchored high so the name stays.
+  "posner-bistro": {"image":"/images-budapest/posner-bistro.jpg","imagePosition":"center 8%","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Csengery_Stra%C3%9Fe_31%2C_Eingang%2C_2023_Ter%C3%A9zv%C3%A1ros.jpg","imageAuthor":"Globetrotter19","imageLicense":"CC BY-SA 3.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/3.0"},
+  // VarázsLiget in City Park with its sign (December 2025, the previous season); portrait, anchored high so the sign stays.
+  "varazsliget-food": {"image":"/images-budapest/varazsliget-food.jpg","imagePosition":"center 5%","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Var%C3%A1zsLiget_(ZauberW%C3%A4ldchen)%2C_2025_Zugl%C3%B3.jpg","imageAuthor":"Globetrotter19","imageLicense":"CC BY-SA 4.0","imageLicenseUrl":"https://creativecommons.org/licenses/by-sa/4.0"},
+  "mfab-gauguin": {"image":"/images-budapest/museum-of-fine-arts.jpg","imageSource":"Wikimedia Commons","imageSourceUrl":"https://commons.wikimedia.org/wiki/File:Budapest_Fine_Arts_Museum_R01.jpg","imageAuthor":"Marc Ryckaert (MJJR)","imageLicense":"CC BY 3.0","imageLicenseUrl":"https://creativecommons.org/licenses/by/3.0"},
 };
 
 /** Adds the photo and its credit to a place that has one. */

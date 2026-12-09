@@ -5,6 +5,7 @@ import { isServedPlannerDestinationId } from "../lib/planner/plannerDestinations
 import { pragueGuide } from "../lib/prague-guide";
 import { budapestGuide } from "../lib/budapest-guide";
 import { barcelonaGuidePageContent } from "../lib/barcelona-guide";
+import { BUDAPEST_SEASON_PLACES } from "../lib/planner/budapest/budapestSeason";
 
 /**
  * Photo credits for the place photos shown in the plans (Wikimedia Commons, free licences). CC BY, CC BY-SA and the Free Art
@@ -17,6 +18,12 @@ export const metadata: Metadata = {
 };
 
 type Credited = ImageCredit & { id: string; name: string; image: string };
+
+/**
+ * Planner places that are not in the city's place data because they exist on their dated entries only (the Budapest year-end season,
+ * budapestSeason.ts; photos since 2026-12-09). Listed with the planner places.
+ */
+const DATED_PLANNER_PLACES: Record<string, readonly unknown[]> = { budapest: BUDAPEST_SEASON_PLACES };
 
 /** `onlyWhenSelectable`: listed only while the city can be chosen (public, or the local / Preview switch), so an unreleased city is not shown. */
 const CITIES: { id: string; titleAr: string; titleEn: string; onlyWhenSelectable?: boolean; noteAr?: string; noteEn?: string }[] = [
@@ -80,14 +87,26 @@ const COVER_CREDITS: Record<string, Credited> = {
   },
 };
 
-function creditedPlaces(cityId: string): Credited[] {
+/**
+ * One entry per photo file. `otherIds`: the other places showing the same file (e.g. a seasonal place reusing its venue's photo), so a
+ * plan card's credit link (#photo-<its id>) still lands on that photo's entry.
+ */
+function creditedPlaces(cityId: string): (Credited & { otherIds: string[] })[] {
   const city = getCityPlannerModule(cityId);
   if (!city) return [];
   const p = city.places;
-  const all = [...p.attractions, ...p.experiences, ...p.foodPlaces, ...p.nightlifeVenues, ...p.shoppingAreas, ...(p.beaches ?? []), ...guideOnlyCredited(cityId), ...(COVER_CREDITS[cityId] ? [COVER_CREDITS[cityId]] : [])] as unknown as Credited[];
-  const seen = new Set<string>();
-  return all
-    .filter((x) => x.image && x.imageAuthor && !seen.has(x.image) && seen.add(x.image))
+  const all = [...p.attractions, ...p.experiences, ...p.foodPlaces, ...p.nightlifeVenues, ...p.shoppingAreas, ...(p.beaches ?? []), ...(DATED_PLANNER_PLACES[cityId] ?? []), ...guideOnlyCredited(cityId), ...(COVER_CREDITS[cityId] ? [COVER_CREDITS[cityId]] : [])] as unknown as Credited[];
+  const byImage = new Map<string, Credited & { otherIds: string[] }>();
+  for (const x of all) {
+    if (!x.image || !x.imageAuthor) continue;
+    const first = byImage.get(x.image);
+    if (!first) byImage.set(x.image, { ...x, otherIds: [] });
+    else if (x.id !== first.id && !first.otherIds.includes(x.id)) first.otherIds.push(x.id);
+  }
+  // An id that already has its own entry keeps it (no duplicate anchors).
+  const own = new Set([...byImage.values()].map((x) => x.id));
+  return [...byImage.values()]
+    .map((x) => ({ ...x, otherIds: x.otherIds.filter((id) => !own.has(id)) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -114,6 +133,9 @@ export default function PhotoCreditsPage() {
             <ul className="mt-3 space-y-2 text-[13px] leading-5 text-slate-600">
               {places.map((x) => (
                 <li key={x.image} id={`photo-${x.id}`} className="scroll-mt-24">
+                  {x.otherIds.map((id) => (
+                    <span key={id} id={`photo-${id}`} className="block scroll-mt-24" aria-hidden="true" />
+                  ))}
                   <span dir="auto" className="font-semibold text-slate-800">{x.name}</span>
                   <span dir="ltr" className="block text-start">
                     {x.imageSourceUrl ? <a href={x.imageSourceUrl} target="_blank" rel="noopener noreferrer" className={LINK}>{x.imageAuthor}</a> : x.imageAuthor}

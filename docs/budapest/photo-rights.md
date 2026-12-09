@@ -116,6 +116,26 @@ Guide-only photos added the same day (hotel, evening venues, experiences) and th
 
 The five guide-only photos of the same round are listed in `docs/budapest/SOURCES.md`.
 
+## Added 2026-12-09 (photo gaps round: the year-end season places; licence and author read on each Commons file page's wikitext, each photo looked at)
+
+The seven places of `budapestSeason.ts` (they enter dated plans in the season only) had no photo; `withBudapestPhoto` now gives them one,
+from `BUDAPEST_PHOTOS`. New files are Commons' own 960 px thumbnails, not edited. `/photo-credits` lists the season places with the planner
+places, and a place that reuses another entry's file gets an anchor on that entry (so its `#photo-<id>` link lands there).
+
+| Place | File (source) | Author (as credited) | License | Shows |
+|---|---|---|---|---|
+| advent-bazilika | [Basilica Christmas Fair 2025](https://commons.wikimedia.org/wiki/File:Basilica_Christmas_Fair_2025.jpg) (same file as the guide's Advent Bazilika card) | Elekes Andor | CC BY 4.0 | the market on Szent István tér, 29 Nov 2025 |
+| advent-bazilika-food | [Lángos, St.-Stephans-Platz-Weihnachtsmarkt, 2024 Lipótváros](https://commons.wikimedia.org/wiki/File:L%C3%A1ngos%2C_St.-Stephans-Platz-Weihnachtsmarkt%2C_2024_Lip%C3%B3tv%C3%A1ros.jpg) (Dec 2024) | Globetrotter19 | CC BY-SA 4.0 | a lángos stand of the Szent István tér Christmas market (the stand's 2024 prices are visible) |
+| vorosmarty-xmas | [Budapest Vörösmarty Square Christmas Fair (54205893015)](https://commons.wikimedia.org/wiki/File:Budapest_V%C3%B6r%C3%B6smarty_Square_Christmas_Fair_(54205893015).jpg) (21 Nov 2024; Flickr original, FlickreviewR passed) | Jorge Franganillo | CC BY 2.0 | the market's stalls on Vörösmarty tér at night |
+| vorosmarty-xmas-food | [Vörösmarty Christmas Fair 2023 (8)](https://commons.wikimedia.org/wiki/File:V%C3%B6r%C3%B6smarty_Christmas_Fair_2023_(8).jpg) (24 Dec 2023) | Elekes Andor | CC BY 4.0 | a grill stall of the market, customers from behind |
+| posner-bistro | [Csengery Straße 31, Eingang, 2023 Terézváros](https://commons.wikimedia.org/wiki/File:Csengery_Stra%C3%9Fe_31%2C_Eingang%2C_2023_Ter%C3%A9zv%C3%A1ros.jpg) (13 May 2023) | Globetrotter19 | CC BY-SA 3.0 | Up Hotel Budapest's entrance with its name; the bistro is inside, entered through this door (`imagePosition: "center 8%"`) |
+| varazsliget-food | [VarázsLiget (ZauberWäldchen), 2025 Zugló](https://commons.wikimedia.org/wiki/File:Var%C3%A1zsLiget_(ZauberW%C3%A4ldchen)%2C_2025_Zugl%C3%B3.jpg) (Dec 2025, last season) | Globetrotter19 | CC BY-SA 4.0 | the event's light arch with the VarázsLiget sign in City Park; the food stalls are not in the frame (`imagePosition: "center 5%"`) |
+| mfab-gauguin | [Budapest Fine Arts Museum R01](https://commons.wikimedia.org/wiki/File:Budapest_Fine_Arts_Museum_R01.jpg) (same file as `museum-of-fine-arts`) | Marc Ryckaert (MJJR) | CC BY 3.0 | the museum building where the exhibition is held (a banner of an earlier exhibition is visible in wide crops; no photo of the exhibition: its works and posters are not free) |
+
+Searched, not used: no Commons file of Posner Bistro itself (name, address, files within 200 m); the other VarázsLiget file search
+results were Vračev Gaj (Serbia). Checked: 77 Budapest plans (dated windows 19 Dec 2026 – 2 Jan 2027, February, flexible 1-10 days):
+35 identical, 42 differ only in image fields; Prague 42 and Barcelona 42 identical.
+
 ## Places without a photo (recorded as missing, no substitute)
 
 | Place | Why |
