@@ -607,6 +607,18 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   **LIVE:** main f7a7e4d, dpl_4jWM5TqKBzwWuTmyxFRptWEf1XPS (READY, no runtime errors). Rollback target: dpl_5o5PYjA8UEcC6qso16mtJAL6Mkj9
   (835731f). Measured with it (live code): 228 of 397 judged Budapest requests refused (57%): thin content on holiday and 8-10-day days
   (167), lunch only a free hour (91, 33 for that alone); 69 refusals fail on day 1, so no shorter trip is offered. Next: the lunch fix.
+- **Budapest lunch: nearest open listed restaurant up to 45 min off the route (2026-12-12).** Owner «نعم انشر وصلح الغدا», «نعم انشر».
+  Most free lunch hours had an open listed restaurant 21-43 min off the route (limit 20). Rule mealStops.lunchWiderDetour (Budapest 45).
+  Judged requests refused 228 -> 200 of 397 (35 now pass, 7 now refused: a later visit dropped); free-lunch refusals 91 -> 10; transfer
+  days over 90 min 10 -> 21. 100 sample plans: free lunch hours 45 -> 1, visit time -0.1%, travel +3.6%; Barcelona/Prague identical
+  (30 min tried: only 15 more pass). **LIVE:** main 6f1c661, dpl_2UGRyZ8FtigLRXjqJEZjdfYzQgPi (READY, no runtime errors). Rollback target:
+  dpl_4jWM5TqKBzwWuTmyxFRptWEf1XPS (f7a7e4d). Remaining refusals (~200): days without enough places for the interests, mostly holidays.
+- **Budapest: six extra places for judged requests (2026-12-12, NOT published).** Owner «نعم زيد اماكن بودابست». Budapest Eye, City Park
+  Ice Rink (dated, season to 28 Feb 2027), Natural History Museum, Fiumei Road Cemetery, Pál-völgyi Cave, Memento Park (the last two moved
+  from the guide's own lists). Used only on a SECOND build in the check before payment, after the normal plan failed
+  (planPreflight.ts, `withExtraPlaces`, `JUDGED_ONLY_PLACE_IDS`): adding them to every build fixed 51 but broke 58. With the second build:
+  refused 200 -> 149 of 397 (51 now pass, 0 now refused; 8-10 days 60 -> 34, holiday 2-7 days 137 -> 112, nature only 45 -> 45). Normal
+  plans byte-identical (300 sample plans, 3 cities). Sources: docs/budapest/places-2026-12-12.md. Not added: Zugliget Chairlift, baths.
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).
 - **Image rights:** confirm the source and licence of `bunkers-del-carmel.jpg` and `sagrada-familia.jpg`, and add the attribution that the Wikimedia Commons photos (Mercat de la Sagrada Família, Recinte de Sant Pau) require, or replace them.

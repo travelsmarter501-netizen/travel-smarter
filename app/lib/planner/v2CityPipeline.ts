@@ -47,6 +47,11 @@ export type GenerateCityPlanV2Input = {
   accommodation: { booked: boolean; text?: string };
   /** Surprise Me: when true, `interests` is ignored and SURPRISE_ME_LEGACY_INTERESTS is used. Omitted = false. */
   surpriseMe?: boolean;
+  /**
+   * Opt-in (Budapest, 2026-12-12): also plan with the city's extra places (placesNotForTrip). Only the check before payment sets it, on a
+   * second build after the normal plan failed the check (planPreflight.ts); every other build leaves it unset.
+   */
+  withExtraPlaces?: boolean;
 };
 
 export type GenerateCityPlanV2Result = { ok: true; data: V2Plan } | { ok: false; error: string };
@@ -274,7 +279,7 @@ async function generateCityPlanV2Once(baseCity: CityPlannerModule, input: Genera
     const hasKnownDeparture = (placeId: string) =>
       !!datesOfTrip && !!eligibilityFn && datesOfTrip.some((date, i) => i < days && getHours(placeId, date) !== undefined && eligibilityFn!(placeId, i + 1));
     // Opt-in (city.placesNotForTrip, Budapest 2026-11-21): places a trip of this length does not plan with (they can still be added by hand).
-    const notForTrip = city.placesNotForTrip?.(days, { relevance: city.placeRelevance ? city.placeRelevance(v2Interests, surpriseMe) : null, surpriseMe });
+    const notForTrip = city.placesNotForTrip?.(days, { relevance: city.placeRelevance ? city.placeRelevance(v2Interests, surpriseMe) : null, surpriseMe, withExtraPlaces: input.withExtraPlaces === true, dates: datesOfTrip });
     const metadataForLength = notForTrip?.size ? metadataForRequest.filter((meta) => !notForTrip.has(meta.placeId)) : metadataForRequest;
     const plannerMetadata = city.datedOnlyPlaceIds?.length ? metadataForLength.filter((meta) => !city.datedOnlyPlaceIds!.includes(meta.placeId) || hasKnownDeparture(meta.placeId)) : metadataForLength;
     const relevance = city.placeRelevance ? city.placeRelevance(v2Interests, surpriseMe) : null;

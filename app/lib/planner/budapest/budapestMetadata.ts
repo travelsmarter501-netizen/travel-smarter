@@ -84,6 +84,15 @@ export const BUDAPEST_PLANNER_METADATA: PlannerPlaceMetadata[] = [
   place("ludwig-museum", "ferencvaros", [3, 8, 0, 0, 2, 0], 5, "daytime", 90),
   place("pinball-museum", "ujlipotvaros", [3, 1, 0, 2, 8, 0], 5, "afternoon", 90),
   place("aquincum", "obuda", [4, 9, 3, 2, 2, 0], 5, "morning", 120),
+  // ── 2026-12-12 (owner: «زيد اماكن بودابست»): trips judged before payment only (JUDGED_ONLY_PLACE_IDS, budapestCityModule.ts). Lengths:
+  // the wheel's ride (about 8 min) with the queue; the rink's own sessions (a skate of about 1.5 h); the museum's permanent halls; a walk
+  // through the cemetery's main paths; the cave's official tour (about 1 h, on the quarter hour); Memento Park (no published suggestion).
+  place("budapest-eye", "lipotvaros", [6, 1, 6, 2, 7, 0], 5, "anytime", 30),
+  place("city-park-ice-rink", "city-park", [5, 1, 3, 4, 9, 0], 5, "afternoon", 90),
+  place("natural-history-museum", "ferencvaros", [5, 5, 6, 1, 6, 0], 5, "daytime", 120),
+  place("fiumei-road-cemetery", "kerepes", [3, 7, 6, 2, 1, 0], 4, "daytime", 75),
+  { ...place("pal-volgyi-cave", "szemlohegy", [4, 2, 8, 3, 6, 0], 5, "daytime", 60), showWindow: { everyMinutes: 60, offsetMinutes: 15, minutes: 1, maxWaitMinutes: 59, missNoteAr: "الجولات كل ساعة على الربع، من 10:15.", listSessions: true } },
+  place("memento-park", "budafok", [4, 8, 2, 1, 3, 0], 4, "daytime", 90),
 ];
 
 /**

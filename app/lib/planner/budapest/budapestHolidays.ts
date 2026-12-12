@@ -128,6 +128,8 @@ export const BUDAPEST_INDOOR_PLACE_IDS: ReadonlySet<string> = new Set([
   "mfab-gauguin", "house-of-music", "house-of-terror", "castle-museum", "holocaust-memorial-center", "museum-of-ethnography", "szemlo-hegyi-cave",
   // 2026-12-03 (up to 10 days).
   "dohany-street-synagogue", "ludwig-museum", "pinball-museum",
+  // 2026-12-12 (judged trips only).
+  "budapest-eye", "natural-history-museum", "pal-volgyi-cave",
 ]);
 /** Aquincum (2026-12-03): a museum building and an open-air archaeological park (open only when dry). */
 export const BUDAPEST_MIXED_PLACE_IDS: ReadonlySet<string> = new Set(["budapest-zoo", "danube-legend-cruise", "aquincum"]);

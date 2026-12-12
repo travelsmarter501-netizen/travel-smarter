@@ -165,6 +165,8 @@ const LINKS: [string, string, "strong" | "medium" | "weak"][] = [
   ["ujlipotvaros", "terezvaros", "weak"],
   ["obuda", "margaret-island", "weak"],
   ["obuda", "ujlipotvaros", "weak"],
+  // 2026-12-12: Memento Park (Budafok, about 7 km south-west of the centre): a weak link to Gellért Hill only.
+  ["budafok", "gellert-hill", "weak"],
 ];
 
 function symmetric(links: typeof LINKS): ClusterCompatibilityMap {
@@ -214,10 +216,20 @@ export const LONG_TRIP_PLACE_IDS: ReadonlySet<string> = new Set(["house-of-terro
 export const TEN_DAY_FROM_DAYS = 8;
 export const TEN_DAY_PLACE_IDS: ReadonlySet<string> = new Set(["dohany-street-synagogue", "ludwig-museum", "pinball-museum", "aquincum"]);
 const HELD_OUT_FROM_TEN_DAYS = ["buda-arboretum"];
-function budapestPlacesNotForTrip(days: number, request?: { relevance: ((placeId: string) => number) | null; surpriseMe: boolean }): ReadonlySet<string> {
-  if (days < LONG_TRIP_FROM_DAYS) return new Set([...LONG_TRIP_PLACE_IDS, ...TEN_DAY_PLACE_IDS]);
-  if (days < TEN_DAY_FROM_DAYS) return new Set([...kindMismatchPlaces(days, request), ...HELD_OUT_PLACE_IDS, ...TEN_DAY_PLACE_IDS]);
-  return new Set([...kindMismatchPlaces(days, request), ...HELD_OUT_FROM_TEN_DAYS]);
+/**
+ * 2026-12-12 (owner: «زيد اماكن بودابست»): extra places used only on the SECOND build of the check before payment (planPreflight.ts), when
+ * the normal plan of a judged request failed the check: plans that pass today stay exactly as they are (adding the places to every build
+ * fixed 51 judged requests but broke 58 others). Every other build uses the same places as before; they can still be added by hand.
+ * The ice rink is seasonal: dated trips only.
+ */
+export const JUDGED_ONLY_PLACE_IDS: ReadonlySet<string> = new Set(["budapest-eye", "city-park-ice-rink", "natural-history-museum", "fiumei-road-cemetery", "pal-volgyi-cave", "memento-park"]);
+const DATED_ONLY_JUDGED_PLACE_IDS = ["city-park-ice-rink"];
+type NotForTripRequest = { relevance: ((placeId: string) => number) | null; surpriseMe: boolean; withExtraPlaces?: boolean; dates?: readonly string[] | null };
+function budapestPlacesNotForTrip(days: number, request?: NotForTripRequest): ReadonlySet<string> {
+  const notJudged = request?.withExtraPlaces ? (request.dates?.length ? [] : DATED_ONLY_JUDGED_PLACE_IDS) : [...JUDGED_ONLY_PLACE_IDS];
+  if (days < LONG_TRIP_FROM_DAYS) return new Set([...LONG_TRIP_PLACE_IDS, ...TEN_DAY_PLACE_IDS, ...notJudged]);
+  if (days < TEN_DAY_FROM_DAYS) return new Set([...kindMismatchPlaces(days, request), ...HELD_OUT_PLACE_IDS, ...TEN_DAY_PLACE_IDS, ...notJudged]);
+  return new Set([...kindMismatchPlaces(days, request), ...HELD_OUT_FROM_TEN_DAYS, ...notJudged]);
 }
 
 /**
@@ -541,7 +553,7 @@ const DAY_BUILDER_CONFIG: DayBuilderConfig = {
 const ROUTE_CONFIG: RouteConfig = {
   clusterAdjacency: BUDAPEST_CLUSTER_COMPATIBILITY,
   // Buda first (Castle Hill, Gellért Hill), across the river, then Pest from the river eastwards; the evening cruise ends a day.
-  clusterDirectionalOrder: ["buda-hills", "szemlohegy", "castle-hill", "gellert-hill", "margaret-island", "lipotvaros", "belvaros", "terezvaros", "erzsebetvaros", "palotanegyed", "ferencvaros", "kerepes", "city-park"],
+  clusterDirectionalOrder: ["buda-hills", "szemlohegy", "castle-hill", "gellert-hill", "margaret-island", "lipotvaros", "belvaros", "terezvaros", "erzsebetvaros", "palotanegyed", "ferencvaros", "kerepes", "city-park", "budafok"],
   sameClusterOrderHints: {
     // North to south along the hill, then down the Castle Garden Bazaar stairs to the river.
     "castle-hill": ["fishermans-bastion", "matthias-church-exterior", "buda-castle-terraces", "castle-museum", "hungarian-national-gallery", "varkert-bazar"],
@@ -569,6 +581,8 @@ const CLUSTER_LABEL_AR: Record<string, string> = {
   // 2026-12-03 (up to 10 days): the areas of the places added for 8+-day trips.
   ujlipotvaros: "Újlipótváros",
   obuda: "Óbuda",
+  // 2026-12-12: Memento Park.
+  budafok: "Memento Park",
 };
 
 /** Conditional activities (no planner metadata): shown as suggestions on a day that visits their area, with their condition. */
@@ -708,6 +722,8 @@ const DESTINATION_CONFIG: DestinationConfig = {
 const CLUSTER_CENTROIDS: Record<string, GeoPoint> = (() => {
   const sums = new Map<string, { lat: number; lng: number; n: number }>();
   for (const meta of BUDAPEST_PLANNER_METADATA) {
+    // The judged-only places (2026-12-12) do not move an area's centre: the stay of every other trip resolves as before.
+    if (JUDGED_ONLY_PLACE_IDS.has(meta.placeId)) continue;
     const point = BUDAPEST_PLACE_COORDINATES[meta.placeId];
     if (!point) continue;
     const sum = sums.get(meta.cluster) ?? { lat: 0, lng: 0, n: 0 };
@@ -828,7 +844,7 @@ const HOLIDAY_UNCONFIRMED_PLACE_IDS = ["hungarian-national-museum", "hungarian-n
 const HOLIDAY_UNCONFIRMED_PER_DAY = 2;
 function holidayUnconfirmedCandidateIds(): string[] {
   const first = HOLIDAY_UNCONFIRMED_PLACE_IDS;
-  const rest = BUDAPEST_PLANNER_METADATA.filter((m) => !first.includes(m.placeId) && m.placeId !== CRUISE_ID && !HELD_OUT_PLACE_IDS.includes(m.placeId) && !TEN_DAY_PLACE_IDS.has(m.placeId))
+  const rest = BUDAPEST_PLANNER_METADATA.filter((m) => !first.includes(m.placeId) && m.placeId !== CRUISE_ID && !HELD_OUT_PLACE_IDS.includes(m.placeId) && !TEN_DAY_PLACE_IDS.has(m.placeId) && !JUDGED_ONLY_PLACE_IDS.has(m.placeId))
     .filter((m) => !BUDAPEST_PLACES.foodPlaces.some((f) => f.id === m.placeId))
     .sort((a, b) => b.priority - a.priority || a.placeId.localeCompare(b.placeId))
     .map((m) => m.placeId);

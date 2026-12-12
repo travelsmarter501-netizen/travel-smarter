@@ -327,34 +327,8 @@ export const BUDAPEST_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
 // ── Guide-only: attractions (owner research 2026-11-30; each page re-read 2026-11-30) ─────────────────────────────────────────
 // The Museum of Ethnography (2026-12-02) and the Dohány Street Synagogue (2026-12-03, up to 10 days) moved to the planner (same ids, texts and photos). Memento Park is also PROPOSED for the planner (docs/budapest/long-trips-8-10.md, not approved). If the
 // planner adds them, it must use these ids and these entries are removed (the data check fails while both exist), so nothing is duplicated.
-type GuideAttractionInput = Omit<Attraction, "mapsUrl" | "appleMapsUrl" | "lastVerified"> & { mapsQuery: string };
-function guideAttraction(a: GuideAttractionInput): Attraction {
-  const { mapsQuery, ...rest } = a;
-  return { ...rest, ...maps(mapsQuery), lastVerified: CHECKED_30 };
-}
-export const BUDAPEST_GUIDE_ATTRACTIONS: Attraction[] = [
-  guideAttraction({
-    id: "memento-park",
-    image: "/images-budapest/guide/attr-memento.jpg",
-    ...commons("Memento Park, Budapest 01.jpg", "Pudelek", "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0"),
-    name: "Memento Park",
-    description: "حديقة فيها تماثيل الحقبة الشيوعية اللي انشالت من شوارع المدينة، برّا المركز.",
-    whyRecommend: "لمحبي التاريخ: قصة القرن العشرين بالمدينة بمكان واحد.",
-    areaId: "budafok-teteny",
-    duration: "60–90 دقيقة جوّا (تقدير، بدون المواصلات)",
-    priceType: "paid",
-    priceText: "3,000 فورنت (بالغ) · طالب 1,800 · تحت 14 سنة 1,200 · تحت 6 ببلاش",
-    bookingStatus: "بدون حجز",
-    bestTime: "النهار، بالطقس الناشف",
-    tip: "بعيد عن المركز (الحي 22). الأرض مش مستوية والمكان مش مجهّز لكراسي العجلات. التذكرة لزيارة وحدة بيوم الشراء.",
-    mustSee: false,
-    address: "Balatoni út – Szabadkai utca, 1223 Budapest",
-    coordinates: { lat: 47.4263652, lng: 18.9989299 }, // Google Maps place, 2026-11-30
-    officialUrl: "https://www.mementopark.hu/en/",
-    hours: statedHours("نوفمبر–أبريل يوميًا 10:00–16:00 · مايو–أكتوبر يوميًا 10:00–18:00", "https://www.mementopark.hu/en/tickets/", "mementopark.hu (official)", CHECKED_30),
-    mapsQuery: "Memento Park Budapest",
-  }),
-];
+// 2026-12-12: Memento Park moved to the planner's list (budapestPlaces.ts, same id, texts and photo); no guide-only attraction is left.
+export const BUDAPEST_GUIDE_ATTRACTIONS: Attraction[] = [];
 
 // ── Guide-only: experiences (official sites, read 2026-11-29) ─────────────────────────────────────────────────────────────────────
 export const BUDAPEST_GUIDE_EXPERIENCES: Experience[] = [
@@ -559,26 +533,7 @@ export const BUDAPEST_GUIDE_EXPERIENCES: Experience[] = [
     lastVerified: CHECKED_06,
     ...maps("Kossuth Lajos tér hajóállomás"),
   },
-  // Outdoors (the chairlift above).
-  {
-    id: "pal-volgyi-cave",
-    image: "/images-budapest/guide/exp-pal-volgyi.jpg",
-    ...commons("Pál-völgyi-barlang, 38.jpg", "Christo", "CC BY-SA 4.0", CC_BY_SA_4),
-    name: "Pál-völgyi Cave (Pál-völgyi-barlang)",
-    categoryId: "outdoors",
-    tags: ["nature", "unique"],
-    description: "مغارة كلسية بتلال Buda، جولة مع دليل حوالي ساعة و500 متر، فيها درج وممرات ضيقة. الحرارة جوّا 11 درجة. الجولات بالهنغاري ومع تطبيق صوتي بالإنجليزي. مش مناسبة لصعوبات الحركة. اشترِ التذكرة قبل الجولة بـ10 دقايق على الأقل.",
-    ageRequirement: "ممنوع تحت 5 سنين وتحت طول 115 سم",
-    area: "Pálvölgy (تلال Buda)",
-    address: "Szépvölgyi út 162, 1025 Budapest",
-    priceText: "3,900 فورنت · مخفّض 2,800 · مع مغارة Szemlő-hegyi 5,900 / 4,700",
-    priceVaries: false,
-    bookingRequired: false,
-    hours: statedHours("الثلاثاء–الأحد 10:00–16:00 (جولة كل ساعة) · مسكّر الإثنين إلا بالأعياد · مسكّر 24–26 و31 ديسمبر و1 يناير", "https://www.dunaipoly.hu/en/places/interpretation-sites/pal-volgyi-cave", "dunaipoly.hu (Duna-Ipoly National Park, official)", CHECKED_06),
-    officialUrl: "https://www.dunaipoly.hu/en/places/interpretation-sites/pal-volgyi-cave",
-    lastVerified: CHECKED_06,
-    ...maps("Pál-völgyi-barlang Szépvölgyi út 162"),
-  },
+  // Outdoors (the chairlift above). 2026-12-12: the Pál-völgyi Cave moved to the planner's list (same id and photo), shown with the attractions.
   {
     id: "advent-bazilika",
     image: "/images-budapest/guide/exp-advent-bazilika.jpg",
@@ -932,9 +887,8 @@ const AREA_PHOTO_FROM: Record<string, string> = {
 };
 
 /** A guide-only area for Memento Park (district XXII), which lies outside every planner area. */
-const GUIDE_ONLY_AREAS: Area[] = [
-  { id: "budafok-teteny", name: "Budafok-Tétény (الحي 22)", description: "جنوب غرب المدينة، برّا المركز.", image: "", attractionIds: [], ...maps("Budafok-Tétény") },
-];
+// 2026-12-12: Budafok-Tétény is now a planner area (Memento Park moved to the planner's list).
+const GUIDE_ONLY_AREAS: Area[] = [];
 
 /**
  * The areas the guide shows: COPIES of the planner's areas (the planner's own objects are never changed) whose attractionIds also list the

@@ -25,6 +25,7 @@ import { SUNSET_ESTIMATE_BY_MONTH } from "./budapestDaylight";
 const VERIFIED = "2026-11-13";
 
 const ALL_WEEKDAYS: Weekday[] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+const WEEKDAYS_ALL: Weekday[] = ["monday", "tuesday", "wednesday", "thursday", "friday"];
 const TUE_TO_SUN: Weekday[] = ["tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 
 function everyDay(...ranges: [string, string][]): WeeklySchedule {
@@ -51,20 +52,22 @@ function maps(query: string) {
 
 // ── Areas ──────────────────────────────────────────────────────────────────────────────────────────
 export const BUDAPEST_AREAS: Area[] = [
-  { id: "lipotvaros", name: "Lipótváros", description: "حي البرلمان والكاتدرائية على ضفة Pest.", image: "", ...maps("Lipótváros"), attractionIds: ["parliament-exterior", "shoes-on-the-danube", "st-stephens-basilica", "chain-bridge", "liberty-square"] },
+  { id: "lipotvaros", name: "Lipótváros", description: "حي البرلمان والكاتدرائية على ضفة Pest.", image: "", ...maps("Lipótváros"), attractionIds: ["parliament-exterior", "shoes-on-the-danube", "st-stephens-basilica", "chain-bridge", "liberty-square", "budapest-eye"] },
   { id: "belvaros", name: "Belváros", description: "وسط Pest القديم: Váci utca والسوق المركزي.", image: "", ...maps("Belváros"), attractionIds: ["danube-promenade", "liberty-bridge"] },
   { id: "castle-hill", name: "Budavár", description: "تلة القلعة على ضفة Buda.", image: "", ...maps("Budavár"), attractionIds: ["fishermans-bastion", "matthias-church-exterior", "hungarian-national-gallery", "castle-museum", "buda-castle-terraces", "varkert-bazar"] },
   { id: "gellert-hill", name: "Gellért-hegy", description: "تلة Gellért وCitadella فوق النهر.", image: "", ...maps("Gellért Hill"), attractionIds: ["citadella", "buda-arboretum"] },
   { id: "terezvaros", name: "Terézváros", description: "شارع Andrássy ودار الأوبرا.", image: "", ...maps("Terézváros"), attractionIds: ["opera-house-tour", "house-of-terror"] },
   { id: "buda-hills", name: "Budai-hegység (Normafa)", description: "تلال Buda الحرجية: Normafa وتلة János.", image: "", ...maps("Normafa"), attractionIds: ["normafa-loop"] },
-  { id: "szemlohegy", name: "Szemlőhegy", description: "تلة Szemlő بضفة Buda: مغارة Szemlő-hegyi.", image: "", ...maps("Szemlőhegy"), attractionIds: ["szemlo-hegyi-cave"] },
-  { id: "ferencvaros", name: "Ferencváros – Józsefváros", description: "جنوب شرق وسط Pest: مركز ذكرى الهولوكوست والحديقة النباتية.", image: "", ...maps("Ferencváros"), attractionIds: ["holocaust-memorial-center", "fuveszkert", "ludwig-museum"] },
+  { id: "szemlohegy", name: "Szemlőhegy", description: "تلة Szemlő بضفة Buda: مغارة Szemlő-hegyi.", image: "", ...maps("Szemlőhegy"), attractionIds: ["szemlo-hegyi-cave", "pal-volgyi-cave"] },
+  { id: "ferencvaros", name: "Ferencváros – Józsefváros", description: "جنوب شرق وسط Pest: مركز ذكرى الهولوكوست والحديقة النباتية.", image: "", ...maps("Ferencváros"), attractionIds: ["holocaust-memorial-center", "fuveszkert", "ludwig-museum", "natural-history-museum", "fiumei-road-cemetery"] },
   { id: "erzsebetvaros", name: "Erzsébetváros", description: "الحي اليهودي التاريخي.", image: "", ...maps("Erzsébetváros"), attractionIds: ["dohany-street-synagogue"] },
   { id: "palotanegyed", name: "Palotanegyed", description: "حي المتحف الوطني.", image: "", ...maps("Palotanegyed"), attractionIds: ["hungarian-national-museum"] },
-  { id: "city-park", name: "Városliget", description: "حديقة المدينة وساحة الأبطال.", image: "", ...maps("Városliget"), attractionIds: ["heroes-square", "vajdahunyad-castle", "budapest-zoo", "house-of-music", "museum-of-fine-arts", "museum-of-ethnography"] },
+  { id: "city-park", name: "Városliget", description: "حديقة المدينة وساحة الأبطال.", image: "", ...maps("Városliget"), attractionIds: ["heroes-square", "vajdahunyad-castle", "budapest-zoo", "house-of-music", "museum-of-fine-arts", "museum-of-ethnography", "city-park-ice-rink"] },
   { id: "margaret-island", name: "Margitsziget", description: "الجزيرة الخضرا بنص الدانوب.", image: "", ...maps("Margaret Island"), attractionIds: ["margaret-island"] },
   // 2026-12-03 (up to 10 days): two areas for the places added for trips of 8+ days.
   { id: "ujlipotvaros", name: "Újlipótváros", description: "حي سكني بـPest قدّام جزيرة مارغريت: متحف الفليبر.", image: "", ...maps("Újlipótváros"), attractionIds: ["pinball-museum"] },
+  // 2026-12-12: Memento Park's area (moved from the guide's own list with the park).
+  { id: "budafok-teteny", name: "Budafok-Tétény (الحي 22)", description: "جنوب غرب المدينة، برّا المركز: Memento Park.", image: "", ...maps("Budafok-Tétény"), attractionIds: ["memento-park"] },
   { id: "obuda", name: "Óbuda", description: "شمال Buda: آثار Aquincum الرومانية.", image: "", ...maps("Óbuda"), attractionIds: ["aquincum"] },
 ];
 
@@ -746,6 +749,134 @@ export const BUDAPEST_ATTRACTIONS: Attraction[] = [
     hours: fixed(days(TUE_TO_SUN, ["10:00", "16:00"]), "https://www.aquincum.hu/en/latogatoknak/hasznos-informaciok/nyitva-tartas/", "aquincum.hu (official)"),
     coordinates: { lat: 47.5627729, lng: 19.0487021 }, // Google Maps place "Aquincum Museum", 2026-12-03
   }),
+  // ── 2026-12-12 (owner: «زيد اماكن بودابست»): six places for the trips judged before payment only (8+ days, dated trips over the year-end
+  // holidays, nature-only trips of 3+ days: budapestCityModule.ts JUDGED_ONLY_PLACE_IDS), so every other trip is built as before. Hours
+  // read on each place's own site on 2026-12-12 (docs/budapest/places-2026-12-12.md). Memento Park and the Pál-völgyi Cave moved here from
+  // the guide's own lists (same ids, photos and sources), so the guide shows one entry each.
+  attraction({
+    id: "budapest-eye",
+    name: "Budapest Eye (Óriáskerék)",
+    mapsQuery: "Budapest Eye Erzsébet tér",
+    description: "عجلة دوّارة بارتفاع 65 متر بساحة Erzsébet، جنب الكاتدرائية. الدورة حوالي 8 دقايق بكابينة مسكّرة ودافية.",
+    whyRecommend: "إطلالة على وسط Pest والكاتدرائية من فوق، وأحلى بالمسا مع الأضواء.",
+    areaId: "lipotvaros",
+    duration: "نص ساعة مع الدور",
+    priceType: "paid",
+    bookingStatus: "بدون حجز",
+    bestTime: "المسا",
+    tip: "فاتحة كل أيام السنة: الأحد–الخميس 11:00–23:00، الجمعة والسبت 11:00–24:00. التذكرة من الشباك جنب العجلة.",
+    officialUrl: "https://oriaskerek.com/",
+    mustSee: false,
+    address: "Erzsébet tér, 1051 Budapest",
+    priceText: "4,900 HUF (بالغ)",
+    // oriaskerek.com, /latogatoi-informaciok/ and /gyakran-ismetelt-kerdesek/ (read 2026-12-12): Mon-Thu and Sun 11:00-23:00, Fri-Sat
+    // 11:00-24:00, "open every day of the year (365 days)"; standard ticket 4,900 HUF; the ride about 8 minutes.
+    hours: fixed({ ...days(["monday", "tuesday", "wednesday", "thursday", "sunday"], ["11:00", "23:00"]), ...days(["friday", "saturday"], ["11:00", "24:00"]) }, "https://oriaskerek.com/latogatoi-informaciok/", "oriaskerek.com (official): open every day of the year"),
+    coordinates: { lat: 47.4981503, lng: 19.0520441 }, // Google Maps place "Ferris Wheel of Budapest", 2026-12-12
+  }),
+  attraction({
+    id: "city-park-ice-rink",
+    name: "City Park Ice Rink (Városligeti Műjégpálya)",
+    mapsQuery: "Városligeti Műjégpálya Olof Palme sétány 5",
+    description: "حلبة تزلج على الجليد بالهوا الطلق بحديقة المدينة، قدّام قلعة Vajdahunyad. من أكبر حلبات أوروبا وأقدمها.",
+    whyRecommend: "تجربة شتوية ممتعة للكل، والمكان حلو كتير بالليل مع الأضواء.",
+    areaId: "city-park",
+    duration: "ساعة ونص",
+    priceType: "paid",
+    bookingStatus: "يفضل مسبقًا",
+    bestTime: "العصر أو المسا",
+    tip: "بتفتح بموسم الشتا بس، لحد آخر فبراير 2027. التزلج بفترتين باليوم، والحلبة بتسكّر بيناتهن. الشباك بيسكّر قبل آخر الفترة بساعة. استئجار الزلاجات 3,500 HUF مع تأمين 2,000 HUF. بفترة الأعياد بتنصح الحلبة تشتري التذكرة أونلاين.",
+    officialUrl: "https://mujegpalya.hu/jegyarak-es-nyitvatartas/",
+    mustSee: false,
+    address: "Olof Palme sétány 5, 1146 Budapest",
+    priceText: "3,500 HUF (بالغ) · 4,500 HUF بالويكند وعطلة الأعياد",
+    // mujegpalya.hu/jegyarak-es-nyitvatartas/ and /teli-szuneti-nyitvatartas-2026/ (the holiday table is an image, read 2026-12-12; the same
+    // hours are on the Google Maps place): sessions Mon-Fri 9:00-13:00 and 17:00-21:00, Sat 10:00-14:00 and 16:00-21:00, Sun 10:00-14:00 and
+    // 16:00-20:00; tickets valid to the end of the ice season, no later than 1 March 2027. Dated hours: PLANNING_HOURS.
+    hours: fixed({ ...days(WEEKDAYS_ALL, ["09:00", "13:00"], ["17:00", "21:00"]), ...days(["saturday"], ["10:00", "14:00"], ["16:00", "21:00"]), ...days(["sunday"], ["10:00", "14:00"], ["16:00", "20:00"]) }, "https://mujegpalya.hu/jegyarak-es-nyitvatartas/", "mujegpalya.hu (official): winter season 2026/27"),
+    coordinates: { lat: 47.5147653, lng: 19.0799971 }, // Google Maps place "City Park Ice Rink & Boating", 2026-12-12
+  }),
+  attraction({
+    id: "natural-history-museum",
+    name: "Hungarian Natural History Museum (Magyar Természettudományi Múzeum)",
+    mapsQuery: "Magyar Természettudományi Múzeum Ludovika tér",
+    description: "متحف التاريخ الطبيعي: هيكل حوت كبير معلّق بالمدخل، حديقة ديناصورات، وقاعات عن الحيوانات والنباتات وطبيعة حوض الكاربات.",
+    whyRecommend: "متحف تفاعلي بيحبه الكبار والصغار، وبيكمّل أي رحلة طبيعة جوّا المدينة.",
+    areaId: "ferencvaros",
+    duration: "ساعتين",
+    priceType: "paid",
+    bookingStatus: "بدون حجز",
+    bestTime: "أي وقت بالنهار",
+    tip: "الثلاثاء–الأحد 9:00–17:00، آخر دخول 16:30. مسكّر الإثنين.",
+    officialUrl: "https://www.nhmus.hu/",
+    mustSee: false,
+    address: "Ludovika tér 2-6, 1083 Budapest",
+    priceText: "3,000 HUF (بالغ)",
+    // nhmus.hu/kapcsolat/ and /araink/ (read 2026-12-12): Tue-Sun 9:00-17:00, last entry 16:30, Monday closed; adult 3,000 HUF.
+    hours: fixed(days(TUE_TO_SUN, ["09:00", "17:00"]), "https://www.nhmus.hu/kapcsolat/", "nhmus.hu (official)"),
+    coordinates: { lat: 47.4827268, lng: 19.0852419 }, // Google Maps place, 2026-12-12
+  }),
+  attraction({
+    id: "fiumei-road-cemetery",
+    name: "Fiumei Road Cemetery (Fiumei úti sírkert / Kerepesi temető)",
+    mapsQuery: "Fiumei úti sírkert",
+    description: "مقبرة تاريخية كبيرة متل حديقة، فيها مدافن كبار شخصيات المجر ومنحوتات فنية بين الشجر.",
+    whyRecommend: "مشوار هادي بين الفن والتاريخ، وقليل السيّاح.",
+    areaId: "ferencvaros",
+    duration: "ساعة وربع",
+    priceType: "free",
+    bookingStatus: "بدون حجز",
+    bestTime: "النهار",
+    tip: "الدخول مجاني. من نوفمبر لفبراير 7:30–17:00، ومن مايو ليوليو 7:00–20:00. المدخل الرئيسي على Fiumei út.",
+    officialUrl: "https://fiumeiutisirkert.nori.gov.hu/",
+    mustSee: false,
+    address: "Fiumei út 16-18, 1086 Budapest",
+    priceText: "مجاني",
+    // fiumeiutisirkert.nori.gov.hu (read 2026-12-12): monthly hours (PLANNING_HOURS); free entry. Holiday dates not on the page.
+    hours: fixed(everyDay(["07:30", "17:00"]), "https://fiumeiutisirkert.nori.gov.hu/", "fiumeiutisirkert.nori.gov.hu (official, NÖRI)"),
+    coordinates: { lat: 47.4959556, lng: 19.0844018 }, // Google Maps place "Fiumei Road Graveyard" (main gate, Fiumei út), 2026-12-12
+  }),
+  attraction({
+    id: "pal-volgyi-cave",
+    name: "Pál-völgyi Cave (guided tour)",
+    mapsQuery: "Pál-völgyi-barlang Szépvölgyi út 162",
+    description: "مغارة كلسية بتلال Buda: جولة مع دليل حوالي ساعة و500 متر بين الصواعد والهوابط، فيها درج وممرات ضيقة.",
+    whyRecommend: "أجمل مغاور بودابست، وتجربة طبيعة مختلفة تحت الأرض.",
+    areaId: "szemlohegy",
+    duration: "ساعة",
+    priceType: "paid",
+    bookingStatus: "بدون حجز",
+    bestTime: "أي وقت بالنهار",
+    tip: "جولة كل ساعة على الربع (10:15، 11:15…)، اشتري التذكرة قبلها بـ10 دقايق. الحرارة جوّا 11°م: خذ جاكيت. ممنوع تحت 5 سنين وتحت 115 سم. مسكّرة الإثنين.",
+    officialUrl: "https://www.dunaipoly.hu/en/places/interpretation-sites/pal-volgyi-cave",
+    mustSee: false,
+    address: "Szépvölgyi út 162, 1025 Budapest",
+    priceText: "3,900 HUF (بالغ) · مخفّض 2,800",
+    // dunaipoly.hu (Duna-Ipoly National Park, official; read 2026-12-12): Tue-Sun, guided tours hourly at :15 from 10:15, about 1 hour; closed
+    // Mondays (except holidays) and 24-26 Dec, 31 Dec, 1 Jan. Planned with the last start at 15:15 (the page also says 10:00-16:00).
+    hours: fixed(days(TUE_TO_SUN, ["10:15", "16:15"]), "https://www.dunaipoly.hu/en/places/interpretation-sites/pal-volgyi-cave", "dunaipoly.hu (official, Duna-Ipoly National Park): tours on the quarter hour"),
+    coordinates: { lat: 47.5328767, lng: 19.0161206 }, // Google Maps place "Palvolgyi Cave", 2026-12-12
+  }),
+  attraction({
+    id: "memento-park",
+    name: "Memento Park",
+    mapsQuery: "Memento Park Budapest",
+    description: "حديقة فيها تماثيل الحقبة الشيوعية اللي انشالت من شوارع المدينة، برّا المركز.",
+    whyRecommend: "لمحبي التاريخ: قصة القرن العشرين بالمدينة بمكان واحد.",
+    areaId: "budafok-teteny",
+    duration: "ساعة ونص",
+    priceType: "paid",
+    bookingStatus: "بدون حجز",
+    bestTime: "النهار، بالطقس الناشف",
+    tip: "من نوفمبر لأبريل كل يوم 10:00–16:00، ومن مايو لأكتوبر 10:00–18:00. بالحي 22، جنوب غرب المدينة. الأرض مش مستوية والمكان مش مجهّز لكراسي العجلات.",
+    officialUrl: "https://www.mementopark.hu/en/",
+    mustSee: false,
+    address: "Balatoni út – Szabadkai utca, 1223 Budapest",
+    priceText: "3,000 HUF (بالغ) · طالب 1,800 · تحت 14 سنة 1,200 · تحت 6 مجاني",
+    // mementopark.hu/jegyek/ and /en/tickets/ (read 2026-12-12): Nov-Apr daily 10:00-16:00, May-Oct daily 10:00-18:00 (PLANNING_HOURS).
+    hours: fixed(everyDay(["10:00", "16:00"]), "https://www.mementopark.hu/en/tickets/", "mementopark.hu (official)"),
+    coordinates: { lat: 47.4263652, lng: 18.9989299 }, // Google Maps place, 2026-11-30
+  }),
 ];
 
 // ── Experiences ────────────────────────────────────────────────────────────────────────────────────
@@ -899,6 +1030,48 @@ function yearEndHolidaysUnconfirmed(fromYear: number, why: string): HoursDateExc
 }
 
 const PLANNING_HOURS: Record<string, PlanningHours> = {
+  // ── 2026-12-12: the six places for judged trips (see BUDAPEST_ATTRACTIONS). Holiday dates a site does not publish are planning exclusions.
+  "city-park-ice-rink": {
+    dateExceptions: [
+      { from: "2026-12-15", to: "2026-12-15", hours: [{ open: "09:00", close: "13:00" }, { open: "16:00", close: "20:00" }], override: true, note: "official holiday table (mujegpalya.hu, read 2026-12-12)" },
+      { from: "2026-12-16", to: "2026-12-18", hours: R("17:00", "21:00"), override: true, note: "official: mornings closed to individual visitors" },
+      { from: "2026-12-21", to: "2026-12-23", hours: [{ open: "10:00", close: "14:00" }, { open: "16:00", close: "21:00" }], override: true, note: "official winter-break hours" },
+      { from: "2026-12-24", to: "2026-12-24", closed: true, note: "official: closed 24 December" },
+      { from: "2026-12-25", to: "2026-12-26", hours: [{ open: "10:00", close: "14:00" }, { open: "16:00", close: "21:00" }], override: true, note: "official winter-break hours" },
+      { from: "2026-12-27", to: "2026-12-27", hours: [{ open: "10:00", close: "14:00" }, { open: "16:00", close: "20:30" }], override: true, note: "official (night skating 21:30-00:30 is a separate ticket, not planned)" },
+      { from: "2026-12-28", to: "2026-12-30", hours: [{ open: "10:00", close: "14:00" }, { open: "16:00", close: "21:00" }], override: true, note: "official winter-break hours" },
+      { from: "2026-12-31", to: "2026-12-31", hours: R("10:00", "14:00"), override: true, note: "official: 31 December 10:00-14:00 only" },
+      { from: "2027-01-01", to: "2027-01-01", hours: R("16:00", "21:00"), override: true, note: "official: 1 January 16:00-21:00 only" },
+      { from: "2027-01-02", to: "2027-01-03", hours: [{ open: "10:00", close: "14:00" }, { open: "16:00", close: "21:00" }], override: true, note: "official winter-break hours" },
+      { from: "2027-03-01", to: "2099-12-31", closed: true, note: "PLANNING EXCLUSION (not a closure): the 2026/27 ice season ends no later than 1 March 2027; no later season published" },
+    ],
+    conflict: "Outdoor ice; sessions with a midday break. Planned on dated trips only (the season).",
+  },
+  "natural-history-museum": {
+    lastEntry: "16:30",
+    dateExceptions: [...yearEndHolidaysUnconfirmed(2026, "nhmus.hu publishes no holiday hours, checked 2026-12-12")],
+  },
+  "fiumei-road-cemetery": {
+    // fiumeiutisirkert.nori.gov.hu (read 2026-12-12): Nov-Feb 7:30-17:00; Mar 7:00-17:30; Apr 7:00-19:00; May-Jul 7:00-20:00; Aug 7:00-19:00;
+    // Sep 7:00-18:00; Oct 7:00-17:00.
+    seasonalSchedules: [
+      season("11-01", "02-29", everyDay(["07:30", "17:00"])), season("03-01", "03-31", everyDay(["07:00", "17:30"])), season("04-01", "04-30", everyDay(["07:00", "19:00"])),
+      season("05-01", "07-31", everyDay(["07:00", "20:00"])), season("08-01", "08-31", everyDay(["07:00", "19:00"])), season("09-01", "09-30", everyDay(["07:00", "18:00"])),
+      season("10-01", "10-31", everyDay(["07:00", "17:00"])),
+    ],
+    dateExceptions: [...yearEndHolidaysUnconfirmed(2026, "fiumeiutisirkert.nori.gov.hu publishes no holiday hours, checked 2026-12-12")],
+  },
+  "pal-volgyi-cave": {
+    dateExceptions: Array.from({ length: 15 }, (_, k) => 2026 + k).flatMap((year): HoursDateException[] => [
+      { from: `${year}-12-24`, to: `${year}-12-26`, closed: true, note: "official: closed 24-26 December" },
+      { from: `${year}-12-31`, to: `${year + 1}-01-01`, closed: true, note: "official: closed 31 December and 1 January" },
+    ]),
+    conflict: "Guided tours only (Hungarian, English audio app); minimum age 5 and height 115 cm; not for reduced mobility.",
+  },
+  "memento-park": {
+    seasonalSchedules: [season("11-01", "04-30", everyDay(["10:00", "16:00"])), season("05-01", "10-31", everyDay(["10:00", "18:00"]))],
+    dateExceptions: [...yearEndHolidaysUnconfirmed(2026, "mementopark.hu publishes no holiday hours, checked 2026-12-12")],
+  },
   "hungarian-national-gallery": {
     // Planning hours: the building is open 10:00-18:00, but the halls start closing at 17:30 (top floor), so a visit is planned to END by
     // 17:30; last entry 17:00 (en.mng.hu/opening-hours/, read by us 2026-11-13). Customers see the hours text of the place.

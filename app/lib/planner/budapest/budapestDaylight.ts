@@ -69,6 +69,13 @@ export const BUDAPEST_DAYLIGHT: Record<string, { class: DaylightClass; evidence:
   "ludwig-museum": { class: "evening", evidence: "Indoors; its official hours apply." },
   "pinball-museum": { class: "evening", evidence: "Indoors (a basement arcade), open into the evening; its official hours apply." },
   aquincum: { class: "needs", evidence: "An open-air archaeological park with official hours (aquincum.hu): winter 10:00-16:00, last entry 15:30; the park only when dry." },
+  // 2026-12-12 (judged trips only).
+  "budapest-eye": { class: "evening", evidence: "Closed heated cabins, open to 23:00-24:00 (oriaskerek.com); the lit city is the evening view." },
+  "city-park-ice-rink": { class: "evening", evidence: "A floodlit rink with evening sessions to 20:00-21:00 (mujegpalya.hu); its session hours apply." },
+  "natural-history-museum": { class: "evening", evidence: "Indoors; its official hours apply." },
+  "fiumei-road-cemetery": { class: "needs", evidence: "An open-air historic cemetery among trees, with official monthly hours (fiumeiutisirkert.nori.gov.hu); a walk after dark is not planned." },
+  "pal-volgyi-cave": { class: "evening", evidence: "Underground, guided tour; its official tour times apply." },
+  "memento-park": { class: "needs", evidence: "An open-air statue park with official hours (mementopark.hu): 10:00-16:00 from November to April." },
   fuveszkert: { class: "needs", evidence: "A garden with official hours (fuveszkert.org): it closes at 16:00 in winter and 17:00 in summer, so the hours keep it in daylight. No rule beyond the hours." },
 };
 

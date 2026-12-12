@@ -79,27 +79,42 @@ export async function preflightPersonalizedPlan(
   options: { judgeAsAlternative?: boolean } = {},
 ): Promise<PlanPreflightResult> {
   if (!getCityPlannerModule(destinationId)?.rejectEmptyDays) return { ok: true, accepted: null };
-  let plan: V2Plan;
-  try {
-    const generated = await generateBarcelonaPlanV2({
-      destinationId,
-      dateMode: answers.dateMode,
-      durationDays: answers.durationDays,
-      arrivalDate: answers.arrivalDate,
-      departureDate: answers.departureDate,
-      interests: answers.interests,
-      surpriseMe: answers.surpriseMe,
-      accommodation: answers.accommodation,
-    });
-    if (!generated.ok) return { ok: false, code: "plan_not_buildable" };
-    plan = generated.data;
-  } catch {
-    return { ok: false, code: "plan_not_buildable" };
-  }
+  const build = async (withExtraPlaces: boolean): Promise<V2Plan | null> => {
+    try {
+      const generated = await generateBarcelonaPlanV2({
+        destinationId,
+        dateMode: answers.dateMode,
+        durationDays: answers.durationDays,
+        arrivalDate: answers.arrivalDate,
+        departureDate: answers.departureDate,
+        interests: answers.interests,
+        surpriseMe: answers.surpriseMe,
+        accommodation: answers.accommodation,
+        ...(withExtraPlaces ? { withExtraPlaces: true } : {}),
+      });
+      return generated.ok ? generated.data : null;
+    } catch {
+      return null;
+    }
+  };
   const required = acceptanceRequired(destinationId, answers) || (destinationId === "budapest" && options.judgeAsAlternative === true);
-  if (required) {
-    const verdict = judgeBudapestPlan(plan, { interests: answers.interests, surpriseMe: answers.surpriseMe });
-    const failing = verdict.days.find((day) => !day.pass);
+  const firstFailing = (plan: V2Plan) => judgeBudapestPlan(plan, { interests: answers.interests, surpriseMe: answers.surpriseMe }).days.find((day) => !day.pass);
+  let plan = await build(false);
+  if (!required) {
+    if (!plan) return { ok: false, code: "plan_not_buildable" };
+  } else {
+    let failing = plan ? firstFailing(plan) : undefined;
+    // 2026-12-12: a judged request whose normal plan fails is built once more with the city's extra places (Budapest:
+    // JUDGED_ONLY_PLACE_IDS); that plan is judged the same way and, when it passes, is the one stored and delivered.
+    if (!plan || failing) {
+      const second = await build(true);
+      const secondFailing = second ? firstFailing(second) : undefined;
+      if (second && !secondFailing) {
+        plan = second;
+        failing = undefined;
+      }
+    }
+    if (!plan) return { ok: false, code: "plan_not_buildable" };
     if (failing) return { ok: false, code: "plan_day_refused", day: { dayNumber: failing.dayNumber, date: failing.date, reason: budapestRefusalReason(failing.failures) } };
   }
   return { ok: true, accepted: { plan, answersHash: personalizedAnswersHash(destinationId, answers), checkVersion: BUDAPEST_ACCEPTANCE_VERSION, required } };
