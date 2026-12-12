@@ -887,6 +887,7 @@ const AREA_PHOTO_FROM: Record<string, string> = {
 };
 
 /** A guide-only area for Memento Park (district XXII), which lies outside every planner area. */
+const GUIDE_EXPERIENCE_IDS: ReadonlySet<string> = new Set(BUDAPEST_GUIDE_EXPERIENCES.map((e) => e.id));
 // 2026-12-12: Budafok-Tétény is now a planner area (Memento Park moved to the planner's list).
 const GUIDE_ONLY_AREAS: Area[] = [];
 
@@ -956,7 +957,8 @@ export const budapestGuide: DestinationGuideContent = {
 
   // Planner places (read from the planner's data, same ids).
   // The planner's attractions (same objects, same ids), then the guide-only ones.
-  attractions: [...BUDAPEST_PLACES.attractions, ...BUDAPEST_GUIDE_ATTRACTIONS],
+  // 2026-12-12: Rudas and Lukács are planner places now, but the guide keeps them with its baths (experiences): not repeated here.
+  attractions: [...BUDAPEST_PLACES.attractions.filter((a) => !GUIDE_EXPERIENCE_IDS.has(a.id)), ...BUDAPEST_GUIDE_ATTRACTIONS],
   // The guide's display areas (guideAreas below): the planner's areas with the guide-only attractions added to them, plus Memento Park's
   // own area; an area with no attraction at all (Belváros today) is left out so it never opens an empty page.
   areas: guideAreas(),

@@ -75,6 +75,9 @@ export const BUDAPEST_DAYLIGHT: Record<string, { class: DaylightClass; evidence:
   "natural-history-museum": { class: "evening", evidence: "Indoors; its official hours apply." },
   "fiumei-road-cemetery": { class: "needs", evidence: "An open-air historic cemetery among trees, with official monthly hours (fiumeiutisirkert.nori.gov.hu); a walk after dark is not planned." },
   "pal-volgyi-cave": { class: "evening", evidence: "Underground, guided tour; its official tour times apply." },
+  "szechenyi-bath": { class: "evening", evidence: "Thermal pools, open into the evening (to 20:00-22:00, szechenyibath.hu); its pool hours apply." },
+  "rudas-baths": { class: "evening", evidence: "Indoor Turkish bath and pools, open into the evening (rudasfurdo.hu); its pool hours apply." },
+  "lukacs-baths": { class: "evening", evidence: "Thermal pools, open into the evening (lukacsfurdo.hu); its pool hours apply." },
   "memento-park": { class: "needs", evidence: "An open-air statue park with official hours (mementopark.hu): 10:00-16:00 from November to April." },
   fuveszkert: { class: "needs", evidence: "A garden with official hours (fuveszkert.org): it closes at 16:00 in winter and 17:00 in summer, so the hours keep it in daylight. No rule beyond the hours." },
 };

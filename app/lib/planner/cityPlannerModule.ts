@@ -313,7 +313,7 @@ export type CityPlannerModule = {
    * Optional (2026-11-21, Budapest): places that a NEW plan of `days` days is not built with (still offered by the "add" button). Lets a
    * city add places for longer trips without changing the plans of the lengths it already sells. Unset = every place.
    */
-  placesNotForTrip?: (days: number, request?: { relevance: ((placeId: string) => number) | null; surpriseMe: boolean; withExtraPlaces?: boolean; dates?: readonly string[] | null }) => ReadonlySet<string>;
+  placesNotForTrip?: (days: number, request?: { relevance: ((placeId: string) => number) | null; surpriseMe: boolean; withExtraPlaces?: boolean; withBaths?: boolean; dates?: readonly string[] | null }) => ReadonlySet<string>;
   /**
    * Optional (2026-12-01, Budapest): module fields for a trip of `days` days, applied once per new plan (v2CityPipeline) and per saved plan
    * (savedPlanCity), so an edit is timed like the plan was built. Lets a city change timing for longer trips without changing the plans of

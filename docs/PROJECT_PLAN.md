@@ -618,7 +618,15 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   from the guide's own lists). Used only on a SECOND build in the check before payment, after the normal plan failed
   (planPreflight.ts, `withExtraPlaces`, `JUDGED_ONLY_PLACE_IDS`): adding them to every build fixed 51 but broke 58. With the second build:
   refused 200 -> 149 of 397 (51 now pass, 0 now refused; 8-10 days 60 -> 34, holiday 2-7 days 137 -> 112, nature only 45 -> 45). Normal
-  plans byte-identical (300 sample plans, 3 cities). Sources: docs/budapest/places-2026-12-12.md. Not added: Zugliget Chairlift, baths.
+  plans byte-identical (300 sample plans, 3 cities). Sources: docs/budapest/places-2026-12-12.md. Not added: Zugliget Chairlift.
+  **LIVE:** main 64de2af, dpl_DYyryGXdNsPMPpZrV3Sw1fzrNAt6 (READY, no runtime errors). Rollback target: dpl_2UGRyZ8FtigLRXjqJEZjdfYzQgPi (6f1c661).
+- **Budapest baths in plans for judged requests (2026-12-12, NOT published).** Owner «حط الحمامات بلخطط» (reverses the 2026-11-13 rule
+  for these baths). Széchenyi (was a suggestion only), Rudas and Lukács (moved from the guide's experiences; the guide keeps them there).
+  A THIRD build before payment (`withBaths`), after the normal plan and the build with the six places both failed. Pool hours (exit 20
+  min before closing), last entry 1 h before; official holiday hours (Széchenyi 24/26/31 Dec closing not published: planning exclusions);
+  Rudas planned only at mixed times outside 14 Dec-6 Jan (co-ed every day inside). Refused 149 -> 107 of 397 (42 more pass, 0 newly
+  refused; nature only 45 -> 35). Normal plans: same stops, times, meals, titles (300 sample); Széchenyi's name lost "(conditional)" and
+  its suggestion now follows its official holiday hours (shown on 1 Jan, hidden on 24/26/31 Dec).
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).
 - **Image rights:** confirm the source and licence of `bunkers-del-carmel.jpg` and `sagrada-familia.jpg`, and add the attribution that the Wikimedia Commons photos (Mercat de la Sagrada Família, Recinte de Sant Pau) require, or replace them.

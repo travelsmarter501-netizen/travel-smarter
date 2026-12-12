@@ -93,6 +93,11 @@ export const BUDAPEST_PLANNER_METADATA: PlannerPlaceMetadata[] = [
   place("fiumei-road-cemetery", "kerepes", [3, 7, 6, 2, 1, 0], 4, "daytime", 75),
   { ...place("pal-volgyi-cave", "szemlohegy", [4, 2, 8, 3, 6, 0], 5, "daytime", 60), showWindow: { everyMinutes: 60, offsetMinutes: 15, minutes: 1, maxWaitMinutes: 59, missNoteAr: "الجولات كل ساعة على الربع، من 10:15.", listSessions: true } },
   place("memento-park", "budafok", [4, 8, 2, 1, 3, 0], 4, "daytime", 90),
+  // 2026-12-12 (owner: «حط الحمامات بلخطط»): the baths, judged trips only. Lengths: the official guide's 2.5-3 h for Széchenyi (planned
+  // 150), Rudas 150, Lukács 120 (a quieter, smaller bath).
+  place("szechenyi-bath", "city-park", [8, 3, 3, 10, 7, 0], 7, "afternoon", 150),
+  place("rudas-baths", "gellert-hill", [6, 5, 2, 10, 6, 0], 6, "afternoon", 150),
+  place("lukacs-baths", "margaret-island", [4, 4, 2, 10, 4, 0], 5, "afternoon", 120),
 ];
 
 /**

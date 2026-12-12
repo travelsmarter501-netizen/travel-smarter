@@ -401,7 +401,7 @@ export const BUDAPEST_ATTRACTIONS: Attraction[] = [
   // ── Suggestions only (no planner metadata: never scheduled, never offered by "add") ──────────────
   attraction({
     id: "szechenyi-bath",
-    name: "Széchenyi Thermal Bath (conditional)",
+    name: "Széchenyi Thermal Bath",
     mapsQuery: "Széchenyi Thermal Bath",
     description: "أشهر حمّام حراري ببودابست، مسابح داخلية وخارجية، مختلط بلباس سباحة.",
     whyRecommend: "تجربة الحمّامات الحرارية.",
@@ -749,6 +749,49 @@ export const BUDAPEST_ATTRACTIONS: Attraction[] = [
     hours: fixed(days(TUE_TO_SUN, ["10:00", "16:00"]), "https://www.aquincum.hu/en/latogatoknak/hasznos-informaciok/nyitva-tartas/", "aquincum.hu (official)"),
     coordinates: { lat: 47.5627729, lng: 19.0487021 }, // Google Maps place "Aquincum Museum", 2026-12-03
   }),
+  // ── 2026-12-12 (owner: «حط الحمامات بلخطط», reversing the 2026-11-13 rule for these baths): Rudas and Lukács for judged trips only
+  // (JUDGED_ONLY_PLACE_IDS, the second build before payment), like Széchenyi. Moved from the guide's own lists (same ids and photos); the guide
+  // keeps showing them with the baths (budapest-guide.ts). Hours from each bath's official opening-hours page (read 2026-12-12; the same
+  // holiday hours are on Google Maps). The planner uses the pool hours (pools vacated 20 min before closing) and the cash desk (closes 1 h
+  // before closing): PLANNING_HOURS.
+  attraction({
+    id: "rudas-baths",
+    name: "Rudas Baths (Rudas Gyógyfürdő)",
+    mapsQuery: "Rudas Gyógyfürdő Döbrentei tér 9",
+    description: "حمّام حراري تاريخي من القرن 16 على ضفة Buda، فيه حمّام تركي تحت قبة، ومسابح حرارية وجاكوزي على السطح بإطلالة على الدانوب.",
+    whyRecommend: "أجمل حمّام تركي ببودابست، والجاكوزي على السطح من أحلى الإطلالات على المدينة.",
+    areaId: "gellert-hill",
+    duration: "ساعتين ونص",
+    priceType: "paid",
+    bookingStatus: "يفضل مسبقًا",
+    bestTime: "بعد الظهر",
+    tip: "ممنوع تحت 14 سنة. مختلط بلباس سباحة: من 14 ديسمبر 2026 لـ6 يناير 2027 كل يوم، وبباقي السنة الحمّام التركي للرجال بس الأربعاء وصبح الإثنين والخميس والجمعة، وللنساء بس الثلاثاء. الشباك بيسكّر قبل الإغلاق بساعة، والطلوع من الأحواض قبله بـ20 دقيقة.",
+    officialUrl: "https://www.rudasfurdo.hu/en/opening-hours",
+    mustSee: false,
+    address: "Döbrentei tér 9, 1013 Budapest",
+    priceText: "12,000 HUF (الإثنين–الخميس) · 15,000 (الجمعة–الأحد) · 16,000 (الفترات المميزة)",
+    hours: fixed({ monday: [{ open: "06:00", close: "22:00" }], ...days(["tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"], ["06:00", "20:00"]) }, "https://www.rudasfurdo.hu/en/opening-hours", "rudasfurdo.hu (official opening hours)"),
+    coordinates: { lat: 47.4891599, lng: 19.0479716 }, // Google Maps place "Rudas Thermal Bath", 2026-12-12
+  }),
+  attraction({
+    id: "lukacs-baths",
+    name: "Lukács Baths (Lukács Gyógyfürdő)",
+    mapsQuery: "Lukács Gyógyfürdő Frankel Leó út 25",
+    description: "حمّام حراري بضفة Buda قريب من جسر Margaret، فيه مسابح داخلية وخارجية وساونا، أهدى وأقل سيّاح من Széchenyi.",
+    whyRecommend: "حمّام حراري محلي وهادي، بيستعمله أهل المدينة.",
+    areaId: "margaret-island",
+    duration: "ساعتين",
+    priceType: "paid",
+    bookingStatus: "بدون حجز",
+    bestTime: "بعد الظهر",
+    tip: "مختلط بلباس سباحة. الشباك بيسكّر قبل الإغلاق بساعة، والطلوع من الأحواض قبله بـ20 دقيقة. من 18 ديسمبر 2026 لـ6 يناير 2027 بساعات وأسعار نهاية الأسبوع.",
+    officialUrl: "https://www.lukacsfurdo.hu/en/opening-hours",
+    mustSee: false,
+    address: "Frankel Leó út 25–29, 1023 Budapest",
+    priceText: "7,000 HUF (الإثنين–الخميس) · 8,000 (الجمعة–الأحد والأعياد)",
+    hours: fixed({ ...days(["monday", "wednesday", "thursday", "friday", "saturday", "sunday"], ["07:00", "19:00"]), tuesday: [{ open: "07:00", close: "22:00" }] }, "https://www.lukacsfurdo.hu/en/opening-hours", "lukacsfurdo.hu (official opening hours)"),
+    coordinates: { lat: 47.5177775, lng: 19.0368998 }, // Google Maps place "Lukacs Baths", 2026-12-12
+  }),
   // ── 2026-12-12 (owner: «زيد اماكن بودابست»): six places for the trips judged before payment only (8+ days, dated trips over the year-end
   // holidays, nature-only trips of 3+ days: budapestCityModule.ts JUDGED_ONLY_PLACE_IDS), so every other trip is built as before. Hours
   // read on each place's own site on 2026-12-12 (docs/budapest/places-2026-12-12.md). Memento Park and the Pál-völgyi Cave moved here from
@@ -1030,6 +1073,33 @@ function yearEndHolidaysUnconfirmed(fromYear: number, why: string): HoursDateExc
 }
 
 const PLANNING_HOURS: Record<string, PlanningHours> = {
+  // ── 2026-12-12: the baths (pools vacated 20 min before closing; cash desk closes 1 h before).
+  "rudas-baths": {
+    // Outside 14 Dec-6 Jan the Turkish bath is single-gender on Tuesday (women), Wednesday (men) and Monday, Thursday, Friday to 10:45 (men):
+    // the planner uses only the mixed times (Mon from 11:00 to 21:40, Thu-Fri 11:00-19:40, Sat-Sun 6:00-19:40), never Tuesday or Wednesday.
+    seasonalSchedules: [season("01-01", "12-31", { monday: [{ open: "11:00", close: "21:40" }], ...days(["thursday", "friday"], ["11:00", "19:40"]), ...days(WEEKEND, ["06:00", "19:40"]) })],
+    lastEntry: "19:00",
+    dateExceptions: [
+      { from: "2026-12-14", to: "2026-12-23", hours: R("06:00", "19:40"), override: true, note: "official rudasfurdo.hu: co-ed every day 14 Dec 2026-6 Jan 2027 (pools to 19:40)" },
+      { from: "2026-12-24", to: "2026-12-24", hours: R("06:00", "12:40"), override: true, note: "official: 24 Dec 6:00-13:00" },
+      { from: "2026-12-25", to: "2026-12-26", hours: R("10:00", "19:40"), override: true, note: "official: 25-26 Dec 10:00-20:00" },
+      { from: "2026-12-27", to: "2026-12-30", hours: R("06:00", "19:40"), override: true, note: "official: co-ed every day" },
+      { from: "2026-12-31", to: "2026-12-31", hours: R("06:00", "17:40"), override: true, note: "official: 31 Dec 6:00-18:00 (the night session is not planned)" },
+      { from: "2027-01-01", to: "2027-01-01", hours: R("10:00", "19:40"), override: true, note: "official: 1 Jan 10:00-20:00" },
+      { from: "2027-01-02", to: "2027-01-06", hours: R("06:00", "19:40"), override: true, note: "official: co-ed every day to 6 Jan" },
+    ],
+    conflict: "Age 14+. Single-gender Turkish bath sessions outside 14 Dec-6 Jan (planned only at mixed times).",
+  },
+  "lukacs-baths": {
+    seasonalSchedules: [season("01-01", "12-31", { ...days(["monday", "wednesday", "thursday", "friday", "saturday", "sunday"], ["07:00", "18:40"]), tuesday: [{ open: "07:00", close: "21:40" }] })],
+    lastEntry: "18:00",
+    dateExceptions: [
+      { from: "2026-12-24", to: "2026-12-24", hours: R("07:00", "12:40"), override: true, note: "official lukacsfurdo.hu: 24 Dec 7:00-13:00" },
+      { from: "2026-12-25", to: "2026-12-26", hours: R("10:00", "18:40"), override: true, note: "official: 25-26 Dec 10:00-19:00" },
+      { from: "2026-12-31", to: "2026-12-31", hours: R("07:00", "17:40"), override: true, note: "official: 31 Dec 7:00-18:00" },
+      { from: "2027-01-01", to: "2027-01-01", hours: R("08:00", "19:40"), override: true, note: "official: 1 Jan 8:00-20:00" },
+    ],
+  },
   // ── 2026-12-12: the six places for judged trips (see BUDAPEST_ATTRACTIONS). Holiday dates a site does not publish are planning exclusions.
   "city-park-ice-rink": {
     dateExceptions: [
@@ -1233,7 +1303,24 @@ const PLANNING_HOURS: Record<string, PlanningHours> = {
     seasonalSchedules: [season("03-01", "10-23", everyDay(["08:00", "18:00"])), season("10-24", "02-29", everyDay(["08:00", "16:00"]))],
     conflict: "Upper garden (Ménesi út 44) weekdays only; the planner uses the lower garden's hours. No year-end closure published (the page lists holidays as open for the lower garden).",
   },
-  "szechenyi-bath": { conflict: "Suggestion only (age 14+). Pools vacated 20 min before closing." },
+  "szechenyi-bath": {
+    // 2026-12-12 (owner: baths in plans; judged trips only, JUDGED_ONLY_PLACE_IDS). Official szechenyibath.hu/opening-hours (read 2026-12-12):
+    // pools Mon-Thu 7:00-19:40, Fri 7:00-21:40, Sat-Sun 8:00-19:40; cash desks close 1 h before closing. 21 Dec-3 Jan from 8:00; 25 Dec and
+    // 1 Jan 10:00-20:00; 26 Dec from 10:00 and 24, 31 Dec without a published closing time: planning exclusions.
+    seasonalSchedules: [season("01-01", "12-31", { ...days(["monday", "tuesday", "wednesday", "thursday"], ["07:00", "19:40"]), friday: [{ open: "07:00", close: "21:40" }], ...days(WEEKEND, ["08:00", "19:40"]) })],
+    lastEntry: "19:00",
+    dateExceptions: [
+      { from: "2026-12-21", to: "2026-12-23", hours: R("08:00", "19:40"), override: true, note: "official: from 8:00 in the holiday season (21 Dec-3 Jan)" },
+      { from: "2026-12-24", to: "2026-12-24", closed: true, note: "PLANNING EXCLUSION (not a closure): 24 Dec closing time not published (szechenyibath.hu, read 2026-12-12)" },
+      { from: "2026-12-25", to: "2026-12-25", hours: R("10:00", "19:40"), override: true, note: "official: 25 Dec 10:00-20:00" },
+      { from: "2026-12-26", to: "2026-12-26", closed: true, note: "PLANNING EXCLUSION (not a closure): 26 Dec opens 10:00, closing time not published" },
+      { from: "2026-12-27", to: "2026-12-30", hours: R("08:00", "19:40"), override: true, note: "official: from 8:00 in the holiday season" },
+      { from: "2026-12-31", to: "2026-12-31", closed: true, note: "PLANNING EXCLUSION (not a closure): 31 Dec closing time not published" },
+      { from: "2027-01-01", to: "2027-01-01", hours: R("10:00", "19:40"), override: true, note: "official: 1 Jan 10:00-20:00" },
+      { from: "2027-01-02", to: "2027-01-03", hours: R("08:00", "19:40"), override: true, note: "official: from 8:00 in the holiday season" },
+    ],
+    conflict: "Age 14+ (since 1 August 2025). Mixed, in swimwear.",
+  },
   // ── 2026-12-03 (up to 10 days; sources in the places' own comments above) ──
   "dohany-street-synagogue": {
     // Last entry one hour before closing (15:00 Sun-Thu; on Friday a visit has to end by 14:00 anyway). Closed 24-25 Dec. 26 and 31 Dec,

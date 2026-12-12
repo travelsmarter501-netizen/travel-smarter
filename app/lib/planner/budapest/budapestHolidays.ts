@@ -131,8 +131,9 @@ export const BUDAPEST_INDOOR_PLACE_IDS: ReadonlySet<string> = new Set([
   // 2026-12-12 (judged trips only).
   "budapest-eye", "natural-history-museum", "pal-volgyi-cave",
 ]);
+
 /** Aquincum (2026-12-03): a museum building and an open-air archaeological park (open only when dry). */
-export const BUDAPEST_MIXED_PLACE_IDS: ReadonlySet<string> = new Set(["budapest-zoo", "danube-legend-cruise", "aquincum"]);
+export const BUDAPEST_MIXED_PLACE_IDS: ReadonlySet<string> = new Set(["budapest-zoo", "danube-legend-cruise", "aquincum", "szechenyi-bath", "rudas-baths", "lukacs-baths"]);
 export function budapestRoof(placeId: string): "indoor" | "mixed" | "outdoor" {
   return BUDAPEST_INDOOR_PLACE_IDS.has(placeId) ? "indoor" : BUDAPEST_MIXED_PLACE_IDS.has(placeId) ? "mixed" : "outdoor";
 }

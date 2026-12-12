@@ -222,11 +222,13 @@ const HELD_OUT_FROM_TEN_DAYS = ["buda-arboretum"];
  * fixed 51 judged requests but broke 58 others). Every other build uses the same places as before; they can still be added by hand.
  * The ice rink is seasonal: dated trips only.
  */
-export const JUDGED_ONLY_PLACE_IDS: ReadonlySet<string> = new Set(["budapest-eye", "city-park-ice-rink", "natural-history-museum", "fiumei-road-cemetery", "pal-volgyi-cave", "memento-park"]);
+export const JUDGED_ONLY_PLACE_IDS: ReadonlySet<string> = new Set(["budapest-eye", "city-park-ice-rink", "natural-history-museum", "fiumei-road-cemetery", "pal-volgyi-cave", "memento-park", "szechenyi-bath", "rudas-baths", "lukacs-baths"]);
 const DATED_ONLY_JUDGED_PLACE_IDS = ["city-park-ice-rink"];
-type NotForTripRequest = { relevance: ((placeId: string) => number) | null; surpriseMe: boolean; withExtraPlaces?: boolean; dates?: readonly string[] | null };
+/** The baths (owner 2026-12-12): only on the THIRD build before payment, after the build with the other extra places failed too. */
+const BATH_PLACE_IDS = ["szechenyi-bath", "rudas-baths", "lukacs-baths"];
+type NotForTripRequest = { relevance: ((placeId: string) => number) | null; surpriseMe: boolean; withExtraPlaces?: boolean; withBaths?: boolean; dates?: readonly string[] | null };
 function budapestPlacesNotForTrip(days: number, request?: NotForTripRequest): ReadonlySet<string> {
-  const notJudged = request?.withExtraPlaces ? (request.dates?.length ? [] : DATED_ONLY_JUDGED_PLACE_IDS) : [...JUDGED_ONLY_PLACE_IDS];
+  const notJudged = request?.withExtraPlaces ? [...(request.dates?.length ? [] : DATED_ONLY_JUDGED_PLACE_IDS), ...(request.withBaths ? [] : BATH_PLACE_IDS)] : [...JUDGED_ONLY_PLACE_IDS];
   if (days < LONG_TRIP_FROM_DAYS) return new Set([...LONG_TRIP_PLACE_IDS, ...TEN_DAY_PLACE_IDS, ...notJudged]);
   if (days < TEN_DAY_FROM_DAYS) return new Set([...kindMismatchPlaces(days, request), ...HELD_OUT_PLACE_IDS, ...TEN_DAY_PLACE_IDS, ...notJudged]);
   return new Set([...kindMismatchPlaces(days, request), ...HELD_OUT_FROM_TEN_DAYS, ...notJudged]);
@@ -685,6 +687,8 @@ export function budapestDayText(placeIds: readonly string[], dayNumber: number, 
 
 function presentBudapestPlan(plan: GeneratedPlannerPlan): PresentedPlannerPlan {
   const usedTitles = new Set<string>();
+  // A conditional suggestion is not shown when the plan already visits that place (the baths of judged trips, 2026-12-12).
+  const scheduled = new Set(plan.days.flatMap((day) => day.stops.map((stop) => stop.placeId)));
   const byDay: PlannerDayPresentation[] = plan.days.map((day) => {
     const placeIds = day.stops.map((stop) => stop.placeId);
     const clusterIds = dayClustersByWeight(placeIds);
@@ -698,7 +702,7 @@ function presentBudapestPlan(plan: GeneratedPlannerPlan): PresentedPlannerPlan {
       })),
       ...(day.goalSuggestionPlaceIds ?? []).map((placeId) => ({ placeId, type: "experience" as const, reason: "تسوّق قريب من مسارك إذا حابب" })),
       ...(day.freeTimePlaceIds ?? []).map((placeId) => ({ placeId, type: "experience" as const, reason: "قريب من مسارك إذا حابب" })),
-      ...clusterIds.flatMap((cluster) => CONDITIONAL_BY_CLUSTER[cluster] ?? []).filter((c) => !day.hiddenSuggestionIds?.includes(c.placeId)).map((c) => ({ placeId: c.placeId, type: "experience" as const, reason: c.reason })),
+      ...clusterIds.flatMap((cluster) => CONDITIONAL_BY_CLUSTER[cluster] ?? []).filter((c) => !day.hiddenSuggestionIds?.includes(c.placeId) && !scheduled.has(c.placeId)).map((c) => ({ placeId: c.placeId, type: "experience" as const, reason: c.reason })),
     ];
     return { title, summary, optionalNearby };
   });
