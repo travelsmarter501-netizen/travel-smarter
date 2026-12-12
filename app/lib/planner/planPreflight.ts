@@ -12,6 +12,7 @@ import {
   judgeBudapestPlan,
   type BudapestRefusalReason,
 } from "./budapest/budapestPlanAcceptance";
+import { repairBudapestPlan } from "./budapest/budapestPlanRepair";
 
 /**
  * Before payment (owner, 2026-12-03): for a city that opts in (`rejectEmptyDays`, Budapest), the request's plan is built once on the
@@ -108,12 +109,26 @@ export async function preflightPersonalizedPlan(
     // 2026-12-12: a judged request whose normal plan fails is built again with the city's extra places (Budapest:
     // JUDGED_ONLY_PLACE_IDS), first without the baths, then with them; each plan is judged the same way and the first that passes is
     // the one stored and delivered. A request that passes with fewer places is never built with more.
+    const builds: V2Plan[] = plan ? [plan] : [];
     for (const withBaths of [false, true]) {
       if (plan && !failing) break;
       const next = await build(true, withBaths);
       if (next && !firstFailing(next)) {
         plan = next;
         failing = undefined;
+      } else if (next) builds.push(next);
+    }
+    // Still failing: fill the failing days of each build in the same order (normal, extra places, baths) with places the trip does not use
+    // yet, like the customer's add button (budapestPlanRepair.ts); the first repaired plan that passes is the one stored and delivered.
+    const city = getCityPlannerModule(destinationId);
+    if ((!plan || failing) && city) {
+      for (const candidate of builds) {
+        const repaired = repairBudapestPlan(city, candidate, { interests: answers.interests, surpriseMe: answers.surpriseMe });
+        if (repaired) {
+          plan = repaired;
+          failing = undefined;
+          break;
+        }
       }
     }
     if (!plan) return { ok: false, code: "plan_not_buildable" };
