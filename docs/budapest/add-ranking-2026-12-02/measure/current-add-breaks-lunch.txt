@@ -1,0 +1,33 @@
+== nature-6-flex:4:great-market-hall flex weekday undefined
+   09:00-09:45 citadella
+   10:10-10:25 liberty-bridge
+   10:50-11:20 danube-promenade
+   12:30-13:45 [lunch] fakanal
+  after (cur): meal:fakanal
+   09:00-09:45 citadella
+   10:10-10:25 liberty-bridge
+   10:50-11:20 danube-promenade
+   12:00-13:00 great-market-hall
+   13:30-14:30 [lunch] fakanal
+== popular-10-flex:4:fuveszkert flex weekday undefined
+   09:00-09:15 liberty-bridge
+   09:35-10:20 vaci-utca
+   10:35-11:05 danube-promenade
+   12:30-13:45 [lunch] fakanal
+  after (cur): meal:fakanal
+   09:00-09:15 liberty-bridge
+   09:35-10:20 vaci-utca
+   10:35-11:05 danube-promenade
+   12:00-13:00 fuveszkert
+   13:45-14:30 [lunch] fakanal
+== culture-9-flex:6:gozsdu-udvar flex weekday undefined
+   09:00-09:15 liberty-bridge
+   09:40-10:10 danube-promenade
+   10:45-11:45 great-market-hall
+   12:30-13:45 [lunch] fakanal
+  after (cur): meal:fakanal
+   09:00-09:15 liberty-bridge
+   09:40-10:10 danube-promenade
+   10:45-11:45 great-market-hall
+   12:15-12:45 gozsdu-udvar
+   13:30-14:30 [lunch] fakanal

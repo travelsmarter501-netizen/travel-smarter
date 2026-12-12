@@ -13,7 +13,7 @@ import type { V2PlannerInterest } from "./v2PlannerTypes";
 
 /**
  * The traveller's request as saved with the plan (preferences_json: interests, surprise me). Used to rank the places offered for adding
- * (cities with addAtBestPosition and placeRelevance). Absent (a plan saved without interests): the offer is ranked as before.
+ * (cities with placeRelevance and addAtBestPosition or addRankedByInterests). Absent (a plan saved without interests): the offer is ranked as before.
  */
 export type AddRequest = { interests: readonly V2PlannerInterest[]; surpriseMe: boolean };
 
@@ -159,10 +159,11 @@ export function addCandidates(city: CityPlannerModule, base: V2Plan, customizati
     const rank = closeness(meta.cluster);
     if (rank !== null) ranked.push({ id: meta.placeId, rank, tie: -meta.priority });
   }
-  // Cities with addAtBestPosition and placeRelevance, when the plan carries the traveller's interests: places that match the request
-  // (relevance at least the city's threshold) come first, then the rest; inside each, the order above (nearness, then priority), and the
-  // stronger match first among equals. Nearness and a valid time stay required for every place offered (below).
-  const relevance = request && city.addAtBestPosition && city.placeRelevance ? city.placeRelevance(request.interests, request.surpriseMe) : null;
+  // Cities with placeRelevance and addAtBestPosition or addRankedByInterests, when the plan carries the traveller's interests: places that
+  // match the request (relevance at least the city's threshold) come first, then the rest; inside each, the order above (nearness, then
+  // priority), and the stronger match first among equals. Nearness and a valid time stay required for every place offered (below).
+  const ranksByInterests = city.addAtBestPosition || city.addRankedByInterests;
+  const relevance = request && ranksByInterests && city.placeRelevance ? city.placeRelevance(request.interests, request.surpriseMe) : null;
   const threshold = city.relevanceThreshold ?? 5;
   const matches = (id: string) => (relevance && relevance(id) >= threshold ? 1 : 0);
   ranked.sort((a, b) => matches(b.id) - matches(a.id) || a.rank - b.rank || (relevance ? relevance(b.id) - relevance(a.id) : 0) || a.tie - b.tie || a.id.localeCompare(b.id));

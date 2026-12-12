@@ -267,6 +267,12 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   the catalog size: from 8 days every broad plan uses 32 of 33 places, and 10 days x 4 visits needs ~40 (+10 % room) => ~12 more places.
   Trial merge 10 days: 3.0-3.2 places a day, 9-21 of 30 days under the 4-visit minimum (production 2.0-2.1, 24-30). Proposed 9 places
   read on official sites (+4 whose sites failed today). Nothing added or opened. Details: `docs/budapest/long-trips-8-10.md`.
+  **"Add" button ranking (2026-12-02, separate ticket; measured, waiting for the owner's choice; branch `fix/budapest-add-ranking` from
+  85ae8d3, local only):** today's Budapest offer ignores interests (30% of offers under relevance 3 on 300 plans; nature trips 82%) and
+  tries a place only at the end of the day, which hides the Buda Arboretum on nature-7 (closes 16:00 in winter) and lets 42 offered adds
+  break the day's lunch hours. Recommended: Prague's path (`addAtBestPosition`): 0 off-interest offers, 0 broken days, less travel; cost:
+  days with an offer 50% -> 45% (1-4 days 92% -> 91%) and about half of added places go mid-day (also on live 1-4-day plans). No app
+  change yet; generation, Prague and Barcelona verified identical. Details: `docs/budapest/add-ranking-2026-12-02/README.md`.
   2026-11-22 review rounds (local, not committed): fixes B and C (`docs/budapest/data/long-trips/fixes-2026-11-22b/`, `fixes-2026-11-22c/`):
   plan choice measures the scheduled program only (optional cards change nothing: 0 of 697 variants), optional dinners never repeat a dinner
   or any scheduled lunch, route distance through scheduled meals (no partial sums), whole-trip long-wait moves and baseline lost time (the two

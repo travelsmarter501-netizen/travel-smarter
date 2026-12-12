@@ -1,0 +1,160 @@
+== culture-7
+ d1 2026-12-07 [belvaros,gellert-hill]
+   cur        : vaci-utca(2), gozsdu-udvar(2)
+   rank       : 
+   rankNoFloor: vaci-utca(2), gozsdu-udvar(2)
+   best       : 
+   bestNoFloor: vaci-utca(2), gozsdu-udvar(2)
+ d2 2026-12-08 [terezvaros]
+   cur        : gozsdu-udvar(2)
+   rank       : 
+   rankNoFloor: gozsdu-udvar(2)
+   best       : 
+   bestNoFloor: gozsdu-udvar(2 mid)
+ d3 2026-12-09 [lipotvaros,castle-hill]
+   cur        : margaret-island(2), vaci-utca(2)
+   rank       : 
+   rankNoFloor: margaret-island(2), vaci-utca(2)
+   best       : 
+   bestNoFloor: margaret-island(2), vaci-utca(2)
+ d4 2026-12-10 [ferencvaros,palotanegyed]
+   cur        : vaci-utca(2), gozsdu-udvar(2)
+   rank       : 
+   rankNoFloor: vaci-utca(2), gozsdu-udvar(2)
+   best       : fuveszkert(3 mid)
+   bestNoFloor: fuveszkert(3 mid), vaci-utca(2 mid), gozsdu-udvar(2 mid)
+ d5 2026-12-11 [castle-hill]
+   cur        : 
+   rank       : 
+   rankNoFloor: 
+   best       : 
+   bestNoFloor: 
+ d6 2026-12-12 [city-park]
+   cur        : 
+   rank       : 
+   rankNoFloor: 
+   best       : 
+   bestNoFloor: 
+ d7 2026-12-13 [city-park]
+   cur        : 
+   rank       : 
+   rankNoFloor: 
+   best       : 
+   bestNoFloor: budapest-zoo(0 mid)
+== nature-5
+ d1 2026-12-07 [margaret-island,lipotvaros]
+   cur        : castle-museum(2), liberty-square(2), shoes-on-the-danube(2), great-market-hall(0)
+   rank       : 
+   rankNoFloor: castle-museum(2), liberty-square(2), shoes-on-the-danube(2), great-market-hall(0)
+   best       : 
+   bestNoFloor: castle-museum(2), liberty-square(2 mid), shoes-on-the-danube(2 mid), great-market-hall(0)
+ d2 2026-12-08 [ferencvaros,belvaros,gellert-hill]
+   cur        : vaci-utca(0), liberty-square(2), shoes-on-the-danube(2), gozsdu-udvar(0)
+   rank       : 
+   rankNoFloor: vaci-utca(0), liberty-square(2), shoes-on-the-danube(2), gozsdu-udvar(0)
+   best       : 
+   bestNoFloor: vaci-utca(0), liberty-square(2), shoes-on-the-danube(2), gozsdu-udvar(0)
+ d3 2026-12-09 [castle-hill]
+   cur        : hungarian-national-gallery(4), castle-museum(2), liberty-square(2), shoes-on-the-danube(2)
+   rank       : hungarian-national-gallery(4)
+   rankNoFloor: hungarian-national-gallery(4), castle-museum(2), liberty-square(2), shoes-on-the-danube(2)
+   best       : hungarian-national-gallery(4 mid)
+   bestNoFloor: hungarian-national-gallery(4 mid), castle-museum(2 mid), liberty-square(2 mid), shoes-on-the-danube(2 mid)
+ d4 2026-12-10 [buda-hills,szemlohegy]
+   cur        : house-of-terror(0)
+   rank       : 
+   rankNoFloor: house-of-terror(0)
+   best       : 
+   bestNoFloor: 
+ d5 2026-12-11 [city-park]
+   cur        : museum-of-fine-arts(0), house-of-music(0), museum-of-ethnography(0), house-of-terror(0)
+   rank       : 
+   rankNoFloor: museum-of-fine-arts(0), house-of-music(0), museum-of-ethnography(0), house-of-terror(0)
+   best       : 
+   bestNoFloor: museum-of-fine-arts(0), house-of-music(0), museum-of-ethnography(0), house-of-terror(0)
+== nature-7
+ d1 2026-12-07 [belvaros,gellert-hill]
+   cur        : vaci-utca(0), liberty-square(2), shoes-on-the-danube(2), gozsdu-udvar(0)
+   rank       : 
+   rankNoFloor: vaci-utca(0), liberty-square(2), shoes-on-the-danube(2), gozsdu-udvar(0)
+   best       : buda-arboretum(8 mid)
+   bestNoFloor: buda-arboretum(8 mid), great-market-hall(0 mid), vaci-utca(0 mid), liberty-square(2 mid)
+ d2 2026-12-08 [lipotvaros]
+   cur        : hungarian-national-museum(0), shoes-on-the-danube(2), liberty-square(2), great-market-hall(0 PROB)
+   rank       : hungarian-national-gallery(4)
+   rankNoFloor: hungarian-national-museum(0), shoes-on-the-danube(2), liberty-square(2), hungarian-national-gallery(4)
+   best       : hungarian-national-gallery(4)
+   bestNoFloor: hungarian-national-museum(0), shoes-on-the-danube(2 mid), liberty-square(2), hungarian-national-gallery(4)
+ d3 2026-12-09 [castle-hill]
+   cur        : hungarian-national-gallery(4), castle-museum(2), liberty-square(2), shoes-on-the-danube(2)
+   rank       : hungarian-national-gallery(4)
+   rankNoFloor: hungarian-national-gallery(4), castle-museum(2), liberty-square(2), shoes-on-the-danube(2)
+   best       : hungarian-national-gallery(4 mid)
+   bestNoFloor: hungarian-national-gallery(4 mid), castle-museum(2 mid), liberty-square(2 mid), shoes-on-the-danube(2 mid)
+ d4 2026-12-10 [ferencvaros]
+   cur        : holocaust-memorial-center(0), great-market-hall(0), hungarian-national-museum(0), vaci-utca(0)
+   rank       : 
+   rankNoFloor: holocaust-memorial-center(0), great-market-hall(0), hungarian-national-museum(0), vaci-utca(0)
+   best       : 
+   bestNoFloor: holocaust-memorial-center(0), great-market-hall(0), hungarian-national-museum(0), vaci-utca(0)
+ d5 2026-12-11 [szemlohegy,margaret-island]
+   cur        : house-of-terror(0), liberty-square(2), shoes-on-the-danube(2)
+   rank       : 
+   rankNoFloor: house-of-terror(0), liberty-square(2), shoes-on-the-danube(2)
+   best       : 
+   bestNoFloor: house-of-terror(0), liberty-square(2), shoes-on-the-danube(2)
+ d6 2026-12-12 [city-park]
+   cur        : museum-of-fine-arts(0), house-of-music(0), museum-of-ethnography(0), house-of-terror(0)
+   rank       : 
+   rankNoFloor: museum-of-fine-arts(0), house-of-music(0), museum-of-ethnography(0), house-of-terror(0)
+   best       : 
+   bestNoFloor: museum-of-fine-arts(0), house-of-music(0), museum-of-ethnography(0), house-of-terror(0)
+ d7 2026-12-13 [buda-hills]
+   cur        : 
+   rank       : 
+   rankNoFloor: 
+   best       : 
+   bestNoFloor: 
+== all-7
+ d1 2026-12-07 [lipotvaros]
+   cur        : 
+   rank       : 
+   rankNoFloor: 
+   best       : 
+   bestNoFloor: 
+ d2 2026-12-08 [erzsebetvaros,terezvaros]
+   cur        : vajdahunyad-castle(5), arena-mall(8)
+   rank       : arena-mall(8), vajdahunyad-castle(5)
+   rankNoFloor: arena-mall(8), vajdahunyad-castle(5)
+   best       : arena-mall(8), vajdahunyad-castle(5)
+   bestNoFloor: arena-mall(8), vajdahunyad-castle(5)
+ d3 2026-12-09 [belvaros,gellert-hill]
+   cur        : 
+   rank       : 
+   rankNoFloor: 
+   best       : 
+   bestNoFloor: 
+ d4 2026-12-10 [szemlohegy,margaret-island]
+   cur        : 
+   rank       : 
+   rankNoFloor: 
+   best       : 
+   bestNoFloor: 
+ d5 2026-12-11 [buda-hills,castle-hill]
+   cur        : 
+   rank       : 
+   rankNoFloor: 
+   best       : 
+   bestNoFloor: 
+ d6 2026-12-12 [castle-hill]
+   cur        : 
+   rank       : 
+   rankNoFloor: 
+   best       : 
+   bestNoFloor: 
+ d7 2026-12-13 [city-park]
+   cur        : vajdahunyad-castle(5)
+   rank       : vajdahunyad-castle(5)
+   rankNoFloor: vajdahunyad-castle(5)
+   best       : vajdahunyad-castle(5)
+   bestNoFloor: vajdahunyad-castle(5)

@@ -1,0 +1,8 @@
+PASS  seeded row is a valid saved plan: true
+PASS  the seeded plan does not have the museum: false
+PASS  1 add on Monday (closed): add_unavailable / save calls +0 / row unchanged
+PASS  2 add to the House of Music day (day 6): ok / save calls +1
+PASS  2 re-read: the museum is on that day, no timing warning, no schedule problem: true
+PASS  2 re-read: the same day as the action returned: true
+PASS  3 the same place again on another day: add_unavailable / save calls +0 / row unchanged
+ALL PASS: 7 pass, 0 fail

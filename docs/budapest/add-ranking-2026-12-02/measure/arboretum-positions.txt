@@ -1,0 +1,21 @@
+== nature-5 day 2 2026-12-08: fuveszkert 09:00-10:00 > liberty-bridge 10:35-10:50 > danube-promenade 11:15-11:45 > citadella 12:10-12:55 > danube-legend-cruise 15:40-16:40 | meals fakanal 13:45
+   pos 5: arboretum 16:00-16:00 problems [stop:buda-arboretum, order:buda-arboretum] TIMING | fuveszkert 09:00 > liberty-brid 10:35 > danube-prome 11:15 > citadella 12:10 > danube-legen 15:40 > buda-arboret 16:00
+   pos 4: arboretum 15:45-16:00 problems [stop:buda-arboretum] TIMING | fuveszkert 09:00 > liberty-brid 10:35 > danube-prome 11:15 > citadella 12:10 > buda-arboret 15:45 > danube-legen 16:40
+   pos 3: arboretum 14:30-15:30 problems []  | fuveszkert 09:00 > liberty-brid 10:35 > danube-prome 11:15 > buda-arboret 14:30 > citadella 16:00 > danube-legen 17:40
+   pos 2: arboretum 11:30-12:30 problems []  | fuveszkert 09:00 > liberty-brid 10:35 > buda-arboret 11:30 > danube-prome 14:55 > citadella 15:50 > danube-legen 17:20
+   pos 1: arboretum 11:00-12:00 problems []  | fuveszkert 09:00 > buda-arboret 11:00 > liberty-brid 12:30 > danube-prome 14:55 > citadella 15:50 > danube-legen 17:20
+   pos 0: arboretum 09:00-10:00 problems []  | buda-arboret 09:00 > fuveszkert 11:00 > liberty-brid 12:35 > danube-prome 14:55 > citadella 15:50 > danube-legen 17:20
+== all-7 day 3 2026-12-09: danube-promenade 09:00-09:30 > vaci-utca 09:45-10:30 > great-market-hall 11:00-12:00 > liberty-bridge 13:55-14:10 > citadella 14:35-15:20 > danube-legend-cruise 16:20-17:20 | meals fakanal 12:30, new-york-cafe 18:00
+   pos 6: arboretum 16:00-16:00 problems [stop:buda-arboretum, order:buda-arboretum] TIMING | danube-prome 09:00 > vaci-utca 09:45 > great-market 11:00 > liberty-brid 13:55 > citadella 14:35 > danube-legen 16:20 > buda-arboret 16:00
+   pos 5: arboretum 16:00-16:00 problems [stop:buda-arboretum] TIMING | danube-prome 09:00 > vaci-utca 09:45 > great-market 11:00 > liberty-brid 13:55 > citadella 14:35 > buda-arboret 16:00 > danube-legen 16:40
+   pos 4: arboretum 15:00-16:00 problems []  | danube-prome 09:00 > vaci-utca 09:45 > great-market 11:00 > liberty-brid 13:55 > buda-arboret 15:00 > citadella 16:30 > danube-legen 18:00
+   pos 3: arboretum 14:30-15:30 problems []  | danube-prome 09:00 > vaci-utca 09:45 > great-market 11:00 > buda-arboret 14:30 > liberty-brid 16:00 > citadella 16:40 > danube-legen 18:20
+   pos 2: arboretum 11:15-12:15 problems []  | danube-prome 09:00 > vaci-utca 09:45 > buda-arboret 11:15 > great-market 14:45 > liberty-brid 16:00 > citadella 16:40 > danube-legen 18:20
+   pos 1: arboretum 10:15-11:15 problems []  | danube-prome 09:00 > buda-arboret 10:15 > vaci-utca 11:45 > great-market 14:45 > liberty-brid 16:00 > citadella 16:40 > danube-legen 18:20
+   pos 0: arboretum 09:00-10:00 problems []  | buda-arboret 09:00 > danube-prome 10:30 > vaci-utca 11:15 > great-market 14:15 > liberty-brid 15:30 > citadella 16:10 > danube-legen 17:40
+== nature-7 day 1 2026-12-07: danube-promenade 10:30-11:00 > liberty-bridge 11:25-11:40 > citadella 12:05-12:50 > danube-legend-cruise 15:40-16:40 | meals fakanal 13:30
+   pos 4: arboretum 16:00-16:00 problems [stop:buda-arboretum, order:buda-arboretum] TIMING | danube-prome 09:00 > liberty-brid 09:55 > citadella 10:35 > danube-legen 15:40 > buda-arboret 16:00
+   pos 3: arboretum 12:00-13:00 problems []  | danube-prome 09:00 > liberty-brid 09:55 > citadella 10:35 > buda-arboret 12:00 > danube-legen 15:40
+   pos 2: arboretum 11:00-12:00 problems []  | danube-prome 09:00 > liberty-brid 09:55 > buda-arboret 11:00 > citadella 14:30 > danube-legen 16:20
+   pos 1: arboretum 10:15-11:15 problems []  | danube-prome 09:00 > buda-arboret 10:15 > liberty-brid 11:45 > citadella 14:15 > danube-legen 16:20
+   pos 0: arboretum 09:00-10:00 problems []  | buda-arboret 09:00 > danube-prome 10:30 > liberty-brid 11:25 > citadella 12:05 > danube-legen 15:40

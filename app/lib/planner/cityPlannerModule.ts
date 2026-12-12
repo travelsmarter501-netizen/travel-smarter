@@ -303,6 +303,12 @@ export type CityPlannerModule = {
    */
   addAtBestPosition?: boolean;
   /**
+   * Optional, with `placeRelevance` (proposed for Budapest, 2026-12-02; no city sets it yet): the "add" offer is ranked by the saved
+   * request's interests and drops weak matches exactly as for `addAtBestPosition` cities, while the place is still tried and added the
+   * city's own way (at the end of the day; Budapest: its daylight positioning). Cities with `addAtBestPosition` rank this way already.
+   */
+  addRankedByInterests?: boolean;
+  /**
    * Optional (Prague): a customer's move, drag or duration change that would make a place of the day miss its opening hours or last
    * entry (a NEW schedule problem) is refused with "edit_infeasible" and not saved; the screen explains why. Unset: such an edit is
    * saved and the stop shows the "time is tight" warning (Barcelona, Budapest).
