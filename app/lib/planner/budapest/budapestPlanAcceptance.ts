@@ -63,6 +63,12 @@ export type BudapestPlanNotice = { kind: "outdoorDay"; dayNumber: number; date: 
 export type BudapestPlanVerdict = { ok: boolean; days: BudapestDayVerdict[]; notices: BudapestPlanNotice[] };
 
 const ACTIVITY_MINUTES = 180;
+/**
+ * 2026-12-12 (owner: «اعمل الاتنين»): on 24, 25, 26 and 31 December most places close or close early, so a day there needs 2 hours of visits
+ * instead of 3; the plan says it is a holiday (the day note BUDAPEST_HOLIDAY_DAY_NOTE_AR in budapestSeason.ts). The other criteria are unchanged.
+ */
+const HOLIDAY_ACTIVITY_MINUTES = 120;
+const LIGHT_HOLIDAY_MONTH_DAYS: readonly string[] = ["12-24", "12-25", "12-26", "12-31"];
 const WORTH_MINUTES = 45;
 const LONG_MINUTES = 120;
 const WORTH_RELEVANCE = 5;
@@ -149,7 +155,8 @@ export function judgeBudapestPlan(plan: Pick<V2Plan, "days">, request: { interes
     const quality = finalDayQuality(day);
 
     if (stops.length === 0) fail("empty", "no visit");
-    if (activityMinutes < ACTIVITY_MINUTES) fail("activities", `${activityMinutes} min < ${ACTIVITY_MINUTES}`);
+    const minActivity = date && LIGHT_HOLIDAY_MONTH_DAYS.includes(date.slice(5, 10)) ? HOLIDAY_ACTIVITY_MINUTES : ACTIVITY_MINUTES;
+    if (activityMinutes < minActivity) fail("activities", `${activityMinutes} min < ${minActivity}`);
     const worth = stops.filter((s) => s.endMinutes - s.startMinutes >= WORTH_MINUTES && relevance(s.placeId) >= WORTH_RELEVANCE);
     const long = stops.filter((s) => s.endMinutes - s.startMinutes >= LONG_MINUTES && relevance(s.placeId) >= WORTH_RELEVANCE);
     if (worth.length < 2 && long.length < 1) fail("worthwhile", `${worth.length} visit(s) of ${WORTH_MINUTES}+ min with relevance ${WORTH_RELEVANCE}+, ${long.length} of ${LONG_MINUTES}+`);
@@ -204,7 +211,7 @@ export function judgeBudapestPlan(plan: Pick<V2Plan, "days">, request: { interes
 
 // ── Which requests must be accepted before payment (owner, 2026-12-03) ─────────────────────────────────────────────────────────────
 /** Version of the bar above, stored with every accepted plan (personalized_plan_accepted_plans.check_version). */
-export const BUDAPEST_ACCEPTANCE_VERSION = "budapest-accept-2026-12-03";
+export const BUDAPEST_ACCEPTANCE_VERSION = "budapest-accept-2026-12-12";
 /** Trips of this many days or more are sold only when every day passes (the 1-7-day release keeps its own bar). */
 export const BUDAPEST_ACCEPTANCE_FROM_DAYS = 8;
 /**

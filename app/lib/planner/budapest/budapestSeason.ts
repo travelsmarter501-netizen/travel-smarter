@@ -238,7 +238,12 @@ const TRAM_NOTE_AR = "الترام المضيء (خدمة BKK الموسمية) 
 export const HOLIDAY_STREET_STROLL_NOTE_AR = "بالعيد هالشارع جولة برّا، مش يوم تسوّق.";
 const HOLIDAY_STROLL_STREETS: ReadonlySet<string> = new Set(["andrassy-avenue", "vaci-utca", "gozsdu-udvar"]);
 
+/** 24, 25, 26 and 31 December (owner 2026-12-12): those days need 2 hours of visits instead of 3 (budapestPlanAcceptance.ts); the plan says why. */
+export const BUDAPEST_HOLIDAY_DAY_NOTE_AR = "يوم عيد ببودابست: كتير أماكن مسكّرة أو بتسكّر بكّير، فحطّينا بالبرنامج بس اللي فاتح بهاليوم، وضل وقت للأسواق والمشي.";
+const HOLIDAY_DAY_NOTES: SeasonDayNote[] = ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-31"].map((date) => ({ date, textAr: BUDAPEST_HOLIDAY_DAY_NOTE_AR, sourceUrl: "https://www.vorosmartyclassicxmas.hu/en/opening-hours", checked: READ }));
+
 export const BUDAPEST_SEASON_DAY_NOTES: readonly SeasonDayNote[] = [
+  ...HOLIDAY_DAY_NOTES,
   {
     date: "2026-12-24",
     textAr: "24 ديسمبر عشية الكريسماس: سوق فوروشمارتي لحد 14:00 وسوق البازيليكا لحد 15:00، وحديقة الحيوانات لحد 13:00 (آخر دخول 12:00). ما في رحلات الدانوب المسائية ولا الترام المضيء بهاليوم.",

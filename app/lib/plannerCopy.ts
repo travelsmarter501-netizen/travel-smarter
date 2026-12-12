@@ -68,6 +68,8 @@ export type PlannerCopy = {
     limitDestination: string;
     /** The limit comes from the chosen interests. Placeholders: {interests} {city} {days} */
     limitInterests: string;
+    /** The same for a winter-only rule (Budapest nature only, dated Nov-Feb trips). Placeholders: {interests} {city} {days} */
+    limitWinterInterests: string;
     /** What the visitor can do (flexible dates / specific dates; "OrInterest" when another interest would lift the limit). Placeholder: {days} */
     limitFixDays: string;
     limitFixDaysOrInterest: string;
@@ -249,6 +251,7 @@ export const plannerCopyAr: PlannerCopy = {
     errMaxDays: "الخطة بتغطي لحد 10 أيام. اختار تواريخ لحد 10 أيام.",
     limitDestination: "خطط {city} حاليًا لحد {days}.",
     limitInterests: "إذا اخترت «{interests}» بس، خطة {city} حاليًا لحد {days}.",
+    limitWinterInterests: "بالشتا النهار قصير، فخطة «{interests}» بس ب{city} بتكون لحد {days}.",
     limitFixDays: "اختار {days} أو أقل.",
     limitFixDaysOrInterest: "اختار {days} أو أقل، أو ضيف اهتمام تاني.",
     limitFixDates: "قصّر التواريخ لحد {days}.",
@@ -417,6 +420,7 @@ export const plannerCopyEn: PlannerCopy = {
     errMaxDays: "Plans cover up to 10 days. Please choose dates within 10 days.",
     limitDestination: "{city} plans are currently up to {days}.",
     limitInterests: "With only “{interests}”, a {city} plan is currently up to {days}.",
+    limitWinterInterests: "Winter days are short, so a {city} plan with only “{interests}” is up to {days}.",
     limitFixDays: "Choose {days} or fewer.",
     limitFixDaysOrInterest: "Choose {days} or fewer, or add another interest.",
     limitFixDates: "Shorten your dates to {days} or fewer.",
@@ -583,6 +587,7 @@ export const plannerCopyHe: PlannerCopy = {
     errMaxDays: "התוכנית מכסה עד 10 ימים. בחרו תאריכים של עד 10 ימים.",
     limitDestination: "התוכניות ל{city} הן כרגע עד {days}.",
     limitInterests: "עם „{interests}” בלבד, תוכנית ל{city} היא כרגע עד {days}.",
+    limitWinterInterests: "בחורף הימים קצרים, אז תוכנית ל{city} עם „{interests}” בלבד היא עד {days}.",
     limitFixDays: "בחרו {days} או פחות.",
     limitFixDaysOrInterest: "בחרו {days} או פחות, או הוסיפו תחום עניין נוסף.",
     limitFixDates: "קצרו את התאריכים עד {days}.",

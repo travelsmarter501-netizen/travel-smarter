@@ -111,7 +111,7 @@ export default function PersonalizedPlanWizard({
   // Per-destination trip length (lib/planner/tripLengthLimits.ts, Budapest only today): the same rule the server applies. It is never
   // applied silently: an answer over the limit blocks "next" with the reason and the visitor's options (fewer days / other dates / another
   // interest), and only the visitor's own click changes the length.
-  const lengthLimit = tripLengthLimit(destinationId, surpriseMe ? [] : interests, surpriseMe);
+  const lengthLimit = tripLengthLimit(destinationId, surpriseMe ? [] : interests, surpriseMe, dateMode === "specific" ? arrivalDate : null);
   const tripDays = dateMode === "flexible" ? durationDays : previewDays;
   const overLimit = !!lengthLimit && tripDays !== null && tripDays > lengthLimit.maxDays && !dateRangeError;
   // A cap that only "every interest" lifts (Budapest 10 days, owner 2026-12-03): never greys out a length on the dates step and never
@@ -126,7 +126,7 @@ export default function PersonalizedPlanWizard({
     if (lengthLimit.reason === "destination") return fillCopy(wizard.limitDestination, { city, days });
     if (lengthLimit.reason === "allInterests") return fillCopy(wizard.limitAllInterests, { city, days });
     const groups = lengthLimit.groupIds.map((id) => interestGroupLabelForDestination(destinationId, id, language) ?? wizard.interestGroups[id] ?? id).join(" + ");
-    return fillCopy(wizard.limitInterests, { interests: groups, city, days });
+    return fillCopy(lengthLimit.season ? wizard.limitWinterInterests : wizard.limitInterests, { interests: groups, city, days });
   })();
   const lengthFixText = (() => {
     if (!lengthLimit) return null;

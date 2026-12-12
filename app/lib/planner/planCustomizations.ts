@@ -325,6 +325,28 @@ export function applyPlanChange(city: CityPlannerModule, base: V2Plan, current: 
   return next;
 }
 
+/**
+ * For the check before payment only (budapest/budapestPlanRepair.ts, 2026-12-12): the edits with `placeId` added to the day at its best
+ * position WITHOUT the add button's nearness rule and short list (the place may be anywhere in the city). Every other rule of an addition
+ * still applies (unused in the trip, not gated, exclusive groups, at most MAX_STOPS, opening hours and last entry, fixed sessions kept,
+ * daylight), with up to `maxExtraTravel` more minutes of transfers, at the position that costs the day least (bestAddOrder). null when
+ * the day cannot hold it.
+ */
+export function addAnywhere(city: CityPlannerModule, base: V2Plan, current: PlanCustomizations, dayNumber: number, placeId: string, maxExtraTravel: number): PlanCustomizations | null {
+  const baseDay = base.days.find((d) => d.dayNumber === dayNumber);
+  if (!baseDay) return null;
+  const key = String(dayNumber);
+  const edit = current[key] ?? {};
+  const order = dayOrder(baseDay, edit);
+  if (order.length >= MAX_STOPS) return null;
+  const used = usedPlaceIds(base, current);
+  if (used.has(placeId) || city.experiencesGatedPlaceIds.has(placeId) || !city.metadataById(placeId) || !resolvePlannerPlace(placeId, city.places)) return null;
+  if (city.exclusiveGroups?.some((group) => group.includes(placeId) && group.some((other) => other !== placeId && used.has(other)))) return null;
+  const best = bestAddOrder(city, base, baseDay, edit, order, placeId, maxExtraTravel);
+  if (!best) return null;
+  return { ...current, [key]: { ...edit, order: best } };
+}
+
 /** Daylight policy: an added place may not make any visit already in the day start more than this much later. */
 const DAYLIGHT_ADD_SHIFT_AT_MOST = 30;
 /**
@@ -401,7 +423,7 @@ const LUNCH_BREAK_PLACE_ID = "lunch-break";
  * daylight policy), counted double. On a tie, the position that adds the least travel (lunch can absorb waiting, so several positions
  * often end the day at the same time), then the later one (closest to "added at the end"). Null when no position works.
  */
-function bestAddOrder(city: CityPlannerModule, base: V2Plan, baseDay: V2Day, edit: DayCustomization, order: string[], placeId: string): string[] | null {
+function bestAddOrder(city: CityPlannerModule, base: V2Plan, baseDay: V2Day, edit: DayCustomization, order: string[], placeId: string, maxExtraTravel = ADD_MAX_EXTRA_TRAVEL_MINUTES): string[] | null {
   const placeDetails = { ...(base.placeDetails ?? {}) };
   const month = baseDay.actualDate ? Number(baseDay.actualDate.slice(5, 7)) : null;
   const before = effectiveDay(city, baseDay, { ...edit, order }, placeDetails);
@@ -419,7 +441,7 @@ function bestAddOrder(city: CityPlannerModule, base: V2Plan, baseDay: V2Day, edi
     const sessionMoved = built.stops.some((stop, i) => stop.id !== placeId && hasFixedSession(city, stop) && built.timeline?.stops[i]?.startMinutes !== startBefore.get(stop.id));
     if (sessionMoved) continue;
     const facts = dayTravelAndEnd(built);
-    if (facts.travel - beforeFacts.travel > ADD_MAX_EXTRA_TRAVEL_MINUTES) continue;
+    if (facts.travel - beforeFacts.travel > maxExtraTravel) continue;
     const added = built.stops.find((s) => s.id === placeId)?.visitDurationMinutes ?? 0;
     const cost = facts.end - beforeFacts.end - added + ADD_DAYLIGHT_WEIGHT * Math.max(0, late(built) - lateBefore);
     const travel = facts.travel - beforeFacts.travel;

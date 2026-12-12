@@ -32,12 +32,20 @@ export type TripLengthLimit =
   /** Longer only when every interest is chosen (Budapest: 10 days with all interests, 9 otherwise). */
   | { maxDays: number; reason: "allInterests" }
   /** `groupIds`: the questionnaire's interest groups the rule is about (V2_INTEREST_DISPLAY_GROUPS ids), for the message. */
-  | { maxDays: number; reason: "interests"; groupIds: string[] };
+  | { maxDays: number; reason: "interests"; groupIds: string[]; season?: "winter" };
 
 /** `unlessAllInterests`: applies once interests are chosen (or "surprise me"), unless every interest is chosen. */
-type TripLengthRule = { maxDays: number; onlyInterests?: readonly V2PlannerInterest[]; groupIds?: string[]; unlessAllInterests?: boolean };
+type TripLengthRule = { maxDays: number; onlyInterests?: readonly V2PlannerInterest[]; groupIds?: string[]; unlessAllInterests?: boolean; winterOnly?: boolean };
 
-const TRIP_LENGTH_RULES: Record<string, TripLengthRule[]> = {};
+/** Winter for the rules with winterOnly: a DATED trip arriving November to February (short days: sunset about 16:00). */
+const WINTER_MONTHS: readonly number[] = [11, 12, 1, 2];
+
+const TRIP_LENGTH_RULES: Record<string, TripLengthRule[]> = {
+  // 2026-12-12 (owner: «اعمل الاتنين»): nature only, dated winter trips, at most 3 days. In the 397-request sweep 30 of the 60 requests still
+  // refused before payment were nature only (Budapest's nature places run out after 2-3 days, with sunset about 16:00). Trips without
+  // dates are not limited here (the check before payment judges them). Plans the customer already has are never refused by it.
+  budapest: [{ maxDays: 3, onlyInterests: ["natureViews", "beachRelax"], groupIds: ["natureBeaches"], winterOnly: true }],
+};
 
 type Lang = "ar" | "en" | "he";
 
@@ -94,11 +102,13 @@ export function tripDateMessages(destinationId: string | null | undefined, langu
 }
 
 /** The tightest limit that applies to this destination and these interests, or null when only the general limit applies. */
-export function tripLengthLimit(destinationId: string | null | undefined, interests: readonly V2PlannerInterest[], surpriseMe: boolean): TripLengthLimit | null {
+export function tripLengthLimit(destinationId: string | null | undefined, interests: readonly V2PlannerInterest[], surpriseMe: boolean, arrivalDate?: string | null): TripLengthLimit | null {
   const rules = destinationId ? TRIP_LENGTH_RULES[destinationId] : undefined;
   if (!rules) return null;
+  const winter = !!arrivalDate && /^\d{4}-\d{2}-\d{2}$/.test(arrivalDate) && WINTER_MONTHS.includes(Number(arrivalDate.slice(5, 7)));
   let best: TripLengthRule | null = null;
   for (const rule of rules) {
+    if (rule.winterOnly && !winter) continue;
     if (rule.unlessAllInterests) {
       const chosen = surpriseMe || interests.length > 0;
       const all = !surpriseMe && V2_PLANNER_INTERESTS.every((interest) => interests.includes(interest));
@@ -111,7 +121,7 @@ export function tripLengthLimit(destinationId: string | null | undefined, intere
     if (!best || rule.maxDays < best.maxDays) best = rule;
   }
   if (!best) return null;
-  if (best.onlyInterests) return { maxDays: best.maxDays, reason: "interests", groupIds: best.groupIds ?? [] };
+  if (best.onlyInterests) return { maxDays: best.maxDays, reason: "interests", groupIds: best.groupIds ?? [], ...(best.winterOnly ? { season: "winter" as const } : {}) };
   return best.unlessAllInterests ? { maxDays: best.maxDays, reason: "allInterests" } : { maxDays: best.maxDays, reason: "destination" };
 }
 
