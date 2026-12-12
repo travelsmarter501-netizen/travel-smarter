@@ -578,6 +578,14 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   from Barcelona (train / bus, last bus back 19:15); Peralada left out (150 km). Prague + Gamers Casino (Hotel Grandior; MF list,
   GELP s.r.o.; official hours 19:00-05:00, 500 CZK first-visit fee). LIVE main 8b5cf4d, dpl_3D4FKuotM6MYVNL4tkkqHis8x25H (checked
   live: all 9 casino photos load, no runtime errors). Rollback target: dpl_5MDXFACT86b1uQmcVcrf1YQeiwa9 (1ffd34e).
+- **Budapest guide: places from Wanderlog's lists (2026-12-12, owner: «نعم زيدهن مع صور», «نعم انشر»):** only the names came from the
+  owner's Wanderlog screenshots. Added: Borkonyha Winekitchen (Michelin star, Hungary 2026), Café Kör, Déryné, Budapest Baristas (food);
+  Paloma Artspace, Szimpla Sunday Farmers' Market (shopping); Morrison's 2 (clubs). Hours from each official site, Google Maps where
+  the site publishes none (named as the source). Photos from Commons/Flickr (CC BY / BY-SA), Déryné's cropped. Left out for lack of a
+  usable licensed photo: Babel (only photo is its old address), Gettó Gulyás (family photos), Fekete, My Little Melbourne, Printa
+  (non-commercial licences). Details in docs/budapest/SOURCES.md. **LIVE:** main b741155, dpl_AFUzWJiJvxCF1jPk77GkuoxUoeKV (checked
+  live: the 7 photos load, credits on /photo-credits, no runtime errors; the guide pages themselves not viewed, the browser pane was
+  signed out). Rollback target: dpl_G8KbVmszdd5gut9nuFBYxE4gnemC (a2b6f23).
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).
 - **Image rights:** confirm the source and licence of `bunkers-del-carmel.jpg` and `sagrada-familia.jpg`, and add the attribution that the Wikimedia Commons photos (Mercat de la Sagrada Família, Recinte de Sant Pau) require, or replace them.
