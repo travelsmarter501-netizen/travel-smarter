@@ -498,3 +498,30 @@ A sixth screenshot (glass terrace in a courtyard, no caption) is the same pictur
 Left out on purpose (would mislead): paddleboard/kayak Barceloneta (a generic sunrise silhouette from another operator; ours is Manihi
 Surf School), jet ski Port Fòrum (the photo shows the W Hotel / Barceloneta), Madal Cafe Alkotmány (likely another branch). No preview
 at all: gaudi-bike-tour (the five other Prague places got photos later the same day, above).
+
+## Additions of 2026-12-12 (owner's Wanderlog lists; names only, nothing else taken from Wanderlog)
+
+Each place was checked on Google Maps on 2026-12-12 (open, rating, hours). Hours come from the venue's own site where it states them;
+otherwise from Google Maps, and the entry's hours source says so. Field's Michelin star: guide.michelin.com/cz/en/prague/prague/restaurant/field
+and fieldrestaurant.cz. Photos: licence and author read from the Commons API (or Flickr via Openverse), each looked at; local copies at 960 px.
+
+| Place | Section | Hours source | Photo (author, licence) |
+|---|---|---|---|
+| Field | food / restaurants | fieldrestaurant.cz | Commons "Praha Stare Mesto Kozi 21 Field b.jpg" (JiriMatejicek, CC BY-SA 4.0, 2021) |
+| La Degustation Bohême Bourgeoise | food / restaurants | ladegustation.ambi.cz | Commons "La Degustation.jpg" (Cloudz679, CC0, 2013) |
+| Lehká hlava | food / restaurants | lehkahlava.cz (open 24–26 Dec) | Commons "Měšťanský dům, Boršov 2, … 03.jpg" (Horakvlado, CC BY-SA 4.0, 2014) |
+| Manifesto Market Anděl | food / restaurants | Google Maps (site did not load) | Commons "Praha Smichov Ostrovskeho Manifesto.jpg" (JiriMatejicek, CC BY-SA 4.0, 2022) |
+| Můj šálek kávy | food / cafes | mujsalekkavy.cz | Flickr 34267919016 (Bex.Walton, CC BY 2.0, 2017), cropped (a seated person left out) |
+| Café Letka | food / cafes | Google Maps (site states none) | Commons "Praha Letna Letohradska 44 vstup.jpg" (JiriMatejicek, CC BY-SA 3.0, 2020) |
+| onesip coffee | food / cafes | onesip.coffee | Flickr 34325286835 (Bex.Walton, CC BY 2.0, 2017) |
+| mamacoffee (Vodičkova) | food / cafes | mamacoffee.cz/vodickova | Commons "Navratilva674celek.JPG" (Jklamo, CC BY-SA 3.0, 2013), cropped to the ground floor |
+| Manufaktura (Melantrichova 17) | shopping | manufaktura.cz/prodejny/11 (hours stated to 23 Dec) | Commons "Melantrichova 17 (Prague).jpg" (Ricardalovesmonuments, CC BY-SA 4.0, 2020), cropped |
+| Černá růže | shopping | cernaruze.cz | Commons "Praha Dům U černé růže vstup.jpg" (VitVit, CC BY-SA 4.0, 2017) |
+| Karlovy Lázně | nightlife / clubs (new category) | karlovylazne.cz/contacts (16+) | Commons "Karlovy lázně, čp. 198.jpg" (ŠJů, CC BY-SA 3.0, 2013), cropped |
+| AghaRTA Jazz Club | nightlife / jazz | Google Maps; concert time 21:00 from agharta.cz | Commons "Praha Stare Mesto Zelezna 16 Agharta a.jpg" (JiriMatejicek, CC BY-SA 4.0, 2025) |
+| Black Angel's Bar | nightlife / cocktails (new category) | blackangelsbar.com (18+) | Commons "Praha Stare Mesto Staromestske namesti 29 Hotel U Prince.jpg" (JiriMatejicek, CC BY-SA 3.0, 2021), cropped to the sign |
+| MeetFactory | nightlife / live-music | meetfactory.cz | Commons "MeetFactory, zavěšená auta.jpg" (ŠJů, CC BY-SA 3.0, 2009), cropped |
+
+Not added: no licensed photo of the place (Kantýna, Naše maso, Aromi, Sansho, Coda, Terasa U Zlaté studně, EMA, Místo, Dos Mundos,
+Kavárna co hledá jméno, Botanicus, Hemingway Bar, Anonymous Bar, Chapeau Rouge); Duplex (only a 2011 photo with the old store below);
+Slovanský dům (photo without the name); Myslbek and Nový Smíchov (ordinary malls); Kubista and Bohemian Retro (niche).

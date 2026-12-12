@@ -37,6 +37,13 @@ const CC_BY_SA_4 = "https://creativecommons.org/licenses/by-sa/4.0";
 const CC_BY_SA_3 = "https://creativecommons.org/licenses/by-sa/3.0";
 const CC_BY_SA_25 = "https://creativecommons.org/licenses/by-sa/2.5";
 const CC0 = "https://creativecommons.org/publicdomain/zero/1.0/";
+const CC_BY_2 = "https://creativecommons.org/licenses/by/2.0";
+/** Day the 2026-12-12 additions (owner's Wanderlog lists) were read. */
+const CHECKED_12 = "2026-12-12";
+
+function flickr(pageUrl: string, author: string, license: string, licenseUrl: string) {
+  return { imageSource: "Flickr", imageAuthor: author, imageSourceUrl: pageUrl, imageLicense: license, imageLicenseUrl: licenseUrl };
+}
 /** Owner's decision 2026-12-06: a photo from the place's own site or a listing, no licence, credited to the site (see praguePhotos.ts). */
 const OWNER_SITE_RIGHTS = "© all rights reserved";
 
@@ -99,6 +106,12 @@ export const PRAGUE_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
   // 2026-12-06 (owner): the Hotel U Prince entrance on Old Town Square, 11 Apr 2021, not the rooftop terrace; the red sign is the hotel's
   // Black Angel's Bar, a different bar.
   venue({ id: "terasa-u-prince", image: "/images-prague/guide/night-terasa-u-prince-terrace.jpg", imageSource: "terasauprince.com", imageAuthor: "Terasa U Prince", imageSourceUrl: "https://www.terasauprince.com/", imageLicense: OWNER_SITE_RIGHTS, name: "Terasa U Prince", categoryId: "views", area: "Staré Město", address: "Staroměstské náměstí 460/29, 110 00 Praha 1", description: "تراس على سطح فندق U Prince (الطابق الخامس) بإطلالة على الساعة الفلكية وكنيسة Týn؛ مسقوف جزئيًا ومدفّى. اللي جاي بس للإطلالة أو صورة ممكن يدفع دخولية مع مشروب.", officialUrl: "https://www.terasauprince.com/en", tags: ["views", "rooftop"], hoursText: "يوميًا 9:00–23:30", sourceUrl: "https://www.terasauprince.com/", hoursSource: "terasauprince.com (official)", checked: "2026-12-05" }),
+  // ── Added 2026-12-12 from the owner's Wanderlog lists (names only); licensed photos of each place; hours from the venue's own site
+  // unless the source says Google Maps.
+  venue({ id: "karlovy-lazne", image: "/images-prague/guide/night-karlovy-lazne.jpg", ...commons("Karlovy lázně, čp. 198.jpg", "ŠJů (cs:ŠJů)", "CC BY-SA 3.0", CC_BY_SA_3), name: "Karlovy Lázně", categoryId: "clubs", area: "Staré Město (جنب جسر تشارلز)", address: "Smetanovo nábřeží 198/1, 110 00 Praha 1", description: "نادي كبير من 5 طوابق على النهر جنب جسر تشارلز، كل طابق بنوع موسيقى.", ageRequirement: "16+", tags: ["club"], officialUrl: "https://www.karlovylazne.cz/", hoursText: "الأحد–الخميس 22:00–04:00 · الجمعة–السبت 22:00–05:00", sourceUrl: "https://www.karlovylazne.cz/contacts", hoursSource: "karlovylazne.cz (official)", checked: CHECKED_12 }),
+  venue({ id: "agharta-jazz-club", image: "/images-prague/guide/night-agharta.jpg", ...commons("Praha Stare Mesto Zelezna 16 Agharta a.jpg", "JiriMatejicek", "CC BY-SA 4.0", CC_BY_SA_4), name: "AghaRTA Jazz Club", categoryId: "jazz", area: "Staré Město (Železná)", address: "Železná 16, 110 00 Praha 1", description: "نادي جاز بقبو قديم بالبلدة القديمة، دقيقتين من ساحة البلدة القديمة. الحفلات بتبلّش الساعة 21:00.", tags: ["jazz", "live-music"], officialUrl: "https://www.agharta.cz/", hoursText: "يوميًا 19:00–24:00 · الحفلات 21:00", sourceUrl: "https://maps.google.com/maps?cid=1931806550499217246", hoursSource: "Google Maps (الساعات) + agharta.cz (موعد الحفلات)", checked: CHECKED_12 }),
+  venue({ id: "black-angels-bar", image: "/images-prague/guide/night-black-angels.jpg", ...commons("Praha Stare Mesto Staromestske namesti 29 Hotel U Prince.jpg", "JiriMatejicek", "CC BY-SA 3.0", CC_BY_SA_3), name: "Black Angel's Bar", categoryId: "cocktails", area: "Staré Město (ساحة البلدة القديمة)", address: "Staroměstské náměstí 460/29, 110 00 Praha 1", description: "بار كوكتيل بقبو تحت فندق U Prince على ساحة البلدة القديمة، مع بيانو حي كل يوم 20:30–01:30.", ageRequirement: "18+", tags: ["cocktails"], officialUrl: "https://www.blackangelsbar.com/", hoursText: "يوميًا 17:00–03:00", sourceUrl: "https://www.blackangelsbar.com/", hoursSource: "blackangelsbar.com (official)", checked: CHECKED_12 }),
+  venue({ id: "meetfactory", image: "/images-prague/guide/night-meetfactory.jpg", ...commons("MeetFactory, zavěšená auta.jpg", "cs:ŠJů", "CC BY-SA 3.0", CC_BY_SA_3), name: "MeetFactory", categoryId: "live-music", area: "Smíchov", address: "Ke Sklárně 3213/15, 150 00 Praha 5", description: "مركز فني بمصنع قديم أسسه الفنان David Černý، بتعرفه من السيارتين الحمر المعلّقين على واجهته: معارض بالنهار وحفلات بالمسا (أغلبها 19:00 أو 20:00).", tags: ["live-music", "design"], officialUrl: "https://www.meetfactory.cz/", hoursText: "يوميًا 13:00–20:00 · بالمسا حسب برنامج الحفلات", sourceUrl: "https://www.meetfactory.cz/cs/", hoursSource: "meetfactory.cz (official)", checked: CHECKED_12 }),
 ];
 
 /** The planner's own evening venue (Reduta), read from the planner data. */
@@ -131,6 +144,33 @@ const PARIZSKA: ShoppingArea = {
   ...maps("Pařížská street"),
 };
 
+// Added 2026-12-12 from the owner's Wanderlog lists (names only); licensed photos; hours from each official site.
+const MANUFAKTURA: ShoppingArea = {
+  id: "manufaktura-melantrichova",
+  name: "Manufaktura (Melantrichova)",
+  image: "/images-prague/guide/shop-manufaktura.jpg",
+  ...commons("Melantrichova 17 (Prague).jpg", "Ricardalovesmonuments", "CC BY-SA 4.0", CC_BY_SA_4),
+  bestFor: "مستحضرات طبيعية وهدايا تشيكية",
+  description: "فرع لسلسلة Manufaktura التشيكية بشارع Melantrichova جنب ساحة البلدة القديمة: صابون ومستحضرات طبيعية، وألعاب خشب وهدايا تشيكية.",
+  address: "Melantrichova 970/17, 110 00 Praha 1",
+  hours: statedHours("الإثنين–الخميس 10:00–20:00 · الجمعة 10:00–21:00 · السبت–الأحد 10:00–20:00 (لحد 23 ديسمبر)", "https://www.manufaktura.cz/prodejny/11", "manufaktura.cz (official)", CHECKED_12),
+  officialUrl: "https://www.manufaktura.cz/prodejny/11",
+  ...maps("Manufaktura Melantrichova 17"),
+};
+
+const CERNA_RUZE: ShoppingArea = {
+  id: "cerna-ruze",
+  name: "Černá růže",
+  image: "/images-prague/guide/shop-cerna-ruze.jpg",
+  ...commons("Praha Dům U černé růže vstup.jpg", "VitVit", "CC BY-SA 4.0", CC_BY_SA_4),
+  bestFor: "مركز تسوّق صغير بمبنى تاريخي",
+  description: "مركز تسوّق صغير بمبنى تاريخي على شارع Na Příkopě، بين ساحة Venceslas وساحة Republiky.",
+  address: "Na Příkopě 853/12, 110 00 Praha 1",
+  hours: statedHours("الإثنين–الجمعة 10:00–20:00 · السبت 10:00–19:00 · الأحد 11:00–19:00", "https://www.cernaruze.cz/", "cernaruze.cz (official)", CHECKED_12),
+  officialUrl: "https://www.cernaruze.cz/",
+  ...maps("Cerna ruze Na Prikope 12"),
+};
+
 /** Guide-only restaurants (2026-12-05): shown in the guide's food section, never in PRAGUE_PLACES, so the planner never picks them. */
 export const PRAGUE_GUIDE_FOOD_PLACES: FoodPlace[] = [
   {
@@ -154,6 +194,144 @@ export const PRAGUE_GUIDE_FOOD_PLACES: FoodPlace[] = [
     ratingSource: "Google",
     ratingUrl: "https://maps.google.com/maps?cid=12562150925512688068",
     ratingLastVerified: "2026-12-05",
+  },
+  // ── Added 2026-12-12 from the owner's Wanderlog lists (names only). Each photo is licensed (Commons or Flickr) and shows the place;
+  // hours from the venue's own site unless the source says Google Maps; ratings from Google Maps (read 2026-12-12). Sources: docs/prague/SOURCES.md.
+  {
+    id: "field",
+    name: "Field",
+    image: "/images-prague/guide/food-field.jpg",
+    ...commons("Praha Stare Mesto Kozi 21 Field b.jpg", "JiriMatejicek", "CC BY-SA 4.0", CC_BY_SA_4),
+    categoryId: "restaurants",
+    area: "Staré Město (جنب دير القديسة Agnes)",
+    address: "U Milosrdných 12, 110 00 Praha 1",
+    priceLevel: "$$$",
+    why: "مطعم بنجمة Michelin: مطبخ تشيكي حديث بقائمة تذوّق، للغدا والعشا. احجز من موقعهم قبل بأيام.",
+    officialUrl: "https://fieldrestaurant.cz/",
+    dietaryTags: ["meat", "pork-maybe"],
+    hours: statedHours("الإثنين–الجمعة 11:00–14:30 و18:00–22:30 · السبت 12:00–15:00 و18:00–22:30 · الأحد 12:00–15:00 و18:00–22:00", "https://fieldrestaurant.cz/", "fieldrestaurant.cz (official)", CHECKED_12),
+    lastVerified: CHECKED_12,
+    ...maps("Field restaurant U Milosrdnych 12"),
+    rating: 4.6, reviewCount: 2249, ratingSource: "Google", ratingUrl: "https://maps.google.com/maps?cid=17265092997640151146", ratingLastVerified: CHECKED_12,
+  },
+  {
+    id: "la-degustation",
+    name: "La Degustation Bohême Bourgeoise",
+    image: "/images-prague/guide/food-la-degustation.jpg",
+    imageSource: COMMONS, imageAuthor: "Cloudz679", imageSourceUrl: "https://commons.wikimedia.org/wiki/File:La_Degustation.jpg", imageLicense: "CC0", imageLicenseUrl: CC0,
+    categoryId: "restaurants",
+    area: "Staré Město (Haštalská)",
+    address: "Haštalská 18, 110 00 Praha 1",
+    priceLevel: "$$$",
+    why: "قائمة تذوّق طويلة مبنية على وصفات تشيكية قديمة، بشارع هادي بالبلدة القديمة. مذكور بدليل Michelin. الحجز من موقعهم.",
+    officialUrl: "https://ladegustation.ambi.cz/",
+    dietaryTags: ["meat", "pork-maybe"],
+    hours: statedHours("يوميًا 11:30–15:00 و18:00–24:00", "https://ladegustation.ambi.cz/", "ladegustation.ambi.cz (official)", CHECKED_12),
+    lastVerified: CHECKED_12,
+    ...maps("La Degustation Boheme Bourgeoise Hastalska 18"),
+    rating: 4.6, reviewCount: 1757, ratingSource: "Google", ratingUrl: "https://maps.google.com/maps?cid=16381791785230891479", ratingLastVerified: CHECKED_12,
+  },
+  {
+    id: "lehka-hlava",
+    name: "Lehká hlava",
+    image: "/images-prague/guide/food-lehka-hlava.jpg",
+    ...commons("Měšťanský dům, Boršov 2, Staré Město (Praha), Hlavní město Praha 03.jpg", "Horakvlado", "CC BY-SA 4.0", CC_BY_SA_4),
+    categoryId: "restaurants",
+    area: "Staré Město (جنب جسر تشارلز)",
+    address: "Boršov 280/2, 110 00 Praha 1",
+    priceLevel: "$$",
+    why: "مطعم نباتي بديكور مميّز، بزقاق هادي دقايق من جسر تشارلز. المكان صغير، فالحجز أضمن. المطبخ الساخن بيسكّر قبل الإغلاق بساعة.",
+    officialUrl: "https://www.lehkahlava.cz/",
+    dietaryTags: ["vegetarian"],
+    hours: statedHours("الإثنين–الجمعة 11:30–23:00 · السبت–الأحد 12:00–23:00 · مفتوح 24–26 ديسمبر 12:00–23:00", "https://www.lehkahlava.cz/", "lehkahlava.cz (official)", CHECKED_12),
+    lastVerified: CHECKED_12,
+    ...maps("Lehka hlava Borsov 2"),
+    rating: 4.7, reviewCount: 5032, ratingSource: "Google", ratingUrl: "https://maps.google.com/maps?cid=11959851202610903963", ratingLastVerified: CHECKED_12,
+  },
+  {
+    id: "manifesto-market-andel",
+    name: "Manifesto Market Anděl",
+    image: "/images-prague/guide/food-manifesto.jpg",
+    ...commons("Praha Smichov Ostrovskeho Manifesto.jpg", "JiriMatejicek", "CC BY-SA 4.0", CC_BY_SA_4),
+    categoryId: "restaurants",
+    area: "Smíchov (جنب مترو Anděl)",
+    address: "Ostrovského 34, 150 00 Praha 5",
+    priceLevel: "$$",
+    why: "سوق أكل شارع فيه أكشاك من مطابخ مختلفة وساحة جلوس، جنب مترو Anděl. خيار سهل لما كل واحد بالمجموعة بدّه أكل مختلف.",
+    officialUrl: "https://manifestomarket.com/",
+    dietaryTags: ["meat", "vegetarian", "pork-maybe"],
+    hours: statedHours("الأحد–الأربعاء 12:00–21:00 · الخميس–السبت 12:00–22:00 · مسكّر 24 و25 ديسمبر", "https://maps.google.com/maps?cid=16997943365703292822", "Google Maps", CHECKED_12),
+    lastVerified: CHECKED_12,
+    ...maps("Manifesto Market Andel Ostrovskeho 34"),
+    rating: 4.4, reviewCount: 6437, ratingSource: "Google", ratingUrl: "https://maps.google.com/maps?cid=16997943365703292822", ratingLastVerified: CHECKED_12,
+  },
+  {
+    id: "muj-salek-kavy",
+    name: "Můj šálek kávy",
+    image: "/images-prague/guide/food-muj-salek-kavy.jpg",
+    ...flickr("https://www.flickr.com/photos/7831824@N04/34267919016", "Bex.Walton", "CC BY 2.0", CC_BY_2),
+    categoryId: "cafes",
+    area: "Karlín",
+    address: "Křižíkova 386/105, 186 00 Praha 8",
+    priceLevel: "$",
+    why: "قهوة مختصة مع فطور وبرانش بحي Karlín، بالمترو محطتين من وسط المدينة (Křižíkova).",
+    officialUrl: "https://www.mujsalekkavy.cz/",
+    dietaryTags: ["coffee"],
+    hours: statedHours("الإثنين–الجمعة 9:00–21:00 · السبت 9:00–20:00 · الأحد 10:00–18:00", "https://www.mujsalekkavy.cz/", "mujsalekkavy.cz (official)", CHECKED_12),
+    lastVerified: CHECKED_12,
+    ...maps("Muj salek kavy Krizikova 105"),
+    rating: 4.7, reviewCount: 4647, ratingSource: "Google", ratingUrl: "https://maps.google.com/maps?cid=16234012877555898106", ratingLastVerified: CHECKED_12,
+  },
+  {
+    id: "cafe-letka",
+    name: "Café Letka",
+    image: "/images-prague/guide/food-cafe-letka.jpg",
+    ...commons("Praha Letna Letohradska 44 vstup.jpg", "JiriMatejicek", "CC BY-SA 3.0", CC_BY_SA_3),
+    categoryId: "cafes",
+    area: "Letná (جنب حديقة Letná)",
+    address: "Letohradská 44, 170 00 Praha 7",
+    priceLevel: "$",
+    why: "مقهى واسع بحي Letná، قريب من حديقة Letná: قهوة وفطور بالنهار، ومشروب بالمسا.",
+    officialUrl: "https://www.cafeletka.cz/",
+    dietaryTags: ["coffee"],
+    hours: statedHours("الإثنين–الجمعة 8:00–23:00 · السبت 9:00–23:00 · الأحد 9:00–22:00", "https://maps.google.com/maps?cid=3807406689453040975", "Google Maps", CHECKED_12),
+    lastVerified: CHECKED_12,
+    ...maps("Cafe Letka Letohradska 44"),
+    rating: 4.5, reviewCount: 3113, ratingSource: "Google", ratingUrl: "https://maps.google.com/maps?cid=3807406689453040975", ratingLastVerified: CHECKED_12,
+  },
+  {
+    id: "onesip-coffee",
+    name: "onesip coffee",
+    image: "/images-prague/guide/food-onesip.jpg",
+    ...flickr("https://www.flickr.com/photos/7831824@N04/34325286835", "Bex.Walton", "CC BY 2.0", CC_BY_2),
+    categoryId: "cafes",
+    area: "Staré Město (Haštalská)",
+    address: "Haštalská 755/15, 110 00 Praha 1",
+    priceLevel: "$",
+    why: "بار إسبريسو صغير كتير بالبلدة القديمة، فيه كم كرسي بس: لقهوة سريعة مع شي حلو.",
+    officialUrl: "https://www.onesip.coffee/",
+    dietaryTags: ["coffee", "dessert"],
+    hours: statedHours("الإثنين–الجمعة 7:30–18:00 · السبت–الأحد 8:30–17:00", "https://www.onesip.coffee/", "onesip.coffee (official)", CHECKED_12),
+    lastVerified: CHECKED_12,
+    ...maps("onesip coffee Hastalska 15"),
+    rating: 4.8, reviewCount: 1359, ratingSource: "Google", ratingUrl: "https://maps.google.com/maps?cid=6618313439030966911", ratingLastVerified: CHECKED_12,
+  },
+  {
+    id: "mamacoffee-vodickova",
+    name: "mamacoffee (Vodičkova)",
+    image: "/images-prague/guide/food-mamacoffee.jpg",
+    ...commons("Navratilva674celek.JPG", "Jklamo", "CC BY-SA 3.0", CC_BY_SA_3),
+    categoryId: "cafes",
+    area: "Nové Město (جنب ساحة Venceslas)",
+    address: "Vodičkova 674/6, 110 00 Praha 1",
+    priceLevel: "$",
+    why: "مقهى لمحمصة قهوة تشيكية، بشارع Vodičkova دقايق من ساحة Venceslas.",
+    officialUrl: "https://www.mamacoffee.cz/vodickova/",
+    dietaryTags: ["coffee"],
+    hours: statedHours("الإثنين–الجمعة 8:00–21:00 · السبت–الأحد 9:00–20:00", "https://www.mamacoffee.cz/vodickova/", "mamacoffee.cz (official)", CHECKED_12),
+    lastVerified: CHECKED_12,
+    ...maps("mamacoffee Vodickova 6"),
+    rating: 4.5, reviewCount: 2712, ratingSource: "Google", ratingUrl: "https://maps.google.com/maps?cid=9219447538009845752", ratingLastVerified: CHECKED_12,
   },
 ];
 
@@ -555,7 +733,7 @@ export const pragueGuide: DestinationGuideContent = {
   areas: PRAGUE_PLACES.areas.map((a) => (AREA_PHOTOS[a.id] ? { ...a, image: AREA_PHOTOS[a.id] } : a)),
   foodCategories: PRAGUE_PLACES.foodCategories,
   foodPlaces: [...PRAGUE_PLACES.foodPlaces, ...PRAGUE_GUIDE_FOOD_PLACES],
-  shoppingAreas: [...PRAGUE_PLACES.shoppingAreas, PARIZSKA, FASHION_ARENA],
+  shoppingAreas: [...PRAGUE_PLACES.shoppingAreas, PARIZSKA, FASHION_ARENA, MANUFAKTURA, CERNA_RUZE],
   beaches: [],
 
   mustTryDishes: DISHES,
@@ -579,6 +757,8 @@ export const pragueGuide: DestinationGuideContent = {
     { id: "live-music", icon: "🎸", title: "موسيقى حية", description: "نوادي موسيقى عريقة بوسط المدينة وHolešovice." },
     { id: "views", icon: "🌇", title: "إطلالات", description: "بارات على الأسطح بإطلالة على النهر والقلعة." },
     { id: "beer-halls", icon: "🍺", title: "بيوت بيرة", description: "بيوت بيرة تشيكية تقليدية، جزء من ثقافة المدينة." },
+    { id: "clubs", icon: "🪩", title: "نوادي ليلية", description: "نوادي رقص كبيرة بوسط المدينة، لآخر الليل." },
+    { id: "cocktails", icon: "🍸", title: "بارات كوكتيل", description: "بارات كوكتيل بالبلدة القديمة." },
   ],
   nightlifeVenues: [...plannerNightlife, ...PRAGUE_GUIDE_NIGHTLIFE_VENUES],
 
