@@ -25,6 +25,9 @@ const CHECKED_30 = "2026-11-30";
 /** Batch B of the Budapest review (2026-12-06): pages read that day; listed in docs/budapest/SOURCES.md. */
 const CHECKED_06 = "2026-12-06";
 const CHECKED_09 = "2026-12-09";
+/** Places added from the owner's Wanderlog screenshots (2026-12-12): only the names came from there; every fact below was read on the place's
+ *  own site, or on Google Maps where the site publishes no hours, and the Michelin stars on guide.michelin.com (Hungary 2026 list). */
+const CHECKED_12 = "2026-12-12";
 const COMMONS = "Wikimedia Commons";
 
 function maps(query: string) {
@@ -301,6 +304,23 @@ export const BUDAPEST_GUIDE_NIGHTLIFE_VENUES: NightlifeVenue[] = [
     sourceUrl: "https://doboz.co.hu/gyakori-kerdesek/",
     hoursSource: "doboz.co.hu (official FAQ)",
     verified: CHECKED_06,
+  }),
+  venue({
+    id: "morrisons-2",
+    name: "Morrison's 2",
+    categoryId: "clubs",
+    area: "Lipótváros (Szent István körút، جنب جسر Margit)",
+    address: "Szent István krt. 11, 1055 Budapest",
+    image: "/images-budapest/guide/night-morrisons-2.jpg",
+    ...commons("Morrison's 2.jpg", "Elekes Andor", "CC BY-SA 4.0", CC_BY_SA_4),
+    description: "نادي كبير فيه 4 حلبات رقص (ديسكو وتكنو)، كاريوكي، وحديقة مدفّاة طول السنة.",
+    entryPriceText: "الدخول مجاني قبل 21:00 (إلا الخميس) · مجاني طول الليل لمن عمره فوق 30",
+    officialUrl: "https://morrisons2.hu/en/",
+    tags: ["club"],
+    hoursText: "الإثنين–السبت 18:00–05:00 (لصبح اليوم التالي) · مسكّر الأحد",
+    sourceUrl: "https://morrisons2.hu/",
+    hoursSource: "morrisons2.hu (official)",
+    verified: CHECKED_12,
   }),
 ];
 
@@ -598,10 +618,10 @@ export const BUDAPEST_GUIDE_EXPERIENCES: Experience[] = [
 ];
 
 // ── Guide-only: food and coffee (owner research 2026-11-30) ───────────────────────────────────────────────────────────────────
-type GuideFoodInput = Omit<FoodPlace, "mapsUrl" | "appleMapsUrl" | "lastVerified"> & { mapsQuery: string };
+type GuideFoodInput = Omit<FoodPlace, "mapsUrl" | "appleMapsUrl" | "lastVerified"> & { mapsQuery: string; verified?: string };
 function guideFood(p: GuideFoodInput): FoodPlace {
-  const { mapsQuery, ...rest } = p;
-  return { ...rest, ...maps(mapsQuery), lastVerified: CHECKED_30 };
+  const { mapsQuery, verified = CHECKED_30, ...rest } = p;
+  return { ...rest, ...maps(mapsQuery), lastVerified: verified };
 }
 export const BUDAPEST_GUIDE_FOOD_PLACES: FoodPlace[] = [
   // 2026-12-06 (owner): the front with the name, from the restaurant's site; no licence.
@@ -612,6 +632,12 @@ export const BUDAPEST_GUIDE_FOOD_PLACES: FoodPlace[] = [
   // 2026-12-07 (owner's decision): the window with "Madal COFFEE CO." and the outside table, from specialty.hu's "Madal - Alkotmány" page;
   // phone screenshot only (enlarged 2x, lightly cleaned). No licence. Anchored high so the name stays in small crops.
   guideFood({ id: "madal-cafe-alkotmany", name: "Madal Cafe (Alkotmány utca)", image: "/images-budapest/guide/food-madal-cafe-alkotmany.jpg", imagePosition: "center 20%", imageSource: "specialty.hu", imageAuthor: "specialty.hu", imageSourceUrl: "https://specialty.hu/", imageLicense: "© all rights reserved", categoryId: "cafes", area: "Lipótváros (جنب البرلمان)", address: "Alkotmány u. 4, 1054 Budapest", why: "قهوة مختصة قريب من البرلمان. فروع تانية: Ferenciek tere 3 وHollán Ernő u. 3 بنفس الساعات.", officialUrl: "https://madalcafe.hu/", dietaryTags: ["coffee"], hours: fixedHours(week([MON_FRI, "07:30", "19:30"], [SAT_SUN, "08:30", "19:30"]), "https://madalcafe.hu/contact/", "madalcafe.hu (official, per the owner's research of 30 Nov)"), mapsQuery: "Madal Cafe Alkotmány utca 4" }),
+  // 2026-12-12 (owner, from the Wanderlog lists): Michelin stars as listed in the Michelin Guide Hungary 2026 (guide.michelin.com, 10 Dec 2026).
+  guideFood({ id: "borkonyha", name: "Borkonyha Winekitchen", image: "/images-budapest/guide/food-borkonyha.jpg", ...commons("Sas Straße 3, Borkonyha, 2021 Lipótváros.jpg", "Globetrotter19", "CC BY-SA 3.0", CC_BY_SA_3), categoryId: "restaurants", area: "Lipótváros (Sas utca، قريب من الكاتدرائية)", address: "Sas u. 3, 1051 Budapest", priceLevel: "$$", why: "مطعم بنجمة Michelin (دليل Michelin هنغاريا 2026): مطبخ هنغاري حديث مع لائحة نبيذ هنغاري كبيرة. احجز طاولة من موقعهم. الغدا بس الجمعة والسبت.", officialUrl: "https://borkonyha.hu/en/", dietaryTags: ["meat", "pork-maybe"], hours: statedHours("الإثنين–الخميس 18:00–24:00 · الجمعة–السبت 12:00–24:00 · مسكّر الأحد والأعياد الرسمية", "https://borkonyha.hu/", "borkonyha.hu (official)", CHECKED_12), mapsQuery: "Borkonyha Winekitchen Sas utca 3", verified: CHECKED_12 }),
+  guideFood({ id: "cafe-kor", name: "Café Kör", image: "/images-budapest/guide/food-cafe-kor.jpg", imagePosition: "center 45%", ...commons("Sas Straße 17, Café, 2021 Lipótváros.jpg", "Globetrotter19", "CC BY-SA 3.0", CC_BY_SA_3), categoryId: "local", area: "Lipótváros (Sas utca، قريب من الكاتدرائية)", address: "Sas u. 17, 1051 Budapest", priceLevel: "$", why: "مطعم هنغاري تقليدي بسقف مقبّب، على بعد دقايق مشي من كاتدرائية St. Stephen. أكل بيتي بسعر متوسط. مسكّر الأحد.", dietaryTags: ["meat", "pork-maybe"], hours: statedHours("الإثنين–السبت 12:00–22:00 · مسكّر الأحد", "https://maps.google.com/maps?cid=8099983012573539692", "Google Maps (المطعم ما إله موقع بينشر الساعات)", CHECKED_12), mapsQuery: "Café Kör Sas utca 17", verified: CHECKED_12 }),
+  // Photo: the square in front, cropped to the restaurant's front and its name (the full Commons file shows the whole square).
+  guideFood({ id: "deryne", name: "Déryné", image: "/images-budapest/guide/food-deryne.jpg", ...commons("Szűz Mária-szobor és éttermek, 2017 Krisztinaváros.jpg", "Globetrotter19", "CC BY-SA 3.0", CC_BY_SA_3), categoryId: "restaurants", area: "Krisztinaváros (Krisztina tér، تحت تلة القلعة)", address: "Krisztina tér 3, 1013 Budapest", priceLevel: "$$", why: "بيسترو بجهة Buda تحت تلة القلعة، فيه مخبز وحلويات من صنع البيت، وبيفتح من الصبح: فطور وبرانش من 9:00 لآخر العصر. منيح قبل أو بعد طلعة القلعة. ليلة رأس السنة بنظام خاص بحد أدنى 70,000 فورنت للشخص.", officialUrl: "https://www.deryne.com/en", dietaryTags: ["meat", "dessert", "coffee"], hours: statedHours("الإثنين 8:00–23:00 · الثلاثاء–الخميس 8:00–23:30 · الجمعة 8:00–01:00 · السبت 9:00–01:00 · الأحد 9:00–23:00", "https://www.deryne.com/", "deryne.com (official)", CHECKED_12), mapsQuery: "Déryné Krisztina tér 3", verified: CHECKED_12 }),
+  guideFood({ id: "budapest-baristas", name: "Budapest Baristas", image: "/images-budapest/guide/food-budapest-baristas.jpg", ...flickr("https://www.flickr.com/photos/bexwalton/42907578632/", "Bex.Walton", "CC BY 2.0", CC_BY_2), categoryId: "cafes", area: "Belváros (Múzeum körút، جنب المتحف الوطني)", address: "Múzeum krt. 15, 1053 Budapest", why: "قهوة مختصة مع فطور وبرانش، جنب المتحف الوطني الهنغاري. المطبخ لحد 16:00.", officialUrl: "https://www.budapestbaristas.hu/", dietaryTags: ["coffee", "vegetarian"], hours: statedHours("الإثنين–الجمعة 7:30–18:00 · السبت–الأحد 9:00–18:00 · مسكّر 24–26 ديسمبر", "https://maps.google.com/maps?cid=17883785705261390799", "Google Maps (موقع المقهى ما بيعرض الساعات)", CHECKED_12), mapsQuery: "Budapest Baristas Múzeum körút 15", verified: CHECKED_12 }),
 ];
 
 // ── Guide-only: shopping ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -626,6 +652,32 @@ const ECSERI: ShoppingArea = {
   hours: statedHours("الإثنين–الجمعة 8:00–16:00 · السبت 5:00–15:00 · الأحد 8:00–13:00 · مسكّر بالأعياد الرسمية", "https://piaconline.hu/en/nagykorosi-street-flea-market/", "piaconline.hu (official)", CHECKED_30),
   officialUrl: "https://piaconline.hu/en/nagykorosi-street-flea-market/",
   ...maps("Ecseri Flea Market Nagykőrösi út 156"),
+};
+
+const PALOMA: ShoppingArea = {
+  id: "paloma-artspace",
+  name: "Paloma Artspace",
+  image: "/images-budapest/guide/shop-paloma.jpg",
+  ...commons("Budapest Paloma Artspace (54188802986).jpg", "Jorge Franganillo", "CC BY 2.0", CC_BY_2),
+  bestFor: "هدايا وتصاميم هنغارية",
+  description: "باحة مبنى من القرن الـ19 بقلب Pest، فيها 12 محل صغير لأكتر من 100 مصمم هنغاري: مجوهرات، ملابس، وأغراض للبيت. الدخول مجاني، ومنيح لهدية مش متل غيرها.",
+  address: "Kossuth Lajos u. 14-16, 1052 Budapest",
+  hours: statedHours("الإثنين–الجمعة 11:00–19:00 · السبت 11:00–15:00 · مسكّر الأحد", "http://www.palomaartspace.com/", "palomaartspace.com (official)", CHECKED_12),
+  officialUrl: "http://www.palomaartspace.com/",
+  ...maps("Paloma Artspace Kossuth Lajos utca 14"),
+};
+
+const SZIMPLA_SUNDAY_MARKET: ShoppingArea = {
+  id: "szimpla-sunday-market",
+  name: "Szimpla Sunday Farmers' Market (Szimpla Kert)",
+  image: "/images-budapest/guide/shop-szimpla-market.jpg",
+  ...commons("Szimpla Kert Farmers' Market (30579287874).jpg", "Jorge Franganillo", "CC BY 2.0", CC_BY_2),
+  bestFor: "أكل محلي ومنتجات مزارعين",
+  description: "كل أحد الصبح بتصير Szimpla Kert سوق مزارعين: عسل، مربيات، أجبان وخبز من منتجين هنغاريين. منيح لفطور خفيف ولهدايا أكل.",
+  address: "Kazinczy u. 14, 1075 Budapest",
+  hours: statedHours("الأحد بس 9:00–14:00", "https://maps.google.com/maps?cid=6144346400054210780", "Google Maps (موقع Szimpla ما بينشر ساعات السوق)", CHECKED_12),
+  officialUrl: "https://szimpla.hu/",
+  ...maps("Szimpla Kert Kazinczy utca 14"),
 };
 
 // ── Guide-only: hotels from luxury to budget (Google rating read 2026-11-29; the three added 2026-12-06 carry none) ────────────────────────────────
@@ -956,7 +1008,7 @@ export const budapestGuide: DestinationGuideContent = {
   areas: guideAreas(),
   foodCategories: BUDAPEST_PLACES.foodCategories,
   foodPlaces: [...BUDAPEST_PLACES.foodPlaces, ...BUDAPEST_GUIDE_FOOD_PLACES],
-  shoppingAreas: [...BUDAPEST_PLACES.shoppingAreas, ECSERI],
+  shoppingAreas: [...BUDAPEST_PLACES.shoppingAreas, ECSERI, PALOMA, SZIMPLA_SUNDAY_MARKET],
   beaches: [],
 
   mustTryDishes: DISHES,

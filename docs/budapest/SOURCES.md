@@ -333,3 +333,41 @@ size resized to 960 px, smaller ones kept at their size), not otherwise edited. 
 
 Not used: High Note SkyBar (the photos centre on people), Rosenstein (dishes only), Púder (the building only, the bar not visible),
 the Legenda boats (not tied to the planner's cruise). Nothing found: Hungarikum Bisztró, Városliget Café, Madal Cafe, Maverick.
+
+## Additions of 2026-12-12 (owner: places from Wanderlog's Budapest lists)
+
+The owner sent screenshots of Wanderlog's Budapest lists (restaurants, cafés, shopping, nightlife). Only the place NAMES were taken from
+them; no text, rating or photo from Wanderlog is used. Each place was checked on Google Maps (open, address, rating) and its facts read on
+its own site; where the site publishes no hours, Google Maps' hours are shown and named as the source. Already in the guide (not added):
+Menza, New York Café, Gerbeaud, Rosenstein, Mazel Tov, Espresso Embassy, Madal, Great Market Hall, Ecseri, Szimpla Kert, Instant-Fogas,
+Akvárium, A38, Ötkert, Doboz.
+
+| Place | Section | Facts read from | Notes |
+|---|---|---|---|
+| Borkonyha Winekitchen | food (restaurants) | borkonyha.hu (hours, closed Sundays and public holidays); Michelin Guide Hungary 2026 article on guide.michelin.com (10 Dec 2026: one star) | lunch Fri-Sat only |
+| Café Kör | food (local) | Google Maps (Mon-Sat 12-22); no official site with hours (Facebook page shows none) | |
+| Déryné | food (restaurants) | deryne.com (hours per day, brunch from 9, house bakery, New Year's Eve minimum spend 70,000 HUF) | |
+| Budapest Baristas | food (cafés) | Google Maps (hours, closed 24-26 Dec, kitchen to 16:00); the official site shows no hours text | |
+| Paloma Artspace | shopping | palomaartspace.com (hours, 12 shops, over 100 designers, free entry) | |
+| Szimpla Sunday Farmers' Market | shopping | Google Maps (Sundays 9-14); szimpla.hu has no market page | same address as Szimpla Kert (same building) |
+| Morrison's 2 | nightlife (clubs) | morrisons2.hu (Mon-Sat 18:00-05:00, free entry before 21:00 except Thursday, free all night over 30) | |
+
+Not added: Babel (Michelin star, but the only licensed photo, from 2011, was taken about 200 m from today's Piarista köz 2 address and is
+captioned as closed); Gettó Gulyás (the only licensed photos are of the photographer's family at the table); Fekete, My Little Melbourne,
+Printa (non-commercial licences only); the malls Mammut, MOM Park, Corvin Plaza (the guide has Arena Mall); Fashion Street (Deák Ferenc
+utca, beside Váci utca); small second-hand clothes shops (Szputnyik, Retrock, Ludovika, LoveBug); Falk Miksa utca (galleries open on
+weekdays, no usable photo); Pontoon (temporarily closed).
+
+### Photos (licence and author read on the Commons file page or the Flickr photo page; each photo looked at)
+
+| Place | Source | Author (as credited) | License | Shows |
+|---|---|---|---|---|
+| Borkonyha | Commons: Sas Straße 3, Borkonyha, 2021 Lipótváros.jpg | Globetrotter19 | CC BY-SA 3.0 | the restaurant's front with its signs |
+| Café Kör | Commons: Sas Straße 17, Café, 2021 Lipótváros.jpg | Globetrotter19 | CC BY-SA 3.0 | the hanging "KÖR CAFÉ" sign |
+| Déryné | Commons: Szűz Mária-szobor és éttermek, 2017 Krisztinaváros.jpg | Globetrotter19 | CC BY-SA 3.0 | the front with "DÉRYNÉ"; **cropped** to the restaurant (the file shows the whole square) |
+| Budapest Baristas | [Flickr 42907578632](https://www.flickr.com/photos/bexwalton/42907578632/) | Bex.Walton | CC BY 2.0 | the green front with the name on the door |
+| Paloma Artspace | Commons: Budapest Paloma Artspace (54188802986).jpg | Jorge Franganillo | CC BY 2.0 | the courtyard with the Paloma banner |
+| Szimpla Sunday market | Commons: Szimpla Kert Farmers' Market (30579287874).jpg | Jorge Franganillo | CC BY 2.0 | the market stalls, the Szimpla sign at the right |
+| Morrison's 2 | Commons: Morrison's 2.jpg | Elekes Andor | CC BY-SA 4.0 | inside, under the lit "MORRISON'S 2" sign |
+
+Files resized to 960 px wide; only Déryné's is cropped. Credits appear on `/photo-credits`.
