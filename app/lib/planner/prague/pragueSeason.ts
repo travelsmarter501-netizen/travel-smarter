@@ -121,13 +121,13 @@ const MARKETS: Market[] = [
 ];
 
 /** Note on the square's stop on a date the market is confirmed open (same text for both squares, so one translation). */
-export const MARKET_ON_SQUARE_NOTE_AR = "موسم الكريسماس: سوق الكريسماس على الساحة من 28 نوفمبر 2026 لـ6 يناير 2027، يوميًا 10:00–22:00 حسب المنظّمين.";
+export const MARKET_ON_SQUARE_NOTE_AR = "موسم الكريسماس: سوق الكريسماس على الساحة من 28 نوفمبر 2026 لـ6 يناير 2027، يوميًا 10:00–22:00.";
 /** Note on the square's stop on a date inside the market's season whose hours are not published. */
 export const MARKET_HOURS_NOT_PUBLISHED_NOTE_AR = "سوق الكريسماس على الساحة: المنظّمين ما نشروا مواعيد هاليوم، فاعتبره زيارة إضافية.";
 /** Evening suggestion reasons, one per closing time (fixed texts, so they translate exactly). */
 const EVENING_REASON_AR: Record<string, string> = {
-  "22:00": "اختياري بالمسا: سوق كريسماس قريب من آخر محطة، فاتح لحد 22:00 حسب المنظّمين",
-  "20:00": "اختياري بالمسا: سوق كريسماس قريب من آخر محطة، فاتح لحد 20:00 حسب المنظّمين",
+  "22:00": "اختياري بالمسا: سوق كريسماس قريب من آخر محطة، فاتح لحد 22:00",
+  "20:00": "اختياري بالمسا: سوق كريسماس قريب من آخر محطة، فاتح لحد 20:00",
 };
 /** 31 December 2026, checked 2026-11-25 on prague.eu and praha.eu. */
 export const NEW_YEARS_EVE_NOTE_AR =
@@ -155,7 +155,7 @@ export const PRAGUE_MARKET_PLACES: (Experience & { priceType: "free" })[] = MARK
   lastVerified: CHECKED,
   hours: {
     type: "variable",
-    display: `${dayMonth(m.from)} – ${dayMonth(m.to)}، يوميًا ${m.open}–${m.close} (حسب المنظّمين؛ مواعيد أيام العيد مش منشورة)`,
+    display: `${dayMonth(m.from)} – ${dayMonth(m.to)}، يوميًا ${m.open}–${m.close}`,
     source: new URL(m.sourceUrl).hostname,
     sourceUrl: m.sourceUrl,
     lastVerified: CHECKED,
@@ -192,7 +192,8 @@ export function pragueSeason(travelMinutes: (fromPlaceId: string, toPlaceId: str
     stopNote: (placeId, date) => {
       const m = MARKETS.find((x) => x.onPlaceId === placeId && inSeason(x, date));
       if (!m) return null;
-      return HOURS_NOT_PUBLISHED.has(date) ? MARKET_HOURS_NOT_PUBLISHED_NOTE_AR : MARKET_ON_SQUARE_NOTE_AR;
+      // Owner 2026-12-12: no note on a date whose hours are unpublished (never "the organisers didn't publish").
+      return HOURS_NOT_PUBLISHED.has(date) ? null : MARKET_ON_SQUARE_NOTE_AR;
     },
     seasonNoteTexts: [MARKET_ON_SQUARE_NOTE_AR, MARKET_HOURS_NOT_PUBLISHED_NOTE_AR],
     dayNotes: (date) => (date === NEW_YEARS_EVE ? [NEW_YEARS_EVE_NOTE_AR] : []),

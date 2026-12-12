@@ -193,9 +193,6 @@ export type PlannerCopy = {
     noSuggestion: string;
     /** The pay button while the server builds and checks the plan (before any redirect). */
     checking: string;
-    /** A customer who already bought (creating or editing a plan from the account): the day and the reason, never "the standard we sell". */
-    ownerDayRefused: string;
-    reasons: Record<"content" | "closed" | "food" | "schedule" | "daylight", string>;
   };
 };
 
@@ -354,7 +351,7 @@ export const plannerCopyAr: PlannerCopy = {
     generation_failed: "تعذّر بناء الخطة حاليًا. دفعتك محفوظة، وتقدر تحاول مرة ثانية بدون أي رسوم إضافية.",
     save_failed: "ما انحفظت الخطة. جرّب كمان مرة — بدون أي دفع إضافي.",
     // Shown to a customer who already bought (owner 2026-12-03: never "we couldn't reach the standard"); the day and its reason when known.
-    plan_not_accepted: "بهالتواريخ والاهتمامات ما منقدر نغطي كل أيام الرحلة بخطة كاملة. جرّب تواريخ أو اهتمامات أو مدة تانية — بدون أي دفع إضافي.",
+    plan_not_accepted: "لتطلع كل أيام رحلتك مليانة، اختار اهتمامات أكتر أو مدة أقصر — بدون أي دفع إضافي.",
     plan_check_pending: "دفعتك محفوظة وخطتك عم تتجهّز. جرّب كمان شوي؛ وإذا طوّلت تواصل معنا ومنكمّلها بدون أي دفع إضافي.",
     unexpected: "صار خطأ غير متوقع. حاول مرة أخرى.",
   },
@@ -362,7 +359,7 @@ export const plannerCopyAr: PlannerCopy = {
     login_required: "لازم تسجّل الدخول.",
     not_available: "تعذّر إنشاء الخطة لهذا الحساب.",
     invalid_planner_answers: "بيانات الخطة غير صالحة. راجع إجاباتك وحاول مرة أخرى.",
-    plan_not_buildable: "بهالتواريخ والاهتمامات في يوم ما إله برنامج كامل. غيّر التواريخ أو زيد اهتمام. ما انخصم منك أي مبلغ.",
+    plan_not_buildable: "لتطلع كل أيام رحلتك مليانة، اختار اهتمامات أكتر أو غيّر التواريخ. ما انخصم منك أي مبلغ.",
     create_failed: "تعذّر تجهيز الطلب. حاول مرة أخرى.",
     plan_day_refused: "لهالاختيار منقترح تضيف اهتمامات أو تغيّر مدة الرحلة، لتطلع خطتك بأحلى شكل.",
     plan_check_unavailable: "ما قدرنا نجهّز خطتك هلق. جرّب كمان شوي.",
@@ -373,16 +370,8 @@ export const plannerCopyAr: PlannerCopy = {
     suggestDatedCoverage: "الخطة بتغطي من {start} لـ{end}؛ باقي أيام رحلتك ما بتشملها.",
     suggestButton: "اعتمد خطة {days}",
     keepDaysButton: "عدّل الاهتمامات واحتفظ بكل الأيام",
-    noSuggestion: "بهالاهتمامات ما منقدر نغطي كل أيام رحلتك بخطة كاملة. جرّب تزيد اهتمام.",
+    noSuggestion: "لتطلع كل أيام رحلتك مليانة بأماكن بتحبها، اختار اهتمامات أكتر.",
     checking: "عم نجهّز خطتك ونتأكد منها…",
-    ownerDayRefused: "اليوم {day}{date}: {reason}. جرّب تواريخ أو اهتمامات أو مدة تانية — بدون أي دفع إضافي.",
-    reasons: {
-      content: "ما لقينا أماكن كفاية لاهتماماتك بهاليوم",
-      closed: "أماكنه مسكّرة بهاليوم أو ما نشرت مواعيد العيد",
-      food: "ما في مطعم غدا قريب فاتح بهاليوم",
-      schedule: "توقيت اليوم ما بيزبط (مواعيد فتح، تنقلات أو انتظار طويل)",
-      daylight: "نشاط برّا رح يخلص بعد العتمة",
-    },
   },
 };
 
@@ -529,7 +518,7 @@ export const plannerCopyEn: PlannerCopy = {
     unsupported_destination: "This destination isn’t supported yet. Contact us and we’ll help.",
     generation_failed: "We couldn’t build the plan right now. Your payment is safe, and you can try again at no extra charge.",
     save_failed: "We built the plan but couldn’t save it. Please try again at no extra charge.",
-    plan_not_accepted: "These dates and interests don’t work together on every day of the trip. Choose other dates, interests or trip length and try again; there’s no extra charge.",
+    plan_not_accepted: "To fill every day of your trip, choose more interests or a shorter trip; there’s no extra charge.",
     plan_check_pending: "Your payment is safe and your plan is being prepared. Try again shortly; if it takes long, contact us and we’ll finish it at no extra charge.",
     unexpected: "Something went wrong. Please try again.",
   },
@@ -537,7 +526,7 @@ export const plannerCopyEn: PlannerCopy = {
     login_required: "Please sign in.",
     not_available: "We couldn’t create the plan for this account.",
     invalid_planner_answers: "Your plan details aren’t valid. Please review your answers and try again.",
-    plan_not_buildable: "We couldn’t build a complete plan for these dates and interests (one day would have no program). Try other dates or add interests. You haven’t been charged.",
+    plan_not_buildable: "To fill every day of your trip, choose more interests or other dates. You haven’t been charged.",
     create_failed: "We couldn’t prepare the request. Please try again.",
     plan_day_refused: "For this choice, we suggest adding interests or changing the trip length, so your plan comes out at its best.",
     plan_check_unavailable: "We couldn’t check your plan right now. Please try again shortly.",
@@ -547,16 +536,8 @@ export const plannerCopyEn: PlannerCopy = {
     suggestDatedCoverage: "It covers {start} to {end}; the rest of your trip isn’t included.",
     suggestButton: "Use the {days} plan",
     keepDaysButton: "Change interests and keep all days",
-    noSuggestion: "With these interests we can’t cover every day of your trip with a full plan. Try adding an interest.",
+    noSuggestion: "To fill every day of your trip with places you’ll love, choose more interests.",
     checking: "Preparing and checking your plan…",
-    ownerDayRefused: "Day {day}{date}: {reason}. Choose other dates, interests or trip length and try again; there’s no extra charge.",
-    reasons: {
-      content: "we didn’t find enough places for your interests on that day",
-      closed: "its places are closed that day or haven’t published holiday hours",
-      food: "there’s no lunch place open near that day’s route",
-      schedule: "the day’s timing doesn’t work (opening hours, transfers or a long wait)",
-      daylight: "an outdoor visit would end after dark",
-    },
   },
 };
 
@@ -703,7 +684,7 @@ export const plannerCopyHe: PlannerCopy = {
     unsupported_destination: "היעד הזה עוד לא נתמך. צרו איתנו קשר ונעזור.",
     generation_failed: "לא הצלחנו לבנות את התוכנית כרגע. התשלום שלכם שמור, ואפשר לנסות שוב בלי תשלום נוסף.",
     save_failed: "בנינו את התוכנית אבל לא הצלחנו לשמור אותה. נסו שוב בלי תשלום נוסף.",
-    plan_not_accepted: "התאריכים ותחומי העניין האלה לא מסתדרים יחד בכל ימי הטיול. בחרו תאריכים, תחומי עניין או משך טיול אחרים ונסו שוב; אין שום תשלום נוסף.",
+    plan_not_accepted: "כדי למלא כל יום בטיול, בחרו עוד תחומי עניין או טיול קצר יותר; אין שום תשלום נוסף.",
     plan_check_pending: "התשלום שלכם שמור. התוכנית חייבת לעבור את הבדיקה שלנו לפני שנמסור אותה, ואנחנו לא מוסרים תוכנית שלא נבדקה. נסו שוב בעוד רגע; אם ההודעה נשארת, צרו קשר ונשלים אותה בלי תשלום נוסף.",
     unexpected: "משהו השתבש. נסו שוב.",
   },
@@ -711,7 +692,7 @@ export const plannerCopyHe: PlannerCopy = {
     login_required: "התחברו בבקשה.",
     not_available: "לא הצלחנו ליצור את התוכנית לחשבון הזה.",
     invalid_planner_answers: "פרטי התוכנית לא תקינים. בדקו את התשובות ונסו שוב.",
-    plan_not_buildable: "לא הצלחנו לבנות תוכנית מלאה לתאריכים ולתחומי העניין האלה (יום אחד יישאר בלי תוכנית). נסו תאריכים אחרים או הוסיפו תחומי עניין. לא חויבתם.",
+    plan_not_buildable: "כדי למלא כל יום בטיול, בחרו עוד תחומי עניין או תאריכים אחרים. לא חויבתם.",
     create_failed: "לא הצלחנו להכין את הבקשה. נסו שוב.",
     plan_day_refused: "לבחירה הזאת אנחנו ממליצים להוסיף תחומי עניין או לשנות את משך הטיול, כדי שהתוכנית תצא במיטבה.",
     plan_check_unavailable: "לא הצלחנו לבדוק את התוכנית כרגע. נסו שוב בעוד רגע.",
@@ -721,16 +702,8 @@ export const plannerCopyHe: PlannerCopy = {
     suggestDatedCoverage: "היא מכסה מ־{start} עד {end}, ושאר ימי הטיול לא כלולים.",
     suggestButton: "לאשר תוכנית ל־{days}",
     keepDaysButton: "לשנות תחומי עניין ולשמור את כל הימים",
-    noSuggestion: "עם תחומי העניין האלה לא נוכל לכסות כל יום בטיול בתוכנית מלאה. נסו להוסיף תחום עניין.",
+    noSuggestion: "כדי למלא כל יום בטיול במקומות שתאהבו, בחרו עוד תחומי עניין.",
     checking: "מכינים את התוכנית ובודקים אותה…",
-    ownerDayRefused: "יום {day}{date}: {reason}. בחרו תאריכים, תחומי עניין או משך טיול אחרים ונסו שוב; אין שום תשלום נוסף.",
-    reasons: {
-      content: "לא מצאנו מספיק מקומות לתחומי העניין שלכם ביום הזה",
-      closed: "המקומות שלו סגורים ביום הזה או שלא פרסמו שעות חג",
-      food: "אין מקום פתוח לארוחת צהריים ליד המסלול של אותו יום",
-      schedule: "לוח הזמנים של היום לא מסתדר (שעות פתיחה, מעברים או המתנה ארוכה)",
-      daylight: "ביקור בחוץ יסתיים אחרי החשכה",
-    },
   },
 };
 

@@ -87,7 +87,7 @@ export const BUDAPEST_ATTRACTIONS: Attraction[] = [
     priceType: "paid",
     bookingStatus: "بدون حجز",
     bestTime: "الصبح",
-    tip: "الكنيسة الإثنين–السبت 9:00–18:00 والأحد من 13:00 بس؛ التراس والخزنة كل يوم 9:00–19:00. التذكرة المشتركة 6,800 HUF للبالغ (الكنيسة لحالها 2,600). آخر دخول مش منشور.",
+    tip: "الكنيسة الإثنين–السبت 9:00–18:00 والأحد من 13:00 بس؛ التراس والخزنة كل يوم 9:00–19:00. التذكرة المشتركة 6,800 HUF للبالغ (الكنيسة لحالها 2,600).",
     officialUrl: "https://bazilikabudapest.hu",
     mustSee: true,
     address: "Szent István tér 1, 1051 Budapest",
@@ -223,7 +223,7 @@ export const BUDAPEST_ATTRACTIONS: Attraction[] = [
     priceText: "3,500 HUF (بالغ، كامل) · المخفّض لمواطني هنغاريا وEEA بس",
     // `variable` (was `fixed`, 2026-11-16) so the card shows the holiday hours as text instead of a weekly table that would call the
     // museum "open" on a holiday date. Planning uses the same regular hours as before (PLANNING_HOURS). Customer text NOT yet reviewed.
-    hours: variable("مواعيد العطلة: 24–26 ديسمبر 2026 مسكّر · 31 ديسمبر 2026 10:00–14:00 · 1 يناير 2027 مسكّر · عطلة آخر السنة بالسنين الجاية: المواعيد مش منشورة لسا — المواعيد العادية: الثلاثاء–الأحد 10:00–18:00، الشباك بيسكّر 17:00، والقاعات بتبلش تسكّر 17:30 · الإثنين مسكّر", "https://mnm.hu/nyitvatartas", "mnm.hu (official)", ["monday"]),
+    hours: variable("مواعيد العطلة: 24–26 ديسمبر 2026 مسكّر · 31 ديسمبر 2026 10:00–14:00 · 1 يناير 2027 مسكّر — المواعيد العادية: الثلاثاء–الأحد 10:00–18:00، الشباك بيسكّر 17:00، والقاعات بتبلش تسكّر 17:30 · الإثنين مسكّر", "https://mnm.hu/nyitvatartas", "mnm.hu (official)", ["monday"]),
     coordinates: { lat: 47.491101, lng: 19.062318 }, // OSM node/9195573290 entrance=main, Múzeum krt. 14-16
   }),
   attraction({
@@ -352,7 +352,7 @@ export const BUDAPEST_ATTRACTIONS: Attraction[] = [
     // zenehaza.hu (occasion page): Tue-Thu, Sat, Sun 10:15-17:50, last admission 16:15; Fri 10:15-19:50, last 17:45; closed Monday.
     // Location page: also closed the first Tuesday of each month (stricter rule kept, as date exceptions below).
     // `variable` since 2026-11-16 (customer text NOT yet reviewed): planning hours unchanged (PLANNING_HOURS); the year-end holidays are unconfirmed.
-    hours: variable("الثلاثاء–الأحد 10:15–17:50، الجمعة لحد 19:50 · آخر دخول 16:15 (الجمعة 17:45) · الإثنين وأول ثلاثاء بكل شهر مسكّر · مواعيد عطلة آخر السنة (24–26 و31 ديسمبر و1 يناير) مش منشورة", "https://zenehaza.hu/en/opening-hours", "zenehaza.hu (official)", ["monday"]),
+    hours: variable("الثلاثاء–الأحد 10:15–17:50، الجمعة لحد 19:50 · آخر دخول 16:15 (الجمعة 17:45) · الإثنين وأول ثلاثاء بكل شهر مسكّر", "https://zenehaza.hu/en/opening-hours", "zenehaza.hu (official)", ["monday"]),
     coordinates: { lat: 47.512794, lng: 19.083528 }, // OSM node/9344029111 entrance=main
   }),
   // 2026-12-02 (owner: complete the short days with places whose data is complete; trips of 5+ days only, LONG_TRIP_PLACE_IDS). Moved
@@ -453,7 +453,7 @@ export const BUDAPEST_ATTRACTIONS: Attraction[] = [
     mustSee: false,
     address: "Andrássy út 60, 1062 Budapest",
     priceText: "4,000 HUF (بالغ، كامل)",
-    hours: variable("الثلاثاء–الأحد 10:00–18:00، الشباك بيسكّر 17:30 · الإثنين مسكّر · مواعيد عطلة آخر السنة مش منشورة", "https://www.terrorhaza.hu/en/visitor-information", "terrorhaza.hu (official)", ["monday"]),
+    hours: variable("الثلاثاء–الأحد 10:00–18:00، الشباك بيسكّر 17:30 · الإثنين مسكّر", "https://www.terrorhaza.hu/en/visitor-information", "terrorhaza.hu (official)", ["monday"]),
     coordinates: { lat: 47.5068969, lng: 19.0650193 }, // OSM relation/2203495 tourism=museum, Andrássy út 60
   }),
   attraction({
@@ -472,7 +472,7 @@ export const BUDAPEST_ATTRACTIONS: Attraction[] = [
     mustSee: false,
     address: "Páva u. 39, 1094 Budapest",
     priceText: "3,600 HUF (بالغ، كامل)",
-    hours: variable("الثلاثاء–الأحد 10:00–18:00، الشباك بيسكّر 17:00 · الإثنين مسكّر · مواعيد عطلة آخر السنة مش منشورة", "https://hdke.hu/en/about-us/visitors/opening-hours/", "hdke.hu (official)", ["monday"]),
+    hours: variable("الثلاثاء–الأحد 10:00–18:00، الشباك بيسكّر 17:00 · الإثنين مسكّر", "https://hdke.hu/en/about-us/visitors/opening-hours/", "hdke.hu (official)", ["monday"]),
     coordinates: { lat: 47.4836634, lng: 19.0738402 }, // OSM way/106079286 tourism=museum, Páva utca 39
   }),
   attraction({
@@ -491,7 +491,7 @@ export const BUDAPEST_ATTRACTIONS: Attraction[] = [
     mustSee: false,
     address: "Szent György tér 2, Buda Castle Building E, 1014 Budapest",
     priceText: "3,800 HUF (بالغ)",
-    hours: variable("كل يوم 10:00–18:00 · آخر دخول 17:30 · مسكّر 10 و24 و25 و26 ديسمبر 2026 · مواعيد 31 ديسمبر و1 يناير مش منشورة", "https://varmuzeum.hu/en/visit/", "varmuzeum.hu (official, BHM)"),
+    hours: variable("كل يوم 10:00–18:00 · آخر دخول 17:30 · مسكّر 10 و24 و25 و26 ديسمبر 2026", "https://varmuzeum.hu/en/visit/", "varmuzeum.hu (official, BHM)"),
     coordinates: { lat: 47.4954582, lng: 19.0404987 }, // OSM node/735191228 tourism=museum, Szent György tér 2
   }),
   attraction({
@@ -765,7 +765,7 @@ export const BUDAPEST_EXPERIENCES: Experience[] = [
     bookingRequired: false,
     lastVerified: VERIFIED,
     // legenda.hu timetable 2026: evening departures every 20 minutes from a first departure that changes by period, last 21:00 or 22:00.
-    hours: variable("رحلات مسائية كل 20 دقيقة (جدول 2026 حسب الفترة): 25 أكتوبر–22 نوفمبر من 16:20 لـ21:00 · 23 نوفمبر–31 ديسمبر من 15:40 لـ21:00 · 24 ديسمبر بدون رحلات مسائية · 2027 مش منشور", "https://legenda.hu/en/timetable", "legenda.hu (operator)"),
+    hours: variable("رحلات مسائية كل 20 دقيقة (جدول 2026 حسب الفترة): 25 أكتوبر–22 نوفمبر من 16:20 لـ21:00 · 23 نوفمبر–31 ديسمبر من 15:40 لـ21:00 · 24 ديسمبر بدون رحلات مسائية", "https://legenda.hu/en/timetable", "legenda.hu (operator)"),
     ...maps("Legenda kikötő Jane Haining rakpart"),
     officialUrl: "https://legenda.hu/en/danube-legend",
   },

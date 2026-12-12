@@ -131,8 +131,8 @@ export const BUDAPEST_SEASON_MARKETS: readonly SeasonMarket[] = [
     area: "Lipótváros (Szent István tér)",
     address: "Szent István tér, 1051 Budapest",
     description:
-      "سوق كريسماس على ساحة الكاتدرائية، الدخول مجاني. فيه أكشاك أكل (منها Országkonyha وLángos حسب قائمة العارضين)، وعرض ضوئي على واجهة الكاتدرائية من 17:30 كل نص ساعة (وقت آخر عرض مش منشور، ويوم 24 ديسمبر السوق بيسكّر 15:00). زيارة الكاتدرائية من جوّا إلها مواعيدها وتذكرتها لحالها.",
-    displayAr: "13 نوفمبر 2026 – 1 يناير 2027: الإثنين–الخميس والأحد 11:00–22:00، الجمعة والسبت 11:00–23:00 · 24 ديسمبر 11:00–15:00 · 25 و26 ديسمبر 11:00–20:00 · 31 ديسمبر 11:00–03:00 (فجر 1 يناير) · 1 يناير 11:00–18:00 (حسب المنظّمين)",
+      "سوق كريسماس على ساحة الكاتدرائية، الدخول مجاني. فيه أكشاك أكل (منها Országkonyha وLángos)، وعرض ضوئي على واجهة الكاتدرائية من 17:30 كل نص ساعة (يوم 24 ديسمبر السوق بيسكّر 15:00). زيارة الكاتدرائية من جوّا إلها مواعيدها وتذكرتها لحالها.",
+    displayAr: "13 نوفمبر 2026 – 1 يناير 2027: الإثنين–الخميس والأحد 11:00–22:00، الجمعة والسبت 11:00–23:00 · 24 ديسمبر 11:00–15:00 · 25 و26 ديسمبر 11:00–20:00 · 31 ديسمبر 11:00–03:00 (فجر 1 يناير) · 1 يناير 11:00–18:00",
     from: "2026-11-13",
     to: "2027-01-01",
     weekly: { all: { open: "11:00", close: "22:00" }, friday: { open: "11:00", close: "23:00" }, saturday: { open: "11:00", close: "23:00" } },
@@ -146,7 +146,7 @@ export const BUDAPEST_SEASON_MARKETS: readonly SeasonMarket[] = [
     food: {
       id: "advent-bazilika-food",
       name: "Advent Bazilika food stalls",
-      whyAr: "وجبة من أكشاك سوق الكريسماس (منها Országkonyha وLángos حسب قائمة العارضين). ما في حجز ولا ساعة إغلاق خاصة لكل كشك، وما في ادعاء حلال أو كوشير.",
+      whyAr: "وجبة من أكشاك سوق الكريسماس (منها Országkonyha وLángos). ما في حجز ولا ساعة إغلاق خاصة لكل كشك، والأكل مش معتمد حلال أو كوشير.",
       sourceUrl: "https://adventbazilika.hu/en/exhibitors",
     },
     sourceUrl: "https://adventbazilika.hu/en/contact",
@@ -159,8 +159,8 @@ export const BUDAPEST_SEASON_MARKETS: readonly SeasonMarket[] = [
     area: "Belváros (Vörösmarty tér)",
     address: "Vörösmarty tér, 1051 Budapest",
     description:
-      "سوق الكريسماس الكلاسيكي على ساحة فوروشمارتي، الدخول مجاني، وفيه بائعين أكل. ليلة رأس السنة في حفلة بالساحة لحد الفجر (وقت بداية البرنامج مش منشور). ما بنفترض إنه بيفتح نهار 1 يناير.",
-    displayAr: "13 نوفمبر – 31 ديسمبر 2026: الإثنين–الخميس والأحد 11:00–21:00، الجمعة والسبت 11:00–22:00 · 24 ديسمبر 10:00–14:00 · 25 و26 ديسمبر 11:00–18:00 · 27 ديسمبر 11:00–20:00 · 31 ديسمبر 11:00–03:00 (فجر 1 يناير) (حسب المنظّمين)",
+      "سوق الكريسماس الكلاسيكي على ساحة فوروشمارتي، الدخول مجاني، وفيه بائعين أكل. ليلة رأس السنة في حفلة بالساحة لحد الفجر، وبعدها السوق بيسكّر.",
+    displayAr: "13 نوفمبر – 31 ديسمبر 2026: الإثنين–الخميس والأحد 11:00–21:00، الجمعة والسبت 11:00–22:00 · 24 ديسمبر 10:00–14:00 · 25 و26 ديسمبر 11:00–18:00 · 27 ديسمبر 11:00–20:00 · 31 ديسمبر 11:00–03:00 (فجر 1 يناير)",
     from: "2026-11-13",
     to: "2026-12-31",
     weekly: { all: { open: "11:00", close: "21:00" }, friday: { open: "11:00", close: "22:00" }, saturday: { open: "11:00", close: "22:00" } },
@@ -174,11 +174,11 @@ export const BUDAPEST_SEASON_MARKETS: readonly SeasonMarket[] = [
       "2026-12-30": { open: "11:00", close: "21:00" },
       "2026-12-31": { open: "11:00", close: "03:00", nextDay: true },
     },
-    stopNoteUntil: { until: "2026-12-28", textAr: "الحرف اليدوية والقطار الصغير بسوق فوروشمارتي لحد 28 ديسمبر حسب المنظّمين." },
+    stopNoteUntil: { until: "2026-12-28", textAr: "الحرف اليدوية والقطار الصغير بسوق فوروشمارتي لحد 28 ديسمبر." },
     food: {
       id: "vorosmarty-xmas-food",
       name: "Vörösmarty Christmas market food stalls",
-      whyAr: "وجبة من أكشاك أكل سوق الكريسماس (بائعين أكل حسب المنظّمين). ما في حجز ولا ساعة إغلاق خاصة لكل كشك، وما في ادعاء حلال أو كوشير.",
+      whyAr: "وجبة من أكشاك أكل سوق الكريسماس. ما في حجز ولا ساعة إغلاق خاصة لكل كشك، والأكل مش معتمد حلال أو كوشير.",
       sourceUrl: "https://vorosmartyclassicxmas.hu/en/home",
     },
     sourceUrl: "https://vorosmartyclassicxmas.hu/en/opening-hours",
@@ -217,8 +217,8 @@ export const BUDAPEST_SEASON_RESTAURANTS: readonly SeasonRestaurant[] = [
     coordinates: { lat: 47.5159137, lng: 19.0806742 },
     area: "Városliget (Vajdahunyad sétány)",
     address: "Vajdahunyad sétány, 1146 Budapest",
-    whyAr: "وجبة من أكشاك أكل VarázsLiget بحديقة المدينة، جنب قلعة Vajdahunyad (الدخول مجاني). المنظّمين بيذكروا لانغوش وBBQ وبرغر وبيتزا وغيرها، والأكل حسب الطلب. الساعات هي ساعات الفعالية، فما منوعد بكشك أو طبق معيّن، وما في ادعاء حلال أو كوشير.",
-    displayAr: "25 و26 ديسمبر 2026: 10:00–21:00؛ 31 ديسمبر 2026 و1 يناير 2027: 11:00–19:00 (ساعات الفعالية حسب المنظّمين)",
+    whyAr: "وجبة من أكشاك أكل VarázsLiget بحديقة المدينة، جنب قلعة Vajdahunyad (الدخول مجاني). فيها لانغوش وBBQ وبرغر وبيتزا وغيرها، والأكل حسب الطلب. الساعات هي ساعات الفعالية، والأكشاك والأطباق بتتغيّر، والأكل مش معتمد حلال أو كوشير.",
+    displayAr: "25 و26 ديسمبر 2026: 10:00–21:00؛ 31 ديسمبر 2026 و1 يناير 2027: 11:00–19:00 (ساعات الفعالية)",
     byDate: { "2026-12-25": { open: "10:00", close: "21:00" }, "2026-12-26": { open: "10:00", close: "21:00" }, "2026-12-31": { open: "11:00", close: "19:00" }, "2027-01-01": { open: "11:00", close: "19:00" } },
     stalls: true,
     sourceUrl: "https://varazs-liget.hu/en",
@@ -261,14 +261,14 @@ export const BUDAPEST_SEASON_DAY_NOTES: readonly SeasonDayNote[] = [
   },
   {
     date: "2026-12-31",
-    textAr: "بديل للاحتفال: سوق البازيليكا فاتح ليلة رأس السنة لحد 03:00 (فجر 1 يناير) حسب المنظّمين.",
+    textAr: "بديل للاحتفال: سوق البازيليكا فاتح ليلة رأس السنة لحد 03:00 (فجر 1 يناير).",
     sourceUrl: "https://adventbazilika.hu/en/contact",
     checked: READ,
   },
   {
     date: "2026-12-31",
     // The owner's card text (research section 4b), with the published price, boarding point and the unverified child age.
-    textAr: "عشاء واحتفال على الدانوب (Silverline) — تجربة اختيارية بتذكرة مستقلة، من 20:00 إلى 00:30–01:00 باليوم التالي. الصعود يبدأ 19:00 من رصيف 11 (Jane Haining). 340 يورو للشخص؛ في تذكرة طفل بس عمر الأهلية مش منشور. احجز مسبقًا ورتّب الرجعة.",
+    textAr: "عشاء واحتفال على الدانوب (Silverline) — تجربة اختيارية بتذكرة مستقلة، من 20:00 إلى 00:30–01:00 باليوم التالي. الصعود يبدأ 19:00 من رصيف 11 (Jane Haining). 340 يورو للشخص، وفي كمان تذكرة طفل. احجز مسبقًا ورتّب الرجعة.",
     sourceUrl: "https://silver-line.hu/product/budapest-new-years-eve-dinner-cruise/",
     checked: READ,
   },
@@ -352,15 +352,15 @@ export function marketHoursOn(m: SeasonMarket, date: string): Window | "closed" 
 }
 
 // ── Customer texts (fixed shapes, so the translation templates in budapestCatalog.ts match them exactly) ─────────────────
-export const marketOnSquareNote = (open: string, close: string) => `سوق الكريسماس على الساحة بهاليوم: ${open}–${close} حسب المنظّمين.`;
-export const marketOnSquareNoteNextDay = (open: string, close: string) => `سوق الكريسماس على الساحة بهاليوم: ${open}–${close} (بعد منتصف الليل) حسب المنظّمين.`;
+export const marketOnSquareNote = (open: string, close: string) => `سوق الكريسماس على الساحة بهاليوم: ${open}–${close}.`;
+export const marketOnSquareNoteNextDay = (open: string, close: string) => `سوق الكريسماس على الساحة بهاليوم: ${open}–${close} (بعد منتصف الليل).`;
 export const MARKET_HOURS_NOT_PUBLISHED_NOTE_AR = "سوق الكريسماس على الساحة: المنظّمين ما نشروا مواعيد هاليوم، فاعتبره زيارة إضافية.";
-export const marketEveningReason = (close: string) => `اختياري بالمسا: سوق كريسماس قريب من آخر محطة، فاتح لحد ${close} حسب المنظّمين`;
-export const marketEveningReasonNextDay = (close: string) => `اختياري بالمسا: سوق كريسماس قريب من آخر محطة، فاتح لحد ${close} بعد منتصف الليل حسب المنظّمين`;
+export const marketEveningReason = (close: string) => `اختياري بالمسا: سوق كريسماس قريب من آخر محطة، فاتح لحد ${close}`;
+export const marketEveningReasonNextDay = (close: string) => `اختياري بالمسا: سوق كريسماس قريب من آخر محطة، فاتح لحد ${close} بعد منتصف الليل`;
 export const eventEveningReason = (start: string, end: string) =>
   minutesOf(end) <= minutesOf(start)
-    ? `اختياري بالمسا: فعالية موسمية ${start}–${end}، بتخلص بعد منتصف الليل (حسب المنظّمين)`
-    : `اختياري بالمسا: فعالية موسمية ${start}–${end} (حسب المنظّمين)`;
+    ? `اختياري بالمسا: فعالية موسمية ${start}–${end}، بتخلص بعد منتصف الليل`
+    : `اختياري بالمسا: فعالية موسمية ${start}–${end}`;
 const squareNote = (w: Window) => (w.nextDay ? marketOnSquareNoteNextDay(w.open, w.close) : marketOnSquareNote(w.open, w.close));
 const eveningReason = (w: Window) => (w.nextDay ? marketEveningReasonNextDay(w.close) : marketEveningReason(w.close));
 
@@ -513,7 +513,7 @@ function eventExperience(e: SeasonEvent): Experience {
     lastVerified: e.checked,
     hours: {
       type: "variable",
-      display: `${dayMonth(e.date)}، ${e.start}–${e.end}${minutesOf(e.end) <= minutesOf(e.start) ? " (بعد منتصف الليل)" : ""} (حسب المنظّمين)`,
+      display: `${dayMonth(e.date)}، ${e.start}–${e.end}${minutesOf(e.end) <= minutesOf(e.start) ? " (بعد منتصف الليل)" : ""}`,
       source: new URL(e.sourceUrl).hostname,
       sourceUrl: e.sourceUrl,
       lastVerified: e.checked,
@@ -604,7 +604,8 @@ export function budapestSeason(travelMinutes: (fromPlaceId: string, toPlaceId: s
         if (m.onPlaceId !== placeId) continue;
         const hours = marketHoursOn(m, date);
         if (!hours || hours === "closed") continue;
-        return hours === "unpublished" ? MARKET_HOURS_NOT_PUBLISHED_NOTE_AR : squareNote(hours);
+        // Owner 2026-12-12: no note on a date whose hours are unpublished (never "the organisers didn't publish").
+        return hours === "unpublished" ? null : squareNote(hours);
       }
       if (HOLIDAY_STROLL_STREETS.has(placeId) && isYearEndHoliday(date)) return HOLIDAY_STREET_STROLL_NOTE_AR;
       return null;

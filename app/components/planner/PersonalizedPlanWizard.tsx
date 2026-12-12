@@ -18,13 +18,18 @@ import type { V2PlannerInterest } from "../../lib/planner/v2PlannerTypes";
 import { PLANNER_DESTINATIONS, DEFAULT_PLANNER_DESTINATION_ID, interestGroupLabelForDestination, isAvailablePlannerDestinationId, isPreviewPlannerDestinationId, isServedPlannerDestinationId, plannerDestinationName } from "../../lib/planner/plannerDestinations";
 import { MAX_ACCOMMODATION_TEXT_LENGTH, MAX_PERSONALIZED_PLAN_DAYS } from "../../lib/planner/personalizedPlanAnswers";
 import { tripDateMessages, tripLengthLimit, unavailableTripDates } from "../../lib/planner/tripLengthLimits";
-import type { PlanDayRefusal } from "../../lib/planner/planPreflight";
 
-/** " (26 December)" in the interface language, or "" for an undated plan (same as the checkout's). */
-function refusedDayDate(iso: string | null, language: string): string {
-  if (!iso) return "";
+/** "26 December" in the interface language (same as the checkout's). */
+function shortDate(iso: string, language: string): string {
   const locale = language === "ar" ? "ar-u-nu-latn" : language === "he" ? "he" : "en-GB";
-  return ` (${new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", timeZone: "UTC" })})`;
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", timeZone: "UTC" });
+}
+
+/** "YYYY-MM-DD" plus n days. */
+function addDays(iso: string, n: number): string {
+  const day = new Date(`${iso}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + n);
+  return day.toISOString().slice(0, 10);
 }
 
 type DateMode = "flexible" | "specific";
@@ -87,7 +92,8 @@ export default function PersonalizedPlanWizard({
   const [creating, setCreating] = useState(false);
   // The server's answer to the last "create" and the answers it was for (answersKey below): it is cleared as soon as one of those answers
   // changes, and stays while the visitor only moves between steps (owner 2026-12-03). The next "create" asks the server again.
-  const [createError, setCreateError] = useState<{ code: PlannerGenerateErrorCode; answersKey: string; dayRefusal?: PlanDayRefusal } | null>(null);
+  // plan_not_accepted (owner 2026-12-12): no failed day or reason, only what works: suggestedDays (a shorter trip whose plan passes) of requestedDays.
+  const [createError, setCreateError] = useState<{ code: PlannerGenerateErrorCode; answersKey: string; suggestedDays?: number; requestedDays?: number } | null>(null);
 
   const inputDir = language === "en" ? "ltr" : "rtl";
 
@@ -172,21 +178,36 @@ export default function PersonalizedPlanWizard({
   }
 
   // An owner: create (or, when editing, regenerate in place) the plan with no payment. Ownership is verified on the server.
-  async function handleCreate() {
+  // `length` (the suggested shorter trip): the same answers with that length, applied to the form too.
+  async function handleCreate(length?: { durationDays: number } | { departureDate: string }) {
     if (!canContinue) return;
+    const answers = { ...buildAnswers(), ...length };
+    const key = JSON.stringify([destinationId, answers]);
+    const requestedDays = tripDays ?? undefined;
     setCreating(true);
     setCreateError(null);
     try {
-      const result = await generateOwnerPlanAction({ destinationId, answers: buildAnswers(), replacePlanId: editPlanId });
+      const result = await generateOwnerPlanAction({ destinationId, answers, replacePlanId: editPlanId });
       if (result.ok) {
         router.push(`/smart-planner/barcelona-v2/saved/${result.planId}`);
         return;
       }
-      setCreateError({ code: result.code, answersKey, dayRefusal: result.dayRefusal });
+      setCreateError({ code: result.code, answersKey: key, suggestedDays: result.suggestedDays, requestedDays });
     } catch {
-      setCreateError({ code: "unexpected", answersKey });
+      setCreateError({ code: "unexpected", answersKey: key });
     }
     setCreating(false);
+  }
+
+  function applySuggestedLength(days: number) {
+    if (dateMode === "flexible") {
+      setDurationDays(days);
+      void handleCreate({ durationDays: days });
+    } else if (arrivalDate) {
+      const end = addDays(arrivalDate, days - 1);
+      setDepartureDate(end);
+      void handleCreate({ departureDate: end });
+    }
   }
 
   if (creating) return <PlanGeneratingScreen />;
@@ -470,15 +491,53 @@ export default function PersonalizedPlanWizard({
         </p>
       )}
 
-      {createError && (
+      {createError?.code === "plan_not_accepted" && (
+        // Owner 2026-12-12 (as at the checkout, 2026-12-09): what works, said with confidence; no error colour, no failed day, no reason.
+        <div role="status" className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm leading-6 text-teal-900">
+          {createError.suggestedDays ? (
+            <>
+              <p className="font-semibold">
+                {fillCopy(plannerCopy.acceptance.suggest, { days: daysPhrase(createError.suggestedDays), total: createError.requestedDays ?? "" })}
+                {dateMode === "specific" && arrivalDate && (
+                  <>
+                    {" "}
+                    {fillCopy(plannerCopy.acceptance.suggestDatedCoverage, {
+                      start: shortDate(arrivalDate, language),
+                      end: shortDate(addDays(arrivalDate, createError.suggestedDays - 1), language),
+                    })}
+                  </>
+                )}
+              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <button
+                  type="button"
+                  onClick={() => applySuggestedLength(createError.suggestedDays as number)}
+                  className="rounded-full bg-teal-700 px-4 py-2 text-xs font-bold text-white hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                >
+                  {fillCopy(plannerCopy.acceptance.suggestButton, { days: daysPhrase(createError.suggestedDays) })}
+                </button>
+                <button type="button" onClick={() => setStep(3)} className="text-xs font-semibold text-teal-700 hover:underline">
+                  {plannerCopy.acceptance.keepDaysButton}
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="font-semibold">{plannerCopy.acceptance.noSuggestion}</p>
+              <button
+                type="button"
+                onClick={() => setStep(3)}
+                className="mt-2 inline-block rounded-full bg-teal-700 px-4 py-2 text-xs font-bold text-white hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+              >
+                {plannerCopy.acceptance.keepDaysButton}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      {createError && createError.code !== "plan_not_accepted" && (
         <p role="alert" className="text-center text-sm font-semibold text-rose-600">
-          {createError.code === "plan_not_accepted" && createError.dayRefusal
-            ? fillCopy(plannerCopy.acceptance.ownerDayRefused, {
-                day: createError.dayRefusal.dayNumber,
-                date: refusedDayDate(createError.dayRefusal.date, language),
-                reason: plannerCopy.acceptance.reasons[createError.dayRefusal.reason],
-              })
-            : generateErrors[createError.code]}
+          {generateErrors[createError.code]}
         </p>
       )}
 
@@ -505,7 +564,7 @@ export default function PersonalizedPlanWizard({
         ) : (
           <button
             type="button"
-            onClick={owner ? handleCreate : handleContinue}
+            onClick={owner ? () => void handleCreate() : handleContinue}
             disabled={!canContinue}
             className="flex flex-1 items-center justify-center rounded-full bg-teal-700 px-5 py-3.5 text-base font-semibold text-white shadow-sm transition-colors hover:bg-teal-800 disabled:opacity-60"
           >

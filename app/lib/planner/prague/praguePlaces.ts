@@ -260,7 +260,7 @@ export const PRAGUE_ATTRACTIONS: Attraction[] = [
     priceType: "paid",
     bookingStatus: "يفضل مسبقًا",
     bestTime: "أي وقت بالنهار",
-    tip: "جولة مرشدة 45 دقيقة تقريبًا، 25 شخص بالجولة. التذاكر بتنزل أونلاين كل اثنين للأسبوع اللي بعد أسبوعين، والشباك مش مضمون.",
+    tip: "جولة مرشدة 45 دقيقة تقريبًا، 25 شخص بالجولة. التذاكر بتنزل أونلاين كل اثنين للأسبوع اللي بعد أسبوعين، فاحجز أونلاين بكّير.",
     officialUrl: "https://www.prague.eu/klementinum",
     mustSee: false,
     address: "Mariánské náměstí 190/5, 110 00 Praha 1",
@@ -1111,7 +1111,7 @@ export const PRAGUE_FOOD_PLACES: FoodPlace[] = [
   // Mustakshif lists it as not verified: so the restaurant is NOT classed halal, and the card says exactly that. It closes at 21:00
   // (30 minutes before a 20:00-21:30 dinner slot ends): dated plans cap the window at the closing time, flexible-date plans cannot
   // check it, and the card always shows the hours.
-  food({ id: "jaffa-restaurant", name: "Jaffa Restaurant", categoryId: "middle-eastern", area: "Nové Město (Panská)", address: "Panská 4 (Panská 894/4), 110 00 Praha 1", why: "مطعم عربي مشاوي (كباب وحمص وأسماك) بآخر الطابق الأرضي لمركز Černá růže. فحصنا: قائمته بتعلّم 13 من 49 طبق «حلال» بس، وما لقينا شهادة حلال للمطعم.", officialUrl: "https://www.jaffa-restaurant.cz/", phone: "+420 720 262 202", dietaryTags: ["meat", "seafood"], hoursSchedule: everyDay(["11:00", "21:00"]), sourceUrl: "https://www.jaffa-restaurant.cz/", hoursSource: "jaffa-restaurant.cz (restaurant's own site)", verifiedOn: "2026-11-10" }),
+  food({ id: "jaffa-restaurant", name: "Jaffa Restaurant", categoryId: "middle-eastern", area: "Nové Město (Panská)", address: "Panská 4 (Panská 894/4), 110 00 Praha 1", why: "مطعم عربي مشاوي (كباب وحمص وأسماك) بآخر الطابق الأرضي لمركز Černá růže. قائمته بتعلّم 13 من 49 طبق «حلال»: اسأل عن مصدر اللحم قبل ما تطلب.", officialUrl: "https://www.jaffa-restaurant.cz/", phone: "+420 720 262 202", dietaryTags: ["meat", "seafood"], hoursSchedule: everyDay(["11:00", "21:00"]), sourceUrl: "https://www.jaffa-restaurant.cz/", hoursSource: "jaffa-restaurant.cz (restaurant's own site)", verifiedOn: "2026-11-10" }),
   food({ id: "u-cedru", name: "U Cedru", categoryId: "middle-eastern", area: "Bubeneč", address: "Národní obrany 27, 160 00 Praha 6", why: "من أول المطاعم اللبنانية في براغ: مازات وأطباق لحم وسمك.", officialUrl: "https://www.ucedru.cz", dietaryTags: ["meat", "seafood"], hoursSchedule: everyDay(["11:00", "22:00"]), sourceUrl: "https://prague.eu/en/objevujte/u-cedru/" }),
   food({ id: "bredovsky-dvur", name: "Bredovský dvůr", categoryId: "local", area: "Nové Město", address: "Politických vězňů 13, 110 00 Praha 1", why: "مطبخ تشيكي تقليدي قرب ساحة فاتسلاف.", officialUrl: "https://www.restauracebredovskydvur.cz", dietaryTags: ["meat", "pork-maybe"], hoursSchedule: { ...days(["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"], ["11:00", "00:00"]), sunday: [{ open: "11:00", close: "23:00" }] }, sourceUrl: "https://prague.eu/en/objevujte/bredovsky-dvur-restaurant/" }),
   food({ id: "u-pinkasu", name: "U Pinkasů", categoryId: "local", area: "Nové Město (Jungmannovo náměstí)", address: "Jungmannovo náměstí 16, 110 00 Praha 1", why: "أطباق تشيكية تقليدية بوصفات قديمة، جنب Franciscan Garden.", officialUrl: "https://www.upinkasu.cz", dietaryTags: ["meat", "pork-maybe"], hoursSchedule: everyDay(["10:00", "22:30"]), sourceUrl: "https://prague.eu/en/objevujte/u-pinkasu-restaurant/" }),

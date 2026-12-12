@@ -386,5 +386,18 @@ export function budapestTemplate(text: string, lang: "en" | "he"): string | null
   if (m) return lang === "en" ? `Optional in the evening: a seasonal event ${m[1]}–${m[2]}, ending after midnight (according to the organisers)` : `אופציונלי בערב: אירוע עונתי ${m[1]}–${m[2]}, מסתיים אחרי חצות (לפי המארגנים)`;
   m = /^اختياري بالمسا: فعالية موسمية (\d{2}:\d{2})–(\d{2}:\d{2}) \(حسب المنظّمين\)$/.exec(text);
   if (m) return lang === "en" ? `Optional in the evening: a seasonal event ${m[1]}–${m[2]} (according to the organisers)` : `אופציונלי בערב: אירוע עונתי ${m[1]}–${m[2]} (לפי המארגנים)`;
+  // 2026-12-12 (owner: no "according to the organisers"): the same notes as generated now. The lines above stay for saved plans.
+  m = /^سوق الكريسماس على الساحة بهاليوم: (\d{2}:\d{2})–(\d{2}:\d{2})\.$/.exec(text);
+  if (m) return lang === "en" ? `Christmas market on the square this day: ${m[1]}–${m[2]}.` : `שוק חג המולד בכיכר ביום הזה: ${m[1]}–${m[2]}.`;
+  m = /^سوق الكريسماس على الساحة بهاليوم: (\d{2}:\d{2})–(\d{2}:\d{2}) \(بعد منتصف الليل\)\.$/.exec(text);
+  if (m) return lang === "en" ? `Christmas market on the square this day: ${m[1]}–${m[2]} (after midnight).` : `שוק חג המולד בכיכר ביום הזה: ${m[1]}–${m[2]} (אחרי חצות).`;
+  m = /^اختياري بالمسا: سوق كريسماس قريب من آخر محطة، فاتح لحد (\d{2}:\d{2})$/.exec(text);
+  if (m) return lang === "en" ? `Optional in the evening: a Christmas market near your last stop, open until ${m[1]}` : `אופציונלי בערב: שוק חג מולד ליד התחנה האחרונה, פתוח עד ${m[1]}`;
+  m = /^اختياري بالمسا: سوق كريسماس قريب من آخر محطة، فاتح لحد (\d{2}:\d{2}) بعد منتصف الليل$/.exec(text);
+  if (m) return lang === "en" ? `Optional in the evening: a Christmas market near your last stop, open until ${m[1]} after midnight` : `אופציונלי בערב: שוק חג מולד ליד התחנה האחרונה, פתוח עד ${m[1]} אחרי חצות`;
+  m = /^اختياري بالمسا: فعالية موسمية (\d{2}:\d{2})–(\d{2}:\d{2})، بتخلص بعد منتصف الليل$/.exec(text);
+  if (m) return lang === "en" ? `Optional in the evening: a seasonal event ${m[1]}–${m[2]}, ending after midnight` : `אופציונלי בערב: אירוע עונתי ${m[1]}–${m[2]}, מסתיים אחרי חצות`;
+  m = /^اختياري بالمسا: فعالية موسمية (\d{2}:\d{2})–(\d{2}:\d{2})$/.exec(text);
+  if (m) return lang === "en" ? `Optional in the evening: a seasonal event ${m[1]}–${m[2]}` : `אופציונלי בערב: אירוע עונתי ${m[1]}–${m[2]}`;
   return budapestTitle(text, lang);
 }
