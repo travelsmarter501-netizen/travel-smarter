@@ -286,7 +286,9 @@ function pickBestForSlot(
   /** Cities with `mealLegsInTimeline`: the meal's estimated start on the real timeline; a place that cannot serve it then is skipped. */
   expectedStart?: number,
   /** With `travelMinutes`: the stops before / after the meal, to judge the real detour. */
-  around?: { beforeId: string | null; afterId: string | null }
+  around?: { beforeId: string | null; afterId: string | null },
+  /** lunchWiderDetour: any area (no area-compatibility check) and this detour limit instead of MAX_MEAL_DETOUR. */
+  wideDetour?: number
 ): FoodPlace | null {
   const primaryAnchor = beforeCluster ?? afterCluster!;
   const secondaryAnchor = beforeCluster !== null ? afterCluster : null;
@@ -296,7 +298,9 @@ function pickBestForSlot(
     if (!candidateCategoryIds.includes(place.categoryId)) return false;
     const cluster = city.rules.clusterForFoodPlace(place);
     if (!cluster) return false;
-    if (preferSameClusterOnly) {
+    if (wideDetour !== undefined) {
+      // any area: the real detour below decides
+    } else if (preferSameClusterOnly) {
       if (cluster !== beforeCluster && cluster !== afterCluster) return false;
     } else if (clusterFit(city, cluster, primaryAnchor) === 0) {
       return false; // not even weakly reachable from where the customer currently is
@@ -336,7 +340,7 @@ function pickBestForSlot(
     return { place, geoScore, score: foodScore(place, usedFoodCategoryIds), detour: detourOf(place.id) };
   });
   // With real travel times: nothing beyond the slot's detour limit, then the smallest detour (in 5-minute steps) first.
-  const scored = travel && around ? scoredAll.filter((s) => s.detour === null || s.detour <= MAX_MEAL_DETOUR[mealType]) : scoredAll;
+  const scored = travel && around ? scoredAll.filter((s) => (wideDetour !== undefined ? s.detour !== null && s.detour <= wideDetour : s.detour === null || s.detour <= MAX_MEAL_DETOUR[mealType])) : wideDetour !== undefined ? [] : scoredAll;
   if (scored.length === 0) return null;
   const step = (s: { detour: number | null }) => (travel && around && s.detour !== null ? Math.round(s.detour / 5) : 0);
   scored.sort((a, b) => step(a) - step(b) || b.geoScore - a.geoScore || b.score - a.score || a.place.id.localeCompare(b.place.id));
@@ -536,6 +540,13 @@ export function buildMealStopsForDay(
     if (!lunchPick && rules.lunchFallbackCategories?.length) {
       const fallback = pickBestForSlot(city, rules.lunchFallbackCategories, lunchPrevCluster, lunchNextCluster, usedPlaceIds, usedFoodCategoryIds, weekday, "lunch", false, slotHints?.lunchStart, around);
       if (fallback) { lunchPick = { place: fallback, reused: false }; lightLunch = true; }
+    }
+    // rules.lunchWiderDetour: an open listed restaurant a little further off the route, before a free lunch hour (a new place first).
+    if (!lunchPick && rules.lunchWiderDetour && city.travelMinutes && around) {
+      const wide = (used: ReadonlySet<string>) => pickBestForSlot(city, rules.lunchCategories, lunchPrevCluster, lunchNextCluster, notBeforeVisit.length ? new Set([...used, ...notBeforeVisit]) : used, usedFoodCategoryIds, weekday, "lunch", false, slotHints?.lunchStart, around, rules.lunchWiderDetour);
+      const fresh = wide(usedPlaceIds);
+      const again = fresh ?? (slotHints?.reuseWhenNoneLeft ? wide(new Set([...usedPlaceIds].filter((id) => !foodIds.has(id) || todaysMealIds.has(id)))) : null);
+      if (again) lunchPick = { place: again, reused: !fresh };
     }
     const lunchPlace = lunchPick?.place ?? null;
     if (lunchPlace) {

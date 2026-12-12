@@ -597,7 +597,16 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   Black Angel's Bar, MeetFactory; new nightlife categories clubs + cocktails. Licensed photos only; sources in docs/prague/SOURCES.md and
   docs/barcelona/photos-2026-12-04.md. **LIVE:** main 1e5ba5a, dpl_R582h5j23AQmXBtWUJ7GWLSnUBzT (checked live signed in: all 20 cards
   with photos, Satan's gone, no runtime errors). Rollback target: dpl_HeoxPHSHDvb2V45zgVhfn3j1atQF (f1fd060). Follow-up: Black Angel's
-  tag "cocktails" showed in English; fixed to the labelled tag "cocktail" (separate commit).
+  tag "cocktails" showed in English; fixed to the labelled tag "cocktail" (835731f, dpl_5o5PYjA8UEcC6qso16mtJAL6Mkj9, checked live: «كوكتيل»).
+- **No doubtful wording for customers (2026-12-12).** Owner (screenshots of the create-plan refusals and holiday notes): «بدي تحذف جميع
+  الرسائل التي تظهر بهشكل وتخلق شك بلزبون وتلاقي حل», «نعم انشر». Buyers' create-plan screen: a refused plan offers the longest shorter
+  trip that passes (as the checkout) or the interests step; the failed day and reason are no longer sent. Plan notes (Budapest, Prague):
+  "not published", "per the organisers", "we found no ..." etc. removed or rewritten, with English/Hebrew rows (old rows kept for saved
+  plans); the "organisers didn't publish this day's hours" market note is no longer added. Screen texts: unresolved stay, unpublished
+  hours label, no-suggestion and not-buildable messages. Checked: tsc, eslint, build; 300 plans regenerated, no doubtful sentence left.
+  **LIVE:** main f7a7e4d, dpl_4jWM5TqKBzwWuTmyxFRptWEf1XPS (READY, no runtime errors). Rollback target: dpl_5o5PYjA8UEcC6qso16mtJAL6Mkj9
+  (835731f). Measured with it (live code): 228 of 397 judged Budapest requests refused (57%): thin content on holiday and 8-10-day days
+  (167), lunch only a free hour (91, 33 for that alone); 69 refusals fail on day 1, so no shorter trip is offered. Next: the lunch fix.
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).
 - **Image rights:** confirm the source and licence of `bunkers-del-carmel.jpg` and `sagrada-familia.jpg`, and add the attribution that the Wikimedia Commons photos (Mercat de la Sagrada Família, Recinte de Sant Pau) require, or replace them.

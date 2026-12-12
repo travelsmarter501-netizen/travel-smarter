@@ -46,6 +46,11 @@ export type CityMealStopRules = {
   /** Optional: categories tried for a light lunch when no restaurant of `lunchCategories` fits (Prague: cafés with food). */
   lunchFallbackCategories?: readonly string[];
   /**
+   * Optional (Budapest 2026-12-12, owner: a real restaurant rather than a free lunch hour): when no lunch restaurant fits within the usual
+   * detour, the open listed restaurant with the smallest real detour up to this many minutes, from any area. Unset = unchanged.
+   */
+  lunchWiderDetour?: number;
+  /**
    * Optional: lunch may come after the day's last visit when that gives the best lunch time (lunchPlacementFromTimeline). The restaurant
    * must still fit with its walk, hours and full meal; else the city's lunch break. Unset = lunch always has a visit after it.
    */

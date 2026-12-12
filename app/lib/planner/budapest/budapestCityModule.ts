@@ -2749,6 +2749,9 @@ function budapestMealRules(options: BudapestQualityOptions): CityPlannerModule["
     breakfastCategories: [],
     lunchCategories: ["local", "restaurants"],
     lunchByClock: true,
+    // 2026-12-12 (owner): before a free lunch hour, the nearest open listed restaurant up to 45 minutes' detour (measured: most free
+    // lunch hours had one 21-43 minutes off the route).
+    lunchWiderDetour: 45,
     ...(options.cafeLunch ? { lunchFallbackCategories: ["cafes"] } : {}),
     ...(options.lunchAfterLastStop ? { lunchAfterLastStop: true } : {}),
     coffeeBreakCategories: ["cafes"],
