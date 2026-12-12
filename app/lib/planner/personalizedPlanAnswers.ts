@@ -119,9 +119,9 @@ export function normalizePersonalizedAnswers(rawAnswers: unknown, rawDestination
   }
 
   // Per-destination trip length (tripLengthLimits.ts; Budapest only today), on the server-derived day count -- flexible and dated alike.
-  // The winter rule (dated trips) never refuses answers that serve a plan the customer already has.
+  // An interest rule (Budapest nature only, 2026-12-12) never refuses answers that serve a plan the customer already has.
   const lengthLimit = tripLengthLimit(rawDestinationId, interests, surpriseMe, dates.arrivalDate);
-  if (lengthLimit && days > lengthLimit.maxDays && !(lengthLimit.reason === "interests" && lengthLimit.season && options.servingExisting)) return fail;
+  if (lengthLimit && days > lengthLimit.maxDays && !(lengthLimit.reason === "interests" && options.servingExisting)) return fail;
 
   const rawAccommodation = rawAnswers.accommodation;
   if (!isPlainObject(rawAccommodation) || typeof rawAccommodation.booked !== "boolean") return fail;

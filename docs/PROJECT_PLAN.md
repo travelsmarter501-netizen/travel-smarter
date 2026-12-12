@@ -634,7 +634,7 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   plan that passes judgeBudapestPlan is stored. Refused 107 -> 60 of 397 (47 more pass, all re-judged; requests that passed before are
   never touched). Check time per refused request: median ~1.0 s, max 3.8 s. Left: nature only 30, culture 11, all 6; mostly content
   on 23-31 Dec dates.
-- **Budapest: winter nature-only limit + lighter holiday days (2026-12-12, NOT published).** Owner «اعمل الاتنين». (1) Nature only,
+- **Budapest: winter nature-only limit + lighter holiday days + wider repair (2026-12-12). LIVE:** main d0f30b1, dpl_AKRidNbUhPFLJFtT156pJXMFTRwQ (READY, no runtime errors). Rollback target: dpl_6vvftMoFJxCp3iL36UcDp7pWNJy6 (457946f). Owner «اعمل الاتنين». (1) Nature only,
   dated trips arriving Nov-Feb: at most 3 days (tripLengthLimits.ts winterOnly rule; questionnaire message limitWinterInterests; the
   server rule never refuses answers serving an existing plan). (2) 24, 25, 26, 31 Dec: 2 hours of visits instead of 3 (judge;
   BUDAPEST_ACCEPTANCE_VERSION budapest-accept-2026-12-12, stored only), with a holiday day note on those dates in every dated plan
@@ -646,6 +646,11 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   at the questionnaire, none newly refused). Check time median ~0.8-1 s, max ~7.6 s. 300 normal sample plans identical. Left: nature
   only 8-10 days (6) and 2 days on 23 Dec; culture over Christmas (4) and culture 10 days (2); lunch on 31 Dec / 1 Jan (3); 26/29 Dec
   shopping/surprise transfers (4).
+- **Budapest nature only at most 7 days all year + official holiday hours for Menza, Gundel, Kéhli, Púder (2026-12-12).** Rollback target: dpl_AKRidNbUhPFLJFtT156pJXMFTRwQ (d0f30b1).
+  397 requests: refused 20 -> 13, passed 348 -> 352, stopped at the questionnaire 26 -> 32, none newly refused. Holiday notices: menzaetterem.hu flyer 2026,
+  kehli.hu, gundel.hu advent/Christmas menu, puderbar.hu (read 2026-12-12). 1 Jan: no listed restaurant publishes hours (DNB Marriott buffet not added). Owner «اعمل الاتنين». In the sweep none of the 12
+  nature-only 8-10-day requests passed in any season (6 refused, 6 stopped by the winter rule). Questionnaire message: limitInterests;
+  answers serving an existing plan are never refused by an interest rule.
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).
 - **Image rights:** confirm the source and licence of `bunkers-del-carmel.jpg` and `sagrada-familia.jpg`, and add the attribution that the Wikimedia Commons photos (Mercat de la Sagrada Família, Recinte de Sant Pau) require, or replace them.

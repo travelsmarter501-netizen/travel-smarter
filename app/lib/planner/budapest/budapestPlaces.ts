@@ -1005,6 +1005,28 @@ export const BUDAPEST_FOOD_PLACES: FoodPlace[] = [
 for (const place of BUDAPEST_FOOD_PLACES) if (place.id === "fakanal" && place.hours?.type === "fixed") place.hours = { ...place.hours, dateExceptions: hungarianPublicHolidaysClosed(2026, 2040, "closed on public holidays (official fakanaletterem.hu/en/contact-es-ajanlatkeres/, read 2026-12-06: \"On Sundays and red-letter holidays, the restaurant is closed.\"); later years extend the published rule") };
 for (const place of BUDAPEST_FOOD_PLACES) if (place.id === "puder" && place.hours?.type === "fixed") place.hours = { ...place.hours, dateExceptions: hungarianPublicHolidaysClosed(2026, 2040, "PLANNING EXCLUSION (not a closure): the lunch menu is not served on public holidays (puderbar.hu/programok/ebedmenu/)") };
 
+// 2026-12-12 (owner «اعمل الاتنين»: restaurants with official holiday hours): 2026/27 notices on each restaurant's own site (read 2026-12-12).
+// Only what the notice states; every other year-end date keeps the "not confirmed" rule (budapestHolidays.ts).
+const OFFICIAL_YEAR_END_2026: Record<string, NonNullable<Extract<HoursInfo, { type: "fixed" }>["dateExceptions"]>> = {
+  // menzaetterem.hu holiday flyer 2026: "december 24. ZÁRVA – december 25-26. 12:00-23:30".
+  menza: [
+    { from: "2026-12-24", to: "2026-12-24", closed: true, note: "official menzaetterem.hu holiday flyer 2026: closed 24 Dec" },
+    { from: "2026-12-25", to: "2026-12-26", hours: [{ open: "12:00", close: "23:30" }], override: true, note: "official menzaetterem.hu holiday flyer 2026: 25-26 Dec 12:00-23:30" },
+  ],
+  // kehli.hu homepage: "12.24-26: Zárva".
+  kehli: [{ from: "2026-12-24", to: "2026-12-26", closed: true, note: "official kehli.hu holiday notice 2026: closed 24-26 Dec" }],
+  // gundel.hu/adventi-menu/: "2026. november 29. – december 30." "Minden nap 11:30–22:00 … Ebédre és vacsorára is"; gundel.hu/karacsonyi-menu/:
+  // the Christmas menu on 25 and 26 Dec 2026 "for lunch and dinner".
+  gundel: [{ from: "2026-12-24", to: "2026-12-26", hours: [{ open: "11:30", close: "22:00" }], override: true, note: "official gundel.hu advent menu: every day 29 Nov-30 Dec 2026 11:30-22:00, lunch and dinner; Christmas menu 25-26 Dec lunch and dinner" }],
+  // puderbar.hu holiday notice: "2026.12. 24-25-26: ZÁRVA / CLOSED – 2026.12.31: 12:00 – 01:00 – 2027.01.01: 13:00 – 02:00". 24-26 Dec and 1 Jan
+  // are public holidays, already out for lunch (no lunch menu on public holidays, above); 31 Dec is a working day.
+  puder: [{ from: "2026-12-24", to: "2026-12-26", closed: true, note: "official puderbar.hu holiday notice: closed 24-26 Dec 2026" }, { from: "2026-12-31", to: "2026-12-31", hours: [{ open: "12:00", close: "01:00" }], override: true, note: "official puderbar.hu holiday notice: 31 Dec 2026 12:00-01:00" }],
+};
+for (const place of BUDAPEST_FOOD_PLACES) {
+  const extra = OFFICIAL_YEAR_END_2026[place.id];
+  if (extra && place.hours?.type === "fixed") place.hours = { ...place.hours, dateExceptions: [...extra, ...(place.hours.dateExceptions ?? [])] };
+}
+
 // ── Shopping ─────────────────────────────────────────────────────────────────────────────────────────
 /**
  * Hungarian public holidays (munkaszüneti napok), as the Labour Code lists them (2012. évi I. törvény, 102. § (1), read on net.jogtar.hu

@@ -44,7 +44,11 @@ const TRIP_LENGTH_RULES: Record<string, TripLengthRule[]> = {
   // 2026-12-12 (owner: «اعمل الاتنين»): nature only, dated winter trips, at most 3 days. In the 397-request sweep 30 of the 60 requests still
   // refused before payment were nature only (Budapest's nature places run out after 2-3 days, with sunset about 16:00). Trips without
   // dates are not limited here (the check before payment judges them). Plans the customer already has are never refused by it.
-  budapest: [{ maxDays: 3, onlyInterests: ["natureViews", "beachRelax"], groupIds: ["natureBeaches"], winterOnly: true }],
+  // 2026-12-12 (owner, same day): nature only at most 7 days all year (8-10 days failed the check in every season: not enough nature places).
+  budapest: [
+    { maxDays: 3, onlyInterests: ["natureViews", "beachRelax"], groupIds: ["natureBeaches"], winterOnly: true },
+    { maxDays: 7, onlyInterests: ["natureViews", "beachRelax"], groupIds: ["natureBeaches"] },
+  ],
 };
 
 type Lang = "ar" | "en" | "he";
