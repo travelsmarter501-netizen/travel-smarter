@@ -590,6 +590,14 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   collapsed the $ signs) and Morrison's 2 entry/hours text. **LIVE:** main 92ea924, dpl_EYNro7JTH2F5T7B6Kp8LXNe34m2T (checked live
   signed in: all 7 cards and photos in their sections, price levels and texts as intended, no runtime errors). Rollback target:
   dpl_ArT8HmyZoZ5vMajCbsWVp7Mb4NsT (f8b52ba).
+- **Barcelona and Prague guides: 20 places from the owner's Wanderlog lists (2026-12-12).** Owner «نعم زيدهن مع صور», «نعم انشر».
+  Barcelona (guide page only): Bar del Pla, Laie, La Manual Alpargatera, El Corte Inglés, Arenas de Barcelona, Jamboree; Satan's Coffee
+  Corner (closed for good) removed from the guide page, kept in planner data (plans skip it). Prague: Field (Michelin star), La Degustation,
+  Lehká hlava, Manifesto Anděl, Můj šálek kávy, Café Letka, onesip, mamacoffee, Manufaktura, Černá růže, Karlovy Lázně, AghaRTA,
+  Black Angel's Bar, MeetFactory; new nightlife categories clubs + cocktails. Licensed photos only; sources in docs/prague/SOURCES.md and
+  docs/barcelona/photos-2026-12-04.md. **LIVE:** main 1e5ba5a, dpl_R582h5j23AQmXBtWUJ7GWLSnUBzT (checked live signed in: all 20 cards
+  with photos, Satan's gone, no runtime errors). Rollback target: dpl_HeoxPHSHDvb2V45zgVhfn3j1atQF (f1fd060). Follow-up: Black Angel's
+  tag "cocktails" showed in English; fixed to the labelled tag "cocktail" (separate commit).
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).
 - **Image rights:** confirm the source and licence of `bunkers-del-carmel.jpg` and `sagrada-familia.jpg`, and add the attribution that the Wikimedia Commons photos (Mercat de la Sagrada Família, Recinte de Sant Pau) require, or replace them.
