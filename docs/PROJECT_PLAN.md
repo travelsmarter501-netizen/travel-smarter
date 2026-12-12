@@ -586,6 +586,10 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   (non-commercial licences). Details in docs/budapest/SOURCES.md. **LIVE:** main b741155, dpl_AFUzWJiJvxCF1jPk77GkuoxUoeKV (checked
   live: the 7 photos load, credits on /photo-credits, no runtime errors; the guide pages themselves not viewed, the browser pane was
   signed out). Rollback target: dpl_G8KbVmszdd5gut9nuFBYxE4gnemC (a2b6f23).
+  Fix after viewing the guide signed in (owner «نعم انشر»): price levels (Borkonyha and Déryné $$$, Café Kör $$; the insert script had
+  collapsed the $ signs) and Morrison's 2 entry/hours text. **LIVE:** main 92ea924, dpl_EYNro7JTH2F5T7B6Kp8LXNe34m2T (checked live
+  signed in: all 7 cards and photos in their sections, price levels and texts as intended, no runtime errors). Rollback target:
+  dpl_ArT8HmyZoZ5vMajCbsWVp7Mb4NsT (f8b52ba).
 ### Pre-launch items (do not block development)
 - **Real-device and real-service checks (owner, before launch):** the TikTok and Instagram in-app browsers on iPhone and Android (layout, the fixed bar with the browser bars, video playback, Google sign-in, which Google blocks in embedded browsers, and the "open in browser" switch, which loses the unpaid questionnaire draft); a real Allpay test payment, return to the site and the signed webhook; guest sign-up confirmation emails (SMTP) and the verified-email purchase recovery; a real owner account (extra plans, edit, the 30-plan limit).
 - **Image rights:** confirm the source and licence of `bunkers-del-carmel.jpg` and `sagrada-familia.jpg`, and add the attribution that the Wikimedia Commons photos (Mercat de la Sagrada Família, Recinte de Sant Pau) require, or replace them.
