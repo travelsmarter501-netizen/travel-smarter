@@ -185,7 +185,6 @@ export const PLAN_TEXT = {
     outsideOnly: "👀 من برا بس",
     outsideVisit: "👀 زيارة خارجية",
     // 2026-12-13: a stop in a plan without dates, at a place closed on some weekday every week.
-    closedOn: (days: string[]) => `🚫 مسكّر ${days.join(" و")}`,
     suggestionType: { food: "اقتراح أكل", cafe: "كافيه", nightlife: "اقتراح سهرة", experience: "تجربة", photo: "بقعة تصوير", local: "تجربة محلية" },
     foodMeal: { lunch: "اقتراح غداء", dinner: "اقتراح عشاء" },
     mealType: { breakfast: "فطور", lunch: "غداء", tapas: "تاباس", dinner: "عشاء" },
@@ -272,7 +271,6 @@ export const PLAN_TEXT = {
     nearby: "Suggestions near you",
     outsideOnly: "👀 Outside only",
     outsideVisit: "👀 Outside visit",
-    closedOn: (days: string[]) => { const plural = days.map((d) => `${d}s`); return `🚫 Closed on ${plural.length > 1 ? plural.slice(0, -1).join(", ") + " and " + plural[plural.length - 1] : plural[0]}`; },
     suggestionType: { food: "Food suggestion", cafe: "Café", nightlife: "Evening suggestion", experience: "Experience", photo: "Photo spot", local: "Local experience" },
     foodMeal: { lunch: "Lunch suggestion", dinner: "Dinner suggestion" },
     mealType: { breakfast: "Breakfast", lunch: "Lunch", tapas: "Tapas", dinner: "Dinner" },
@@ -359,7 +357,6 @@ export const PLAN_TEXT = {
     nearby: "הצעות קרובות אליכם",
     outsideOnly: "👀 רק מבחוץ",
     outsideVisit: "👀 ביקור מבחוץ",
-    closedOn: (days: string[]) => `🚫 סגור ב${days.length > 1 ? days.slice(0, -1).join(", ") + " ו" + days[days.length - 1] : days[0]}`,
     suggestionType: { food: "הצעה לאוכל", cafe: "בית קפה", nightlife: "הצעה לערב", experience: "חוויה", photo: "נקודת צילום", local: "חוויה מקומית" },
     foodMeal: { lunch: "הצעה לצהריים", dinner: "הצעה לארוחת ערב" },
     mealType: { breakfast: "ארוחת בוקר", lunch: "צהריים", tapas: "טאפאס", dinner: "ארוחת ערב" },

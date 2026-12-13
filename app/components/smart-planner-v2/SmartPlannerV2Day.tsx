@@ -7,8 +7,7 @@ import { TimesText } from "../smart-planner/planDisplay";
 import PlaceDetailsSheet from "../guide/PlaceDetailsSheet";
 import BottomSheet from "../guide/BottomSheet";
 import { buildUnifiedTimelineEntries, type UnifiedTimelineEntry } from "../../lib/planner/v2TimelineItems";
-import { PLAN_TEXT, formatDayHeader, formatMinutes, formatMinutesShort, storedTextDir, weekdayLabel, type PlanLanguage } from "../../lib/i18n/planText";
-import { weeklyClosedDays, type HoursInfo } from "../../lib/hours";
+import { PLAN_TEXT, formatDayHeader, formatMinutes, formatMinutesShort, storedTextDir, type PlanLanguage } from "../../lib/i18n/planText";
 import { DAY_RAIL_WIDTH, DayRail, DayStopCard, type DayChip } from "./DayStop";
 import type { PlanChange } from "../../lib/planner/planCustomizations";
 import { formatTimelineClock } from "../../lib/planner/barcelonaV2Timeline";
@@ -167,13 +166,11 @@ export default function SmartPlannerV2Day({
   // Rhyme-style cards (owner, 2026-11-22): short chips instead of lines of text; the plan's notes on a place open with its details.
   // 2026-12-01 (owner review): a place that is by definition a visit from outside (Budapest's "-exterior" places: the Parliament from
   // Kossuth tér, Matthias Church from Szentháromság tér) carries the same "outside only" chip as a stop shortened to an outside visit.
-  // 2026-12-13 (owner): a plan without dates cannot know the weekday, so a stop at a place closed on some weekday every week says which.
-  const closedDays = (hours: HoursInfo | undefined) => (day.actualDate ? [] : weeklyClosedDays(hours));
-  const placeChips = (place: { id: string; visitDurationMinutes: number; visitMode?: "outside"; hours?: HoursInfo }): DayChip[] => [
+  // 2026-12-13: the "closed on <weekday>" chip of undated plans was removed again on the owner's request («فش حاجة عرض مسكر الاثنين»).
+  const placeChips = (place: { id: string; visitDurationMinutes: number; visitMode?: "outside" }): DayChip[] => [
     { icon: "⏱", label: formatMinutesShort(lang, place.visitDurationMinutes), tone: "time" },
     // A place that is an outside visit by nature (Budapest: the Parliament and Matthias Church, owner review 2026-12-01) is labelled as one.
     ...(place.id.endsWith("-exterior") ? [{ label: ui.outsideVisit, tone: "warn" as const }] : place.visitMode === "outside" ? [{ label: ui.outsideOnly, tone: "warn" as const }] : []),
-    ...(closedDays(place.hours).length ? [{ label: ui.closedOn(closedDays(place.hours).map((d) => weekdayLabel(lang, d))), tone: "warn" as const }] : []),
   ];
   const mealChips = (meal: V2MealStop): DayChip[] => [
     { icon: MEAL_TYPE_ICON[meal.mealType], label: ui.mealType[meal.mealType], tone: "food" },
