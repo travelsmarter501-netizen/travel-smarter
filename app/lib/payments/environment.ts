@@ -2,7 +2,7 @@
  * Which database and which payment provider a deployment may use. Plain module (no imports, no secrets) so next.config.ts, the Supabase
  * clients and the payment code all read the SAME rules.
  *
- * Rules (owner decision 2026-12-14):
+ * Rules (owner decision 2026-12-13):
  *   1. A Vercel PREVIEW never talks to the production database. A Preview with no database configured, or configured with the production
  *      one, does not build (next.config.ts) and, as a second lock, refuses to create a database client at run time.
  *   2. The test-only "mock" payment provider can never run on Vercel Production, and never against the production database, whatever the
