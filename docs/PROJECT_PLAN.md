@@ -703,11 +703,19 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
     2.0 photo of its shopfront (Jan 2025). Covers Sundays and Mondays when Cal Pep and El Xampanyet are closed. 300 plans vs live
     09fc474: lunch breaks 105 -> 48, visits 6,682 -> 6,681, nothing lost. Left: 11 after Fundació Miró (lunch slot 12:30, Martínez
     opens 13:00), the rest scattered (Tibidabo 7, Pedralbes gardens 6, Palau de la Música 5).
-  - Owner «كمل» (NOT PUBLISHED, waits for «انشر»): rules.lunchOpeningWait = 30 (Barcelona only): before a lunch break, a listed
+  - Owner «كمل», then «انشر»: LIVE main 48ee771 (dpl_23PjjZ6AdxDa4tcv1Twihn58LAS4), rollback dpl_DbpsHkkozWfn5iyJbEoyBrZiWBmo (1f76262). rules.lunchOpeningWait = 30 (Barcelona only): before a lunch break, a listed
     restaurant near the route that opens up to 30 min after the estimated lunch start; the timeline waits for its opening. 300 plans vs
     live 1f76262: lunch breaks 48 -> 29, visits 6,681 -> 6,687, weak 0, nothing lost; lunches with 60+ idle minutes before them 126 -> 139.
     Tried La Balsa (Infanta Isabel 4) for Tibidabo: used 0 times and more daytime waits, so not added. Left 29: Tibidabo 8 (Asador
     already used that trip), Pedralbes gardens on Sundays 6 (Bar Tomàs closed), the rest 1-3 each.
+  - Owner «افحص ودقق ولاقي حل» (NOT PUBLISHED, waits for «انشر»): diagnosis of the 29 -> half had an open restaurant nearby already
+    used on another day of the trip; the Sundays around Pedralbes / Camp Nou had none open. (1) rules.lunchReuseLastResort (Barcelona
+    only): last step before a lunch break, a restaurant of another day of the trip (never today's), same 30-min opening wait; the card
+    says «نفس مطعم يوم سابق: الأقرب لمسارك والفاتح بهالوقت» (translated). (2) Mussol Diagonal (Pedralbes), Avinguda Diagonal 613:
+    official hours lunch 13:00-16:00 every day (mussolrestaurant.com), holiday hours not published so plans skip 24-26 and 31 Dec, 1
+    and 6 Jan; Commons CC BY-SA 4.0 photo (Jordiferrer 2017) cropped to its terrace with the MUSSOL letters. 300 plans vs live 48ee771:
+    lunch breaks 29 -> 3, visits 6,687 -> 6,688, weak 0, nothing lost; reused lunches 15. Left 3: Rambla del Poblenou, Bogatell
+    beach, Park Güell (no listed restaurant open within reach).
 - **Budapest check: transfers up to 100 min; 24-26 Dec without the long-visit criterion (2026-12-13).** Owner «لاقي حل». Rollback target:
   dpl_KdQL9f1LWZmfsfARdAUmqk9owAFh (2966dd2). 397 requests: refused 13 -> 5, passed 352 -> 360, none newly refused. Left: 1 Jan lunch (3: the only
   confirmed lunch that day, the Basilica market stalls, is used on 31 Dec), culture only 10 days in Feb/Jul (2, shorter plan offered).

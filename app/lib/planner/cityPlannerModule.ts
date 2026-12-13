@@ -56,6 +56,11 @@ export type CityMealStopRules = {
    */
   lunchOpeningWait?: number;
   /**
+   * Optional (Barcelona 2026-12-13, owner «لاقي حل»): last step before a free lunch hour, a listed restaurant near the route already
+   * used on ANOTHER day of the trip (never twice the same day), with the same opening-wait limit. Unset = unchanged.
+   */
+  lunchReuseLastResort?: boolean;
+  /**
    * Optional: lunch may come after the day's last visit when that gives the best lunch time (lunchPlacementFromTimeline). The restaurant
    * must still fit with its walk, hours and full meal; else the city's lunch break. Unset = lunch always has a visit after it.
    */

@@ -148,6 +148,7 @@ const FOOD_PLACE_CLUSTER_OVERRIDE: Record<string, string | null> = {
   "oriol-balaguer": null, // Sant Gervasi -- no planner cluster covers this district
   // 2026-12-13: the areas whose days had only a lunch break (no listed restaurant): Tibidabo, Pedralbes / Camp Nou, Montjuïc.
   "asador-de-aranda-tibidabo": "tibidabo", // Avinguda del Tibidabo, 31 -- below the funicular
+  "mussol-pedralbes": "les-corts", // Avinguda Diagonal, 613 -- about 1 km from the Pedralbes palace gardens and Camp Nou
   "bar-tomas-sarria": "les-corts", // Carrer Major de Sarrià, 49 -- about 1 km from the Pedralbes monastery
   "tram-tram": "les-corts", // Carrer Major de Sarrià, 121
   "martinez-montjuic": "montjuic", // Carretera de Miramar, 38
@@ -176,6 +177,8 @@ export const BARCELONA_MEAL_STOP_RULES: CityMealStopRules = {
   mealActivities: ["cook-and-taste-paella-class", "gothic-quarter-tapas-wine-tour"],
   // 2026-12-13 (owner «كمل»): a restaurant that opens a little after the lunch time (Martínez at 13:00 after Fundació Miró) rather than a free lunch hour.
   lunchOpeningWait: 30,
+  // 2026-12-13 (owner «لاقي حل»): the same restaurant as another day of the trip (the nearest open one) rather than a free lunch hour.
+  lunchReuseLastResort: true,
 };
 
 /**
@@ -564,6 +567,15 @@ export function buildMealStopsForDay(
       const startAt = slotHints.lunchStart;
       for (let delay = 15; delay <= rules.lunchOpeningWait && !lunchPick; delay += 15) {
         lunchPick = pick(rules.lunchCategories, lunchPrevCluster, lunchNextCluster, "lunch", startAt + delay, usedPlaceIds, notBeforeVisit);
+      }
+    }
+    // rules.lunchReuseLastResort: a restaurant of another day of the trip (never today's), before a free lunch hour.
+    if (!lunchPick && rules.lunchReuseLastResort && slotHints?.lunchStart !== undefined) {
+      const startAt = slotHints.lunchStart;
+      const others = new Set([...[...usedPlaceIds].filter((id) => !foodIds.has(id) || todaysMealIds.has(id)), ...notBeforeVisit]);
+      for (let delay = 0; delay <= (rules.lunchOpeningWait ?? 0) && !lunchPick; delay += 15) {
+        const again = pickBestForSlot(city, rules.lunchCategories, lunchPrevCluster, lunchNextCluster, others, usedFoodCategoryIds, weekday, "lunch", false, startAt + delay, around);
+        if (again) lunchPick = { place: again, reused: true };
       }
     }
     const lunchPlace = lunchPick?.place ?? null;

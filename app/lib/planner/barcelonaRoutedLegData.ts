@@ -395,6 +395,7 @@ export const BARCELONA_WALK_CORRECTIONS: Record<string, [networkKm: number, acce
  */
 export const BARCELONA_ESTIMATE_POINTS: Record<string, [number, number, 0 | 1]> = {
   "asador-de-aranda-tibidabo": [41.413317, 2.134510, 0], // Google Maps business point (2026-12-13)
+  "mussol-pedralbes": [41.387597, 2.129015, 0], // Google Maps business point (2026-12-13)
   "bar-tomas-sarria": [41.397539, 2.123054, 0], // Google Maps business point (2026-12-13)
   "tram-tram": [41.400749, 2.120531, 0], // Google Maps business point (2026-12-13)
   "braseria-cal-ramon": [41.410647, 2.174508, 0], // Google Maps business point (2026-12-13)
