@@ -4,19 +4,20 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { useLanguage } from "../../lib/language";
 
 /**
- * The product video and its poster (public/video). Both are real recordings / stills of the product UI; see docs/PRODUCT_SPEC.md. The page plays
- * a 19-second edit of the original 35-second recording (same frames, pauses trimmed, the plan scroll at 1.75x); the original file is kept
- * unchanged next to it (`plan-demo.mp4`). Both are temporary until the owner's final video.
+ * The product video and its poster (public/video): the owner's 18-second phone recording of the live site (2026-12-13, 384x848, silent sound
+ * track), shown as is. The player hides the phone's own bars (status bar, address bar and translate bar above, the browser bar below): the box
+ * has the aspect of the site area alone (rows 151-781 of 848, 384x630) and the video is cropped to it with object-position. The poster is a
+ * frame of that same area (14 s, a Prague plan day).
  */
-export const HOME_VIDEO_SRC = "/video/plan-demo-short.mp4";
-export const HOME_VIDEO_POSTER = "/video/plan-demo-poster.jpg";
+export const HOME_VIDEO_SRC = "/video/home-video-2026-12-13.mp4";
+export const HOME_VIDEO_POSTER = "/video/home-video-poster.jpg";
 
 const noopSubscribe = () => () => {};
 
 /**
  * Click-to-play product video: the poster and one play button first (the native controls appear once it has started, and are there from the
  * start without JavaScript), no autoplay, no audio track, nothing downloaded until the visitor presses play
- * (preload="none"; the poster is the only file loaded up front). The box reserves a 4:5 area, so nothing moves when it loads.
+ * (preload="none"; the poster is the only file loaded up front). The box reserves the video's area, so nothing moves when it loads.
  *
  * The large play button is added only after hydration (without JavaScript the native controls and poster remain), it really starts
  * the video, and it disappears once the video has started. If the video file cannot be loaded, the poster stays and an honest line
@@ -40,14 +41,15 @@ export default function HomeVideo() {
 
   return (
     <div className="mx-auto w-full max-w-[22rem] sm:max-w-[22rem]">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-line bg-surface shadow-md">
+      <div className="relative aspect-[384/630] overflow-hidden rounded-2xl border border-line bg-surface shadow-md">
         <video
           ref={videoRef}
-          className="h-full w-full object-cover"
-          width={640}
-          height={800}
+          className="h-full w-full object-cover object-[50%_69.3%]"
+          width={384}
+          height={630}
           controls={!mounted || started}
           playsInline
+          muted
           preload="none"
           poster={HOME_VIDEO_POSTER}
           aria-label={copy.title}
