@@ -681,7 +681,7 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
     days have the paella class or the tapas tour at lunchtime. Budapest 397 requests: passed 358, stopped at the questionnaire 32, refused 7;
     each refusal's suggested shorter plan passes again at checkout (7 of 7). Holiday trips (192, Barcelona and Prague): no lunchless day,
     no repeat, no thin day.
-- **Barcelona follow-ups after A1-A8 (2026-12-13).** Owner «اعمل الثلاثة». NOT PUBLISHED (waits for «انشر»).
+- **Barcelona follow-ups after A1-A8 (2026-12-13).** Owner «اعمل الثلاثة», then «انشر». LIVE main 601fcfc (dpl_5P9nzPoNvjsJ7aCrrpk4oMU3pMKQ, 2026-12-13); rollback target: dpl_3z1A1SzrDUAmh7bMXD5ceMKsf6jA (5787433).
   - Closed-day tag: in a plan without dates, a stop whose place is closed the same weekday every week shows «🚫 مسكّر الاثنين» on its
     card (hours.ts weeklyClosedDays, planText closedOn ar/en/he, SmartPlannerV2Day placeChips). Display only, so saved plans show it
     too; dated plans never show it. 300-plan sample: tagged stops Barcelona 497/2,187, Prague 307/2,319, Budapest 235/1,542.
@@ -694,6 +694,10 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
     609 -> 257, named lunches 953 -> 1,304; visits 6,670 -> 6,609 (Casa Batlló 199 -> 182, Camp Nou 244 -> 232), weak days 0,
     no place lost, no repeats. Left: Sagrada Família area (about 150 breaks) has no restaurant with a licensed photo of itself.
   - Prague and Budapest: 300 + 300 sample plans identical to the live code. tsc, eslint, next build clean.
+  - Owner «لاقي مطعم» (NOT PUBLISHED, waits for «انشر»): Braseria Cal Ramon, Avinguda de Gaudí 74 (Sagrada Família / Sant Pau,
+    cluster eixample-north), Tue-Sat 12:00-23:00 (official site), holiday closures from Google Maps, Flickr CC BY 2.0 photo of its sign
+    (same logo as the official site; one location). 300 Barcelona plans vs live 601fcfc: lunch breaks 257 -> 105, visits 6,609 ->
+    6,682, weak days 0, no place lost; one 9-day plan day now ends its visits at 14:55 (dinner 20:00).
 - **Budapest check: transfers up to 100 min; 24-26 Dec without the long-visit criterion (2026-12-13).** Owner «لاقي حل». Rollback target:
   dpl_KdQL9f1LWZmfsfARdAUmqk9owAFh (2966dd2). 397 requests: refused 13 -> 5, passed 352 -> 360, none newly refused. Left: 1 Jan lunch (3: the only
   confirmed lunch that day, the Basilica market stalls, is used on 31 Dec), culture only 10 days in Feb/Jul (2, shorter plan offered).

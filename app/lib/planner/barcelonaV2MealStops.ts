@@ -151,6 +151,7 @@ const FOOD_PLACE_CLUSTER_OVERRIDE: Record<string, string | null> = {
   "bar-tomas-sarria": "les-corts", // Carrer Major de Sarrià, 49 -- about 1 km from the Pedralbes monastery
   "tram-tram": "les-corts", // Carrer Major de Sarrià, 121
   "martinez-montjuic": "montjuic", // Carretera de Miramar, 38
+  "braseria-cal-ramon": "eixample-north", // Avinguda de Gaudí, 74 -- between Sagrada Família and Sant Pau
 };
 
 function barcelonaClusterForFoodPlace(place: FoodPlace): string | null {
