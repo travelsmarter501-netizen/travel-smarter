@@ -287,7 +287,7 @@ Journey copy (no business-logic change): planner subtitle "جاوب على 4 أ�
 
 **Planner step 1 "قريبًا" list restored (owner «بدي ترجع قريبا في وين مسافر», 2026-12-13):** the greyed, unselectable chips of the not-yet-served target cities (Rome, Dubai, Batumi, Istanbul, Vienna, Paris, London) are shown again under the three cities, as before the pre-payment review removed them. Owner decision; it names cities as coming, without dates.
 
-**Hero cities line (owner «زبط الواجهة», 2026-12-13):** under the hero line a small chip «📍 متاح لبرشلونة وبراغ وبودابست» (EN "Available for Barcelona, Prague and Budapest", `t.home.offer.availability`), so the supported cities are on the first screen; phone video width formula adjusted so the video still clears the floating bar (375x667: same 19 px gap as before). Desktop: text and video closer (narrower grid). The currency switcher's spoken label now follows the page language.
+**Hero (owner «زبط الواجهة», 2026-12-13):** desktop text and video closer (narrower grid). A cities chip «📍 متاح لبرشلونة وبراغ وبودابست» was added under the hero line the same day and removed again on the owner's request («احذف»); the phone video size is back to its earlier formula. The currency switcher's spoken label now follows the page language.
 
 **Replaced (owner, 2026-12-13):** the temporary recording below was replaced by the owner's own video («ضع هذا الفيديو»); the old files `plan-demo*.mp4`/`plan-demo-poster.jpg` were removed (they remain in git history).
 

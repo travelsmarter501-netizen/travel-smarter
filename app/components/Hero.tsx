@@ -36,7 +36,7 @@ export default function Hero() {
       <span id="how" className="block scroll-mt-20" aria-hidden="true" />
       <span id="about" className="block scroll-mt-20" aria-hidden="true" />
       <Container>
-        <div className="mx-auto grid max-w-5xl items-center gap-3 sm:gap-5 md:grid-cols-[minmax(0,1fr)_auto] md:gap-12 lg:max-w-4xl lg:gap-16 xl:max-w-5xl xl:gap-20">
+        <div className="mx-auto grid max-w-5xl items-center gap-5 md:grid-cols-[minmax(0,1fr)_auto] md:gap-12 lg:max-w-4xl lg:gap-16 xl:max-w-5xl xl:gap-20">
           {/* Centred on phones (title and line, then the video under them); start-aligned beside the video from 768 px. */}
           <div className="text-center md:text-start">
             <h1 className="home-load text-balance text-[2.75rem] font-bold leading-[1.12] tracking-tight text-ink sm:text-[4rem] sm:leading-[1.08] md:text-[3.25rem] lg:text-[4rem] xl:text-[4.75rem]" style={{ "--d": "0.1s" } as React.CSSProperties}>
@@ -44,11 +44,6 @@ export default function Hero() {
             </h1>
             <p className="home-load mx-auto mt-4 max-w-[19rem] text-balance ltr:max-w-[22rem] text-base leading-[1.8] text-muted sm:max-w-md sm:text-lg sm:leading-8 md:mx-0" style={{ "--d": "0.2s" } as React.CSSProperties}>
               {intro.description}
-            </p>
-            {/* 2026-12-13 (owner «زبط الواجهة»): the supported cities, on the first screen (before, the page named them only at the price). */}
-            <p className="home-load mt-3 inline-flex items-center gap-1.5 rounded-full sm:mt-4 bg-apricot/60 px-3 py-1 text-sm font-bold text-ink" style={{ "--d": "0.25s" } as React.CSSProperties}>
-              <span aria-hidden="true">📍</span>
-              {t.home.offer.availability}
             </p>
             {/* The wrapper hides it on phones: HomeButton sets its own display (inline-flex), which would win over `hidden` on the link. */}
             {showStart && (
@@ -66,7 +61,7 @@ export default function Hero() {
             )}
           </div>
 
-          <div id="video" className="home-load mx-auto w-[clamp(8.5rem,calc((100svh-29rem)*0.61),14rem)] scroll-mt-24 sm:w-[15rem] md:w-[14.5rem] lg:w-[15.5rem] xl:w-[17rem]" style={{ "--d": "0.35s" } as React.CSSProperties}>
+          <div id="video" className="home-load mx-auto w-[clamp(10.5rem,calc((100svh-26rem)*0.61),14rem)] scroll-mt-24 sm:w-[15rem] md:w-[14.5rem] lg:w-[15.5rem] xl:w-[17rem]" style={{ "--d": "0.35s" } as React.CSSProperties}>
             <h2 className="mb-2 text-center text-sm font-semibold text-ink" style={{ fontFamily: "var(--font-noto-kufi-600), var(--font-cairo)" }}>
               {video.title}
             </h2>
