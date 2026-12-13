@@ -4,12 +4,13 @@ import { useRef, useState, useSyncExternalStore } from "react";
 import { useLanguage } from "../../lib/language";
 
 /**
- * The product video and its poster (public/video): the owner's 18-second phone recording of the live site (2026-12-13, 384x848, silent sound
- * track), shown as is. The player hides the phone's own bars (status bar, address bar and translate bar above, the browser bar below): the box
+ * The product video and its poster (public/video): the owner's 18-second phone recording of the live site (2026-12-13, 384x848) with
+ * music added on the owner's request: the first 18 s of "Background Upbeat - Version 4 (Happy Upbeat)" by BombinSound (Pixabay Content
+ * License, commercial use, no credit required; not marked Content ID), at 55% volume with short fades. Original silent file in git history. The player hides the phone's own bars (status bar, address bar and translate bar above, the browser bar below): the box
  * has the aspect of the site area alone (rows 151-781 of 848, 384x630) and the video is cropped to it with object-position. The poster is a
  * frame of that same area (14 s, a Prague plan day).
  */
-export const HOME_VIDEO_SRC = "/video/home-video-2026-12-13.mp4";
+export const HOME_VIDEO_SRC = "/video/home-video-2026-12-13-music.mp4";
 export const HOME_VIDEO_POSTER = "/video/home-video-poster.jpg";
 
 const noopSubscribe = () => () => {};
@@ -49,7 +50,6 @@ export default function HomeVideo() {
           height={630}
           controls={!mounted || started}
           playsInline
-          muted
           preload="none"
           poster={HOME_VIDEO_POSTER}
           aria-label={copy.title}
