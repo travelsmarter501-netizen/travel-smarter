@@ -933,7 +933,7 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
         title: "התוכנית שלכם, בדרך שלכם",
         text: "בוחרים לאן נוסעים, כמה ימים, מה אוהבים ואיפה ישנים.",
         includes: "מקומות, מסעדות ודרכי הגעה — מסודרים יום אחרי יום.",
-        availability: "זמין עכשיו לברצלונה",
+        availability: "זמין לברצלונה, פראג ובודפשט",
       },
       problems: {
         title: "מכירים את זה?",

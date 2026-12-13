@@ -285,6 +285,10 @@ Journey copy (no business-logic change): planner subtitle "جاوب على 4 أ�
 
  (status: TEMPORARY placeholder; final replacement is pending and must happen before launch)
 
+**Planner step 1 "قريبًا" list restored (owner «بدي ترجع قريبا في وين مسافر», 2026-12-13):** the greyed, unselectable chips of the not-yet-served target cities (Rome, Dubai, Batumi, Istanbul, Vienna, Paris, London) are shown again under the three cities, as before the pre-payment review removed them. Owner decision; it names cities as coming, without dates.
+
+**Hero cities line (owner «زبط الواجهة», 2026-12-13):** under the hero line a small chip «📍 متاح لبرشلونة وبراغ وبودابست» (EN "Available for Barcelona, Prague and Budapest", `t.home.offer.availability`), so the supported cities are on the first screen; phone video width formula adjusted so the video still clears the floating bar (375x667: same 19 px gap as before). Desktop: text and video closer (narrower grid). The currency switcher's spoken label now follows the page language.
+
 **Replaced (owner, 2026-12-13):** the temporary recording below was replaced by the owner's own video («ضع هذا الفيديو»); the old files `plan-demo*.mp4`/`plan-demo-poster.jpg` were removed (they remain in git history).
 
 **Decision (owner, 2026-11-03):** the current video is temporary and will be replaced by the owner after the website is ready. Do not spend time editing, shortening, re-recording or color-matching it. The video section (heading, reserved 4:5 box, poster, working player) stays as it is, and the final video replacement is a **pre-launch item that does not block continued website design and development**. To replace it, overwrite `public/video/plan-demo.mp4` and `public/video/plan-demo-poster.jpg` (keep the 4:5 ratio, or adjust the reserved box in `app/components/home/HomeVideo.tsx`).
