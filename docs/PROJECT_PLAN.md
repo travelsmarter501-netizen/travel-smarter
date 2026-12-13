@@ -708,7 +708,7 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
     live 1f76262: lunch breaks 48 -> 29, visits 6,681 -> 6,687, weak 0, nothing lost; lunches with 60+ idle minutes before them 126 -> 139.
     Tried La Balsa (Infanta Isabel 4) for Tibidabo: used 0 times and more daytime waits, so not added. Left 29: Tibidabo 8 (Asador
     already used that trip), Pedralbes gardens on Sundays 6 (Bar Tomàs closed), the rest 1-3 each.
-  - Owner «افحص ودقق ولاقي حل» (NOT PUBLISHED, waits for «انشر»): diagnosis of the 29 -> half had an open restaurant nearby already
+  - Owner «افحص ودقق ولاقي حل», then «انشر»: LIVE main 5a64794 (dpl_EVjwcwpuf7bPZ52t4qPQSSZqS6zV), rollback dpl_23PjjZ6AdxDa4tcv1Twihn58LAS4 (48ee771). diagnosis of the 29 -> half had an open restaurant nearby already
     used on another day of the trip; the Sundays around Pedralbes / Camp Nou had none open. (1) rules.lunchReuseLastResort (Barcelona
     only): last step before a lunch break, a restaurant of another day of the trip (never today's), same 30-min opening wait; the card
     says «نفس مطعم يوم سابق: الأقرب لمسارك والفاتح بهالوقت» (translated). (2) Mussol Diagonal (Pedralbes), Avinguda Diagonal 613:
@@ -716,6 +716,13 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
     and 6 Jan; Commons CC BY-SA 4.0 photo (Jordiferrer 2017) cropped to its terrace with the MUSSOL letters. 300 plans vs live 48ee771:
     lunch breaks 29 -> 3, visits 6,687 -> 6,688, weak 0, nothing lost; reused lunches 15. Left 3: Rambla del Poblenou, Bogatell
     beach, Park Güell (no listed restaurant open within reach).
+  - Owner «اعمل» (NOT PUBLISHED, waits for «انشر»): rules.lunchFallbackOnly = ["petit-libanes"] (Barcelona only): Petit Libanès,
+    Carrer de la Mare de Déu del Coll 16 (Gràcia, ~650 m from Park Güell), is kept out of every ordinary meal choice and used only as
+    the very last lunch option before a lunch break (added freely it took 124 of Cal Ramon's lunches with ~15 min more waiting). Hours
+    from Google Maps (no official site: Tue-Sun from 13:00, Mon closed), holiday dates skipped; Commons CC BY-SA 4.0 photo (Brunnaiz
+    2026) of its shopfront; also listed in the guide. 300 plans vs live 5a64794: only 2 days change (the Park Güell day gets it; one
+    day of the same trip swaps Conesa for Cañete at the same time); lunch breaks 3 -> 2 (Poblenou, Bogatell: no restaurant there with a
+    licensed photo). Tried Plaça Prim (Els Pescadors) and Rambla del Poblenou 101 photos: neither shows the restaurant clearly.
 - **Budapest check: transfers up to 100 min; 24-26 Dec without the long-visit criterion (2026-12-13).** Owner «لاقي حل». Rollback target:
   dpl_KdQL9f1LWZmfsfARdAUmqk9owAFh (2966dd2). 397 requests: refused 13 -> 5, passed 352 -> 360, none newly refused. Left: 1 Jan lunch (3: the only
   confirmed lunch that day, the Basilica market stalls, is used on 31 Dec), culture only 10 days in Feb/Jul (2, shorter plan offered).

@@ -398,6 +398,7 @@ export const BARCELONA_ESTIMATE_POINTS: Record<string, [number, number, 0 | 1]> 
   "mussol-pedralbes": [41.387597, 2.129015, 0], // Google Maps business point (2026-12-13)
   "bar-tomas-sarria": [41.397539, 2.123054, 0], // Google Maps business point (2026-12-13)
   "tram-tram": [41.400749, 2.120531, 0], // Google Maps business point (2026-12-13)
+  "petit-libanes": [41.408674, 2.150004, 0], // Google Maps business point (2026-12-13)
   "braseria-cal-ramon": [41.410647, 2.174508, 0], // Google Maps business point (2026-12-13)
   "la-pizza-del-born": [41.384594, 2.182908, 0], // Google Maps business point (2026-12-13)
   "martinez-montjuic": [41.369608, 2.172541, 0], // Google Maps business point (2026-12-13)

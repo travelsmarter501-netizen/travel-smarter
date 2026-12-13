@@ -179,6 +179,8 @@ export const BARCELONA_MEAL_STOP_RULES: CityMealStopRules = {
   lunchOpeningWait: 30,
   // 2026-12-13 (owner «لاقي حل»): the same restaurant as another day of the trip (the nearest open one) rather than a free lunch hour.
   lunchReuseLastResort: true,
+  // 2026-12-13 (owner «اعمل»): Petit Libanès only when no other restaurant fits (it would otherwise take Cal Ramon's lunches with a wait).
+  lunchFallbackOnly: ["petit-libanes"],
 };
 
 /**
@@ -496,6 +498,10 @@ export function buildMealStopsForDay(
     const visited = slotHints.stopIds;
     city = { ...city, foodPlaces: city.foodPlaces.filter((place) => !inside[place.id] || visited.includes(inside[place.id])) };
   }
+  // rules.lunchFallbackOnly: kept out of every ordinary choice; only the last lunch step below may use them.
+  const fallbackOnly = new Set(rules.lunchFallbackOnly ?? []);
+  const fallbackCity = fallbackOnly.size ? { ...city, foodPlaces: city.foodPlaces.filter((place) => fallbackOnly.has(place.id)) } : null;
+  if (fallbackOnly.size) city = { ...city, foodPlaces: city.foodPlaces.filter((place) => !fallbackOnly.has(place.id)) };
   const foodChosen = v2Interests.includes("food") || surpriseMe;
   const lunchOnly = !foodChosen && !flexibleMeals && !!rules.lunchForEveryone;
   if ((!foodChosen && !flexibleMeals && !lunchOnly) || mainStopCount === 0) return [];
@@ -578,9 +584,22 @@ export function buildMealStopsForDay(
         if (again) lunchPick = { place: again, reused: true };
       }
     }
+    // rules.lunchFallbackOnly: the very last lunch option (a new one first, then one of another day), before a free lunch hour.
+    // Without an estimated lunch start (as in the ordinary choice above) the restaurant's hours are judged on the timeline only.
+    if (!lunchPick && fallbackCity && fallbackCity.foodPlaces.length) {
+      const startAt = slotHints?.lunchStart;
+      const others = new Set([...usedPlaceIds].filter((id) => !fallbackOnly.has(id) || todaysMealIds.has(id)));
+      const maxDelay = startAt === undefined ? 0 : rules.lunchOpeningWait ?? 0;
+      for (let delay = 0; delay <= maxDelay && !lunchPick; delay += 15) {
+        const at = startAt === undefined ? undefined : startAt + delay;
+        const fresh = pickBestForSlot(fallbackCity, rules.lunchCategories, lunchPrevCluster, lunchNextCluster, new Set([...usedPlaceIds, ...notBeforeVisit]), usedFoodCategoryIds, weekday, "lunch", false, at, around);
+        const again = fresh ?? (rules.lunchReuseLastResort ? pickBestForSlot(fallbackCity, rules.lunchCategories, lunchPrevCluster, lunchNextCluster, new Set([...others, ...notBeforeVisit]), usedFoodCategoryIds, weekday, "lunch", false, at, around) : null);
+        if (again) lunchPick = { place: again, reused: !fresh };
+      }
+    }
     const lunchPlace = lunchPick?.place ?? null;
     if (lunchPlace) {
-      const made = toMealStop(city, lunchPlace, "lunch", lunchAfterIndex, lightLunch ? "غدا خفيف بمقهى قريب من مسارك" : lunchPick?.reused ? REUSED_REASON : (flexibleMeals || lunchOnly) && !foodChosen ? "وقت الغدا: مطعم قريب من مسارك إذا حابب" : REASON_BY_MEAL_TYPE.lunch);
+      const made = toMealStop(fallbackCity && fallbackOnly.has(lunchPlace.id) ? fallbackCity : city, lunchPlace, "lunch", lunchAfterIndex, lightLunch ? "غدا خفيف بمقهى قريب من مسارك" : lunchPick?.reused ? REUSED_REASON : (flexibleMeals || lunchOnly) && !foodChosen ? "وقت الغدا: مطعم قريب من مسارك إذا حابب" : REASON_BY_MEAL_TYPE.lunch);
       const stop = made && rules.lunchFromTimeline ? { ...made, placedByClock: true as const } : made;
       if (stop) {
         mealStops.push(stop);

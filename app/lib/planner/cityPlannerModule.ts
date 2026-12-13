@@ -61,6 +61,11 @@ export type CityMealStopRules = {
    */
   lunchReuseLastResort?: boolean;
   /**
+   * Optional (Barcelona 2026-12-13, owner «اعمل»): restaurants used ONLY as the very last lunch option, before a free lunch hour (never
+   * for breakfast, dinner or an ordinary lunch). Unset = unchanged.
+   */
+  lunchFallbackOnly?: readonly string[];
+  /**
    * Optional: lunch may come after the day's last visit when that gives the best lunch time (lunchPlacementFromTimeline). The restaurant
    * must still fit with its walk, hours and full meal; else the city's lunch break. Unset = lunch always has a visit after it.
    */
