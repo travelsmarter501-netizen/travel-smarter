@@ -311,7 +311,19 @@ export default function PersonalizedPlanWizard({
             })}
           </div>
           <p className="mt-2 text-xs text-slate-500">{wizard.availableNote}</p>
-          {/* 2026-12-13 (pre-payment review): no "coming soon" list of other cities: the site does not promise cities it does not sell. */}
+          {/* The other target cities stay unavailable (nothing here can be selected): shown as small chips so they do not push the questions down.
+              2026-12-13: removed in the pre-payment review, restored on the owner's request («بدي ترجع قريبا في وين مسافر»). */}
+          <div aria-disabled="true" className="mt-4">
+            <p className="text-xs font-semibold text-slate-500">{wizard.comingSoon}</p>
+            <ul className="mt-2 flex flex-wrap gap-1.5">
+              {/* A served city closed to new requests is not "coming soon": it is simply not offered. */}
+              {PLANNER_DESTINATIONS.filter((destination) => !isServedPlannerDestinationId(destination.id)).map((destination) => (
+                <li key={destination.id} className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-500">
+                  {destination.flag} {wizard.destinationNames[destination.id] ?? destination.name}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       )}
 
