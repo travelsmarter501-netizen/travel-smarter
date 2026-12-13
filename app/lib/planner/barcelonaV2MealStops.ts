@@ -174,6 +174,8 @@ export const BARCELONA_MEAL_STOP_RULES: CityMealStopRules = {
   lunchForEveryone: true,
   // The paella class (its paella is the meal) and the tapas & wine tour are themselves a meal.
   mealActivities: ["cook-and-taste-paella-class", "gothic-quarter-tapas-wine-tour"],
+  // 2026-12-13 (owner «كمل»): a restaurant that opens a little after the lunch time (Martínez at 13:00 after Fundació Miró) rather than a free lunch hour.
+  lunchOpeningWait: 30,
 };
 
 /**
@@ -556,6 +558,13 @@ export function buildMealStopsForDay(
       const fresh = wide(usedPlaceIds);
       const again = fresh ?? (slotHints?.reuseWhenNoneLeft ? wide(new Set([...usedPlaceIds].filter((id) => !foodIds.has(id) || todaysMealIds.has(id)))) : null);
       if (again) lunchPick = { place: again, reused: !fresh };
+    }
+    // rules.lunchOpeningWait: a listed restaurant near the route that opens a little after the estimated lunch start (the timeline waits).
+    if (!lunchPick && rules.lunchOpeningWait && slotHints?.lunchStart !== undefined) {
+      const startAt = slotHints.lunchStart;
+      for (let delay = 15; delay <= rules.lunchOpeningWait && !lunchPick; delay += 15) {
+        lunchPick = pick(rules.lunchCategories, lunchPrevCluster, lunchNextCluster, "lunch", startAt + delay, usedPlaceIds, notBeforeVisit);
+      }
     }
     const lunchPlace = lunchPick?.place ?? null;
     if (lunchPlace) {

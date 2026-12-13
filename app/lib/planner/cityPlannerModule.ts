@@ -51,6 +51,11 @@ export type CityMealStopRules = {
    */
   lunchWiderDetour?: number;
   /**
+   * Optional (Barcelona 2026-12-13, owner «كمل»): before a free lunch hour, a listed restaurant near the route that opens up to this many
+   * minutes after the estimated lunch start (the timeline waits for its opening). Unset = unchanged.
+   */
+  lunchOpeningWait?: number;
+  /**
    * Optional: lunch may come after the day's last visit when that gives the best lunch time (lunchPlacementFromTimeline). The restaurant
    * must still fit with its walk, hours and full meal; else the city's lunch break. Unset = lunch always has a visit after it.
    */
