@@ -21,6 +21,8 @@ export type PlannerDestinationOption = {
   nameEn: string;
   nameHe: string;
   flag: string;
+  /** The city's time zone (2026-12-13): "today" for the date checks is the calendar date in the city itself, wherever the customer is. */
+  timeZone?: string;
   /** PUBLIC purchase availability. Only a city whose generation, saving, display, editing and quality checks all pass gets true. */
   available: boolean;
   /**
@@ -37,13 +39,13 @@ export type PlannerDestinationOption = {
  * entry is shown for real product positioning ("more cities are coming") but is never
  * selectable and never routes anywhere -- selecting one is a no-op in the UI. */
 export const PLANNER_DESTINATIONS: PlannerDestinationOption[] = [
-  { id: "barcelona", name: "برشلونة", nameEn: "Barcelona", nameHe: "ברצלונה", flag: "🇪🇸", available: true },
+  { id: "barcelona", name: "برشلونة", nameEn: "Barcelona", nameHe: "ברצלונה", flag: "🇪🇸", available: true, timeZone: "Europe/Madrid" },
   { id: "rome", name: "روما", nameEn: "Rome", nameHe: "רומא", flag: "🇮🇹", available: false },
   // Prague: public since 2026-11-08 (owner decision; data and checks in docs/PROJECT_PLAN.md).
-  { id: "prague", name: "براغ", nameEn: "Prague", nameHe: "פראג", flag: "🇨🇿", available: true },
+  { id: "prague", name: "براغ", nameEn: "Prague", nameHe: "פראג", flag: "🇨🇿", available: true, timeZone: "Europe/Prague" },
   // Budapest: public since 2026-11-16. Since 2026-12-09 every interest up to 10 days (owner), like Prague and Barcelona; 8+-day, year-end and
   // nature-only 3+-day requests are judged before payment (budapest/budapestPlanAcceptance.ts, planPreflight.ts).
-  { id: "budapest", name: "بودابست", nameEn: "Budapest", nameHe: "בודפשט", flag: "🇭🇺", available: true },
+  { id: "budapest", name: "بودابست", nameEn: "Budapest", nameHe: "בודפשט", flag: "🇭🇺", available: true, timeZone: "Europe/Budapest" },
   { id: "dubai", name: "دبي", nameEn: "Dubai", nameHe: "דובאי", flag: "🇦🇪", available: false },
   { id: "batumi", name: "باتومي", nameEn: "Batumi", nameHe: "בטומי", flag: "🇬🇪", available: false },
   { id: "istanbul", name: "إسطنبول", nameEn: "Istanbul", nameHe: "איסטנבול", flag: "🇹🇷", available: false },
@@ -124,4 +126,21 @@ export function plannerDestinationName(id: string, language: "ar" | "en" | "he" 
   const destination = PLANNER_DESTINATIONS.find((d) => d.id === id);
   if (!destination) return id;
   return language === "en" ? destination.nameEn : language === "he" ? destination.nameHe : destination.name;
+}
+
+/**
+ * Today's calendar date ("YYYY-MM-DD") in the destination city (2026-12-13, pre-payment review). The questionnaire and the server both use
+ * it, so a trip whose arrival is before the city's today is refused the same way on any device and in any time zone. A city without a
+ * time zone falls back to UTC.
+ */
+export function destinationTodayIso(destinationId: string, now: Date = new Date()): string {
+  const timeZone = PLANNER_DESTINATIONS.find((destination) => destination.id === destinationId)?.timeZone ?? "UTC";
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+/** A trip arriving before the destination's today (destinationTodayIso). */
+export function isPastTripStart(destinationId: string, arrivalIso: string, now: Date = new Date()): boolean {
+  return arrivalIso < destinationTodayIso(destinationId, now);
 }

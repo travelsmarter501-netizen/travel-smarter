@@ -355,8 +355,12 @@ export function findNextOpeningOnOrAfter(rawHours: HoursInfo | undefined, weekda
 export function isLikelyOpenForMealType(rawHours: HoursInfo | undefined, weekday: Weekday | null, mealType: MealType): boolean {
   // Seasonal places carry a per-trip planning schedule (hours.ts planningHoursOf); every other place is unchanged.
   const hours = planningHoursOf(rawHours);
-  if (!hours || hours.type !== "fixed" || !weekday) return true;
-  return findCoveringInterval(hours, weekday, MEAL_TARGET_WINDOW[mealType].representative) !== null;
+  if (!hours || hours.type !== "fixed") return true;
+  // 2026-12-13: without dates, a schedule that is the same every day (an undated trip's shared window, tripHours.ts) is checked too, so a
+  // place open only in the morning is never the evening meal (La Cova Fumada, "tapas" at 13:00 with no time). Unknown weekdays: unchanged.
+  const day = resolveEffectiveWeekday(hours, weekday);
+  if (!day) return true;
+  return findCoveringInterval(hours, day, MEAL_TARGET_WINDOW[mealType].representative) !== null;
 }
 
 /**

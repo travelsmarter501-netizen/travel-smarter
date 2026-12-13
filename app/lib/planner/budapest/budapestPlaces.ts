@@ -1109,6 +1109,8 @@ const PLANNING_HOURS: Record<string, PlanningHours> = {
       { from: "2026-12-31", to: "2026-12-31", hours: R("06:00", "17:40"), override: true, note: "official: 31 Dec 6:00-18:00 (the night session is not planned)" },
       { from: "2027-01-01", to: "2027-01-01", hours: R("10:00", "19:40"), override: true, note: "official: 1 Jan 10:00-20:00" },
       { from: "2027-01-02", to: "2027-01-06", hours: R("06:00", "19:40"), override: true, note: "official: co-ed every day to 6 Jan" },
+      // 2026-12-13: later year-end holidays are not published yet; the 2026/27 hours above never repeat.
+      ...yearEndHolidaysUnconfirmed(2027, "official bath hours published per season"),
     ],
     conflict: "Age 14+. Single-gender Turkish bath sessions outside 14 Dec-6 Jan (planned only at mixed times).",
   },
@@ -1120,6 +1122,8 @@ const PLANNING_HOURS: Record<string, PlanningHours> = {
       { from: "2026-12-25", to: "2026-12-26", hours: R("10:00", "18:40"), override: true, note: "official: 25-26 Dec 10:00-19:00" },
       { from: "2026-12-31", to: "2026-12-31", hours: R("07:00", "17:40"), override: true, note: "official: 31 Dec 7:00-18:00" },
       { from: "2027-01-01", to: "2027-01-01", hours: R("08:00", "19:40"), override: true, note: "official: 1 Jan 8:00-20:00" },
+      // 2026-12-13: later year-end holidays are not published yet; the 2026/27 hours above never repeat.
+      ...yearEndHolidaysUnconfirmed(2027, "official bath hours published per season"),
     ],
   },
   // ── 2026-12-12: the six places for judged trips (see BUDAPEST_ATTRACTIONS). Holiday dates a site does not publish are planning exclusions.
@@ -1340,6 +1344,8 @@ const PLANNING_HOURS: Record<string, PlanningHours> = {
       { from: "2026-12-31", to: "2026-12-31", closed: true, note: "PLANNING EXCLUSION (not a closure): 31 Dec closing time not published" },
       { from: "2027-01-01", to: "2027-01-01", hours: R("10:00", "19:40"), override: true, note: "official: 1 Jan 10:00-20:00" },
       { from: "2027-01-02", to: "2027-01-03", hours: R("08:00", "19:40"), override: true, note: "official: from 8:00 in the holiday season" },
+      // 2026-12-13: later year-end holidays are not published yet; the 2026/27 hours above never repeat.
+      ...yearEndHolidaysUnconfirmed(2027, "official bath hours published per season"),
     ],
     conflict: "Age 14+ (since 1 August 2025). Mixed, in swimwear.",
   },

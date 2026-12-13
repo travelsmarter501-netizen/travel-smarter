@@ -187,6 +187,22 @@ export interface TripHoursOptions {
 export function resolveHoursForTrip(hours: HoursInfo | undefined, dates: readonly string[] | null, options?: TripHoursOptions): HoursInfo | undefined {
   if (!hours) return hours;
 
+  // 2026-12-13 (pre-payment review): a fixed schedule that also carries planning seasons (Budapest's PLANNING_HOURS: the baths' mixed
+  // sessions and pool times, winter hours of Memento Park, Aquincum and the Fiumei cemetery) is planned on those seasons, as a seasonal
+  // place is. Before, the seasons were ignored and the stored weekly hours were planned (Rudas on a women-only Tuesday). The customer still
+  // sees the stored hours. Without dates, a weekday the seasons close in every season (Rudas: Tuesday, Wednesday) cannot be ruled out, so
+  // the place is not planned; other such places keep their undated planning unchanged (the season of an undated trip is not known).
+  const plannedSeasons = hours.type === "fixed" ? (hours as { seasonalSchedules?: SeasonalSchedule[] }).seasonalSchedules : undefined;
+  if (hours.type === "fixed" && plannedSeasons?.length && !dates) {
+    const closedSomeWeekday = WEEKDAYS.some((day) => (hours.schedule[day] ?? []).length > 0 && plannedSeasons.every((season) => (season.schedule[day] ?? []).length === 0));
+    if (closedSomeWeekday) return { ...hours, planningSchedule: {} };
+  }
+  if (hours.type === "fixed" && plannedSeasons?.length && dates) {
+    const seasonal = resolveHoursForTrip({ ...hours, type: "variable", display: "" } as HoursInfo, dates, options);
+    if (!seasonal || seasonal.type !== "variable") return hours;
+    return { ...hours, planningSchedule: seasonal.planningSchedule ?? {}, ...(seasonal.planningLastEntry ? { lastEntry: seasonal.planningLastEntry } : {}) };
+  }
+
   if (hours.type === "fixed") {
     if (!dates) {
       if (options?.undatedKeepsFixedHours) return hours;

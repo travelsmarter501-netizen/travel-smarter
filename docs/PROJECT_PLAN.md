@@ -646,6 +646,41 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   at the questionnaire, none newly refused). Check time median ~0.8-1 s, max ~7.6 s. 300 normal sample plans identical. Left: nature
   only 8-10 days (6) and 2 days on 23 Dec; culture over Christmas (4) and culture 10 days (2); lunch on 31 Dec / 1 Jan (3); 26/29 Dec
   shopping/surprise transfers (4).
+- **Pre-payment review fixes A1-A8 (2026-12-13, docs/final-review-2026-12-13/REPORT.md, untracked).** Owner «صلح من 1 ل 8». Not published
+  until the owner says so; rollback target once published: dpl_97zd4yZC78vwn9d3fwtGsxkqdv1V (b2d1fe4).
+  - A2 past dates: "today" is the calendar date in the destination city (plannerDestinations destinationTodayIso, Europe/Madrid, Prague,
+    Budapest), the same in the questionnaire (min + errPastDate) and on the server (isPastTripStart in normalizePersonalizedAnswers), so
+    yesterday is refused whatever the customer's time zone; answers serving an existing plan are not checked. Paid requests are built from
+    stored answers and are not re-checked.
+  - A7 the «قريبًا» list of other cities removed from step 1. A8 the date-format hint replaced by the chosen dates in words
+    («من 10 فبراير لـ13 فبراير · مدة الرحلة: 4 أيام», ar/en/he).
+  - A1 empty holiday plans: a dated trip never requires a flagship closed on all its days (v2CityPipeline flagship goals); Barcelona and
+    Prague (no rejectEmptyDays) fill a day with fewer than 2 visits like «إضافة مكان», then from the general places, then from anywhere
+    (addAnywhere, 45 min). One-day plans on 24/25/26/31 Dec and 1 Jan (50 per city): thin days Barcelona 8 -> 0, Prague 9 -> 0.
+  - A6 Rudas and five more Budapest places (Széchenyi, Lukács, Memento Park, Fiumei cemetery, Aquincum): fixed hours carrying planning
+    seasons are planned on those seasons on dated trips (tripHours); before, the seasons were ignored (Rudas on a women-only Tuesday).
+    Undated: Rudas is not planned (its single-gender weekdays cannot be ruled out); the others unchanged. 397 requests: refused 5 -> 7
+    (culture 10 days and nature 7 days, both undated, had used Rudas; a shorter plan is offered), none dated newly refused.
+  - A3 Barcelona lunch for every customer (CityMealStopRules.lunchForEveryone): days with lunch 636 -> 1562 of 1650 (300 sample plans).
+  - A4 Barcelona undated plans use the window shared by a place's open days (undatedKeepsFixedHours removed, as Prague and Budapest).
+    90 undated plans: visits/meals outside the stored hours 289 -> 0.
+  - A5 official hours read 2026-12-13: Park Güell 9:30-18:00 (last slot 17:30; was 9-20), Casa Batlló general visit 9:00-19:15 (was
+    8:30-22:30), Casa Milà day visit 9:00-18:30, Christmas 26 Dec-3 Jan 9:00-20:30, summer from 26 Feb 9:00-20:30 (was 9-23 with the
+    night visit), Sant Antoni market Mon-Sat 8:00-20:30; guide only: casino tables, La Manual open Sunday 11-19, Jamboree. Mercat de la
+    Sagrada Família site unreachable (left). The rest of Barcelona's August hours were not re-read.
+  - Audit round (owner, same day): a meal on an undated trip is checked against the hours shared by every day (La Cova Fumada "tapas" at
+    13:00 with no time, barcelonaV2Timeline isLikelyOpenForMealType); Casa Batlló visit 75 min and last access 18:15 (official general visit);
+    Rudas, Lukács and Széchenyi: 2026/27 holiday hours never repeat (later year-end days excluded until published); Barcelona: Mercat de la
+    Sagrada Família, Palau de la Música tours and Santa Maria del Mar skip 25-26 Dec, 1 and 6 Jan (PLANNING EXCLUSION, hours not published);
+    a sunset viewpoint (Bunkers, Tibidabo, Montjuïc) no longer starts after the sunset (barcelonaStartsAfterDark; dated Bunkers visits
+    starting after it 28 -> 0, holiday after-dark ends 66 -> 42, the rest Park Güell ending before its 18:00 closing).
+  - Final sample of 900 plans (no dates, Feb and Jul 2027) against b2d1fe4: Budapest 300 and Prague 300 identical; Barcelona visits 6989 ->
+    6591, landmarks all kept (Bunkers 260 -> 215, Casa Milà 60 -> 89), days ending before 15:00 51 -> 0, daytime waits over 60 min
+    104 -> 207 (mostly before the tapas tour or paella class), lunches 636 -> 1562 of 1650 but 609 of them a lunch break with no restaurant
+    (after Tibidabo, Sagrada Família, Pedralbes, Camp Nou: no listed restaurant there; a 45-min wider search changed nothing). The other 88
+    days have the paella class or the tapas tour at lunchtime. Budapest 397 requests: passed 358, stopped at the questionnaire 32, refused 7;
+    each refusal's suggested shorter plan passes again at checkout (7 of 7). Holiday trips (192, Barcelona and Prague): no lunchless day,
+    no repeat, no thin day.
 - **Budapest check: transfers up to 100 min; 24-26 Dec without the long-visit criterion (2026-12-13).** Owner «لاقي حل». Rollback target:
   dpl_KdQL9f1LWZmfsfARdAUmqk9owAFh (2966dd2). 397 requests: refused 13 -> 5, passed 352 -> 360, none newly refused. Left: 1 Jan lunch (3: the only
   confirmed lunch that day, the Basilica market stalls, is used on 31 Dec), culture only 10 days in Feb/Jul (2, shorter plan offered).

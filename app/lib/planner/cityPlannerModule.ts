@@ -69,6 +69,11 @@ export type CityMealStopRules = {
    */
   lunchFromTimeline?: boolean;
   /**
+   * Optional (2026-12-13, pre-payment review; Barcelona): every customer gets a lunch (a restaurant near the route, or the lunch break),
+   * not only "food" / Surprise Me. Breakfast and dinner stay for "food" / Surprise Me. Unset = unchanged.
+   */
+  lunchForEveryone?: true;
+  /**
    * Optional (with lunchFromTimeline): visits that include a real meal (a cooking class, a tapas tour). One that covers most of the lunch
    * window is the day's lunch, one that runs into the dinner window is its dinner: no extra meal is added for it.
    */

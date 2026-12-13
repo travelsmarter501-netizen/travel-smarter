@@ -150,51 +150,13 @@ export const barcelonaGuide: DestinationGuideContent = {
       priceText: "من €18",
       hours: {
         type: "fixed",
-        schedule: {
-          monday: [
-            {
-              open: "09:00",
-              close: "20:00",
-            },
-          ],
-          tuesday: [
-            {
-              open: "09:00",
-              close: "20:00",
-            },
-          ],
-          wednesday: [
-            {
-              open: "09:00",
-              close: "20:00",
-            },
-          ],
-          thursday: [
-            {
-              open: "09:00",
-              close: "20:00",
-            },
-          ],
-          friday: [
-            {
-              open: "09:00",
-              close: "20:00",
-            },
-          ],
-          saturday: [
-            {
-              open: "09:00",
-              close: "20:00",
-            },
-          ],
-          sunday: [
-            {
-              open: "09:00",
-              close: "20:00",
-            },
-          ],
-        },
-        lastVerified: "2026-08",
+        // Official (read 2026-12-13): tourist time slots 9:30-17:30, entry up to 30 minutes after the slot; 7:00-9:30 and 18:00-22:00 are for
+        // residents only. Before: 09:00-20:00 every day (2026-08, no source).
+        schedule: { monday: [{ open: "09:30", close: "18:00" }], tuesday: [{ open: "09:30", close: "18:00" }], wednesday: [{ open: "09:30", close: "18:00" }], thursday: [{ open: "09:30", close: "18:00" }], friday: [{ open: "09:30", close: "18:00" }], saturday: [{ open: "09:30", close: "18:00" }], sunday: [{ open: "09:30", close: "18:00" }] },
+        lastEntry: "17:30",
+        source: "parkguell.barcelona (official)",
+        sourceUrl: "https://parkguell.barcelona/en/planning-your-visit/prices-and-times",
+        lastVerified: "2026-12-13",
       },
       rating: 4.4,
       reviewCount: 239451,
@@ -229,51 +191,13 @@ export const barcelonaGuide: DestinationGuideContent = {
       priceText: "من €29",
       hours: {
         type: "fixed",
-        schedule: {
-          monday: [
-            {
-              open: "08:30",
-              close: "22:30",
-            },
-          ],
-          tuesday: [
-            {
-              open: "08:30",
-              close: "22:30",
-            },
-          ],
-          wednesday: [
-            {
-              open: "08:30",
-              close: "22:30",
-            },
-          ],
-          thursday: [
-            {
-              open: "08:30",
-              close: "22:30",
-            },
-          ],
-          friday: [
-            {
-              open: "08:30",
-              close: "22:30",
-            },
-          ],
-          saturday: [
-            {
-              open: "08:30",
-              close: "22:30",
-            },
-          ],
-          sunday: [
-            {
-              open: "08:30",
-              close: "22:30",
-            },
-          ],
-        },
-        lastVerified: "2026-08",
+        // Official FAQ (read 2026-12-13): "General Visit between 9am and 7:15pm". The homepage says 9:00-21:30 every day (other tickets and the
+        // Christmas lights); the general visit's hours are kept. Before: 08:30-22:30 (2026-08).
+        schedule: { monday: [{ open: "09:00", close: "19:15" }], tuesday: [{ open: "09:00", close: "19:15" }], wednesday: [{ open: "09:00", close: "19:15" }], thursday: [{ open: "09:00", close: "19:15" }], friday: [{ open: "09:00", close: "19:15" }], saturday: [{ open: "09:00", close: "19:15" }], sunday: [{ open: "09:00", close: "19:15" }] },
+        source: "casabatllo.es (official FAQ)",
+        sourceUrl: "https://www.casabatllo.es/en/visit/faqs/",
+        lastEntry: "18:15",
+    lastVerified: "2026-12-13",
       },
       rating: 4.7,
       reviewCount: 215216,
@@ -306,59 +230,21 @@ export const barcelonaGuide: DestinationGuideContent = {
       priceText: "ابتداءً من €29",
       hours: {
         type: "fixed",
-        schedule: {
-          monday: [
-            {
-              open: "09:00",
-              close: "23:00",
-            },
-          ],
-          tuesday: [
-            {
-              open: "09:00",
-              close: "23:00",
-            },
-          ],
-          wednesday: [
-            {
-              open: "09:00",
-              close: "23:00",
-            },
-          ],
-          thursday: [
-            {
-              open: "09:00",
-              close: "23:00",
-            },
-          ],
-          friday: [
-            {
-              open: "09:00",
-              close: "23:00",
-            },
-          ],
-          saturday: [
-            {
-              open: "09:00",
-              close: "23:00",
-            },
-          ],
-          sunday: [
-            {
-              open: "09:00",
-              close: "23:00",
-            },
-          ],
-        },
-        // Dated exceptions from the official page (2026-12-04). The stored schedule (to 23:00) includes the separate night visit; unchanged here.
+        // Official (read 2026-12-13): the daytime visit. Winter (2 Nov 2026-25 Feb 2027) 9:00-18:30; Christmas (26 Dec 2026-3 Jan 2027)
+        // 9:00-20:30, 1 Jan 11:00-20:30; summer (26 Feb-1 Nov 2027) 9:00-20:30. The night visit is a separate ticket (not planned). Before:
+        // 09:00-23:00, which included the night visit.
+        schedule: { monday: [{ open: "09:00", close: "18:30" }], tuesday: [{ open: "09:00", close: "18:30" }], wednesday: [{ open: "09:00", close: "18:30" }], thursday: [{ open: "09:00", close: "18:30" }], friday: [{ open: "09:00", close: "18:30" }], saturday: [{ open: "09:00", close: "18:30" }], sunday: [{ open: "09:00", close: "18:30" }] },
         dateExceptions: [
           { from: "2026-12-25", to: "2026-12-25", closed: true, note: "closed" },
-          { from: "2027-01-01", to: "2027-01-01", hours: [{ open: "11:00", close: "20:30" }], note: "special Christmas hours, 1 January" },
+          { from: "2026-12-26", to: "2026-12-31", hours: [{ open: "09:00", close: "20:30" }], override: true, note: "special Christmas hours" },
+          { from: "2027-01-01", to: "2027-01-01", hours: [{ open: "11:00", close: "20:30" }], override: true, note: "special Christmas hours, 1 January" },
+          { from: "2027-01-02", to: "2027-01-03", hours: [{ open: "09:00", close: "20:30" }], override: true, note: "special Christmas hours" },
           { from: "2027-01-11", to: "2027-01-17", closed: true, note: "closed" },
+          { from: "2027-02-26", to: "2027-11-01", hours: [{ open: "09:00", close: "20:30" }], override: true, note: "summer hours" },
         ],
         source: "lapedrera.com (official)",
         sourceUrl: "https://www.lapedrera.com/en/practical-information",
-        lastVerified: "2026-12-04",
+        lastVerified: "2026-12-13",
       },
       rating: 4.6,
       reviewCount: 113024,
@@ -638,6 +524,24 @@ export const barcelonaGuide: DestinationGuideContent = {
           saturday: [{ open: "07:00", close: "15:00" }],
           sunday: [],
         },
+        // 2026-12-13 (pre-payment audit): plans skip the public holidays whose opening is not published.
+        dateExceptions: [
+          { from: "2026-12-25", to: "2026-12-26", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published (municipal market; mercatsbcn.cat unreachable 2026-12-13)" },
+          { from: "2027-01-01", to: "2027-01-01", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2027-01-06", to: "2027-01-06", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2027-12-25", to: "2027-12-26", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published (municipal market; mercatsbcn.cat unreachable 2026-12-13)" },
+          { from: "2028-01-01", to: "2028-01-01", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2028-01-06", to: "2028-01-06", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2028-12-25", to: "2028-12-26", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published (municipal market; mercatsbcn.cat unreachable 2026-12-13)" },
+          { from: "2029-01-01", to: "2029-01-01", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2029-01-06", to: "2029-01-06", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2029-12-25", to: "2029-12-26", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published (municipal market; mercatsbcn.cat unreachable 2026-12-13)" },
+          { from: "2030-01-01", to: "2030-01-01", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2030-01-06", to: "2030-01-06", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2030-12-25", to: "2030-12-26", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published (municipal market; mercatsbcn.cat unreachable 2026-12-13)" },
+          { from: "2031-01-01", to: "2031-01-01", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2031-01-06", to: "2031-01-06", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+        ],
         lastVerified: "2026-08",
       },
       rating: 4.2,
@@ -670,16 +574,11 @@ export const barcelonaGuide: DestinationGuideContent = {
       priceText: "مجاني (تدفع بس على اللي تشتريه)",
       hours: {
         type: "fixed",
-        schedule: {
-          monday: [{ open: "08:30", close: "20:00" }],
-          tuesday: [{ open: "08:30", close: "20:00" }],
-          wednesday: [{ open: "08:30", close: "20:00" }],
-          thursday: [{ open: "08:30", close: "20:00" }],
-          friday: [{ open: "08:30", close: "20:00" }],
-          saturday: [{ open: "08:30", close: "20:00" }],
-          sunday: [],
-        },
-        lastVerified: "2026-08",
+        // Official (read 2026-12-13): stalls Monday-Saturday 8:00-20:30 (some stalls differ).
+        schedule: { monday: [{ open: "08:00", close: "20:30" }], tuesday: [{ open: "08:00", close: "20:30" }], wednesday: [{ open: "08:00", close: "20:30" }], thursday: [{ open: "08:00", close: "20:30" }], friday: [{ open: "08:00", close: "20:30" }], saturday: [{ open: "08:00", close: "20:30" }], sunday: [] },
+        source: "mercatdesantantoni.com (official)",
+        sourceUrl: "https://mercatdesantantoni.com/",
+        lastVerified: "2026-12-13",
       },
       rating: 4.4,
       reviewCount: 38718,
@@ -722,6 +621,24 @@ export const barcelonaGuide: DestinationGuideContent = {
         ],
         source: "palaumusica.cat (official)",
         sourceUrl: "https://www.palaumusica.cat/en/prepare-the-visit_1567692",
+        // 2026-12-13 (pre-payment audit): plans skip the public holidays whose opening is not published.
+        dateExceptions: [
+          { from: "2026-12-25", to: "2026-12-26", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published (guided-tour holiday schedule not stated on palaumusica.cat (2026-12-13))" },
+          { from: "2027-01-01", to: "2027-01-01", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2027-01-06", to: "2027-01-06", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2027-12-25", to: "2027-12-26", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published (guided-tour holiday schedule not stated on palaumusica.cat (2026-12-13))" },
+          { from: "2028-01-01", to: "2028-01-01", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2028-01-06", to: "2028-01-06", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2028-12-25", to: "2028-12-26", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published (guided-tour holiday schedule not stated on palaumusica.cat (2026-12-13))" },
+          { from: "2029-01-01", to: "2029-01-01", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2029-01-06", to: "2029-01-06", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2029-12-25", to: "2029-12-26", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published (guided-tour holiday schedule not stated on palaumusica.cat (2026-12-13))" },
+          { from: "2030-01-01", to: "2030-01-01", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2030-01-06", to: "2030-01-06", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2030-12-25", to: "2030-12-26", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published (guided-tour holiday schedule not stated on palaumusica.cat (2026-12-13))" },
+          { from: "2031-01-01", to: "2031-01-01", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2031-01-06", to: "2031-01-06", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+        ],
         lastVerified: "2026-12-04",
       },
       rating: 4.7,
@@ -909,6 +826,24 @@ export const barcelonaGuide: DestinationGuideContent = {
         ],
         source: "santamariadelmar.barcelona (official)",
         sourceUrl: "https://www.santamariadelmar.barcelona/ca/horaris-i-tarifes/",
+        // 2026-12-13 (pre-payment audit): plans skip the public holidays whose opening is not published.
+        dateExceptions: [
+          { from: "2026-12-25", to: "2026-12-26", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published (official site returned no content (2026-12-13))" },
+          { from: "2027-01-01", to: "2027-01-01", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2027-01-06", to: "2027-01-06", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2027-12-25", to: "2027-12-26", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published (official site returned no content (2026-12-13))" },
+          { from: "2028-01-01", to: "2028-01-01", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2028-01-06", to: "2028-01-06", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2028-12-25", to: "2028-12-26", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published (official site returned no content (2026-12-13))" },
+          { from: "2029-01-01", to: "2029-01-01", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2029-01-06", to: "2029-01-06", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2029-12-25", to: "2029-12-26", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published (official site returned no content (2026-12-13))" },
+          { from: "2030-01-01", to: "2030-01-01", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2030-01-06", to: "2030-01-06", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2030-12-25", to: "2030-12-26", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published (official site returned no content (2026-12-13))" },
+          { from: "2031-01-01", to: "2031-01-01", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+          { from: "2031-01-06", to: "2031-01-06", closed: true, note: "PLANNING EXCLUSION (not a closure): holiday hours not published" },
+        ],
         lastVerified: "2026-12-04",
       },
       rating: 4.7,
@@ -7284,7 +7219,11 @@ export const barcelonaGuide: DestinationGuideContent = {
       description: "الكازينو الوحيد داخل مدينة برشلونة، بمجمع Hotel Arts على الواجهة البحرية — روليت، بلاك جاك، وغرفة بوكر حقيقية تستضيف بطولات مثل EPT Barcelona. سن الدخول 18+.",
       phone: "+34 932 25 78 78",
       hours: {
-        type: "always-open",
+        type: "variable",
+        display: "الصالة الأمريكية مفتوحة 24 ساعة · الطاولات: الأحد–الخميس 16:00–04:00، الجمعة والسبت وليلة الأعياد 16:00–05:00",
+        source: "casinobarcelona.com (official FAQ)",
+        sourceUrl: "https://www.casinobarcelona.com/preguntas-frecuentes",
+        lastVerified: "2026-12-13",
       },
       mapsUrl: "https://www.google.com/maps/search/?api=1&query=Casino+Barcelona",
       appleMapsUrl: "https://maps.apple.com/?q=Casino+Barcelona",
@@ -7568,7 +7507,13 @@ const BARCELONA_GUIDE_ONLY_SHOPPING: DestinationGuideContent["shoppingAreas"] = 
     appleMapsUrl: "https://maps.apple.com/?q=La+Manual+Alpargatera+Carrer+d+Avinyo+7+Barcelona",
     officialUrl: "https://lamanual.com/",
     address: "Carrer d'Avinyó, 7, 08002 Barcelona, Spain",
-    hours: { type: "variable", display: "الإثنين–السبت 10:00–20:00", source: "Google Maps", sourceUrl: "https://maps.google.com/maps?cid=7982303269983130863", lastVerified: "2026-12-12" },
+    hours: {
+      type: "variable",
+      display: "الإثنين–السبت 10:00–20:00 · الأحد 11:00–19:00",
+      source: "lamanual.com (official)",
+      sourceUrl: "https://lamanual.com/contactanos/",
+      lastVerified: "2026-12-13",
+    },
     rating: 4.5,
     reviewCount: 779,
     ratingSource: "Google",
@@ -7642,7 +7587,13 @@ const BARCELONA_GUIDE_ONLY_NIGHTLIFE: DestinationGuideContent["nightlifeVenues"]
     mapsUrl: "https://www.google.com/maps/search/?api=1&query=Jamboree+Placa+Reial+17+Barcelona",
     appleMapsUrl: "https://maps.apple.com/?q=Jamboree+Placa+Reial+17+Barcelona",
     officialUrl: "https://jamboreejazz.com/",
-    hours: { type: "variable", display: "الأحد–الجمعة 16:00–05:00 · السبت 16:00–06:00", source: "Google Maps", sourceUrl: "https://maps.google.com/maps?cid=433971792061993690", lastVerified: "2026-12-12" },
+    hours: {
+      type: "variable",
+      display: "الشباك 17:00–23:00 · الحفلات عادة من 19:00 · السهرة من 23:59 لـ05:00 أو 06:00 حسب الليلة",
+      source: "jamboreejazz.com (official)",
+      sourceUrl: "https://jamboreejazz.com/en/faqs/",
+      lastVerified: "2026-12-13",
+    },
     rating: 4.2,
     reviewCount: 5364,
     ratingSource: "Google",

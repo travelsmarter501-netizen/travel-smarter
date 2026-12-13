@@ -82,7 +82,7 @@ export const barcelonaPlannerMetadata: PlannerPlaceMetadata[] = [
     priority: 9,
     preferredTime: "daytime",
     cluster: "passeig-gracia",
-    visitDurationMinutes: 90,
+    visitDurationMinutes: 75, // official general visit "1 hour 15 minutes" (casabatllo.es/en/experience, checked 2026-12-13)
   },
   {
     placeId: "casa-mila",

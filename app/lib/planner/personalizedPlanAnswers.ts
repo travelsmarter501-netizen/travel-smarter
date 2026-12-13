@@ -1,7 +1,7 @@
 import { V2_PLANNER_INTERESTS } from "./v2PlannerTypes";
 import type { V2PlannerInterest } from "./v2PlannerTypes";
 import { parseIsoDate, inclusiveDayCount } from "./dateOnly";
-import { isAvailablePlannerDestinationId, isServedPlannerDestinationId } from "./plannerDestinations";
+import { isAvailablePlannerDestinationId, isPastTripStart, isServedPlannerDestinationId } from "./plannerDestinations";
 import { tripLengthLimit, unavailableTripDates } from "./tripLengthLimits";
 import { PRODUCT_SLUGS } from "../commerce/catalog";
 
@@ -97,6 +97,8 @@ export function normalizePersonalizedAnswers(rawAnswers: unknown, rawDestination
     const { arrivalDate, departureDate } = rawAnswers;
     if (typeof arrivalDate !== "string" || typeof departureDate !== "string") return fail;
     if (!parseIsoDate(arrivalDate) || !parseIsoDate(departureDate)) return fail;
+    // A trip that already started is never planned or sold (2026-12-13); a plan the customer already has keeps its own dates.
+    if (!options.servingExisting && isPastTripStart(rawDestinationId, arrivalDate)) return fail;
     const count = inclusiveDayCount(arrivalDate, departureDate);
     if (count === null || count < 1 || count > MAX_PERSONALIZED_PLAN_DAYS) return fail;
     // Temporary launch scope by date (tripLengthLimits.ts; Budapest's 2026/27 year-end holidays): refused here, before any order or plan.

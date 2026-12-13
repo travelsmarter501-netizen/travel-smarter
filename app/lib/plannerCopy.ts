@@ -63,6 +63,8 @@ export type PlannerCopy = {
     /** Placeholder: {n} */
     tripLength: string;
     errDepartureBeforeArrival: string;
+    errPastDate: string;
+    tripDatesChosen: string;
     errMaxDays: string;
     /** A destination's trip-length limit (lib/planner/tripLengthLimits.ts). Placeholders: {city} {days} */
     limitDestination: string;
@@ -248,6 +250,8 @@ export const plannerCopyAr: PlannerCopy = {
     dateFormatHint: "صيغة التاريخ في الحقل: الشهر / اليوم / السنة",
     tripLength: "مدة الرحلة: {n} أيام",
     errDepartureBeforeArrival: "تاريخ المغادرة لازم يكون بعد أو بنفس تاريخ الوصول.",
+    errPastDate: "تاريخ الوصول فات. اختار تاريخ من اليوم ولقدّام.",
+    tripDatesChosen: "من {from} لـ{to}",
     errMaxDays: "الخطة بتغطي لحد 10 أيام. اختار تواريخ لحد 10 أيام.",
     limitDestination: "خطط {city} حاليًا لحد {days}.",
     limitInterests: "إذا اخترت «{interests}» بس، خطة {city} حاليًا لحد {days}.",
@@ -417,6 +421,8 @@ export const plannerCopyEn: PlannerCopy = {
     dateFormatHint: "Date field format follows your browser (usually month / day / year)",
     tripLength: "Trip length: {n} days",
     errDepartureBeforeArrival: "The departure date must be on or after the arrival date.",
+    errPastDate: "This arrival date has passed. Choose today or a later date.",
+    tripDatesChosen: "{from} to {to}",
     errMaxDays: "Plans cover up to 10 days. Please choose dates within 10 days.",
     limitDestination: "{city} plans are currently up to {days}.",
     limitInterests: "With only “{interests}”, a {city} plan is currently up to {days}.",
@@ -584,6 +590,8 @@ export const plannerCopyHe: PlannerCopy = {
     dateFormatHint: "תבנית התאריך תלויה בדפדפן שלכם (בדרך כלל יום / חודש / שנה)",
     tripLength: "אורך הטיול: {n} ימים",
     errDepartureBeforeArrival: "תאריך העזיבה צריך להיות באותו יום של ההגעה או אחריו.",
+    errPastDate: "תאריך ההגעה כבר עבר. בחרו את היום או תאריך מאוחר יותר.",
+    tripDatesChosen: "מ-{from} עד {to}",
     errMaxDays: "התוכנית מכסה עד 10 ימים. בחרו תאריכים של עד 10 ימים.",
     limitDestination: "התוכניות ל{city} הן כרגע עד {days}.",
     limitInterests: "עם „{interests}” בלבד, תוכנית ל{city} היא כרגע עד {days}.",

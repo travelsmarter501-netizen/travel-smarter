@@ -48,10 +48,11 @@ export const BARCELONA_CITY_MODULE: CityPlannerModule = {
   mealStops: BARCELONA_MEAL_STOP_RULES,
   // Seasonal hours and dated exceptions (official closures and short hours, 2026-12-04) resolved for each day's own date, as in Budapest
   // (tripHours.ts). Places without seasonalSchedules / dateExceptions keep their stored hours on dated trips. Plans without dates: only the
-  // seasonal places are planned on the window shared by their open days; fixed schedules stay as stored (as before 2026-12-04).
+  // seasonal places are planned on the window shared by their open days. 2026-12-13 (pre-payment review): fixed schedules too, as in Prague
+  // and Budapest (undatedKeepsFixedHours removed): a weekly schedule that differs by weekday was not checked at all without dates (breakfast
+  // at 08:00 in cafés opening 08:30-09:00, Poble Espanyol at 09:00), now the hours shared by its open days are planned.
   resolveHoursPerTrip: true,
   resolveHoursPerDay: true,
-  undatedKeepsFixedHours: true,
   // Dated trips: a dated closure (25 Dec, 1 Jan...) changes the order of the days, not what the trip visits (closureDayOrder.ts).
   closureDayOrder: true,
   // A place the customer ADDS to a saved plan gets the hours of that day's date (seasons, dated closures, last entry), as the planner.

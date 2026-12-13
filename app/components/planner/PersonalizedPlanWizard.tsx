@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import V2InterestSelector from "../smart-planner-v2/V2InterestSelector";
 import { useLanguage } from "../../lib/language";
@@ -15,7 +15,7 @@ import TextWithPrice from "../home/TextWithPrice";
 import { QUIZ_CHOICE_BASE, QUIZ_PRESS, quizChoiceClass, quizHaptic } from "./quizFeedback";
 import { PLAN_PRICE_ILS } from "../home/homeOffer";
 import type { V2PlannerInterest } from "../../lib/planner/v2PlannerTypes";
-import { PLANNER_DESTINATIONS, DEFAULT_PLANNER_DESTINATION_ID, interestGroupLabelForDestination, isAvailablePlannerDestinationId, isPreviewPlannerDestinationId, isServedPlannerDestinationId, plannerDestinationName } from "../../lib/planner/plannerDestinations";
+import { PLANNER_DESTINATIONS, DEFAULT_PLANNER_DESTINATION_ID, interestGroupLabelForDestination, isAvailablePlannerDestinationId, isPreviewPlannerDestinationId, isServedPlannerDestinationId, plannerDestinationName, destinationTodayIso } from "../../lib/planner/plannerDestinations";
 import { MAX_ACCOMMODATION_TEXT_LENGTH, MAX_PERSONALIZED_PLAN_DAYS } from "../../lib/planner/personalizedPlanAnswers";
 import { tripDateMessages, tripLengthLimit, unavailableTripDates } from "../../lib/planner/tripLengthLimits";
 
@@ -24,6 +24,8 @@ function shortDate(iso: string, language: string): string {
   const locale = language === "ar" ? "ar-u-nu-latn" : language === "he" ? "he" : "en-GB";
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "long", timeZone: "UTC" });
 }
+
+const noSubscription = () => () => {};
 
 /** "YYYY-MM-DD" plus n days. */
 function addDays(iso: string, n: number): string {
@@ -99,8 +101,14 @@ export default function PersonalizedPlanWizard({
 
   // Client-side preview only; the server recomputes and re-validates everything.
   const previewDays = dateMode === "specific" && arrivalDate && departureDate ? inclusiveDayCount(arrivalDate, departureDate) : null;
+  // Today in the destination city (destinationTodayIso): a trip cannot start before it; the server applies the same rule (isPastTripStart).
+  // Read on the client only (the server snapshot is empty), so the server-rendered page never disagrees with the browser's clock.
+  const todayIso = useSyncExternalStore(noSubscription, () => destinationTodayIso(destinationId), () => "");
+  const pastStart = dateMode === "specific" && !editPlanId && !!todayIso && !!arrivalDate && arrivalDate < todayIso;
   const dateRangeError =
-    dateMode === "specific" && arrivalDate && departureDate
+    pastStart
+      ? wizard.errPastDate
+      : dateMode === "specific" && arrivalDate && departureDate
       ? previewDays === null
         ? wizard.errDepartureBeforeArrival
         : previewDays > MAX_PERSONALIZED_PLAN_DAYS
@@ -303,18 +311,7 @@ export default function PersonalizedPlanWizard({
             })}
           </div>
           <p className="mt-2 text-xs text-slate-500">{wizard.availableNote}</p>
-          {/* The other target cities stay unavailable (nothing here can be selected): shown as small chips so they do not push the questions down. */}
-          <div aria-disabled="true" className="mt-4">
-            <p className="text-xs font-semibold text-slate-500">{wizard.comingSoon}</p>
-            <ul className="mt-2 flex flex-wrap gap-1.5">
-              {/* A served city closed to new requests is not "coming soon": it is simply not offered. */}
-              {PLANNER_DESTINATIONS.filter((destination) => !isServedPlannerDestinationId(destination.id)).map((destination) => (
-                <li key={destination.id} className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-500">
-                  {destination.flag} {wizard.destinationNames[destination.id] ?? destination.name}
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* 2026-12-13 (pre-payment review): no "coming soon" list of other cities: the site does not promise cities it does not sell. */}
         </div>
       )}
 
@@ -379,6 +376,7 @@ export default function PersonalizedPlanWizard({
                     lang={language}
                     dir={inputDir}
                     aria-label={wizard.arrivalDate}
+                    min={editPlanId || !todayIso ? undefined : todayIso}
                     value={arrivalDate}
                     onChange={(e) => setArrivalDate(e.target.value)}
                     className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-400 focus-visible:ring-2 focus-visible:ring-teal-300"
@@ -391,17 +389,21 @@ export default function PersonalizedPlanWizard({
                     lang={language}
                     dir={inputDir}
                     aria-label={wizard.departureDate}
+                    min={arrivalDate || (editPlanId || !todayIso ? undefined : todayIso)}
                     value={departureDate}
                     onChange={(e) => setDepartureDate(e.target.value)}
                     className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-400 focus-visible:ring-2 focus-visible:ring-teal-300"
                   />
                 </label>
               </div>
-              <p className="text-[11px] text-slate-400">{wizard.dateFormatHint}</p>
               {dateRangeError ? (
                 <p className="text-xs font-semibold text-rose-600">{dateRangeError}</p>
               ) : (
-                previewDays !== null && <p className="text-xs font-semibold text-teal-700">{fillCopy(wizard.tripLength, { n: previewDays })}</p>
+                previewDays !== null && (
+                  <p className="text-xs font-semibold text-teal-700">
+                    {fillCopy(wizard.tripDatesChosen, { from: shortDate(arrivalDate, language), to: shortDate(departureDate, language) })} · {fillCopy(wizard.tripLength, { n: previewDays })}
+                  </p>
+                )
               )}
               {lengthLimit && !overLimit && !capLiftedByInterests && <p className="text-xs text-slate-500">{lengthLimitText}</p>}
               {overLimitOnDates && lengthLimitBlock}

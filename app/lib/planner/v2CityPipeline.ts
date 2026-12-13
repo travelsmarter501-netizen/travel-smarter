@@ -19,6 +19,7 @@ import { resolvePlannerPlace } from "../readyPlan";
 import { resolvePlacesForTrip, tripDates } from "./tripHours";
 import { buildWithClosureDayOrder } from "./closureDayOrder";
 import { applyTimingGuard } from "./plannerTimingGuard";
+import { addAnywhere, addCandidates, applyPlanChange, applyPlanCustomizations, type AddRequest, type PlanCustomizations } from "./planCustomizations";
 
 /**
  * Personalized Planner V2 -- the city-independent generation pipeline (multi-city foundation).
@@ -73,7 +74,54 @@ export async function generateCityPlanV2(baseCity: CityPlannerModule, input: Gen
   const result = await generateCityPlanV2Chosen(baseCity, input);
   // Opt-in (city.rejectEmptyDays): a plan with a day without any visit is not a valid plan.
   if (baseCity.rejectEmptyDays && result.ok && result.data.days.some((day) => day.stops.length === 0)) return { ok: false, error: EMPTY_DAY_ERROR_AR };
+  if (!baseCity.rejectEmptyDays && result.ok && result.data.days.some((day) => day.stops.length < MIN_DAY_STOPS)) {
+    const request: AddRequest = { interests: input.surpriseMe === true ? [] : (input.interests.filter(isV2PlannerInterest) as V2PlannerInterest[]), surpriseMe: input.surpriseMe === true };
+    return { ok: true, data: fillNearlyEmptyDays(baseCity, result.data, request) };
+  }
   return result;
+}
+
+/**
+ * 2026-12-13 (pre-payment review; cities without rejectEmptyDays, Barcelona and Prague): a day with fewer than MIN_DAY_STOPS visits (a
+ * holiday when most places close) is filled the way the customer's «إضافة مكان» button would fill it: an open, matching place near the
+ * day's route (addCandidates + applyPlanChange, every add rule kept), one at a time, until the day has FILL_TARGET_STOPS visits or nothing
+ * fits. A day still under MIN_DAY_STOPS (the chosen interests have nothing open that day, e.g. nightlife on 24 Dec) is then filled with
+ * the city's general places ("surprise me"). Days that already have enough visits are never touched.
+ */
+const MIN_DAY_STOPS = 2;
+const FILL_TARGET_STOPS = 3;
+const EMPTY_DAY_EXTRA_TRAVEL = 45;
+function fillNearlyEmptyDays(city: CityPlannerModule, plan: V2Plan, request: AddRequest): V2Plan {
+  let customizations: PlanCustomizations = {};
+  const stopsOn = (dayNumber: number) => applyPlanCustomizations(city, plan, customizations).days.find((d) => d.dayNumber === dayNumber)?.stops.length ?? 0;
+  const fill = (dayNumber: number, asked: AddRequest) => {
+    for (let added = 0; added < FILL_TARGET_STOPS; added++) {
+      if (stopsOn(dayNumber) >= FILL_TARGET_STOPS) return;
+      let next: PlanCustomizations | null = null;
+      for (const placeId of addCandidates(city, plan, customizations, dayNumber, asked)) {
+        next = applyPlanChange(city, plan, customizations, { kind: "add", dayNumber, placeId }, asked);
+        if (next) break;
+      }
+      if (!next) return;
+      customizations = next;
+    }
+  };
+  for (const day of plan.days) {
+    if (day.stops.length >= MIN_DAY_STOPS) continue;
+    fill(day.dayNumber, request);
+    if (stopsOn(day.dayNumber) < MIN_DAY_STOPS && !request.surpriseMe) fill(day.dayNumber, { interests: [], surpriseMe: true });
+    // A day with no visit has no route to be "near": the city's best-known places that fit the day's hours, wherever they are.
+    if (stopsOn(day.dayNumber) < MIN_DAY_STOPS) {
+      const general = city.placeRelevance ? city.placeRelevance([], true) : null;
+      const ids = city.destinationConfig.plannerMetadata.map((m) => m.placeId).sort((a, b) => (general ? general(b) - general(a) : 0));
+      for (const placeId of ids) {
+        if (stopsOn(day.dayNumber) >= FILL_TARGET_STOPS) break;
+        const next = addAnywhere(city, plan, customizations, day.dayNumber, placeId, EMPTY_DAY_EXTRA_TRAVEL);
+        if (next) customizations = next;
+      }
+    }
+  }
+  return Object.keys(customizations).length ? applyPlanCustomizations(city, plan, customizations) : plan;
 }
 
 /** Customer text (2026-12-03), AI-written, not reviewed by the owner. */
@@ -263,7 +311,16 @@ async function generateCityPlanV2Once(baseCity: CityPlannerModule, input: Genera
     // getBarcelonaFlagshipCoverageGoals's own doc comment in barcelonaMustSeePolicy.ts for the
     // full root-cause/evidence. V1 (generateBarcelonaSmartPlan.ts) never calls this and keeps
     // using the static BARCELONA_DAY_BUILDER_CONFIG.flagshipCoverageGoals unchanged.
-    const flagshipCoverageGoals = city.flagshipCoverageGoals({ surpriseMe, days, interests: v2Interests });
+    // 2026-12-13 (pre-payment review): a dated trip never requires a flagship that is closed on every one of its days (Prague Castle on
+    // 24 Dec made a 1-day plan empty). Undated trips and flagships open on any trip day are unchanged.
+    const flagshipCoverageGoals = city
+      .flagshipCoverageGoals({ surpriseMe, days, interests: v2Interests })
+      .map((goal) => {
+        if (!eligibilityFn) return goal;
+        const candidates = goal.candidates.filter((id) => Array.from({ length: days }, (_, i) => i + 1).some((n) => isPlaceEligibleForDay(id, n)));
+        return { ...goal, candidates, minCoverage: Math.min(goal.minCoverage, candidates.length) };
+      })
+      .filter((goal) => goal.candidates.length > 0);
     // P1 Personalization Fix (Shopping/Nightlife): built from the REAL, un-collapsed v2Interests
     // -- always a no-op (0 for every place) for Surprise Me, which sets v2Interests to `[]`. See
     // barcelonaV2PersonalizationScoring.ts for the full root-cause note and candidate rationale.

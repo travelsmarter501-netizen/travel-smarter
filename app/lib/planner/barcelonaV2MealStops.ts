@@ -164,6 +164,8 @@ export const BARCELONA_MEAL_STOP_RULES: CityMealStopRules = {
   breakfastNearFirstOpening: true,
   // 2026-12-04: lunch from the day's real clock (12:30-14:30), not after the middle stop; a lunch break when no restaurant fits in time.
   lunchFromTimeline: true,
+  // 2026-12-13: a lunch for every customer (425 of 852 days of non-food plans had no lunch and no lunch time).
+  lunchForEveryone: true,
   // The paella class (its paella is the meal) and the tapas & wine tour are themselves a meal.
   mealActivities: ["cook-and-taste-paella-class", "gothic-quarter-tapas-wine-tour"],
 };
@@ -484,7 +486,8 @@ export function buildMealStopsForDay(
     city = { ...city, foodPlaces: city.foodPlaces.filter((place) => !inside[place.id] || visited.includes(inside[place.id])) };
   }
   const foodChosen = v2Interests.includes("food") || surpriseMe;
-  if ((!foodChosen && !flexibleMeals) || mainStopCount === 0) return [];
+  const lunchOnly = !foodChosen && !flexibleMeals && !!rules.lunchForEveryone;
+  if ((!foodChosen && !flexibleMeals && !lunchOnly) || mainStopCount === 0) return [];
 
   const mealStops: V2MealStop[] = [];
 
@@ -550,7 +553,7 @@ export function buildMealStopsForDay(
     }
     const lunchPlace = lunchPick?.place ?? null;
     if (lunchPlace) {
-      const made = toMealStop(city, lunchPlace, "lunch", lunchAfterIndex, lightLunch ? "غدا خفيف بمقهى قريب من مسارك" : lunchPick?.reused ? REUSED_REASON : flexibleMeals && !foodChosen ? "وقت الغدا: مطعم قريب من مسارك إذا حابب" : REASON_BY_MEAL_TYPE.lunch);
+      const made = toMealStop(city, lunchPlace, "lunch", lunchAfterIndex, lightLunch ? "غدا خفيف بمقهى قريب من مسارك" : lunchPick?.reused ? REUSED_REASON : (flexibleMeals || lunchOnly) && !foodChosen ? "وقت الغدا: مطعم قريب من مسارك إذا حابب" : REASON_BY_MEAL_TYPE.lunch);
       const stop = made && rules.lunchFromTimeline ? { ...made, placedByClock: true as const } : made;
       if (stop) {
         mealStops.push(stop);
@@ -577,7 +580,7 @@ export function buildMealStopsForDay(
     mealStops.push({ id: "lunch-break", name: "استراحة غدا بالمنطقة", categoryLabel: "", kind: "meal", mealType: "lunch", afterStopIndex: slotHints.lunchAfterIndex, reason: "ساعة غدا حرّة بالمنطقة: اختار أي مطعم قريب من مسارك.", categoryIcon: "🍽️", priceLevel: undefined, flexible: true, placedByClock: true } as V2MealStop);
   }
 
-  if (flexibleMeals && !foodChosen) return mealStops;
+  if ((flexibleMeals || lunchOnly) && !foodChosen) return mealStops;
   if (slotHints?.dinnerCovered) return mealStops;
 
   // Slot 2: EVENING meal (tapas preferred, falling back to dinner-style categories) --
