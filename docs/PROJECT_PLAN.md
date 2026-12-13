@@ -694,10 +694,15 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
     609 -> 257, named lunches 953 -> 1,304; visits 6,670 -> 6,609 (Casa Batlló 199 -> 182, Camp Nou 244 -> 232), weak days 0,
     no place lost, no repeats. Left: Sagrada Família area (about 150 breaks) has no restaurant with a licensed photo of itself.
   - Prague and Budapest: 300 + 300 sample plans identical to the live code. tsc, eslint, next build clean.
-  - Owner «لاقي مطعم» (NOT PUBLISHED, waits for «انشر»): Braseria Cal Ramon, Avinguda de Gaudí 74 (Sagrada Família / Sant Pau,
+  - Owner «لاقي مطعم», then «انشر»: LIVE main 09fc474 (dpl_33FaS7c4zzv2L1zPHNAMsDy5Xs8P), rollback dpl_5P9nzPoNvjsJ7aCrrpk4oMU3pMKQ (601fcfc). Braseria Cal Ramon, Avinguda de Gaudí 74 (Sagrada Família / Sant Pau,
     cluster eixample-north), Tue-Sat 12:00-23:00 (official site), holiday closures from Google Maps, Flickr CC BY 2.0 photo of its sign
     (same logo as the official site; one location). 300 Barcelona plans vs live 601fcfc: lunch breaks 257 -> 105, visits 6,609 ->
     6,682, weak days 0, no place lost; one 9-day plan day now ends its visits at 14:55 (dinner 20:00).
+  - Owner «دور» (NOT PUBLISHED, waits for «انشر»): La Pizza del Born, Passeig del Born 22 (cluster born by area), open every day from
+    12:00 (official; closing from Google Maps), holiday hours not published so plans skip 25-26 Dec, 1 and 6 Jan; Commons/Flickr CC BY
+    2.0 photo of its shopfront (Jan 2025). Covers Sundays and Mondays when Cal Pep and El Xampanyet are closed. 300 plans vs live
+    09fc474: lunch breaks 105 -> 48, visits 6,682 -> 6,681, nothing lost. Left: 11 after Fundació Miró (lunch slot 12:30, Martínez
+    opens 13:00), the rest scattered (Tibidabo 7, Pedralbes gardens 6, Palau de la Música 5).
 - **Budapest check: transfers up to 100 min; 24-26 Dec without the long-visit criterion (2026-12-13).** Owner «لاقي حل». Rollback target:
   dpl_KdQL9f1LWZmfsfARdAUmqk9owAFh (2966dd2). 397 requests: refused 13 -> 5, passed 352 -> 360, none newly refused. Left: 1 Jan lunch (3: the only
   confirmed lunch that day, the Basilica market stalls, is used on 31 Dec), culture only 10 days in Feb/Jul (2, shorter plan offered).
