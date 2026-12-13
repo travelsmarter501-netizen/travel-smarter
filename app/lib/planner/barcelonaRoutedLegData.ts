@@ -394,6 +394,10 @@ export const BARCELONA_WALK_CORRECTIONS: Record<string, [networkKm: number, acce
  * An estimate that touches an area-level point shows a time only, no distance.
  */
 export const BARCELONA_ESTIMATE_POINTS: Record<string, [number, number, 0 | 1]> = {
+  "asador-de-aranda-tibidabo": [41.413317, 2.134510, 0], // Google Maps business point (2026-12-13)
+  "bar-tomas-sarria": [41.397539, 2.123054, 0], // Google Maps business point (2026-12-13)
+  "tram-tram": [41.400749, 2.120531, 0], // Google Maps business point (2026-12-13)
+  "martinez-montjuic": [41.369608, 2.172541, 0], // Google Maps business point (2026-12-13)
   "100-montaditos": [41.387824, 2.167620, 0], // visitor / business point (see BARCELONA_PINNED_POINTS or the pinning file)
   "1881-sagardi": [41.380751, 2.186055, 0], // visitor / business point (see BARCELONA_PINNED_POINTS or the pinning file)
   "7-portes": [41.382172, 2.183247, 0], // visitor / business point (see BARCELONA_PINNED_POINTS or the pinning file)

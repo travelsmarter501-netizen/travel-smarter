@@ -146,6 +146,11 @@ const FOOD_PLACE_CLUSTER_OVERRIDE: Record<string, string | null> = {
   canete: "old-city", // Carrer de la Unió, 17 -- Raval
   "cal-pep": "born", // Plaça de les Olles, 8 -- El Born
   "oriol-balaguer": null, // Sant Gervasi -- no planner cluster covers this district
+  // 2026-12-13: the areas whose days had only a lunch break (no listed restaurant): Tibidabo, Pedralbes / Camp Nou, Montjuïc.
+  "asador-de-aranda-tibidabo": "tibidabo", // Avinguda del Tibidabo, 31 -- below the funicular
+  "bar-tomas-sarria": "les-corts", // Carrer Major de Sarrià, 49 -- about 1 km from the Pedralbes monastery
+  "tram-tram": "les-corts", // Carrer Major de Sarrià, 121
+  "martinez-montjuic": "montjuic", // Carretera de Miramar, 38
 };
 
 function barcelonaClusterForFoodPlace(place: FoodPlace): string | null {

@@ -76,6 +76,7 @@ export const BARCELONA_CITY_MODULE: CityPlannerModule = {
   // Day repair before dropping (plannerTimingGuard.ts): re-order to avoid waits and dark garden / viewpoint / beach visits, keep the
   // longest visits, move a late stop to another day; an optional suggestion only where it really fits (owner, 2026-12-04).
   guardDayRepair: { daylightLateMinutes: barcelonaDaylightLateMinutes, startsAfterDark: barcelonaStartsAfterDark },
+  fillLongWaits: true,
   // Beach Timing Guard (dated plans only): keeps Barceloneta Beach out of a late-evening slot on limited-hours days.
   postProcessDatedPlan: ({ plan, legsByDay, config, resolveHoursForPlace, weekdayForDayNumber }) =>
     applyBeachTimingGuard(plan, legsByDay, config.plannerMetadata, weekdayForDayNumber, resolveHoursForPlace, config.buildPlanRouteLegs),

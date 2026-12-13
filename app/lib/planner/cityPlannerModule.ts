@@ -336,6 +336,12 @@ export type CityPlannerModule = {
    * EMPTY_DAY_ERROR_AR instead. The same check refuses such a request before payment (planPreflight.ts). Unset: unchanged.
    */
   rejectEmptyDays?: boolean;
+  /**
+   * Opt-in (2026-12-13, Barcelona, owner «اعمل الثلاثة»): a day that waits more than an hour before something that starts before 19:00
+   * (most often a fixed session: the tapas tour, the paella class) gets a nearby visit in that time, added like «إضافة مكان» (every add
+   * rule kept), only when the wait gets shorter and the day keeps its lunch and its end. Unset: unchanged.
+   */
+  fillLongWaits?: boolean;
   /** Optional (2026-11-21, Budapest): the trip-wide similarity caps for a trip of `days` days. Unset = the city's fixed caps. */
   similarityGroupsFor?: (days: number) => SimilarityGroup[];
   /** One day's legs, used by the reclaim / cross-day / trip-composition passes when they test a changed day. Omit to use

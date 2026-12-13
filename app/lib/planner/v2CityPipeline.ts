@@ -8,7 +8,7 @@ import { V2_PLANNER_INTERESTS } from "./v2PlannerTypes";
 import { mapV2InterestsToLegacy, mapSingleV2InterestToLegacy, SURPRISE_ME_LEGACY_INTERESTS } from "./v2InterestAdapter";
 import type { V2PlannerInterest } from "./v2PlannerTypes";
 import type { PlannerPreferences } from "./plannerTypes";
-import { hoursOfPlaceIn, resolveV2Plan, type V2Plan } from "./barcelonaV2Resolve";
+import { hoursOfPlaceIn, resolveV2Plan, type V2Day, type V2Plan } from "./barcelonaV2Resolve";
 import type { DestinationConfig } from "./destinationConfig";
 import type { CityPlannerModule, DayGeographyRepairContext } from "./cityPlannerModule";
 import { applyCrossDayOptimization } from "./plannerCrossDayOptimizer";
@@ -74,11 +74,74 @@ export async function generateCityPlanV2(baseCity: CityPlannerModule, input: Gen
   const result = await generateCityPlanV2Chosen(baseCity, input);
   // Opt-in (city.rejectEmptyDays): a plan with a day without any visit is not a valid plan.
   if (baseCity.rejectEmptyDays && result.ok && result.data.days.some((day) => day.stops.length === 0)) return { ok: false, error: EMPTY_DAY_ERROR_AR };
-  if (!baseCity.rejectEmptyDays && result.ok && result.data.days.some((day) => day.stops.length < MIN_DAY_STOPS)) {
-    const request: AddRequest = { interests: input.surpriseMe === true ? [] : (input.interests.filter(isV2PlannerInterest) as V2PlannerInterest[]), surpriseMe: input.surpriseMe === true };
-    return { ok: true, data: fillNearlyEmptyDays(baseCity, result.data, request) };
+  if (!result.ok || baseCity.rejectEmptyDays) return result;
+  const request: AddRequest = { interests: input.surpriseMe === true ? [] : (input.interests.filter(isV2PlannerInterest) as V2PlannerInterest[]), surpriseMe: input.surpriseMe === true };
+  let data = result.data;
+  if (data.days.some((day) => day.stops.length < MIN_DAY_STOPS)) data = fillNearlyEmptyDays(baseCity, data, request);
+  if (baseCity.fillLongWaits) data = fillLongWaits(baseCity, data, request);
+  return data === result.data ? result : { ok: true, data };
+}
+
+/** See CityPlannerModule.fillLongWaits. A wait is the time between two entries of the day, minus the way between them. */
+const LONG_WAIT_MINUTES = 60;
+const LONG_WAIT_BEFORE = 19 * 60;
+const MAX_WAIT_ADDS_PER_DAY = 2;
+const MAX_WAIT_CANDIDATES = 12;
+const WAIT_FILL_EXTRA_TRAVEL = 30;
+function legMinutesIn(day: V2Day, fromId: string, toId: string): number {
+  for (const leg of [...day.legs, ...Object.values(day.mealLegs ?? {})]) {
+    if (leg.fromPlaceId !== fromId || leg.toPlaceId !== toId) continue;
+    const option = leg.options.find((o) => o.mode === leg.recommendedMode) ?? leg.options[0];
+    if (option) return option.durationMinutesMax;
   }
-  return result;
+  return 15;
+}
+function longWaitMinutes(day: V2Day): number {
+  const timeline = day.timeline;
+  if (!timeline) return 0;
+  const entries = [
+    ...timeline.stops.map((s) => ({ id: s.placeId, start: s.startMinutes, end: s.endMinutes, evening: false })),
+    ...timeline.meals.filter((m) => !m.optional).map((m) => ({ id: m.placeId, start: m.startMinutes, end: m.endMinutes, evening: m.mealType === "dinner" || m.mealType === "tapas" })),
+  ].sort((a, b) => a.start - b.start);
+  let total = 0;
+  for (let i = 1; i < entries.length; i++) {
+    const next = entries[i];
+    if (next.evening || next.start >= LONG_WAIT_BEFORE) continue;
+    const wait = next.start - entries[i - 1].end - legMinutesIn(day, entries[i - 1].id, next.id);
+    if (wait > LONG_WAIT_MINUTES) total += wait;
+  }
+  return total;
+}
+const hasLunch = (day: V2Day) => (day.mealStops ?? []).some((m) => m.mealType === "lunch");
+const noteCount = (day: V2Day) => day.stops.reduce((sum, s) => sum + s.warnings.length, 0);
+function fillLongWaits(city: CityPlannerModule, plan: V2Plan, request: AddRequest): V2Plan {
+  let customizations: PlanCustomizations = {};
+  const dayOf = (c: PlanCustomizations, dayNumber: number) => applyPlanCustomizations(city, plan, c).days.find((d) => d.dayNumber === dayNumber)!;
+  for (const baseDay of plan.days) {
+    if (longWaitMinutes(baseDay) === 0) continue;
+    for (let added = 0; added < MAX_WAIT_ADDS_PER_DAY; added++) {
+      const before = dayOf(customizations, baseDay.dayNumber);
+      const wait = longWaitMinutes(before);
+      if (wait === 0) break;
+      let accepted: PlanCustomizations | null = null;
+      for (const placeId of addCandidates(city, plan, customizations, baseDay.dayNumber, request).slice(0, MAX_WAIT_CANDIDATES)) {
+        // The add button's candidates (near the day, the customer's interests), placed where they cost the day least (bestAddOrder via
+        // addAnywhere, up to the add button's 30 more minutes of transfers): Barcelona's add button itself puts a place last.
+        const next = addAnywhere(city, plan, customizations, baseDay.dayNumber, placeId, WAIT_FILL_EXTRA_TRAVEL);
+        if (!next) continue;
+        const after = dayOf(next, baseDay.dayNumber);
+        if (longWaitMinutes(after) >= wait) continue;
+        if (hasLunch(before) && !hasLunch(after)) continue;
+        if ((after.timeline?.activityEndMinutes ?? 0) > (before.timeline?.activityEndMinutes ?? 0)) continue;
+        if (noteCount(after) > noteCount(before)) continue;
+        accepted = next;
+        break;
+      }
+      if (!accepted) break;
+      customizations = accepted;
+    }
+  }
+  return Object.keys(customizations).length ? applyPlanCustomizations(city, plan, customizations) : plan;
 }
 
 /**

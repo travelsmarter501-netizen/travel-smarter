@@ -646,8 +646,8 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   at the questionnaire, none newly refused). Check time median ~0.8-1 s, max ~7.6 s. 300 normal sample plans identical. Left: nature
   only 8-10 days (6) and 2 days on 23 Dec; culture over Christmas (4) and culture 10 days (2); lunch on 31 Dec / 1 Jan (3); 26/29 Dec
   shopping/surprise transfers (4).
-- **Pre-payment review fixes A1-A8 (2026-12-13, docs/final-review-2026-12-13/REPORT.md, untracked).** Owner «صلح من 1 ل 8». Not published
-  until the owner says so; rollback target once published: dpl_97zd4yZC78vwn9d3fwtGsxkqdv1V (b2d1fe4).
+- **Pre-payment review fixes A1-A8 (2026-12-13, docs/final-review-2026-12-13/REPORT.md, untracked).** Owner «صلح من 1 ل 8», then «انشر».
+  LIVE main 5787433 (dpl_3z1A1SzrDUAmh7bMXD5ceMKsf6jA, 2026-12-13); rollback target: dpl_97zd4yZC78vwn9d3fwtGsxkqdv1V (b2d1fe4).
   - A2 past dates: "today" is the calendar date in the destination city (plannerDestinations destinationTodayIso, Europe/Madrid, Prague,
     Budapest), the same in the questionnaire (min + errPastDate) and on the server (isPastTripStart in normalizePersonalizedAnswers), so
     yesterday is refused whatever the customer's time zone; answers serving an existing plan are not checked. Paid requests are built from
@@ -681,6 +681,19 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
     days have the paella class or the tapas tour at lunchtime. Budapest 397 requests: passed 358, stopped at the questionnaire 32, refused 7;
     each refusal's suggested shorter plan passes again at checkout (7 of 7). Holiday trips (192, Barcelona and Prague): no lunchless day,
     no repeat, no thin day.
+- **Barcelona follow-ups after A1-A8 (2026-12-13).** Owner «اعمل الثلاثة». NOT PUBLISHED (waits for «انشر»).
+  - Closed-day tag: in a plan without dates, a stop whose place is closed the same weekday every week shows «🚫 مسكّر الاثنين» on its
+    card (hours.ts weeklyClosedDays, planText closedOn ar/en/he, SmartPlannerV2Day placeChips). Display only, so saved plans show it
+    too; dated plans never show it. 300-plan sample: tagged stops Barcelona 497/2,187, Prague 307/2,319, Budapest 235/1,542.
+  - Long waits (Barcelona only, cityPlannerModule fillLongWaits): a day with a daytime wait over 60 min before a non-evening entry gets
+    up to 2 matching places placed at the best position (addAnywhere, 30 extra transfer minutes), kept only if the wait shrinks, lunch
+    stays, the day does not end later and no note is added. 300 plans: daytime waits over 60 min 173 -> 121; visits 6,591 -> 6,670.
+  - Lunch restaurants where plans had only «استراحة غدا»: Asador de Aranda (Tibidabo), Bar El Tomàs de Sarrià and Tram-Tram (Sarrià,
+    near Pedralbes / Camp Nou), Martínez (Montjuïc); official hours (holiday dates where published), Google Maps ratings, licensed
+    photos saved in public/images-barcelona (Commons CC BY-SA 4.0 / CC0 / CC BY 3.0, Flickr CC BY 2.0). 300 plans: lunch breaks
+    609 -> 257, named lunches 953 -> 1,304; visits 6,670 -> 6,609 (Casa Batlló 199 -> 182, Camp Nou 244 -> 232), weak days 0,
+    no place lost, no repeats. Left: Sagrada Família area (about 150 breaks) has no restaurant with a licensed photo of itself.
+  - Prague and Budapest: 300 + 300 sample plans identical to the live code. tsc, eslint, next build clean.
 - **Budapest check: transfers up to 100 min; 24-26 Dec without the long-visit criterion (2026-12-13).** Owner «لاقي حل». Rollback target:
   dpl_KdQL9f1LWZmfsfARdAUmqk9owAFh (2966dd2). 397 requests: refused 13 -> 5, passed 352 -> 360, none newly refused. Left: 1 Jan lunch (3: the only
   confirmed lunch that day, the Basilica market stalls, is used on 31 Dec), culture only 10 days in Feb/Jul (2, shorter plan offered).

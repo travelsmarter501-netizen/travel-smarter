@@ -235,3 +235,22 @@ function resolvePlanningHours(hours: HoursInfo): HoursInfo {
   }
   return hours;
 }
+
+const WEEK_ORDER: Weekday[] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+
+/**
+ * 2026-12-13 (owner, «اعمل الثلاثة»): the weekdays a place is closed EVERY week, for the "closed on" tag of a stop in a plan without
+ * dates (the planner cannot avoid a weekday it does not know). Read from the place's real weekly table only: a fixed schedule's empty
+ * days; a variable place's days closed in every season, or its documented closedWeekdays. Empty when none or when never open.
+ */
+export function weeklyClosedDays(hours: HoursInfo | undefined): Weekday[] {
+  if (!hours) return [];
+  let closed: Weekday[] = [];
+  if (hours.type === "fixed") closed = WEEK_ORDER.filter((day) => (hours.schedule[day] ?? []).length === 0);
+  else if (hours.type === "variable") {
+    const seasons = hours.seasonalSchedules ?? [];
+    const fromSeasons = seasons.length ? WEEK_ORDER.filter((day) => seasons.every((season) => (season.schedule[day] ?? []).length === 0)) : [];
+    closed = WEEK_ORDER.filter((day) => fromSeasons.includes(day) || (hours.closedWeekdays ?? []).includes(day));
+  }
+  return closed.length === WEEK_ORDER.length ? [] : closed;
+}
