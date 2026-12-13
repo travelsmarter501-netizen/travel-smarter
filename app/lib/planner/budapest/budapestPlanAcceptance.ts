@@ -69,10 +69,12 @@ const ACTIVITY_MINUTES = 180;
  */
 const HOLIDAY_ACTIVITY_MINUTES = 120;
 const LIGHT_HOLIDAY_MONTH_DAYS: readonly string[] = ["12-24", "12-25", "12-26", "12-31"];
+const CHRISTMAS_MONTH_DAYS: readonly string[] = ["12-24", "12-25", "12-26"];
 const WORTH_MINUTES = 45;
 const LONG_MINUTES = 120;
 const WORTH_RELEVANCE = 5;
-const MAX_TRANSFER_MINUTES = 90;
+// 2026-12-13 (owner «لاقي حل»): 100 instead of 90; the last refused days were 91-100 minutes, mostly with the evening cruise.
+const MAX_TRANSFER_MINUTES = 100;
 const MAX_SINGLE_WAIT = 60;
 const AFTER_DARK_ALLOWANCE = 30;
 const NATURE_NO_DARK: ReadonlySet<string> = new Set(["margaret-island", "normafa-loop"]);
@@ -159,7 +161,10 @@ export function judgeBudapestPlan(plan: Pick<V2Plan, "days">, request: { interes
     if (activityMinutes < minActivity) fail("activities", `${activityMinutes} min < ${minActivity}`);
     const worth = stops.filter((s) => s.endMinutes - s.startMinutes >= WORTH_MINUTES && relevance(s.placeId) >= WORTH_RELEVANCE);
     const long = stops.filter((s) => s.endMinutes - s.startMinutes >= LONG_MINUTES && relevance(s.placeId) >= WORTH_RELEVANCE);
-    if (worth.length < 2 && long.length < 1) fail("worthwhile", `${worth.length} visit(s) of ${WORTH_MINUTES}+ min with relevance ${WORTH_RELEVANCE}+, ${long.length} of ${LONG_MINUTES}+`);
+    // 2026-12-13 (owner «لاقي حل»): on 24-26 December almost every museum is closed, so the day is not asked for a long visit (the holiday
+    // day note explains it); the other criteria stay.
+    const christmas = !!date && CHRISTMAS_MONTH_DAYS.includes(date.slice(5, 10));
+    if (!christmas && worth.length < 2 && long.length < 1) fail("worthwhile", `${worth.length} visit(s) of ${WORTH_MINUTES}+ min with relevance ${WORTH_RELEVANCE}+, ${long.length} of ${LONG_MINUTES}+`);
 
     const documented = meals.filter((m) => m.placeId !== "lunch-break" && (!date || budapestPlaceStatusOn(m.placeId, date) !== "closed") && (!date || budapestPlaceStatusOn(m.placeId, date) !== "unconfirmed"));
     if (documented.length === 0) fail("food", meals.map((m) => m.placeId).join(", ") || "no meal");
@@ -211,7 +216,7 @@ export function judgeBudapestPlan(plan: Pick<V2Plan, "days">, request: { interes
 
 // ── Which requests must be accepted before payment (owner, 2026-12-03) ─────────────────────────────────────────────────────────────
 /** Version of the bar above, stored with every accepted plan (personalized_plan_accepted_plans.check_version). */
-export const BUDAPEST_ACCEPTANCE_VERSION = "budapest-accept-2026-12-12";
+export const BUDAPEST_ACCEPTANCE_VERSION = "budapest-accept-2026-12-13";
 /** Trips of this many days or more are sold only when every day passes (the 1-7-day release keeps its own bar). */
 export const BUDAPEST_ACCEPTANCE_FROM_DAYS = 8;
 /**

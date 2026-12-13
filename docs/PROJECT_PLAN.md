@@ -646,6 +646,9 @@ Every phase needs the owner's go-ahead for its scope. Phases that touch payments
   at the questionnaire, none newly refused). Check time median ~0.8-1 s, max ~7.6 s. 300 normal sample plans identical. Left: nature
   only 8-10 days (6) and 2 days on 23 Dec; culture over Christmas (4) and culture 10 days (2); lunch on 31 Dec / 1 Jan (3); 26/29 Dec
   shopping/surprise transfers (4).
+- **Budapest check: transfers up to 100 min; 24-26 Dec without the long-visit criterion (2026-12-13).** Owner «لاقي حل». Rollback target:
+  dpl_KdQL9f1LWZmfsfARdAUmqk9owAFh (2966dd2). 397 requests: refused 13 -> 5, passed 352 -> 360, none newly refused. Left: 1 Jan lunch (3: the only
+  confirmed lunch that day, the Basilica market stalls, is used on 31 Dec), culture only 10 days in Feb/Jul (2, shorter plan offered).
 - **Budapest nature only at most 7 days all year + official holiday hours for Menza, Gundel, Kéhli, Púder (2026-12-12).** Rollback target: dpl_AKRidNbUhPFLJFtT156pJXMFTRwQ (d0f30b1).
   397 requests: refused 20 -> 13, passed 348 -> 352, stopped at the questionnaire 26 -> 32, none newly refused. Holiday notices: menzaetterem.hu flyer 2026,
   kehli.hu, gundel.hu advent/Christmas menu, puderbar.hu (read 2026-12-12). 1 Jan: no listed restaurant publishes hours (DNB Marriott buffet not added). Owner «اعمل الاتنين». In the sweep none of the 12
