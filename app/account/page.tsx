@@ -4,14 +4,18 @@ import Container from "../components/Container";
 import Button from "../components/Button";
 import SignOutButton from "../components/auth/SignOutButton";
 import { AccountPlans, AccountPurchases } from "../components/account/AccountSections";
+import AccountCities, { type AccountCity } from "../components/account/AccountCities";
+import { ownedCityIds, savedPlanCountsByCity } from "../lib/commerce/cityAccess";
+import { getPersonalizedPlanPriceIls } from "../lib/commerce/personalizedPlan";
+import { PLANNER_DESTINATIONS, isAvailablePlannerDestinationId } from "../lib/planner/plannerDestinations";
+import { includedGuideSlugForDestination } from "../lib/planner/personalizedPlanAnswers";
 import type { PlanCardData } from "../components/planner/PlanCard";
 import CustomPlanCheckoutButton from "../components/account/CustomPlanCheckoutButton";
 import { INTEREST_OPTIONS } from "../components/smart-planner/InterestSelector";
 import { createClient } from "../../utils/supabase/server";
-import { getUserEntitlements, GUIDE_BUNDLE_PRODUCT_SLUGS, type OwnedProduct } from "../lib/entitlements";
-import { planCityGuides } from "../lib/planCityGuides";
+import { getUserEntitlements, GUIDE_BUNDLE_PRODUCT_SLUGS } from "../lib/entitlements";
 import { buildAccountPurchases } from "../lib/accountView";
-import { PRODUCT_SLUGS } from "../lib/commerce/catalog";
+import { PRODUCT_CONTENT_ROUTES, PRODUCT_SLUGS } from "../lib/commerce/catalog";
 import { plannerEditPlanHref } from "../lib/planner/planLinks";
 import PendingClaimBanner from "../components/account/PendingClaimBanner";
 import PurchasesLinkedNotice from "../components/account/PurchasesLinkedNotice";
@@ -79,15 +83,26 @@ export default async function AccountPage() {
   // (matching this table's only other real shape).
   const { data: savedPlansRaw } = await supabase.from("smart_planner_saved_plans").select("*").eq("user_id", user.id).order("created_at", { ascending: false });
   const savedPlans = savedPlansRaw ?? [];
-  // The Personalized Plan is ONE purchase (it unlocks the planner), listed with the other products for as long as they own it -- even if every
-  // saved plan was deleted. Their plans are listed separately below.
-  // Guides included through the customer's own plans (owner decision 2026-12-04, app/lib/planCityGuides.ts): listed like an owned guide,
-  // dated from the first plan for that city. A guide already owned as a row (or the Barcelona guide inherited from a bundle) is not repeated.
-  const planGuides: OwnedProduct[] = (await planCityGuides(user.id))
-    .filter(({ guideSlug }) => !ownedProducts.some((product) => product.productSlug === guideSlug))
-    .filter(({ guideSlug }) => !(guideSlug === PRODUCT_SLUGS.guide && hasInheritedGuideAccess))
-    .map(({ guideSlug, firstPlanAt }) => ({ productSlug: guideSlug, productName: guideSlug, grantedAt: firstPlanAt }));
-  const purchases = buildAccountPurchases({ entitlements: [...ownedProducts, ...planGuides] });
+  // Per-city purchase (owner decision 2026-12-13): "Your cities" shows, from the database, which cities are open to this customer (a new
+  // plan, their saved plans, the city guide) and the one button that opens each of the others. A city is listed when it can be bought
+  // now, or when the customer has it or has plans there (so nothing they have ever disappears from their account).
+  const [ownedCities, planCounts, cityPriceIls] = await Promise.all([ownedCityIds(user.id), savedPlanCountsByCity(user.id), getPersonalizedPlanPriceIls()]);
+  const cities: AccountCity[] = PLANNER_DESTINATIONS.filter(
+    (destination) => isAvailablePlannerDestinationId(destination.id) || ownedCities.includes(destination.id) || (planCounts[destination.id] ?? 0) > 0
+  ).map((destination) => {
+    const guideSlug = includedGuideSlugForDestination(destination.id);
+    return {
+      id: destination.id,
+      flag: destination.flag,
+      owned: ownedCities.includes(destination.id),
+      planCount: planCounts[destination.id] ?? 0,
+      guideHref: guideSlug ? (PRODUCT_CONTENT_ROUTES[guideSlug] ?? null) : null,
+    };
+  });
+
+  // "My purchases" keeps listing the products owned as rows (the Barcelona guide bought on its own, Ready Plans, a Personalized Plan of the
+  // earlier offer). A city's guide is reached from the city's card above, so it is not repeated here.
+  const purchases = buildAccountPurchases({ entitlements: ownedProducts });
 
   const plans: PlanCardData[] = [];
   for (const row of savedPlans) {
@@ -138,9 +153,11 @@ export default async function AccountPage() {
 
           <PendingClaimBanner />
 
+          <AccountCities cities={cities} priceIls={cityPriceIls} />
+
           <AccountPurchases purchases={purchases} inheritedGuideFrom={hasInheritedGuideAccess && inheritedGuideFrom ? { slug: inheritedGuideFrom.productSlug, name: inheritedGuideFrom.productName } : null} />
 
-          <AccountPlans plans={plans} canCreate={ownedProducts.some((product) => product.productSlug === "travel-smarter-personalized-plan")} />
+          <AccountPlans plans={plans} canCreate={ownedCities.length > 0} />
 
           {/* Unified Personalized Plan merge: this section is now historical/legacy only -- the
               new unified planner (/planner) never creates a custom_plan_requests row, it saves

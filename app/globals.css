@@ -257,3 +257,44 @@ html[data-home-intro] .home-logo-intro-mark {
   }
 }
 
+
+
+/* Price ticket (landing redesign 2026-12): two half-circle notches where the stub meets the body (the section colour shows through). */
+.ticket-stub {
+  --notch: 14px;
+}
+.ticket-stub::before,
+.ticket-stub::after {
+  content: "";
+  position: absolute;
+  width: calc(var(--notch) * 2);
+  height: calc(var(--notch) * 2);
+  border-radius: 9999px;
+  background: var(--color-sky-surface);
+  bottom: calc(var(--notch) * -1);
+}
+.ticket-stub::before {
+  inset-inline-start: calc(var(--notch) * -1);
+}
+.ticket-stub::after {
+  inset-inline-end: calc(var(--notch) * -1);
+}
+@media (min-width: 768px) {
+  .ticket-stub::before {
+    bottom: auto;
+    top: calc(var(--notch) * -1);
+    inset-inline-start: auto;
+    inset-inline-end: calc(var(--notch) * -1);
+  }
+}
+
+/* Free example: the day fades in when it loads or the city changes (nothing with reduced motion). */
+@media (prefers-reduced-motion: no-preference) {
+  .example-fade {
+    animation: example-fade 0.35s ease-out both;
+  }
+}
+@keyframes example-fade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}

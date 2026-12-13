@@ -1,16 +1,14 @@
 "use server";
 
 import { createClient } from "../../utils/supabase/server";
-import { createAllpayRedirectCheckout } from "../lib/allpay/createPayment";
+import { createPaymentPage } from "../lib/payments/provider";
 import { finishAttribution, recordOrderAttribution } from "../lib/commerce/orderAttribution";
 import { generateClaimToken, hashClaimToken, normalizeGuestEmail } from "../lib/commerce/claimToken";
 import {
   createComplimentaryPlanRequest,
-  createPersonalizedPlanOrder,
   deleteOwnSavedPlan,
   generateOwnerPersonalizedPlan,
   generatePersonalizedPlanForRequest,
-  ownsPersonalizedPlan,
   storeAcceptedPlan,
   type CreateComplimentaryRequestResult,
   type DeleteSavedPlanResult,
@@ -22,11 +20,19 @@ import { personalizedAnswersHash, preflightPersonalizedPlan, suggestedPlanLength
 import { clearPlanAlternativeCookieFor, isSuggestedAlternative, setPlanAlternativeCookie } from "../lib/commerce/planAlternativeCookie";
 import type { PersonalizedPlanAnswers } from "../lib/planner/personalizedPlanAnswers";
 import type { StartCheckoutResult } from "../checkout/actions";
+import { beginCityCheckout, hasCityAccess, recordPaymentSession, releaseCityCheckout, type CityCheckout } from "../lib/commerce/cityAccess";
+import { normalizeEmailForClaim } from "../lib/commerce/claimEmail";
+import { recoverGuestPurchases } from "../lib/commerce/recoverGuestPurchases";
 
 /** Customer text (2026-12-03), AI-written, not reviewed by the owner. The page shows its own translation of the code. */
 const PLAN_NOT_BUILDABLE_AR = "بهالتواريخ والاهتمامات في يوم ما إله برنامج كامل. غيّر التواريخ أو زيد اهتمام. ما انخصم منك أي مبلغ.";
 const PLAN_DAY_REFUSED_AR = "لهالاختيار منقترح تضيف اهتمامات أو تغيّر مدة الرحلة، لتطلع خطتك بأحلى شكل.";
 const PLAN_CHECK_UNAVAILABLE_AR = "ما قدرنا نجهّز خطتك هلق. جرّب كمان شوي — ما انخصم منك أي مبلغ.";
+/** Per-city purchase (2026-12-13). AI-written, not reviewed by the owner; the page shows its own translation of the code. */
+const CITY_ALREADY_OWNED_AR = "هذه المدينة مفتوحة لك — أنشئ خطتك بدون أي دفع جديد.";
+const SIGN_IN_REQUIRED_AR = "للمتابعة بهذا البريد نحتاج التأكد أنه بريدك: سجّل دخولك، أو أنشئ حسابًا بنفس البريد وأكّده، ثم أكمل الدفع. لم يُخصم منك أي مبلغ.";
+const CHECKOUT_IN_PROGRESS_AR = "صفحة الدفع قيد الفتح. انتظر بضع ثوانٍ ثم حاول مرة أخرى.";
+const ORDER_CREATE_FAILED_AR = "تعذّر إنشاء الطلب. حاول مرة أخرى.";
 
 /**
  * The check before any order (owner, 2026-12-03; planPreflight.ts): the server builds the request's actual plan and, in the acceptance
@@ -65,15 +71,41 @@ async function bindAcceptedPlan(orderId: string, accepted: AcceptedPlan | null):
   return stored || !accepted.required;
 }
 
+/** The answers of create_city_plan_order that end the checkout without a payment page (null = go on). */
+function checkoutStop(state: CityCheckout["state"]): StartCheckoutResult | null {
+  if (state === "already_owned" || state === "claimable") return { ok: false, error: CITY_ALREADY_OWNED_AR, code: "city_already_owned" };
+  if (state === "sign_in_required") return { ok: false, error: SIGN_IN_REQUIRED_AR, code: "sign_in_required", requiresLogin: true };
+  if (state === "in_progress") return { ok: false, error: CHECKOUT_IN_PROGRESS_AR, code: "checkout_in_progress" };
+  return null;
+}
+
 /**
- * Personalized Plan purchase, step 2 of the flow:
+ * Opens THE payment page of a freshly created city order and remembers it, so another attempt for the same city is sent to this same
+ * page instead of a second one. If the page cannot be opened, the checkout is closed at once (the next attempt starts a fresh one).
+ */
+async function openCityPaymentPage(orderId: string, client: { name?: string | null; email?: string | null }, options: { claimToken?: string } = {}): Promise<StartCheckoutResult> {
+  const result = await createPaymentPage(orderId, client, options);
+  if (!result.ok) {
+    await releaseCityCheckout(orderId);
+    return result;
+  }
+  // How long the page stays payable is the provider's fact: an Allpay page lives a week; the test provider's page 30 minutes.
+  const stored = await recordPaymentSession(orderId, result.provider, result.paymentUrl, result.provider === "mock" ? 30 : undefined);
+  return { ok: true, paymentUrl: stored ?? result.paymentUrl, orderId };
+}
+
+/**
+ * Buying a city (per-city purchase, owner decision 2026-12-13): 39 ILS for ONE city = its personalized plans + its full guide.
  *   questionnaire (free, nothing generated) -> review -> THIS action -> Allpay -> ... -> generatePersonalizedPlanAction.
  *
- * The browser sends only its raw questionnaire answers (and, for a guest, an email). Everything else is decided
- * here: the answers are re-validated and rebuilt from an allow-list, the destination is checked against the
- * server's list, the price comes from the database inside create_personalized_plan_order, and the order and its
- * stored answers are created in one SQL transaction. Nothing is granted by this action; entitlements still come
- * only from the verified Allpay webhook (signed-in) or the guest claim.
+ * The browser sends only its raw questionnaire answers (and, for a guest, an email). Everything else is decided here and in the database:
+ * the answers are re-validated and rebuilt from an allow-list, the city is checked against the server's list, and create_city_plan_order
+ * (one transaction, one lock per buyer and city) decides whether a payment page may exist at all:
+ *   - a city the buyer already has is never charged again (signed in: "already yours"; a paid guest purchase of their own confirmed email
+ *     is attached instead; a guest is asked to sign in, with a message that says nothing about ownership);
+ *   - one open payment page per buyer and city: a repeated request gets the same page, changed answers replace it.
+ * The price comes from the database. Nothing is granted by this action: access comes only from the verified payment notification (and, for
+ * a guest, from attaching the paid order to an account).
  */
 export async function startPersonalizedPlanCheckout(input: {
   destinationId?: unknown;
@@ -93,23 +125,44 @@ export async function startPersonalizedPlanCheckout(input: {
     data: { user },
   } = await supabase.auth.getUser();
 
+  const cityId = normalized.destinationId;
+  const failed: StartCheckoutResult = { ok: false, error: ORDER_CREATE_FAILED_AR, code: "order_create_failed" };
+
   if (user) {
-    // The Personalized Plan is bought ONCE. An owner (a stale tab, an old draft, a direct link) is never charged again: the planner is
-    // already unlocked for them and creating plans is free.
-    if (await ownsPersonalizedPlan(user.id)) {
-      return { ok: false, error: "مخطط الرحلات المخصص مفتوح لك مسبقًا — أنشئ خطتك بدون أي دفع جديد.", code: "planner_already_unlocked" };
+    // Only a CONFIRMED email may find a paid guest purchase (it is the proof of owning that mailbox).
+    const accountEmail = user.email_confirmed_at ? normalizeEmailForClaim(user.email) : null;
+    const buyer = { userId: user.id, cityId, answers: normalized.answers, accountEmail };
+
+    // First, without creating anything: a city the customer already has (a stale tab, an old draft, a direct link) is never charged again.
+    const gate = await beginCityCheckout({ ...buyer, dryRun: true });
+    if (!gate) return failed;
+    if (gate.state === "claimable") {
+      // They paid for this city as a guest with this same confirmed email: attach that purchase now instead of charging again.
+      await recoverGuestPurchases(user, { canWriteCookies: true });
+      if (!(await hasCityAccess(user.id, cityId))) return failed;
     }
+    const early = checkoutStop(gate.state);
+    if (early) return early;
+
     // Before any order (owner, 2026-12-03): a request whose actual plan is not buildable, or fails the check, is refused here.
-    const check = await checkBeforeOrder(normalized.destinationId, normalized.answers, input?.shortenedFrom);
+    const check = await checkBeforeOrder(cityId, normalized.answers, input?.shortenedFrom);
     if (!check.ok) return check.result;
-    const order = await createPersonalizedPlanOrder({ userId: user.id, destinationId: normalized.destinationId, answers: normalized.answers });
-    if (!order.ok) return { ok: false, error: order.error, code: order.code };
-    if (!(await bindAcceptedPlan(order.orderId, check.accepted))) return { ok: false, error: PLAN_CHECK_UNAVAILABLE_AR, code: "plan_check_unavailable" };
+
+    const begun = await beginCityCheckout(buyer);
+    if (!begun) return failed;
+    const stop = checkoutStop(begun.state);
+    if (stop) return stop;
+    if (begun.state === "reuse" && begun.orderId && begun.paymentUrl) return { ok: true, paymentUrl: begun.paymentUrl, orderId: begun.orderId };
+    if (begun.state !== "created" || !begun.orderId) return failed;
+    if (!(await bindAcceptedPlan(begun.orderId, check.accepted))) {
+      await releaseCityCheckout(begun.orderId);
+      return { ok: false, error: PLAN_CHECK_UNAVAILABLE_AR, code: "plan_check_unavailable" };
+    }
 
     const name = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : null;
     // Campaign attribution: best effort, bounded, alongside the payment-page request (see lib/commerce/orderAttribution.ts).
-    const attribution = recordOrderAttribution(order.orderId, input?.attribution);
-    const result = await createAllpayRedirectCheckout(order.orderId, { name, email: user.email ?? null });
+    const attribution = recordOrderAttribution(begun.orderId, input?.attribution);
+    const result = await openCityPaymentPage(begun.orderId, { name, email: user.email ?? null });
     await finishAttribution(attribution);
     return result;
   }
@@ -120,22 +173,31 @@ export async function startPersonalizedPlanCheckout(input: {
     return { ok: false, error: "أدخل بريدًا إلكترونيًا صحيحًا — بنرسل عليه تأكيد الدفع.", code: "invalid_email" };
   }
 
-  const check = await checkBeforeOrder(normalized.destinationId, normalized.answers, input?.shortenedFrom);
+  // A guest cannot be told what an email owns. When the email belongs to an account, or already paid for this city, the only answer is
+  // "sign in to continue with this email": the same words in both cases, naming neither.
+  const guestGate = await beginCityCheckout({ userId: null, cityId, answers: normalized.answers, guestEmail: email, dryRun: true });
+  if (!guestGate) return failed;
+  const guestEarly = checkoutStop(guestGate.state);
+  if (guestEarly) return guestEarly;
+
+  const check = await checkBeforeOrder(cityId, normalized.answers, input?.shortenedFrom);
   if (!check.ok) return check.result;
 
   const claimToken = generateClaimToken();
-  const order = await createPersonalizedPlanOrder({
-    userId: null,
-    destinationId: normalized.destinationId,
-    answers: normalized.answers,
-    claimTokenHash: hashClaimToken(claimToken),
-    guestEmail: email,
-  });
-  if (!order.ok) return { ok: false, error: order.error, code: order.code };
-  if (!(await bindAcceptedPlan(order.orderId, check.accepted))) return { ok: false, error: PLAN_CHECK_UNAVAILABLE_AR, code: "plan_check_unavailable" };
+  const begun = await beginCityCheckout({ userId: null, cityId, answers: normalized.answers, claimTokenHash: hashClaimToken(claimToken), guestEmail: email });
+  if (!begun) return failed;
+  const stop = checkoutStop(begun.state);
+  if (stop) return stop;
+  // The same guest pressing pay again: the page they already have (its return link carries the claim token it was created with).
+  if (begun.state === "reuse" && begun.orderId && begun.paymentUrl) return { ok: true, paymentUrl: begun.paymentUrl, orderId: begun.orderId };
+  if (begun.state !== "created" || !begun.orderId) return failed;
+  if (!(await bindAcceptedPlan(begun.orderId, check.accepted))) {
+    await releaseCityCheckout(begun.orderId);
+    return { ok: false, error: PLAN_CHECK_UNAVAILABLE_AR, code: "plan_check_unavailable" };
+  }
 
-  const attribution = recordOrderAttribution(order.orderId, input?.attribution);
-  const result = await createAllpayRedirectCheckout(order.orderId, { email }, { claimToken });
+  const attribution = recordOrderAttribution(begun.orderId, input?.attribution);
+  const result = await openCityPaymentPage(begun.orderId, { email }, { claimToken });
   await finishAttribution(attribution);
   return result;
 }
@@ -168,10 +230,10 @@ export async function startComplimentaryPlan(input: { destinationId?: unknown; a
 }
 
 /**
- * Creates -- or, with `replacePlanId`, regenerates in place ("Edit plan") -- one personalized plan for an OWNER of the Personalized Plan, with no
- * payment. The user comes from the verified session; whether they own the product is decided by the database
- * (user_owns_personalized_plan inside begin_owner_plan_generation). A non-owner gets `not_owner` and nothing is generated. No order, order item,
- * payment, request or entitlement is created.
+ * Creates -- or, with `replacePlanId`, regenerates in place ("Edit plan") -- one personalized plan in a city the customer OWNS, with no
+ * payment. The user comes from the verified session; whether that city is open to them is decided by the database
+ * (begin_city_plan_generation). For any other city they get `not_owner` and nothing is generated. No order, order item, payment, request
+ * or grant is created.
  */
 export async function generateOwnerPlanAction(input: { destinationId?: unknown; answers?: unknown; replacePlanId?: unknown }): Promise<OwnerPlanResult> {
   return generateOwnerPersonalizedPlan({ destinationId: input?.destinationId, answers: input?.answers, replacePlanId: input?.replacePlanId });
@@ -179,7 +241,7 @@ export async function generateOwnerPlanAction(input: { destinationId?: unknown; 
 
 /**
  * Permanently deletes one of the signed-in customer's own saved plans. Only that plan row goes: the paid order, the payment and the
- * entitlements (so the customer stays an owner and may create plans again) are untouched, and so are all other plans.
+ * city access (so the customer may create plans there again) are untouched, and so are all other plans.
  */
 export async function deleteSavedPlanAction(planId: string): Promise<DeleteSavedPlanResult> {
   return deleteOwnSavedPlan(planId);

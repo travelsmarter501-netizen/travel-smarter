@@ -1,4 +1,12 @@
 import type { NextConfig } from "next";
+import { environmentProblem } from "./app/lib/payments/environment";
+
+// Stops the BUILD (so no deployment exists at all) when a Vercel Preview has no database of its own or is pointed at the production
+// database, and when Vercel Production is set to the test-only mock payment provider. See app/lib/payments/environment.ts.
+const problem = environmentProblem();
+if (problem) {
+  throw new Error(`Build stopped: ${problem}`);
+}
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["10.0.0.27"],

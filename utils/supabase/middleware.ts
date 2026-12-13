@@ -1,7 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { assertEnvironmentAllowed } from "../../app/lib/payments/environment";
 
 export async function updateSession(request: NextRequest) {
+  // A Vercel Preview must never reach the production database (app/lib/payments/environment.ts).
+  assertEnvironmentAllowed();
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {

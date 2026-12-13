@@ -181,7 +181,7 @@ export default async function DestinationGuidePage({ config, searchParams }: { c
     data: { user },
   } = await supabase.auth.getUser();
 
-  // The guide owned as a product, or included because the customer owns the Personalized Plan and has a plan for this city.
+  // The guide owned as a product, or included because the guide's city is open to the customer (per-city purchase).
   const hasAccess = user ? await hasCityGuideAccess(productSlug, user.id) : false;
   if (!hasAccess) {
     return <ProductAccessDenied productName={productName} mailSubject={mailSubject} productSlug={purchasableSlug} signedOut={!user} signInNext={basePath} />;

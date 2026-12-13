@@ -102,7 +102,7 @@ export default function TermsOfServiceEn() {
         </p>
       </LegalSection>
 
-      <LegalSection title="9. Cancellation and refunds">
+      <LegalSection id="refund" title="9. Cancellation and refunds">
         <p>
           Purchases are generally non-refundable once access to the digital product has been granted, except where
           required by applicable law or where a technical issue prevents access.

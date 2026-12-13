@@ -5,7 +5,6 @@ import { generateBarcelonaPlanV2 } from "../../smart-planner/barcelona-v2/action
 import { normalizeSmartPlannerV2Preferences, V2_SAVED_PLAN_PRODUCT_SLUG } from "../planner/smartPlannerV2SavedPlans";
 import type { SmartPlannerV2SavedPreferences } from "../planner/smartPlannerV2SavedPlans";
 import { PRODUCT_SLUGS } from "./catalog";
-import type { CheckoutErrorCode } from "./checkoutErrors";
 import type { PersonalizedPlanAnswers } from "../planner/personalizedPlanAnswers";
 import { inclusiveDayCount } from "../planner/dateOnly";
 import { isComplimentaryUser } from "./complimentary";
@@ -25,18 +24,19 @@ function isGeneratableDestination(destinationId: string): boolean {
 import type { TripDetailsInput } from "../planner/personalizedSummary";
 
 /**
- * Personalized Plan -- server-side purchase + generation logic.
+ * Personalized Plan -- server-side generation logic.
  *
- * The Personalized Plan is an UNLOCK: paying once makes the customer an OWNER of the personalized planner, and an owner creates, edits and
- * deletes personalized plans freely, with no further payment (see generateOwnerPersonalizedPlan).
+ * Per-city purchase (owner decision 2026-12-13): paying 39 ILS opens ONE city to the customer: they create, edit and delete personalized
+ * plans of that city freely (30 saved plans per city), and its guide is theirs. Another city is another purchase. Buyers of the earlier
+ * offer keep the three cities it covered. Who may use which city is the table city_access_grants (see cityAccess.ts).
  *
- * Buying it:
- *   questionnaire -> createPersonalizedPlanOrder (order + stored answers, atomically, price from the DB)
- *                 -> Allpay -> verified webhook / guest claim (unchanged) -> the order is PAID and OWNED, the entitlement is granted
- *                 -> the first plan is built from the answers typed before paying (generatePersonalizedPlanForRequest, kept as it was:
- *                    lease + once-only completion protect that ONE request from being built twice)
+ * Buying a city:
+ *   questionnaire -> startPersonalizedPlanCheckout (planner/actions.ts): order + stored answers, atomically, price from the DB
+ *                 -> payment page -> verified payment notification / guest claim -> the order is PAID and OWNED, the city is granted
+ *                 -> the first plan is built from the answers typed before paying (generatePersonalizedPlanForRequest: lease +
+ *                    once-only completion protect that ONE request from being built twice)
  *
- * Using it afterwards: authorization is ownership (user_owns_personalized_plan) and nothing else -- no order, no payment, no request.
+ * Using it afterwards: authorization is access to the plan's city (begin_city_plan_generation) and nothing else.
  * Everything below runs with the service-role client, but only AFTER the user id has been read from the verified session -- never
  * from an argument.
  */
@@ -54,38 +54,6 @@ export async function getPersonalizedPlanPriceIls(): Promise<number | null> {
   if (error || !data) return null;
   const price = Number(data.price_ils);
   return Number.isFinite(price) ? price : null;
-}
-
-// ── order creation ────────────────────────────────────────────────────────────────────────────────────────
-export type CreatePersonalizedPlanOrderResult = { ok: true; orderId: string } | { ok: false; code: CheckoutErrorCode; error: string };
-
-/**
- * Creates the pending order AND its request in one SQL transaction (create_personalized_plan_order).
- * There is deliberately no "already owned" check: buying the plan again for another trip is allowed.
- * `answers`/`destinationId` must already be the output of normalizePersonalizedAnswers.
- */
-export async function createPersonalizedPlanOrder(params: {
-  userId: string | null;
-  destinationId: string;
-  answers: PersonalizedPlanAnswers;
-  claimTokenHash?: string | null;
-  guestEmail?: string | null;
-}): Promise<CreatePersonalizedPlanOrderResult> {
-  const { data, error } = await createServiceRoleClient()
-    .rpc("create_personalized_plan_order", {
-      p_user_id: params.userId,
-      p_destination_id: params.destinationId,
-      p_answers: params.answers,
-      p_claim_token_hash: params.claimTokenHash ?? null,
-      p_guest_email: params.guestEmail ?? null,
-    })
-    .single<{ id: string }>();
-
-  if (error || !data?.id) {
-    console.error("[planner] create_personalized_plan_order failed:", error?.code ?? "no-code");
-    return { ok: false, code: "order_create_failed", error: "تعذّر إنشاء الطلب. حاول مرة أخرى." };
-  }
-  return { ok: true, orderId: data.id };
 }
 
 // ── complimentary (demo) requests ────────────────────────────────────────────────────────────────────────
@@ -343,21 +311,7 @@ export async function generatePersonalizedPlanForRequest(requestId: unknown): Pr
   return { ok: true, planId };
 }
 
-// ── ownership: the Personalized Plan is an UNLOCK ─────────────────────────────────────────────────────────────
-/**
- * True when this customer owns the Personalized Plan: an active entitlement from ANY earlier model, or a PAID order of theirs that contains
- * the product (decided by the database function user_owns_personalized_plan). Pending / unpaid orders never count. Guests are never owners
- * until their paid purchase is claimed into an account.
- */
-export async function ownsPersonalizedPlan(userId: string): Promise<boolean> {
-  const { data, error } = await createServiceRoleClient().rpc("user_owns_personalized_plan", { p_user_id: userId });
-  if (error) {
-    console.error("[planner] user_owns_personalized_plan failed:", error.code ?? "no-code");
-    return false;
-  }
-  return data === true;
-}
-
+// ── creating plans in an owned city ───────────────────────────────────────────────────────────────────────────
 export type OwnerPlanErrorCode = "login_required" | "not_owner" | "invalid_answers" | "limit" | "in_progress" | "not_found" | "unsupported_destination" | "generation_failed" | "save_failed" | "plan_not_accepted";
 /**
  * plan_not_accepted: `suggestedDays` is the longest shorter trip whose own plan was built and passes, offered instead (as at the checkout).
@@ -368,10 +322,11 @@ export type OwnerPlanResult = { ok: true; planId: string } | { ok: false; code: 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * Creates (or, with `replacePlanId`, regenerates in place) one personalized plan for an OWNER, from the answers the browser sends -- which are
- * re-validated and rebuilt from the allow-list exactly like a purchase's answers. No order, order item, payment, request or entitlement is
- * created: the only authority is begin_owner_plan_generation, which says 'granted' only to a verified owner, one generation at a time, and
- * within the 30-plan cap. A non-owner gets not_owner and nothing is generated.
+ * Creates (or, with `replacePlanId`, regenerates in place) one personalized plan in a city the customer OWNS, from the answers the browser
+ * sends -- which are re-validated and rebuilt from the allow-list exactly like a purchase's answers. No order, order item, payment, request
+ * or grant is created: the only authority is begin_city_plan_generation, which says 'granted' only when THAT city is open to the verified
+ * user, one generation at a time, and within the cap of 30 saved plans per city. For a city they do not have they get not_owner and
+ * nothing is generated (the city in the request is the one checked: changing it in the browser opens nothing).
  *
  * "Edit plan" rewrites that plan's content in place (it keeps its id, so there is no duplicate clutter); a new plan is a new saved plan.
  */
@@ -406,9 +361,9 @@ export async function generateOwnerPersonalizedPlan(input: { destinationId?: unk
   const normalized = normalizePersonalizedAnswers(input.answers, input.destinationId, { servingExisting });
   if (!normalized.ok) return { ok: false, code: "invalid_answers" };
 
-  const { data: gate, error: gateError } = await serviceRole.rpc("begin_owner_plan_generation", { p_user_id: user.id, p_replace_plan_id: replaceId });
+  const { data: gate, error: gateError } = await serviceRole.rpc("begin_city_plan_generation", { p_user_id: user.id, p_city_id: normalized.destinationId, p_replace_plan_id: replaceId });
   if (gateError || typeof gate !== "string") {
-    console.error("[planner] begin_owner_plan_generation failed:", gateError?.code ?? "no-code");
+    console.error("[planner] begin_city_plan_generation failed:", gateError?.code ?? "no-code");
     return { ok: false, code: "generation_failed" };
   }
   if (gate === "denied") return { ok: false, code: "not_owner" };
@@ -499,7 +454,7 @@ export async function generateOwnerPersonalizedPlan(input: { destinationId?: unk
 
 export type DeleteSavedPlanResult = { ok: true } | { ok: false; code: "login_required" | "not_found" | "failed" };
 
-/** Permanently deletes ONE of the signed-in customer's own saved plans. The order, payment, entitlements and ownership are never touched. */
+/** Permanently deletes ONE of the signed-in customer's own saved plans. The order, payment and city access are never touched. */
 export async function deleteOwnSavedPlan(planId: unknown): Promise<DeleteSavedPlanResult> {
   if (typeof planId !== "string" || !UUID_PATTERN.test(planId)) return { ok: false, code: "not_found" };
   const supabase = await createClient();

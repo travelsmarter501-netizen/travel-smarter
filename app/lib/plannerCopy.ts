@@ -16,9 +16,9 @@ export type PlannerGenerateErrorCode =
   | "login_required"
   | "not_found"
   | "not_paid"
-  /** The signed-in account does not own the Personalized Plan (nothing is generated for free). */
+  /** This city is not open to the signed-in account (nothing is generated for free). */
   | "not_owner"
-  /** At most 30 saved plans per customer. */
+  /** At most 30 saved plans per city. */
   | "limit"
   | "invalid_answers"
   | "in_progress"
@@ -118,6 +118,10 @@ export type PlannerCopy = {
     updateMyPlan: string;
     /** Friendly line on top of an owner's questionnaire. */
     ownerIntro: string;
+    /** Per-city purchase: on a city the signed-in customer already has (destination step). */
+    cityOwnedBadge: string;
+    /** On a city they do not have yet. Placeholder: {price} */
+    cityPriceBadge: string;
     /** Placeholders: none. Shown above the answers when an existing plan is being edited. */
     editingNote: string;
   };
@@ -139,8 +143,20 @@ export type PlannerCopy = {
     price: string;
     emailLabel: string;
     emailHint: string;
+    /** Under the price (landing redesign 2026-12): one payment for this city. Placeholder: {destination}. */
+    oncePerCity: string;
+    /** The "what happens after you pay" box above the pay button: a title, the steps and what to do if the confirmation email does not arrive. */
+    afterTitle: string;
+    afterSteps: string[];
+    afterNoEmail: string;
     /** Guests only: sign in instead (the questionnaire answers stay in this tab / device and the page comes back after sign-in). */
     haveAccount: string;
+    /** The city of this checkout is already open to the signed-in customer: no price, no payment. Placeholder: {destination} */
+    ownedTitle: string;
+    ownedBody: string;
+    ownedCta: string;
+    /** Under the "sign in to continue with this email" message. */
+    signInCta: string;
     editAnswers: string;
     /** Dated trips: the days the plan covers ({start} {end}), never called the return date. */
     coverage: string;
@@ -294,26 +310,40 @@ export const plannerCopyAr: PlannerCopy = {
     back: "رجوع",
     next: "التالي",
     continueToCheckout: "المتابعة للدفع",
-    priceNote: "{price} مرة واحدة · أكثر من خطة · حتى 30 خطة محفوظة",
+    priceNote: "{price} للمدينة، دفعة واحدة: خطتك المخصصة + دليل المدينة الكامل",
     draftSaveFailed: "تعذّر حفظ إجاباتك على هذا المتصفح. فعّل التخزين المؤقت أو جرّب متصفحًا آخر.",
     createMyPlan: "أنشئ خطتي ✨",
     updateMyPlan: "حدّث خطتي ✨",
     ownerIntro: "",
+    cityOwnedBadge: "متاحة إلك ✓",
+    cityPriceBadge: "{price}",
     editingNote: "إجاباتك الحالية محمّلة. عدّلها ثم حدّث الخطة — بدون أي دفع.",
   },
   checkoutSummary: {
-    title: "خطة مخصصة إلى {destination}",
+    title: "خطة {destination} المخصصة + دليل {destination} الكامل",
     interests: "الاهتمامات: {interests}",
     accommodation: "السكن: {accommodation}",
     accommodationNotBooked: "لسا ما حجزت",
     includesHeading: "يشمل:",
     includedPlan: "خطة سفر مخصصة مبنية على إجاباتك",
-    includedPlans: "أكثر من خطة بدون دفع إضافي، حتى 30 خطة محفوظة",
+    includedPlans: "تعديل الخطة وخطط جديدة لنفس المدينة بدون دفع إضافي: حتى 30 خطة محفوظة للمدينة",
     includedGuide: "دليل {destination} الكامل",
-    price: "السعر",
+    price: "المجموع",
     emailLabel: "البريد الإلكتروني",
-    emailHint: "استخدم نفس البريد عند تسجيل الدخول عشان تفتح خطتك.",
+    emailHint: "بعد الدفع بتفتح حساب أو بتسجّل دخول بنفس هاد الإيميل وبتأكّده، وبعدها بتبني خطتك.",
+    oncePerCity: "دفعة واحدة لمدينة {destination}، بدون اشتراك.",
+    afterTitle: "شو بصير بعد الدفع؟",
+    afterSteps: [
+      "بتدفع بصفحة الدفع الآمنة (Allpay)، وبترجع لهون.",
+      "بتفتح حساب أو بتسجّل دخول بنفس الإيميل، وبتأكّد الإيميل من الرسالة اللي بتوصلك.",
+      "بتضغط «ابنِ خطتي»: خطتك ودليل المدينة بيفتحولك، وبيضلّوا بحسابك.",
+    ],
+    afterNoEmail: "ما وصلتك رسالة التأكيد؟ شوف بمجلد الـSpam، وإذا ما لقيتها راسلنا.",
     haveAccount: "عندك حساب؟ سجّل دخولك وكمّل",
+    ownedTitle: "{destination} متاحة إلك ✓",
+    ownedBody: "هذه المدينة مفتوحة في حسابك: أنشئ خطتك الآن بدون أي دفع جديد.",
+    ownedCta: "أنشئ خطتي",
+    signInCta: "سجّل دخولك وكمّل",
     editAnswers: "تعديل الإجابات",
     coverage: "الخطة بتغطي من {start} لـ{end}",
     missingTitle: "ما لقينا تفاصيل خطتك",
@@ -340,7 +370,7 @@ export const plannerCopyAr: PlannerCopy = {
     pendingBadge: "بانتظار تأكيد الدفع",
     pendingTitle: "عم نتأكد من دفعتك",
     pendingBody: "بمجرد تأكيد الدفع بتظهر هنا خطتك جاهزة للبناء. الصفحة بتتحدّث لحالها.",
-    newPlanNote: "أنشئ ما تشاء من الخطط — بدون دفع إضافي.",
+    newPlanNote: "بكل مدينة متاحة إلك: أنشئ خططك وعدّلها بدون دفع إضافي، حتى 30 خطة محفوظة للمدينة.",
     emptyOwner: "ما عندك خطط محفوظة حاليًا. أنشئ خطتك الأولى متى بدك.",
     complimentaryBadge: "✨ جاهزة للبناء",
     complimentaryBody: "طلب خطتك لـ {destination} ({days} أيام) جاهز. اضغط لنبني خطتك من إجاباتك.",
@@ -349,8 +379,8 @@ export const plannerCopyAr: PlannerCopy = {
     login_required: "لازم تسجّل الدخول عشان نبني خطتك.",
     not_found: "ما لقينا هذا الطلب ضمن حسابك.",
     not_paid: "ما قدرنا نتأكد من الدفع بعد. جرّب بعد قليل.",
-    not_owner: "إنشاء الخطط المخصصة متاح لمن اشترى الخطة المخصصة فقط.",
-    limit: "وصلت للحد الأقصى من الخطط المحفوظة (30). احذف خطة قديمة ثم حاول مرة أخرى.",
+    not_owner: "هذه المدينة غير مفتوحة في حسابك بعد. افتحها لتنشئ خططها.",
+    limit: "وصلت للحد الأقصى من الخطط المحفوظة لهذه المدينة (30). احذف خطة قديمة ثم حاول مرة أخرى.",
     invalid_answers: "بيانات الخطة غير صالحة. راجع إجاباتك وحاول مرة أخرى.",
     in_progress: "خطتك قيد البناء حاليًا. انتظر لحظات وحدّث الصفحة.",
     plan_deleted: "هذه الخطة انبنت وانحذفت من حسابك سابقًا. تقدر تنشئ خطة جديدة متى بدك بدون دفع.",
@@ -465,26 +495,40 @@ export const plannerCopyEn: PlannerCopy = {
     back: "Back",
     next: "Next",
     continueToCheckout: "Continue to checkout",
-    priceNote: "{price} once · more than one plan · up to 30 saved plans",
+    priceNote: "{price} per city, one payment: your personal plan + the full city guide",
     draftSaveFailed: "We couldn’t save your answers in this browser. Enable site storage or try another browser.",
     createMyPlan: "Create my plan ✨",
     updateMyPlan: "Update my plan ✨",
     ownerIntro: "",
+    cityOwnedBadge: "Yours ✓",
+    cityPriceBadge: "{price}",
     editingNote: "Your current answers are loaded. Change them and update the plan — no payment.",
   },
   checkoutSummary: {
-    title: "Personalized Plan to {destination}",
+    title: "Your {destination} plan + the full {destination} guide",
     interests: "Interests: {interests}",
     accommodation: "Accommodation: {accommodation}",
     accommodationNotBooked: "Not booked yet",
     includesHeading: "Includes:",
     includedPlan: "Personalized travel plan based on your answers",
-    includedPlans: "More than one plan at no extra cost, up to 30 saved plans",
+    includedPlans: "Edit your plan and make new plans for the same city at no extra cost: up to 30 saved plans per city",
     includedGuide: "Complete {destination} Travel Guide",
-    price: "Price",
+    price: "Total",
     emailLabel: "Email",
-    emailHint: "Use the same email when you sign in, so you can open your plan.",
+    emailHint: "After paying, you'll create an account or sign in with this same email and confirm it, then build your plan.",
+    oncePerCity: "One payment for {destination}, no subscription.",
+    afterTitle: "What happens after you pay?",
+    afterSteps: [
+      "You pay on the secure payment page (Allpay) and come back here.",
+      "You create an account or sign in with the same email, and confirm it from the message you receive.",
+      "You tap “Build my plan”: your plan and the city guide open, and they stay in your account.",
+    ],
+    afterNoEmail: "No confirmation email? Check your spam folder, and if it isn't there, write to us.",
     haveAccount: "Have an account? Sign in and continue",
+    ownedTitle: "{destination} is already yours ✓",
+    ownedBody: "This city is open in your account: create your plan now, with no new payment.",
+    ownedCta: "Create my plan",
+    signInCta: "Sign in and continue",
     editAnswers: "Edit answers",
     coverage: "The plan covers {start} to {end}",
     missingTitle: "We couldn’t find your plan details",
@@ -511,7 +555,7 @@ export const plannerCopyEn: PlannerCopy = {
     pendingBadge: "Awaiting payment confirmation",
     pendingTitle: "We’re confirming your payment",
     pendingBody: "As soon as the payment is confirmed, your plan will appear here ready to build. This page refreshes on its own.",
-    newPlanNote: "Create as many plans as you like — no extra payment.",
+    newPlanNote: "In every city you have: create and edit plans with no extra payment, up to 30 saved plans per city.",
     emptyOwner: "You don't have any saved plan right now. Create your first one whenever you like.",
     complimentaryBadge: "✨ Ready to build",
     complimentaryBody: "Your request for the {destination} plan ({days} days) is ready. Tap below and we’ll build it from your answers.",
@@ -520,8 +564,8 @@ export const plannerCopyEn: PlannerCopy = {
     login_required: "Please sign in so we can build your plan.",
     not_found: "We couldn’t find this order in your account.",
     not_paid: "We couldn’t confirm the payment yet. Please try again in a moment.",
-    not_owner: "Creating personalized plans is available to customers who bought the Personalized Plan.",
-    limit: "You've reached the maximum of 30 saved plans. Delete an old one and try again.",
+    not_owner: "This city isn't open in your account yet. Open it to create its plans.",
+    limit: "You've reached the maximum of 30 saved plans for this city. Delete an old one and try again.",
     invalid_answers: "Your plan details aren’t valid. Please review your answers and try again.",
     in_progress: "Your plan is being built right now. Wait a few seconds and refresh the page.",
     plan_deleted: "This plan was already built and later deleted from your account. You can create a new plan any time at no charge.",
@@ -566,7 +610,7 @@ export const plannerCopyHe: PlannerCopy = {
     stepLabels: ["לאן נוסעים?", "מתי?", "מה אתם אוהבים?", "לינה"],
     destinationTitle: "לאן אתם נוסעים?",
     comingSoon: "בקרוב",
-    availableNote: "ברצלונה זמינה עכשיו.",
+    availableNote: "ברצלונה, פראג ובודפשט זמינות עכשיו.",
     destinationNames: {
       barcelona: "ברצלונה",
       rome: "רומא",
@@ -634,26 +678,40 @@ export const plannerCopyHe: PlannerCopy = {
     back: "חזרה",
     next: "הבא",
     continueToCheckout: "המשך לתשלום",
-    priceNote: "{price} פעם אחת · יותר מתוכנית אחת · עד 30 תוכניות שמורות",
+    priceNote: "{price} לעיר, תשלום אחד: התוכנית האישית + מדריך העיר המלא",
     draftSaveFailed: "לא הצלחנו לשמור את התשובות בדפדפן הזה. אפשרו אחסון לאתר או נסו דפדפן אחר.",
     createMyPlan: "צרו את התוכנית שלי ✨",
     updateMyPlan: "עדכנו את התוכנית שלי ✨",
     ownerIntro: "",
+    cityOwnedBadge: "שלכם ✓",
+    cityPriceBadge: "{price}",
     editingNote: "התשובות הנוכחיות שלכם נטענו. שנו אותן ועדכנו את התוכנית — בלי תשלום.",
   },
   checkoutSummary: {
-    title: "תוכנית אישית ל{destination}",
+    title: "התוכנית האישית ל{destination} + המדריך המלא ל{destination}",
     interests: "תחומי עניין: {interests}",
     accommodation: "לינה: {accommodation}",
     accommodationNotBooked: "עוד לא הוזמנה",
     includesHeading: "כולל:",
     includedPlan: "תוכנית טיול אישית לפי התשובות שלכם",
-    includedPlans: "יותר מתוכנית אחת בלי תשלום נוסף, עד 30 תוכניות שמורות",
+    includedPlans: "עריכת התוכנית ותוכניות חדשות לאותה עיר בלי תשלום נוסף: עד 30 תוכניות שמורות לעיר",
     includedGuide: "המדריך המלא ל{destination}",
-    price: "מחיר",
+    price: "סה״כ",
     emailLabel: "אימייל",
-    emailHint: "השתמשו באותו אימייל כשתתחברו, כדי שתוכלו לפתוח את התוכנית.",
+    emailHint: "אחרי התשלום פותחים חשבון או מתחברים עם אותו אימייל ומאשרים אותו, ואז בונים את התוכנית.",
+    oncePerCity: "תשלום אחד ל{destination}, בלי מנוי.",
+    afterTitle: "מה קורה אחרי התשלום?",
+    afterSteps: [
+      "משלמים בדף התשלום המאובטח (Allpay) וחוזרים לכאן.",
+      "פותחים חשבון או מתחברים עם אותו אימייל, ומאשרים אותו מההודעה שמגיעה.",
+      "לוחצים על „בנו את התוכנית שלי”: התוכנית ומדריך העיר נפתחים ונשמרים בחשבון.",
+    ],
+    afterNoEmail: "הודעת האישור לא הגיעה? בדקו בתיקיית הספאם, ואם היא לא שם, כתבו לנו.",
     haveAccount: "יש לכם חשבון? התחברו והמשיכו",
+    ownedTitle: "{destination} כבר שלכם ✓",
+    ownedBody: "העיר הזאת פתוחה בחשבון שלכם: צרו את התוכנית עכשיו, בלי תשלום חדש.",
+    ownedCta: "יצירת התוכנית שלי",
+    signInCta: "התחברו והמשיכו",
     editAnswers: "עריכת התשובות",
     coverage: "התוכנית מכסה מ־{start} עד {end}",
     missingTitle: "לא מצאנו את פרטי התוכנית שלכם",
@@ -680,7 +738,7 @@ export const plannerCopyHe: PlannerCopy = {
     pendingBadge: "ממתין לאישור התשלום",
     pendingTitle: "אנחנו מאשרים את התשלום שלכם",
     pendingBody: "ברגע שהתשלום יאושר, התוכנית תופיע כאן מוכנה לבנייה. הדף מתרענן לבד.",
-    newPlanNote: "צרו כמה תוכניות שתרצו — בלי תשלום נוסף.",
+    newPlanNote: "בכל עיר שפתוחה לכם: יוצרים ועורכים תוכניות בלי תשלום נוסף, עד 30 תוכניות שמורות לעיר.",
     emptyOwner: "אין לכם כרגע תוכנית שמורה. צרו את הראשונה מתי שתרצו.",
     complimentaryBadge: "✨ מוכנה לבנייה",
     complimentaryBody: "הבקשה שלכם לתוכנית ל{destination} ({days} ימים) מוכנה. לחצו למטה ונבנה אותה מהתשובות שלכם.",
@@ -689,8 +747,8 @@ export const plannerCopyHe: PlannerCopy = {
     login_required: "התחברו כדי שנוכל לבנות את התוכנית.",
     not_found: "לא מצאנו את ההזמנה הזו בחשבון שלכם.",
     not_paid: "עוד לא הצלחנו לאשר את התשלום. נסו שוב בעוד רגע.",
-    not_owner: "יצירת תוכניות אישיות זמינה ללקוחות שרכשו את התוכנית האישית.",
-    limit: "הגעתם למקסימום של 30 תוכניות שמורות. מחקו תוכנית ישנה ונסו שוב.",
+    not_owner: "העיר הזאת עוד לא פתוחה בחשבון שלכם. פתחו אותה כדי ליצור לה תוכניות.",
+    limit: "הגעתם למקסימום של 30 תוכניות שמורות לעיר הזאת. מחקו תוכנית ישנה ונסו שוב.",
     invalid_answers: "פרטי התוכנית לא תקינים. בדקו את התשובות ונסו שוב.",
     in_progress: "התוכנית שלכם נבנית ממש עכשיו. חכו כמה שניות ורעננו את הדף.",
     plan_deleted: "התוכנית הזו כבר נבנתה ונמחקה מהחשבון שלכם. אפשר ליצור תוכנית חדשה בכל זמן בלי תשלום.",

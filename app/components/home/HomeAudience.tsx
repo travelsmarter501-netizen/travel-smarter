@@ -9,7 +9,7 @@ import { useOwnedProducts } from "../../lib/useOwnedProducts";
  *
  *   "visitor"  signed out, or signed in without the Personalized Plan: the normal "start your plan" messaging
  *   "pending"  signed in, purchases still being read: purchase messaging stays reserved but hidden, so an owner is never told to buy
- *   "owner"    owns the Personalized Plan: "create a new plan" / "my plans", no price
+ *   "owner"    has at least one city open: "create a new plan" / "my plans", no price
  *
  * One provider reads ownership once (the existing useOwnedProducts mechanism, which uses the visitor's own session and row-level security);
  * the hero and the price section both read the result.

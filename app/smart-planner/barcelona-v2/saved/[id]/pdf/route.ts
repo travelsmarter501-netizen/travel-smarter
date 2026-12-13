@@ -54,7 +54,9 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
 
   const { data: row } = await supabase.from("smart_planner_saved_plans").select("*").eq("id", id).maybeSingle();
   if (!isValidSmartPlannerV2SavedPlanRow(row)) {
-    if (view) return NextResponse.redirect(new URL("/planner", request.url), { status: 303, headers: noStore });
+    // Row-level security serves a plan only while its city is open to its owner (per-city purchase): no PDF without the city. The plan's
+    // own page says why (a kept plan whose city is not open) or "not found".
+    if (view) return NextResponse.redirect(new URL(planPath, request.url), { status: 303, headers: noStore });
     return NextResponse.json({ error: "not_found" }, { status: 404, headers: noStore });
   }
 

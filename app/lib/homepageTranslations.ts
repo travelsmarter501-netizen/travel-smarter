@@ -458,7 +458,7 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
       errors: {
         invalid_product: "منتج غير صالح في السلة.",
         empty_cart: "السلة فارغة.",
-        invalid_email: "أدخل بريدًا إلكترونيًا صحيحًا — بنرسل عليه تأكيد الدفع.",
+        invalid_email: "أدخل بريدًا إلكترونيًا صحيحًا: هو اللي بتفتح فيه حسابك وخطتك بعد الدفع.",
         no_product_selected: "لم يتم تحديد أي منتج للشراء.",
         already_owned: "كل المنتجات المطلوبة إما مملوكة لديك مسبقًا أو متضمنة ضمن منتج تملكه.",
         login_required: "يجب تسجيل الدخول لإتمام عملية الشراء.",
@@ -475,6 +475,9 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
         plan_day_refused: "لهالاختيار منقترح تضيف اهتمامات أو تغيّر مدة الرحلة، لتطلع خطتك بأحلى شكل.",
         plan_check_unavailable: "ما قدرنا نجهّز خطتك هلق. جرّب كمان شوي — ما انخصم منك أي مبلغ.",
         planner_already_unlocked: "مخطط الرحلات المخصص مفتوح لك مسبقًا — أنشئ خطتك بدون أي دفع جديد.",
+        city_already_owned: "هذه المدينة مفتوحة في حسابك — أنشئ خطتك بدون أي دفع جديد.",
+        sign_in_required: "للمتابعة بهذا البريد نحتاج التأكد أنه بريدك: سجّل دخولك، أو أنشئ حسابًا بنفس البريد وأكّده، ثم أكمل الدفع. لم يُخصم منك أي مبلغ.",
+        checkout_in_progress: "صفحة الدفع قيد الفتح. انتظر بضع ثوانٍ ثم حاول مرة أخرى.",
       },
     },
     pricing: {
@@ -735,7 +738,7 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
       errors: {
         invalid_product: "Invalid product in your cart.",
         empty_cart: "Your cart is empty.",
-        invalid_email: "Enter a valid email address — we’ll send your payment confirmation there.",
+        invalid_email: "Enter a valid email address: it’s the one you’ll use to open your account and your plan after paying.",
         no_product_selected: "No product was selected for purchase.",
         already_owned: "All the requested products are already yours or included in a product you own.",
         login_required: "Please sign in to complete this purchase.",
@@ -752,6 +755,9 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
         plan_day_refused: "For this choice, we suggest adding interests or changing the trip length, so your plan comes out at its best.",
         plan_check_unavailable: "We couldn’t check your plan right now. Please try again shortly. You haven’t been charged.",
         planner_already_unlocked: "Your personalized planner is already unlocked — create your plan with no new payment.",
+        city_already_owned: "This city is already open in your account — create your plan with no new payment.",
+        sign_in_required: "To continue with this email we need to confirm it’s yours: sign in, or create an account with the same email and confirm it, then complete the payment. You haven’t been charged.",
+        checkout_in_progress: "The payment page is opening. Wait a few seconds, then try again.",
       },
     },
     pricing: {
@@ -1011,7 +1017,7 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
       errors: {
         invalid_product: "יש בעגלה מוצר לא תקין.",
         empty_cart: "העגלה ריקה.",
-        invalid_email: "הזינו כתובת אימייל תקינה — לשם נשלח את אישור התשלום.",
+        invalid_email: "הזינו כתובת אימייל תקינה: איתה תפתחו את החשבון ואת התוכנית אחרי התשלום.",
         no_product_selected: "לא נבחר מוצר לרכישה.",
         already_owned: "כל המוצרים שביקשתם כבר שלכם או כלולים במוצר שכבר רכשתם.",
         login_required: "התחברו כדי להשלים את הרכישה.",
@@ -1028,6 +1034,9 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
         plan_day_refused: "לבחירה הזאת אנחנו ממליצים להוסיף תחומי עניין או לשנות את משך הטיול, כדי שהתוכנית תצא במיטבה.",
         plan_check_unavailable: "לא הצלחנו לבדוק את התוכנית כרגע. נסו שוב בעוד רגע. לא חויבתם.",
         planner_already_unlocked: "מתכנן הטיול האישי שלכם כבר פתוח — צרו תוכנית בלי תשלום חדש.",
+        city_already_owned: "העיר הזאת כבר פתוחה בחשבון שלכם — צרו תוכנית בלי תשלום חדש.",
+        sign_in_required: "כדי להמשיך עם האימייל הזה צריך לוודא שהוא שלכם: התחברו, או צרו חשבון עם אותו אימייל ואשרו אותו, ואז השלימו את התשלום. לא חויבתם.",
+        checkout_in_progress: "דף התשלום נפתח. חכו כמה שניות ונסו שוב.",
       },
     },
     pricing: {

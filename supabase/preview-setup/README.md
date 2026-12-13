@@ -2,13 +2,15 @@
 
 `travel-smarter-preview-setup.sql` builds the database of a **new, empty Supabase test project** for a Vercel Preview deployment.
 - First used for `release/prague-preview`; now for the Budapest Preview of `feature/budapest`.
-- It is every file in `supabase/migrations/` in filename order (21 of the 22 files), in one transaction, behind a guard that stops it on any database that already has this app's tables or any user.
+- It is every file in `supabase/migrations/` in filename order (25 of the 26 files since 2026-12-13; 21 of 22 before), in one transaction, behind a guard that stops it on any database that already has this app's tables or any user.
 - It is **not** a migration: it never goes to production, and `supabase/migrations/` stays the only source of schema changes.
 - **The guard is no substitute for checking WHICH project is open:** see step 0.
 
 **One file is left out on purpose:** `20260825120000_create_smart_planner_saved_plans.sql`.
 - A later migration (`20260904130000_create_smart_planner_saved_plans.sql`) creates the same table and policies ("create missing").
 - Production only ever ran the later one, and running both on an empty database fails on duplicate policies.
+
+**Brought up to date on 2026-12-13** (local, with the per-city purchase work): the four migrations added since the file was generated (Prague guide product, Budapest guide product, accepted plans, per-city purchase) were appended verbatim, in order. Checked on PGlite: the file runs clean on an empty database and gives the same columns, functions, policies, indexes, triggers, table privileges and product rows as applying the 25 migrations one by one. The notes below describe the file as it was before.
 
 **Checked again on 2026-11-16** (`feature/budapest` at `ece9b36`; the Budapest work adds no migration):
 - **Migrations:** the 21 included migrations are in the file verbatim and in filename order; the left-out one is the duplicate above.

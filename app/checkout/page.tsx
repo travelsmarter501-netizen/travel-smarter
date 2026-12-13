@@ -2,12 +2,13 @@ import Container from "../components/Container";
 import { redirect } from "next/navigation";
 import CheckoutClient from "./CheckoutClient";
 import PersonalizedPlanCheckout from "../components/planner/PersonalizedPlanCheckout";
-import PersonalizedPlanStatus from "../components/planner/PersonalizedPlanStatus";
-import { getPersonalizedPlanPriceIls, ownsPersonalizedPlan } from "../lib/commerce/personalizedPlan";
+import { getPersonalizedPlanPriceIls } from "../lib/commerce/personalizedPlan";
+import { ownedCityIds } from "../lib/commerce/cityAccess";
 import { pendingClaimState } from "../claim-purchase/pendingClaimStatus";
 import { isComplimentaryUser } from "../lib/commerce/complimentary";
 import { isSellableProductSlug } from "../lib/commerce/catalog";
 import { getAllpayMode } from "../lib/allpay/config";
+import { activePaymentProvider } from "../lib/payments/provider";
 import { createClient } from "../../utils/supabase/server";
 
 // The Personalized Plan check before payment builds the plan on the server, and a refused request also looks for the longest length that
@@ -23,7 +24,8 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   // (checkout itself fails closed in that case).
   let testMode = false;
   try {
-    testMode = getAllpayMode() === "test";
+    // The test-only mock provider (never on production) is "no real payment" by definition; otherwise Allpay's own mode decides.
+    testMode = activePaymentProvider() === "mock" || getAllpayMode() === "test";
   } catch {
     testMode = false;
   }
@@ -38,10 +40,10 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   // Personalized Plan: a different checkout body (summary of the questionnaire the visitor just finished). The price shown
   // is display only; the order, its stored answers and the charge are all created server-side when the visitor pays.
   if (plan === "personalized") {
-    // The Personalized Plan is bought ONCE. Never show a purchase screen to someone who already owns it (decided from the database, not from this tab's
-    // draft): they get the way into their unlocked planner. A paid purchase still waiting to be attached to an account goes to the claim page.
+    // A city is bought ONCE. The city of this checkout lives in the tab's draft, so the page gets the list of cities already open to this
+    // customer (from the database) and shows "already yours" instead of a pay button for one of them; the server action refuses to charge
+    // for it whatever the page shows. A paid purchase still waiting to be attached to an account goes to the claim page.
     if ((await pendingClaimState(user?.id ?? null)) === "paid") redirect("/claim-purchase");
-    if (user && (await ownsPersonalizedPlan(user.id))) return <PersonalizedPlanStatus />;
 
     return (
       <main className="theme-brand py-10">
@@ -50,6 +52,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
             testMode={testMode}
             signedIn={!!user}
             priceIls={await getPersonalizedPlanPriceIls()}
+            ownedCityIds={user ? await ownedCityIds(user.id) : []}
             // One boolean about THIS session, decided on the server (COMPLIMENTARY_USER_IDS); the list itself never leaves the server.
             complimentary={!!user && isComplimentaryUser(user.id)}
           />

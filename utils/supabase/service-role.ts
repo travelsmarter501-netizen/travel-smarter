@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { assertEnvironmentAllowed } from "../../app/lib/payments/environment";
 
 /**
  * Server-only Supabase client authenticated as `service_role` -- bypasses Row Level Security
@@ -19,6 +20,8 @@ import { createClient as createSupabaseClient } from "@supabase/supabase-js";
  * bundle anyway -- this is a second, earlier layer of protection on top of that).
  */
 export function createServiceRoleClient() {
+  // A Vercel Preview must never reach the production database (app/lib/payments/environment.ts).
+  assertEnvironmentAllowed();
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 

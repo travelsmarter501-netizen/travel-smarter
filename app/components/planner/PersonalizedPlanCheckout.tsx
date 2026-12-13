@@ -41,6 +41,8 @@ function addDays(iso: string, n: number): string {
   return day.toISOString().slice(0, 10);
 }
 
+const NO_OWNED_CITIES: readonly string[] = [];
+
 /**
  * /checkout for a Personalized Plan (/checkout?plan=personalized): a compact summary of what is being bought, the
  * guest email field, and the existing Allpay button.
@@ -55,6 +57,7 @@ export default function PersonalizedPlanCheckout({
   signedIn = false,
   priceIls,
   complimentary = false,
+  ownedCityIds = NO_OWNED_CITIES,
 }: {
   testMode?: boolean;
   signedIn?: boolean;
@@ -65,6 +68,8 @@ export default function PersonalizedPlanCheckout({
   complimentary?: boolean;
   /** Display only -- the amount charged is computed in the database from the same products row. */
   priceIls: number | null;
+  /** The cities already open to the signed-in customer (from the database). For one of them there is nothing to pay. */
+  ownedCityIds?: readonly string[];
 }) {
   const { t, language } = useLanguage();
   const router = useRouter();
@@ -190,6 +195,25 @@ export default function PersonalizedPlanCheckout({
 
   if (generating) return <PlanGeneratingScreen />;
 
+  // The city of this draft is already open to the customer (another tab, an old draft, a purchase attached meanwhile): no price, no pay
+  // button -- the way to create the plan for free. The questionnaire keeps the answers (?edit=1) and ends in "Create my plan".
+  if (mounted && draft && (ownedCityIds.includes(draft.destinationId) || error?.code === "city_already_owned")) {
+    return (
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm sm:p-8">
+        <ScrollToTop />
+        <h1 className="text-2xl font-bold text-slate-900">{fillCopy(summary.ownedTitle, { destination: destinationName })}</h1>
+        <p className="mt-2 text-sm leading-6 text-slate-600">{summary.ownedBody}</p>
+        {/* A full page load, so the questionnaire is decided again from the database (the city is open now). */}
+        <a
+          href="/planner?edit=1"
+          className="mt-6 flex w-full items-center justify-center rounded-full bg-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-teal-800"
+        >
+          {summary.ownedCta}
+        </a>
+      </div>
+    );
+  }
+
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
       <ScrollToTop />
@@ -248,6 +272,7 @@ export default function PersonalizedPlanCheckout({
                 <Price ils={priceIls} className="text-xl font-extrabold text-slate-900" />
               </div>
             )}
+            {priceIls !== null && !complimentary && <p className="mt-1 text-xs text-slate-500">{fillCopy(summary.oncePerCity, { destination: destinationName })}</p>}
           </section>
 
           {!complimentary && priceIls !== null && (
@@ -261,6 +286,24 @@ export default function PersonalizedPlanCheckout({
               </div>
               <p className="mt-1 text-xs text-slate-500">{t.pricing.chargedInIls}</p>
             </div>
+          )}
+
+          {/* Landing redesign 2026-12 (text only): every step between paying and opening the plan, so nothing after payment is a surprise. */}
+          {!complimentary && (
+            <section className="mt-5 rounded-2xl border border-slate-200 px-4 py-3.5">
+              <h3 className="text-sm font-bold text-slate-900">{summary.afterTitle}</h3>
+              <ol className="mt-2 space-y-1.5 text-sm leading-6 text-slate-700">
+                {summary.afterSteps.map((step, index) => (
+                  <li key={step} className="flex gap-2.5">
+                    <span aria-hidden="true" className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-50 text-xs font-bold text-teal-800">
+                      {index + 1}
+                    </span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-2 text-xs leading-5 text-slate-500">{summary.afterNoEmail}</p>
+            </section>
           )}
 
           {complimentary ? (
@@ -362,6 +405,11 @@ export default function PersonalizedPlanCheckout({
                 {error.code === "planner_already_unlocked" && (
                   <Link href="/planner" className="mt-2 inline-block text-teal-700 hover:underline">
                     {copy.mine.title}
+                  </Link>
+                )}
+                {error.code === "sign_in_required" && (
+                  <Link href={loginHref("/checkout?plan=personalized")} className="mt-2 inline-block text-teal-700 hover:underline">
+                    {summary.signInCta}
                   </Link>
                 )}
               </div>

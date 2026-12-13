@@ -13,8 +13,8 @@ export type OwnedProductsState = {
   /** Storefront card ids (barcelona-guide, barcelona-3day, ...) the visitor already owns. Never contains the Personalized Plan. */
   ownedCartIds: ReadonlySet<string>;
   /**
-   * The visitor OWNS the Personalized Plan (an entitlement from any earlier model, or a paid purchase of theirs): the planner is unlocked for
-   * them, so its card is "Purchased" with ONE button into the planner. It is not part of ownedCartIds (those cards open a content page).
+   * The visitor has at least one CITY open (per-city purchase: a paid city, the earlier offer, or a grant by the owner): the homepage then
+   * leads into their planner instead of a purchase. It is not part of ownedCartIds (those cards open a content page).
    */
   ownsPersonalizedPlanner: boolean;
 };
@@ -24,7 +24,7 @@ type Loaded = { ownedCartIds: ReadonlySet<string>; ownsPersonalizedPlanner: bool
 
 /**
  * For the homepage cards only: which products the signed-in visitor already owns. Read with the visitor's own browser session, so
- * row-level security decides what comes back (their entitlements, their requests, their saved plans) -- nothing here can see anyone
+ * row-level security decides what comes back (their entitlements, their open cities) -- nothing here can see anyone
  * else's data, and nothing here grants anything. Signed-out visitors cost no request.
  */
 export function useOwnedProducts(): OwnedProductsState {
@@ -41,18 +41,15 @@ export function useOwnedProducts(): OwnedProductsState {
         const supabase = createClient();
         return Promise.all([
           supabase.from("user_entitlements").select("products!inner(slug, active)").eq("products.active", true).returns<{ products: { slug: string } | { slug: string }[] }[]>(),
-          supabase.from("personalized_plan_requests").select("id, source, orders(status)").limit(50),
+          // Their own rows only (row-level security). A revoked grant (a refunded purchase) does not count.
+          supabase.from("city_access_grants").select("city_id").is("revoked_at", null).limit(50),
         ]);
       })
-      .then(([entitlements, requests]) => {
+      .then(([entitlements, cities]) => {
         if (cancelled) return;
         const slugs = (entitlements.data ?? []).flatMap((row) => (Array.isArray(row.products) ? row.products.map((p) => p.slug) : [row.products.slug]));
-        // Ownership mirrors the server's rule: an entitlement to the product, or a PAID order of theirs that contains it.
-        const hasPaidRequest = ((requests.data ?? []) as { orders: { status: string } | { status: string }[] | null }[]).some((row) => {
-          const order = Array.isArray(row.orders) ? row.orders[0] : row.orders;
-          return order?.status === "paid";
-        });
-        setLoaded({ ownedCartIds: ownedCartIds(slugs), ownsPersonalizedPlanner: slugs.includes("travel-smarter-personalized-plan") || hasPaidRequest });
+        // Mirrors the server's rule: a city is theirs while one of their grants for it is not revoked.
+        setLoaded({ ownedCartIds: ownedCartIds(slugs), ownsPersonalizedPlanner: (cities.data ?? []).length > 0 });
       })
       .catch(() => {
         // Could not read purchases: show the normal storefront (the server still protects everything).

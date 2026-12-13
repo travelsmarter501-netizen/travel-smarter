@@ -4,7 +4,7 @@ import { createClient } from "../../utils/supabase/server";
 import { createPendingOrder, createGuestPendingOrder } from "../lib/orders";
 import { generateClaimToken, normalizeGuestEmail } from "../lib/commerce/claimToken";
 import { createCustomPlanPendingOrder } from "../lib/customPlanCommerce";
-import { createAllpayRedirectCheckout } from "../lib/allpay/createPayment";
+import { createPaymentPage } from "../lib/payments/provider";
 import { finishAttribution, recordOrderAttribution } from "../lib/commerce/orderAttribution";
 import { resolveCheckoutProductSlugs, PRODUCT_SLUGS } from "../lib/commerce/catalog";
 import type { CheckoutErrorCode, CheckoutPlanDayRefusal } from "../lib/commerce/checkoutErrors";
@@ -69,7 +69,7 @@ export async function startCartCheckout(input: { cartIds?: string[]; productSlug
 
     // Campaign attribution: best effort, bounded, runs alongside the payment-page request (see lib/commerce/orderAttribution.ts).
     const attribution = recordOrderAttribution(order.data.id, input.attribution);
-    const result = await createAllpayRedirectCheckout(order.data.id, clientProfile(user));
+    const result = await createPaymentPage(order.data.id, clientProfile(user));
     await finishAttribution(attribution);
     return result;
   }
@@ -87,7 +87,7 @@ export async function startCartCheckout(input: { cartIds?: string[]; productSlug
   }
 
   const attribution = recordOrderAttribution(order.data.id, input.attribution);
-  const result = await createAllpayRedirectCheckout(order.data.id, { email }, { claimToken });
+  const result = await createPaymentPage(order.data.id, { email }, { claimToken });
   await finishAttribution(attribution);
   return result;
 }
@@ -111,5 +111,5 @@ export async function startCustomPlanAllpayCheckout(requestId: string): Promise<
     return { ok: false, error: "هذا الطلب مدفوع مسبقًا." };
   }
 
-  return createAllpayRedirectCheckout(pending.data.orderId, clientProfile(user));
+  return createPaymentPage(pending.data.orderId, clientProfile(user));
 }

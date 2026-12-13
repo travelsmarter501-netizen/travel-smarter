@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import PlannerPageView from "../components/planner/PlannerPageView";
-import { loadEditablePlan, loadMyPersonalizedPlans, ownsPersonalizedPlan } from "../lib/commerce/personalizedPlan";
+import { loadEditablePlan, loadMyPersonalizedPlans } from "../lib/commerce/personalizedPlan";
+import { ownedCityIds } from "../lib/commerce/cityAccess";
 import { parsePlannerDraft, type PlannerDraft } from "../lib/planner/plannerDraft";
 import { pendingClaimState } from "../claim-purchase/pendingClaimStatus";
 import { isAvailablePlannerDestinationId, DEFAULT_PLANNER_DESTINATION_ID } from "../lib/planner/plannerDestinations";
@@ -11,11 +12,12 @@ import { createClient } from "../../utils/supabase/server";
  * Unified Personalized Plan -- "خطة مخصصة إلك ✨", the ONE customer-facing planner route (the old
  * /smart-planner/barcelona and /custom-plan/barcelona routes redirect here).
  *
- * The Personalized Plan is an UNLOCK: a customer pays once (₪39) and then OWNS the planner. This page is decided on the server from the database
- * (never from a stale browser draft):
- *   - someone who does not own it sees the free questionnaire; its last step goes to /checkout?plan=personalized (summary + Allpay button);
- *   - an owner lands on "My Personalized Plans" (Open / Edit / Delete, plus a free "Create a new plan"); "Create a new plan" (?new=1) and
- *     "Edit plan" (?editPlan=<id>) open the questionnaire, which ends in "Create my plan" / "Update my plan" -- no checkout, no Allpay;
+ * Per-city purchase (owner decision 2026-12-13): ₪39 opens ONE city (its plans + its guide). This page is decided on the server from the
+ * database (never from a stale browser draft):
+ *   - someone with no city sees the free questionnaire; its last step goes to /checkout?plan=personalized (summary + Allpay button);
+ *   - a customer with at least one city lands on "My Personalized Plans" (Open / Edit / Delete, plus "Create a new plan"); "Create a new
+ *     plan" (?new=1) and "Edit plan" (?editPlan=<id>) open the questionnaire. For a city they HAVE it ends in "Create my plan" / "Update my
+ *     plan" -- no checkout; for a city they do not have it ends in the checkout for that city. The server re-checks the city on both paths;
  *   - a paid purchase of this browser that is not attached to an account yet goes to /claim-purchase first (it attaches it automatically);
  *   - an UNPAID (pending) order never changes this page: it shows as "awaiting payment confirmation" only for the specific order in ?order=<id>.
  */
@@ -41,7 +43,9 @@ export default async function PlannerPage({
 
   // The two lookups below are independent of each other, so they run together instead of one after the other. Both are read-only, and the
   // answer to each is still decided on the server from the database.
-  const [claimState, owner] = await Promise.all([pendingClaimState(user?.id ?? null), user ? ownsPersonalizedPlan(user.id) : Promise.resolve(false)]);
+  const [claimState, ownedCities] = await Promise.all([pendingClaimState(user?.id ?? null), user ? ownedCityIds(user.id) : Promise.resolve([] as string[])]);
+  /** Has at least one city: lands on their plans. Which button a questionnaire ends in is decided per city (ownedCities). */
+  const owner = ownedCities.length > 0;
   // This browser holds a paid purchase that is not in an account yet: finish that first (signed out it asks to sign in, signed in it attaches it).
   if (claimState === "paid") redirect("/claim-purchase");
 
@@ -50,7 +54,7 @@ export default async function PlannerPage({
   // "Edit plan": an owner's questionnaire pre-filled from one of THEIR plans (read with their own session, so another customer's id finds nothing).
   let editPlan: { id: string; draft: PlannerDraft } | null = null;
   const editPlanId = Array.isArray(editPlanParam) ? editPlanParam[0] : editPlanParam;
-  if (user && owner && editPlanId) {
+  if (user && editPlanId) {
     const plan = await loadEditablePlan(editPlanId);
     const booked = (plan?.rawAnswers.accommodation as { booked?: unknown } | undefined)?.booked === true;
     // The plan and its city come from the database (the owner's own session): its city is served even if closed to new requests.
@@ -76,11 +80,12 @@ export default async function PlannerPage({
     <PlannerPageView
       view={view}
       initialDestinationId={initialDestinationId}
-      restoreDraft={edit === "1" && !owner}
+      // "Edit answers" comes back from the checkout of a city the customer does not have yet -- also for someone who has another city.
+      restoreDraft={edit === "1" && !editPlan}
       // Checkout's «عدّل الاهتمامات واحتفظ بكل الأيام» (2026-12-09): the restored answers open on the interests step.
-      startOnInterests={edit === "1" && !owner && focus === "interests"}
+      startOnInterests={edit === "1" && !editPlan && focus === "interests"}
       signedIn={!!user}
-      owner={owner}
+      ownedCityIds={ownedCities}
       editPlan={editPlan}
       plans={mine.plans}
       requests={mine.requests}

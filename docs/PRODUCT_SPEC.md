@@ -16,8 +16,16 @@ Paths are relative to the repo root. Prefer function and file names over line nu
 
 - The public sales presentation focuses on **one product: personalized travel planning**.
 - Price stays **₪39, one-time** (Allpay, ILS).
-- One purchase should give access to **all supported cities**. There is no per-city charge.
+- One purchase should give access to **all supported cities**. There is no per-city charge. **Still what production does.** Replaced by the owner's decision of 2026-12-13, built locally and NOT live: see "Per-city purchase" below.
 - Customers keep the ability to **create and edit multiple plans**, with the current maximum of **30 saved plans per customer**. Never describe this as unlimited.
+- **Per-city purchase (owner decision 2026-12-13; local only on `feat/landing-2026-12`, nothing applied to production):**
+  - ₪39 opens ONE city: its personal plans and its full city guide. One payment per city, no subscription.
+  - In a city the customer has: create, edit and rebuild plans with no extra payment, up to 30 saved plans per city.
+  - Earlier buyers keep what they bought: Barcelona, Prague and Budapest (a fixed list; a city added later is not included automatically).
+  - A full refund removes only the access that came from the refunded purchase; nothing of the customer's is deleted.
+  - The same city is never charged twice, for a guest or a signed-in customer.
+  - Design, tests and steps: `docs/per-city-purchase-2026-12/` in the main folder (TECH_REPORT.md, PHASE3_REPORT.md, ROLLBACK.md), untracked.
+  - Payment provider (owner, 2026-12-14): probably moving from Allpay to Grow; Allpay stays as it is until then. City ownership, refunds and the 30-plans limit do not depend on the provider (`app/lib/payments/provider.ts`). A test-only `mock` provider exists for Preview testing and cannot run on Production or against the production database (`app/lib/payments/environment.ts`). The limit is written to customers as "up to 30 saved plans per city".
 - **Supported destinations: Barcelona, Prague and Budapest** (Prague public since 2026-11-08; Budapest from its launch commit, since 2026-12-09 every interest up to 10 days like Prague and Barcelona; 8+-day, year-end and nature-only 3+-day requests are judged before payment and a refused request is offered the longest shorter length whose own plan is built and judged (judged again when paid for; none → change the interests; the only requests not judged are direct 1-7-day requests outside that scope), see 2.6c, `docs/budapest/judge-alternatives-2026-12-09.md` and `docs/budapest/any-interest-2026-12-09.md`). The city guide is included with a purchase for that city's plan: Barcelona → Barcelona guide, Prague → Prague guide, Budapest → Budapest guide (the Budapest guide since 2026-11-29). Since 2026-12-04 (owner decision) an owner of the Personalized Plan also gets the guide of every city they have a saved plan for, worked out when the page is shown (`app/lib/planCityGuides.ts`; no rows written; a refund removes it). No guide is sold on its own except the Barcelona guide.
 - Target destinations: Barcelona, Rome, Prague, Budapest, Dubai, Batumi, Istanbul, Vienna, Paris, London. These are targets, not a claim of support.
 - A destination stays unavailable until its data, generation, saving, viewing and quality checks are ready.
@@ -311,7 +319,7 @@ Journey copy (no business-logic change): planner subtitle "جاوب على 4 أ�
 
 ## 4. Policy vs implementation (future work, do not change now)
 
-The confirmed policy is **one ₪39 purchase = access to all supported cities, with no per-city charge**.
+The policy in production is **one ₪39 purchase = access to all supported cities, with no per-city charge** (the per-city model of 2026-12-13 is built locally and not live; section 1).
 
 - Entitlement itself is already destination-independent (section 2.5), so this part matches.
 - Differences to review when the work is scoped:

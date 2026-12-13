@@ -7,13 +7,15 @@ import { includedGuideSlugForDestination } from "../planner/personalizedPlanAnsw
 type ServiceRole = ReturnType<typeof createServiceRoleClient>;
 
 type ItemRow = { products: { slug: string } | { slug: string }[] | null };
+/** orders.offer_terms of a per-city purchase (migration 20261213180000). */
+const CITY_OFFER_TERMS = "plan_city_v1";
 
 /**
  * Records the guide entitlement a purchase INCLUDES (never a charged line), so the guide appears as one of the buyer's purchases.
  *
  *   - The 3-day and 5-day Barcelona Ready Plans are sold as "+ Barcelona Guide": they grant "barcelona-guide" (unchanged; access was
  *     already covered by hasProductAccess accepting a bundle product, this records the row).
- *   - The Personalized Plan includes a guide by DESTINATION, the one the plan was bought for (personalized_plan_requests.destination_id,
+ *   - A Personalized Plan order of the EARLIER offer (before per-city purchase) includes a guide by DESTINATION, the one the plan was bought for (personalized_plan_requests.destination_id,
  *     validated against the server's allow-list when the order was created and immutable afterwards): Barcelona -> "barcelona-guide",
  *     Prague -> "prague-guide", Budapest -> "budapest-guide", any other destination -> none. See DESTINATION_INCLUDED_GUIDE_SLUG. An order
  *     can never grant another city's guide: the slug comes only from that order's own destination.
@@ -39,11 +41,14 @@ type ItemRow = { products: { slug: string } | { slug: string }[] | null };
 export async function recordBundledGuideEntitlement(serviceRole: ServiceRole, params: { userId: string; orderId: string }): Promise<boolean> {
   const { data: order, error: orderError } = await serviceRole
     .from("orders")
-    .select("id, user_id, status")
+    .select("id, user_id, status, offer_terms")
     .eq("id", params.orderId)
-    .maybeSingle<{ id: string; user_id: string | null; status: string }>();
+    .maybeSingle<{ id: string; user_id: string | null; status: string; offer_terms: string | null }>();
   if (orderError) return false;
   if (!order || order.user_id !== params.userId || order.status !== "paid") return true;
+  // Per-city purchase (2026-12-13): the city's guide comes with the city grant (city_access_grants), which a refund removes. Writing an
+  // entitlement row for it would outlive the refund, so a per-city order records none.
+  const isCityOrder = order.offer_terms === CITY_OFFER_TERMS;
 
   const { data: items, error: itemsError } = await serviceRole
     .from("order_items")
@@ -55,7 +60,7 @@ export async function recordBundledGuideEntitlement(serviceRole: ServiceRole, pa
 
   const slugs = itemSlugs(items);
   let destinationId: string | null = null;
-  if (slugs.includes(PRODUCT_SLUGS.personalizedPlan)) {
+  if (slugs.includes(PRODUCT_SLUGS.personalizedPlan) && !isCityOrder) {
     const { data: request, error: requestError } = await serviceRole
       .from("personalized_plan_requests")
       .select("destination_id")
@@ -130,9 +135,9 @@ export async function retryIncludedGuidesForClaimedOrders(serviceRole: ServiceRo
     let attempted = 0;
     let after: string | null = null;
     for (;;) {
-      let query = serviceRole.from("orders").select("id").eq("user_id", userId).eq("status", "paid").not("claimed_at", "is", null);
+      let query = serviceRole.from("orders").select("id, offer_terms").eq("user_id", userId).eq("status", "paid").not("claimed_at", "is", null);
       if (after) query = query.gt("id", after);
-      const { data: orders, error } = await query.order("id", { ascending: true }).limit(pageSize).returns<{ id: string }[]>();
+      const { data: orders, error } = await query.order("id", { ascending: true }).limit(pageSize).returns<{ id: string; offer_terms: string | null }[]>();
       if (error || !orders || orders.length === 0) return attempted;
       const ids = orders.map((order) => order.id);
       after = ids[ids.length - 1];
@@ -145,7 +150,9 @@ export async function retryIncludedGuidesForClaimedOrders(serviceRole: ServiceRo
       if (itemsResult.error || !itemsResult.data || requestsResult.error || !requestsResult.data || recordsResult.error || !recordsResult.data) return attempted;
       const items = itemsResult.data;
       const records = recordsResult.data;
-      const destinations = new Map(requestsResult.data.map((row) => [row.order_id, row.destination_id]));
+      // A per-city order includes no guide ROW (see recordBundledGuideEntitlement): it is never retried.
+      const cityOrders = new Set(orders.filter((order) => order.offer_terms === CITY_OFFER_TERMS).map((order) => order.id));
+      const destinations = new Map(requestsResult.data.filter((row) => !cityOrders.has(row.order_id)).map((row) => [row.order_id, row.destination_id]));
 
       for (const orderId of ids) {
         const wanted = includedGuideSlugs(itemSlugs(items.filter((row) => row.order_id === orderId)), destinations.get(orderId) ?? null);

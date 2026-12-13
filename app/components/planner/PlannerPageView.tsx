@@ -12,6 +12,7 @@ import { readPlannerDraft, type PlannerDraft } from "../../lib/planner/plannerDr
 import type { PlannerPlanSummary, PlannerRequestSummary } from "../../lib/commerce/personalizedPlan";
 
 const noopSubscribe = () => () => {};
+const NO_CITIES: readonly string[] = [];
 
 /**
  * The questionnaire. Normally it renders straight away; when restoring a draft it waits until the page has hydrated
@@ -22,7 +23,7 @@ function WizardSlot({
   restoreDraft,
   startOnInterests = false,
   serverDraft,
-  owner,
+  ownedCityIds,
   editPlanId,
 }: {
   initialDestinationId?: string;
@@ -30,7 +31,7 @@ function WizardSlot({
   startOnInterests?: boolean;
   /** An owner editing a plan: its answers, read on the server. Wins over anything this tab remembers. */
   serverDraft: PlannerDraft | null;
-  owner: boolean;
+  ownedCityIds: readonly string[];
   editPlanId: string | null;
 }) {
   const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
@@ -40,7 +41,7 @@ function WizardSlot({
       initialDestinationId={initialDestinationId}
       initialDraft={serverDraft ?? (restoreDraft ? readPlannerDraft() : null)}
       startOnInterests={startOnInterests}
-      owner={owner}
+      ownedCityIds={ownedCityIds}
       editPlanId={editPlanId}
     />
   );
@@ -49,9 +50,9 @@ function WizardSlot({
 /**
  * The /planner page body (the server page decides WHICH view and loads the data; this component only renders it,
  * in the visitor's language):
- *   - "wizard": the questionnaire. For someone who has not bought the Personalized Plan it ends in checkout; for an OWNER (new plan or
+ *   - "wizard": the questionnaire. For a city the customer does not have it ends in checkout; for a city they HAVE (new plan or
  *     "Edit plan") it ends in "Create my plan" / "Update my plan" with no payment;
- *   - "mine": "My Personalized Plans" -- an owner's plans (Open / Edit / Delete) and the free "Create a new plan".
+ *   - "mine": "My Personalized Plans" -- their plans (Open / Edit / Delete) and "Create a new plan".
  */
 export default function PlannerPageView({
   view,
@@ -59,7 +60,7 @@ export default function PlannerPageView({
   restoreDraft = false,
   startOnInterests = false,
   signedIn,
-  owner = false,
+  ownedCityIds = NO_CITIES,
   editPlan = null,
   plans,
   requests,
@@ -71,14 +72,16 @@ export default function PlannerPageView({
   /** With restoreDraft: open the questionnaire on the interests step (length, dates and stay kept as saved). */
   startOnInterests?: boolean;
   signedIn: boolean;
-  /** The signed-in customer owns the Personalized Plan (decided on the server). */
-  owner?: boolean;
+  /** The cities open to the signed-in customer (decided on the server). */
+  ownedCityIds?: readonly string[];
   /** An owner editing one of their own plans: its id and its stored answers. */
   editPlan?: { id: string; draft: PlannerDraft } | null;
   plans: PlannerPlanSummary[];
   requests: PlannerRequestSummary[];
 }) {
   const copy = usePlannerCopy();
+  /** Has at least one city. */
+  const owner = ownedCityIds.length > 0;
 
   return (
     <main className="theme-brand pb-10">
@@ -116,7 +119,7 @@ export default function PlannerPageView({
                 restoreDraft={restoreDraft}
                 startOnInterests={startOnInterests}
                 serverDraft={editPlan?.draft ?? null}
-                owner={owner}
+                ownedCityIds={ownedCityIds}
                 editPlanId={editPlan?.id ?? null}
               />
             </div>

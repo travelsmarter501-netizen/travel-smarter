@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import ScrollToTop from "../../../../components/ScrollToTop";
 import SmartPlannerV2Result from "../../../../components/smart-planner-v2/SmartPlannerV2Result";
-import { SavedPlanNav, SavedPlanNotFound } from "../../../../components/smart-planner-v2/SavedPlanNav";
+import { SavedPlanLocked, SavedPlanNav, SavedPlanNotFound } from "../../../../components/smart-planner-v2/SavedPlanNav";
+import { savedPlanLock } from "../../../../lib/commerce/cityAccess";
 import { createClient } from "../../../../../utils/supabase/server";
 import { isValidSmartPlannerV2SavedPlanRow } from "../../../../lib/planner/smartPlannerV2SavedPlans";
 import PlanPdfButton from "../../../../components/smart-planner-v2/PlanPdfButton";
@@ -62,10 +63,13 @@ export default async function SavedSmartPlanV2Page(props: PageProps<"/smart-plan
   const validRow = isValidSmartPlannerV2SavedPlanRow(row) ? row : null;
 
   if (!validRow) {
+    // Row-level security serves a plan only while its city is open to its owner (per-city purchase). Tell the owner of a kept plan why it
+    // did not open (its city, nothing else); anyone else gets the same "not found" as before.
+    const lock = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ? await savedPlanLock(user.id, id) : null;
     return (
       <main className="theme-brand pb-10">
         <div className="mx-auto w-full max-w-3xl px-5 pt-4 sm:px-8 lg:px-10">
-          <SavedPlanNotFound />
+          {lock?.state === "locked" ? <SavedPlanLocked cityId={lock.cityId} /> : <SavedPlanNotFound />}
         </div>
       </main>
     );
@@ -78,8 +82,8 @@ export default async function SavedSmartPlanV2Page(props: PageProps<"/smart-plan
   const plan = city ? applyPlanCustomizations(city, basePlan, customizations) : basePlan;
   const addOptions = city ? planAddOptions(city, basePlan, customizations, addRequestFromPreferences(validRow.preferences_json)) : undefined;
 
-  // The guide of THIS plan's city (Barcelona -> barcelona-guide, Prague -> prague-guide, Budapest -> budapest-guide, others none), shown to an owner of that guide -- bought, granted with the order, or included because
-  // the customer owns the Personalized Plan and has a plan for this city (app/lib/planCityGuides.ts).
+  // The guide of THIS plan's city (Barcelona -> barcelona-guide, Prague -> prague-guide, Budapest -> budapest-guide, others none), shown to a
+  // customer who has that guide -- as a product of its own, or because the city is open to them (app/lib/planCityGuides.ts).
   const includedGuideSlug = includedGuideSlugForDestination(validRow.destination_slug);
   const showIncludedGuide = !!includedGuideSlug && (await hasCityGuideAccess(includedGuideSlug, user.id));
 

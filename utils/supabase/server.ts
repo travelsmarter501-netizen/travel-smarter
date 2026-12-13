@@ -1,7 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { assertEnvironmentAllowed } from "../../app/lib/payments/environment";
 
 export async function createClient() {
+  // A Vercel Preview must never reach the production database (app/lib/payments/environment.ts).
+  assertEnvironmentAllowed();
   const cookieStore = await cookies();
 
   return createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {

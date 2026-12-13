@@ -42,6 +42,8 @@ type Step = 1 | 2 | 3 | 4;
 /** Selected / unselected look of every choice in the questionnaire (Rhyme-like: light fill, dark text, thin blue frame). */
 const choiceClass = (active: boolean) => `${QUIZ_CHOICE_BASE} ${quizChoiceClass(active)}`;
 
+const NO_OWNED_CITIES: readonly string[] = [];
+
 /**
  * Personalized Plan -- the free questionnaire.
  *
@@ -56,17 +58,18 @@ const choiceClass = (active: boolean) => `${QUIZ_CHOICE_BASE} ${quizChoiceClass(
 export default function PersonalizedPlanWizard({
   initialDestinationId,
   initialDraft = null,
-  owner = false,
+  ownedCityIds = NO_OWNED_CITIES,
   editPlanId = null,
   startOnInterests = false,
 }: {
   initialDestinationId?: string;
   initialDraft?: PlannerDraft | null;
   /**
-   * The signed-in customer OWNS the Personalized Plan (decided on the server). The last step then creates the plan straight away -- no
-   * checkout, no payment. The server re-checks ownership on the action itself, so this flag only chooses the button.
+   * The cities open to the signed-in customer (decided on the server; per-city purchase 2026-12-13). For one of them the last step creates
+   * the plan straight away -- no checkout, no payment; for any other city it goes to that city's checkout. The server re-checks the city on
+   * the action itself, so this list only chooses the button.
    */
-  owner?: boolean;
+  ownedCityIds?: readonly string[];
   /** An owner editing one of their plans: the same questionnaire, pre-filled, whose last step regenerates THAT plan in place. */
   editPlanId?: string | null;
   /** A restored draft opens on the interests step instead of the last one (checkout: keep every day, change the interests). */
@@ -82,6 +85,10 @@ export default function PersonalizedPlanWizard({
   const [destinationId, setDestinationId] = useState<string>(
     initialDraft?.destinationId ?? (isAvailablePlannerDestinationId(initialDestinationId) ? (initialDestinationId as string) : DEFAULT_PLANNER_DESTINATION_ID)
   );
+  /** This questionnaire ends in "Create my plan" (no payment) exactly when the selected city is one the customer has. */
+  const owner = ownedCityIds.includes(destinationId);
+  /** Show "yours" / price on the city buttons only to a customer who already has a city (and not while editing a plan, which keeps its city). */
+  const showCityStatus = ownedCityIds.length > 0 && !editPlanId;
   const [dateMode, setDateMode] = useState<DateMode>(initialDraft?.answers.dateMode ?? "flexible");
   const [durationDays, setDurationDays] = useState(initialDraft?.answers.durationDays ?? 3);
   const [arrivalDate, setArrivalDate] = useState(initialDraft?.answers.arrivalDate ?? "");
@@ -174,7 +181,7 @@ export default function PersonalizedPlanWizard({
   const answersKey = JSON.stringify([destinationId, buildAnswers()]);
   if (createError && createError.answersKey !== answersKey) setCreateError(null);
 
-  // Someone who has not bought the Personalized Plan yet: save the answers in this tab and go to the normal checkout.
+  // A city the customer does not have yet: save the answers in this tab and go to that city's checkout.
   function handleContinue() {
     if (!canContinue || accommodationStatus === null) return;
     const saved = writePlannerDraft({ destinationId, answers: buildAnswers(), accommodationStatus });
@@ -185,7 +192,7 @@ export default function PersonalizedPlanWizard({
     router.push(CHECKOUT_PERSONALIZED);
   }
 
-  // An owner: create (or, when editing, regenerate in place) the plan with no payment. Ownership is verified on the server.
+  // A city the customer has: create (or, when editing, regenerate in place) the plan with no payment. The city is verified on the server.
   // `length` (the suggested shorter trip): the same answers with that length, applied to the form too.
   async function handleCreate(length?: { durationDays: number } | { departureDate: string }) {
     if (!canContinue) return;
@@ -305,25 +312,25 @@ export default function PersonalizedPlanWizard({
                     {destination.flag} {name}
                     {isPreviewPlannerDestinationId(destination.id) && <span className="ms-2 text-xs font-semibold text-amber-700">(معاينة)</span>}
                   </span>
-                  {selected && <span aria-hidden="true">✓</span>}
+                  {/* Per-city purchase: a customer who has a city sees which ones are theirs and what another one costs. */}
+                  {showCityStatus ? (
+                    ownedCityIds.includes(destination.id) ? (
+                      <span className="shrink-0 rounded-full bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-800">{wizard.cityOwnedBadge}</span>
+                    ) : (
+                      <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-700">
+                        <TextWithPrice text={wizard.cityPriceBadge} ils={PLAN_PRICE_ILS} />
+                      </span>
+                    )
+                  ) : (
+                    selected && <span aria-hidden="true">✓</span>
+                  )}
                 </button>
               );
             })}
           </div>
           <p className="mt-2 text-xs text-slate-500">{wizard.availableNote}</p>
-          {/* The other target cities stay unavailable (nothing here can be selected): shown as small chips so they do not push the questions down.
-              2026-12-13: removed in the pre-payment review, restored on the owner's request («بدي ترجع قريبا في وين مسافر»). */}
-          <div aria-disabled="true" className="mt-4">
-            <p className="text-xs font-semibold text-slate-500">{wizard.comingSoon}</p>
-            <ul className="mt-2 flex flex-wrap gap-1.5">
-              {/* A served city closed to new requests is not "coming soon": it is simply not offered. */}
-              {PLANNER_DESTINATIONS.filter((destination) => !isServedPlannerDestinationId(destination.id)).map((destination) => (
-                <li key={destination.id} className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-500">
-                  {destination.flag} {wizard.destinationNames[destination.id] ?? destination.name}
-                </li>
-              ))}
-            </ul>
-          </div>
+          {/* 2026-12-13 (landing redesign): the «قريبًا» list of other cities was removed on the owner's request; only the cities a visitor
+              can buy are shown. */}
         </div>
       )}
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Container from "../Container";
+import { LANDING_COPY } from "../../lib/home/landingCopy";
 import { useLanguage } from "../../lib/language";
 
 // Bubble tones alternate white / pale sky, with apricot for the last one; the tail uses the same colour (text-* drives the SVG fill).
@@ -32,8 +33,9 @@ function Tail({ end, className }: { end: boolean; className: string }) {
  * without JavaScript or with reduced motion.
  */
 export default function HomeProblems() {
-  const { t } = useLanguage();
-  const copy = t.home.problems;
+  const { language } = useLanguage();
+  // Landing redesign 2026-12: three short situations (not reviews: the small note under the title says so) and the bridge line.
+  const copy = LANDING_COPY[language].problems;
 
   return (
     <section id="problems" aria-labelledby="problems-title" className="scroll-mt-20 bg-brand-deep py-8 sm:py-11">
@@ -42,6 +44,9 @@ export default function HomeProblems() {
           <h2 data-reveal id="problems-title" className="text-center text-[2.05rem] font-bold leading-tight tracking-tight text-white sm:text-[3.25rem]">
             {copy.title}
           </h2>
+          <p data-reveal className="mt-2 text-center text-sm text-on-deep/80">
+            {copy.note}
+          </p>
 
           <ul className="mt-5 flex flex-col gap-2.5 sm:mt-6 sm:gap-3">
             {copy.items.map((item, index) => {

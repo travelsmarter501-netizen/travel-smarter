@@ -34,7 +34,13 @@ export type CheckoutErrorCode =
   /** Before payment (2026-12-03): a day of the actual plan fails the server's check (Budapest 8+ days / year-end dates). No payment page. */
   | "plan_day_refused"
   /** Before payment: the accepted plan could not be stored, so a request that needs it is not sent to payment. */
-  | "plan_check_unavailable";
+  | "plan_check_unavailable"
+  /** Per-city purchase (2026-12-13): the signed-in customer already has this city. Nothing is charged; they create the plan for free. */
+  | "city_already_owned"
+  /** A guest must sign in to continue with this email. Deliberately says nothing about why (an account, or a purchase, may exist). */
+  | "sign_in_required"
+  /** Another request of the same buyer is opening the payment page for this city right now. */
+  | "checkout_in_progress";
 
 /** The failing day of a refused request (plain data, safe for the browser). */
 export type CheckoutPlanDayRefusal = { dayNumber: number; date: string | null; reason: "content" | "closed" | "food" | "schedule" | "daylight" };

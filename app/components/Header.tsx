@@ -11,6 +11,7 @@ import { IconClose, IconMenu } from "./icons";
 import { MY_PLANS_HREF } from "./home/homeOffer";
 import { useAuthStatus } from "../lib/useAuthStatus";
 import { useLanguage } from "../lib/language";
+import { LANDING_COPY } from "../lib/home/landingCopy";
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 const MENU_ITEM = `rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface pointer-coarse:py-3 ${FOCUS}`;
@@ -25,7 +26,8 @@ const MENU_ITEM = `rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-
  */
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const nav = LANDING_COPY[language].nav;
   const signedIn = useAuthStatus() === "signedIn";
   const headerRef = useRef<HTMLElement>(null);
 
@@ -45,17 +47,20 @@ export default function Header() {
     };
   }, [menuOpen]);
 
+  // Landing redesign 2026-12: the homepage sections, in page order.
   const navLinks = [
-    { label: t.nav.howItWorks, href: "/#video" },
-    { label: t.nav.price, href: "/#price" },
-    { label: t.nav.faq, href: "/#faq" },
+    { label: nav.how, href: "/#how" },
+    { label: nav.example, href: "/#example" },
+    { label: nav.price, href: "/#price" },
+    { label: nav.about, href: "/#about" },
+    { label: nav.faq, href: "/#faq" },
   ];
 
   return (
     <header ref={headerRef} className="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur-md">
       <Container className="flex h-16 items-center justify-between gap-3 md:h-20">
-        <Link href="/#video" className={`flex shrink-0 items-center rounded ${FOCUS}`}>
-          <Logo />
+        <Link href="/" aria-label="Travel Smarter" className={`flex shrink-0 items-center rounded ${FOCUS}`}>
+          <Logo wordmark />
         </Link>
 
         <button
