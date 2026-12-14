@@ -458,7 +458,7 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
       errors: {
         invalid_product: "منتج غير صالح في السلة.",
         empty_cart: "السلة فارغة.",
-        invalid_email: "أدخل بريدًا إلكترونيًا صحيحًا — بنرسل عليه تأكيد الدفع.",
+        invalid_email: "أدخل بريدًا إلكترونيًا صحيحًا: هو اللي بتفتح فيه حسابك وخطتك بعد الدفع.",
         no_product_selected: "لم يتم تحديد أي منتج للشراء.",
         already_owned: "كل المنتجات المطلوبة إما مملوكة لديك مسبقًا أو متضمنة ضمن منتج تملكه.",
         login_required: "يجب تسجيل الدخول لإتمام عملية الشراء.",
@@ -735,7 +735,7 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
       errors: {
         invalid_product: "Invalid product in your cart.",
         empty_cart: "Your cart is empty.",
-        invalid_email: "Enter a valid email address — we’ll send your payment confirmation there.",
+        invalid_email: "Enter a valid email address: it’s the one you’ll use to open your account and your plan after paying.",
         no_product_selected: "No product was selected for purchase.",
         already_owned: "All the requested products are already yours or included in a product you own.",
         login_required: "Please sign in to complete this purchase.",
@@ -1011,7 +1011,7 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
       errors: {
         invalid_product: "יש בעגלה מוצר לא תקין.",
         empty_cart: "העגלה ריקה.",
-        invalid_email: "הזינו כתובת אימייל תקינה — לשם נשלח את אישור התשלום.",
+        invalid_email: "הזינו כתובת אימייל תקינה: איתה תפתחו את החשבון ואת התוכנית אחרי התשלום.",
         no_product_selected: "לא נבחר מוצר לרכישה.",
         already_owned: "כל המוצרים שביקשתם כבר שלכם או כלולים במוצר שכבר רכשתם.",
         login_required: "התחברו כדי להשלים את הרכישה.",

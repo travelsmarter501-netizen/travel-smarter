@@ -95,7 +95,7 @@ export default function TermsOfServiceAr() {
         </p>
       </LegalSection>
 
-      <LegalSection title="9. الإلغاء والاسترجاع">
+      <LegalSection id="refund" title="9. الإلغاء والاسترجاع">
         <p>
           لا تُسترجع المشتريات عمومًا بعد منح الوصول إلى المنتج الرقمي، إلا إذا اقتضى القانون المعمول به ذلك أو إذا منعت مشكلة
           تقنية الوصول إليه.

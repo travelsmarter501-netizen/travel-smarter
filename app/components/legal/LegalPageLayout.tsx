@@ -40,9 +40,9 @@ export default function LegalPageLayout({
   );
 }
 
-export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
+export function LegalSection({ title, children, id }: { title: string; children: ReactNode; id?: string }) {
   return (
-    <section>
+    <section id={id} className={id ? "scroll-mt-24" : undefined}>
       <h2 className="text-lg font-bold text-slate-900">{title}</h2>
       <div className="mt-3 space-y-3">{children}</div>
     </section>

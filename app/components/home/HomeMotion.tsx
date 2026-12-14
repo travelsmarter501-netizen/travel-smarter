@@ -9,7 +9,9 @@ const DURATION = 0.4;
 const STAGGER = 0.1;
 
 /**
- * The homepage's scroll-linked motion (renders nothing). GSAP and ScrollTrigger are loaded with a dynamic import after the page is interactive;
+ * The homepage's scroll-linked motion (renders nothing). GSAP and ScrollTrigger are loaded with a dynamic import only after the page has
+ * loaded and the browser is idle (measured 2026-12-13: started on mount, their setup ran before the first paint on a throttled phone and held
+ * the headline back; nothing they animate is on the first screen, so waiting costs nothing visible);
  * everything they touch is already visible in the HTML, and is hidden only once this has loaded and set itself up, so content never disappears
  * when JavaScript or the import fails.
  *
@@ -29,7 +31,7 @@ export default function HomeMotion() {
     let cancelled = false;
     let revert: (() => void) | undefined;
 
-    (async () => {
+    const run = async () => {
       const [{ gsap }, { ScrollTrigger }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger")]);
       if (cancelled) return;
       gsap.registerPlugin(ScrollTrigger);
@@ -79,10 +81,22 @@ export default function HomeMotion() {
         };
       });
       revert = () => mm.revert();
-    })();
+    };
+
+    let idleHandle: number | undefined;
+    let timer: number | undefined;
+    const whenIdle = () => {
+      if ("requestIdleCallback" in window) idleHandle = window.requestIdleCallback(() => void run(), { timeout: 2500 });
+      else timer = globalThis.setTimeout(() => void run(), 1200) as unknown as number;
+    };
+    if (document.readyState === "complete") whenIdle();
+    else window.addEventListener("load", whenIdle, { once: true });
 
     return () => {
       cancelled = true;
+      window.removeEventListener("load", whenIdle);
+      if (idleHandle !== undefined) window.cancelIdleCallback(idleHandle);
+      if (timer !== undefined) globalThis.clearTimeout(timer);
       revert?.();
     };
   }, []);

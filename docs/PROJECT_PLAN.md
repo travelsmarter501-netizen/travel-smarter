@@ -1036,3 +1036,10 @@ See `docs/PRODUCT_SPEC.md` section 6: future-destination inclusion; the ₪59 re
 | 2026-11-03 | The homepage has one floating purchase button (non-owners: "اشترِ الآن" + price; owners: "أنشئ خطة جديدة"), always opening `/planner?new=1`; not used on any other page. |
 | 2026-10-31 | (Earlier) Order attribution for TikTok/Instagram is stored in the database only; no visitor tracking or public analytics. |
 | 2026-10-17 | (Earlier) The personalized plan is an unlock: pay once, then create, edit and delete plans for free (cap 30). |
+
+## New homepage, design only (branch feat/landing-design-only, 2026-12-14)
+
+- **Owner decision (2026-12-14):** publish the new homepage design now, without the per-city purchase (which waits for the payment company).
+- **What it is:** the homepage of `feat/landing-2026-12` (hero C, cities, example day, how it works, pricing, about, FAQ, footer, header and logo; ar/en/he) on top of main, with no commerce, account, planner, database or payment file. The price copy says what production sells today: one 39 ₪ payment opens planning for Barcelona, Prague and Budapest, each planned city comes with its full guide, up to 30 saved plans in total. The checkout email hint no longer promises a payment-confirmation email (there is none).
+- **Checked:** `tsc`, `eslint` on the changed files, `next build`; the production build viewed locally (Arabic at 375×812 and 1280×800, English at 1280×800): no per-city wording left, no horizontal overflow, city cards open the questionnaire with the city chosen. Emulated sizes, not a real iPhone.
+- **When the per-city purchase ships:** take the per-city copy from `feat/landing-2026-12` again (`app/lib/home/landingCopy.ts`).

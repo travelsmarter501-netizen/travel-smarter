@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Price from "../Price";
 import { useHomeAudience } from "./HomeAudience";
 import { PLAN_PRICE_ILS, START_PLAN_HREF } from "./homeOffer";
 import { useBlockingOverlay } from "./useBlockingOverlay";
 import { useLanguage } from "../../lib/language";
+import { LANDING_COPY } from "../../lib/home/landingCopy";
 
 /**
  * The homepage's floating purchase button: one solid blue pill fixed near the bottom edge (no animation).
@@ -20,18 +21,41 @@ import { useLanguage } from "../../lib/language";
  *
  * While mounted it marks <body data-home-cta>, which gives the footer extra bottom padding (globals.css) so the last footer line stays visible.
  * Mobile: nearly full width with side margins and the iPhone safe area; desktop: a restrained centered width.
+ *
+ * Landing redesign 2026-12: "Start your plan | price" (the questionnaire comes first; payment is its last step). It steps aside while
+ * another start button is on screen (every element marked data-home-cta-anchor: the hero, the example and the price ticket) and while
+ * the footer is on screen, so there are never two identical buttons in view and it never covers the footer.
  */
+function useAnotherStartInView(): boolean {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const targets = Array.from(document.querySelectorAll("[data-home-cta-anchor], footer"));
+    const inView = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) inView.add(entry.target);
+        else inView.delete(entry.target);
+      }
+      setVisible(inView.size > 0);
+    });
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, []);
+  return visible;
+}
 export default function HomeBottomCta() {
-  const { t } = useLanguage();
+  const { language } = useLanguage();
+  const cta = LANDING_COPY[language].cta;
   const { audience, resolved } = useHomeAudience();
   const overlayOpen = useBlockingOverlay();
+  const anotherInView = useAnotherStartInView();
 
   useEffect(() => {
     document.body.setAttribute("data-home-cta", "");
     return () => document.body.removeAttribute("data-home-cta");
   }, []);
 
-  if (!resolved || audience === "pending" || overlayOpen) return null;
+  if (!resolved || audience === "pending" || overlayOpen || anotherInView) return null;
   const owner = audience === "owner";
 
   return (
@@ -44,7 +68,7 @@ export default function HomeBottomCta() {
         {/* Visitors only: a soft diagonal light sweeps across the blue once every 7 s (CSS, globals.css; none with reduced motion). It sits
             under the text, inside the rounded edge, and never takes clicks. The bar is not rendered while a menu or sheet is open. */}
         {!owner && <span aria-hidden="true" className="home-cta-shine pointer-events-none absolute inset-0 -z-10" />}
-        <span>{owner ? t.home.bottomCta.owner : t.home.bottomCta.buy}</span>
+        <span>{owner ? cta.owner : cta.start}</span>
         {!owner && (
           <>
             <span aria-hidden="true" className="h-5 w-px bg-white/40" />
