@@ -141,7 +141,7 @@ const ar: LandingCopy = {
     notIncluded: "السعر لخدمة التخطيط فقط، ولا يشمل الطيران أو الإقامة أو تذاكر الأماكن.",
     start: "ابدأ خطتك",
     ownerTitle: "عندك خطة مخصصة ✓",
-    ownerBody: "بالمدن المتاحة إلك: اعمل خطة جديدة أو عدّل خططك بدون دفع إضافي. وبتقدر تفتح مدينة جديدة بأي وقت.",
+    ownerBody: "اعمل خطة جديدة أو عدّل خططك بدون دفع إضافي.",
     myPlans: "خططي",
   },
   about: {
@@ -284,7 +284,7 @@ const en: LandingCopy = {
     notIncluded: "The price covers the planning service only. Flights, accommodation and entry tickets are not included.",
     start: "Start your plan",
     ownerTitle: "You have a personal plan ✓",
-    ownerBody: "In the cities you have: create a new plan or edit your plans at no extra cost. You can open another city any time.",
+    ownerBody: "Create a new plan or edit your plans at no extra cost.",
     myPlans: "My plans",
   },
   about: {
@@ -427,7 +427,7 @@ const he: LandingCopy = {
     notIncluded: "המחיר הוא לשירות התכנון בלבד, ואינו כולל טיסות, לינה או כרטיסי כניסה.",
     start: "להתחיל את התוכנית",
     ownerTitle: "יש לכם תוכנית אישית ✓",
-    ownerBody: "בערים שפתוחות לכם: צרו תוכנית חדשה או ערכו את התוכניות שלכם בלי תשלום נוסף. אפשר לפתוח עיר נוספת בכל רגע.",
+    ownerBody: "צרו תוכנית חדשה או ערכו את התוכניות שלכם בלי תשלום נוסף.",
     myPlans: "התוכניות שלי",
   },
   about: {

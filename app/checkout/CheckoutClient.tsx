@@ -164,7 +164,7 @@ export default function CheckoutClient({
                 className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
               />
               <p className="mt-2 text-xs leading-5 text-slate-500">
-                {language === "ar" ? "سنستخدم بريدك لإرسال تفاصيل الطلب." : language === "he" ? "נשתמש באימייל שלכם כדי לשלוח את פרטי ההזמנה." : "We’ll use your email to send your order details."}
+                {language === "ar" ? "هو اللي بتفتح فيه حسابك ومشترياتك بعد الدفع." : language === "he" ? "איתו תפתחו את החשבון ואת הרכישות שלכם אחרי התשלום." : "It’s the one you’ll use to open your account and your purchases after paying."}
               </p>
             </div>
           )}
