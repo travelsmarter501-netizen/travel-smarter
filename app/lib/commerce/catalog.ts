@@ -45,7 +45,12 @@ export const PRODUCT_CONTENT_ROUTES: Record<string, string> = {
  *   - the database: create_pending_order copies products.price_ils into order_items.price_ils_at_purchase, which is NOT NULL, so an
  *     order line for a product without a price fails and the whole order rolls back.
  */
-export const INCLUDED_ONLY_PRODUCT_SLUGS: readonly string[] = [PRODUCT_SLUGS.pragueGuide, PRODUCT_SLUGS.budapestGuide];
+export const INCLUDED_ONLY_PRODUCT_SLUGS: readonly string[] = [PRODUCT_SLUGS.guide, PRODUCT_SLUGS.pragueGuide, PRODUCT_SLUGS.budapestGuide];
+/*
+ * The Barcelona guide joined this list on 2026-12-14 (owner: included with a Barcelona plan, no longer sold on its own). Unlike the other
+ * two it still has a price in the database (earlier buyers' orders keep it), so the database does NOT refuse it: the refusals above in
+ * the app are what stop a new order. Existing buyers keep their access (entitlements are unchanged).
+ */
 
 export function isIncludedOnlyProductSlug(slug: string): boolean {
   return typeof slug === "string" && INCLUDED_ONLY_PRODUCT_SLUGS.includes(slug.trim());
@@ -79,6 +84,9 @@ export function resolveCheckoutProductSlugs(input: { cartIds?: string[]; product
     const slug = CART_ID_TO_PRODUCT_SLUG[cartId];
     if (!slug) {
       throw new Error(`Unknown cart product: ${cartId}`);
+    }
+    if (isIncludedOnlyProductSlug(slug)) {
+      throw new Error(`Product is not sold on its own: ${slug}`);
     }
     slugs.push(slug);
   }
