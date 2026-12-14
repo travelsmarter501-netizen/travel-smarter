@@ -4,6 +4,7 @@ import HomeBottomCta from "./components/home/HomeBottomCta";
 import HomePricing from "./components/home/HomePricing";
 import HomeProblems from "./components/home/HomeProblems";
 import HomeMotion from "./components/home/HomeMotion";
+import HomeLogoIntro from "./components/home/HomeLogoIntro";
 import HeroC from "./components/home/landing/HeroC";
 import HomeAbout from "./components/home/landing/HomeAbout";
 import HomeHowExample from "./components/home/landing/HomeHowExample";
@@ -21,6 +22,7 @@ export default function Home() {
 
   return (
     <main className="theme-brand home-page">
+      <HomeLogoIntro />
       <HomeAudienceProvider>
         <HeroC />
         <HomeProblems />

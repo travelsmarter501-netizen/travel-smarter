@@ -1072,3 +1072,17 @@ See `docs/PRODUCT_SPEC.md` section 6: future-destination inclusion; the ₪59 re
 - **Waiting on the owner:** the Preview variables for this branch and the test database (steps: `docs/per-city-purchase-2026-12/PREVIEW_SETUP.md`, main folder); then the browser test list on the Preview; the wording of the terms sentence about access after a full refund (proposal in `PREVIEW_STAGE_REPORT.md`; the published terms are unchanged).
 - **Observation for launch:** Vercel lists no `ALLPAY_API_LOGIN` / `ALLPAY_API_KEY` for Production (read-only check 2026-12-13), so real payments cannot be created there today.
 - **Open for the owner:** approval of each production step; guest whose email is already known is asked to sign in (reveals that the email is known); refunds of the other products still leave their entitlement rows; a sentence in the terms about access after a refund; Hebrew review.
+
+## New homepage, design only (branch feat/landing-design-only, 2026-12-14)
+
+- **Owner decision (2026-12-14):** publish the new homepage design now, without the per-city purchase (which waits for the payment company).
+- **What it is:** the homepage of `feat/landing-2026-12` (hero C, cities, example day, how it works, pricing, about, FAQ, footer, header and logo; ar/en/he) on top of main, with no commerce, account, planner, database or payment file. The price copy says what production sells today: one 39 ₪ payment opens planning for Barcelona, Prague and Budapest, each planned city comes with its full guide, up to 30 saved plans in total. The checkout email hint no longer promises a payment-confirmation email (there is none).
+- **Checked:** `tsc`, `eslint` on the changed files, `next build`; the production build viewed locally (Arabic at 375×812 and 1280×800, English at 1280×800): no per-city wording left, no horizontal overflow, city cards open the questionnaire with the city chosen. Emulated sizes, not a real iPhone.
+- **Per-city copy live (2026-12-14, owner decision):** the homepage now says "39 ₪ for the city" (copy from `feat/landing-2026-12`), although production still opens every city for one payment. Accepted because production takes no payments (no provider keys) and has no real customers. **Rule:** do not switch payments on in production before the per-city purchase change ships.
+- Logo intro on arrival restored (d80f61a).
+
+## Per-city branch brought up to date with main (2026-12-14)
+
+- `main` (e06b373..3f3fbfd: design-only homepage, logo intro, per-city copy, copy fixes, Barcelona guide not sold alone) merged into
+  `feat/landing-2026-12`. Conflicts resolved toward this branch's per-city wording (true here, since the purchase is per city); the logo
+  intro, the checkout email hint and the Barcelona guide page come from main.

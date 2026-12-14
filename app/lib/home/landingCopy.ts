@@ -6,8 +6,9 @@ import type { Language } from "../homepageTranslations";
  * (Hebrew still needs a native speaker's review before it is shown; it is off in production, releaseScope.ts).
  *
  * `{price}` is replaced by the price in the visitor's currency (TextWithPrice); `{city}` by the city's name.
- * Every promise here matches what the product does today (checked in the code, 2026-12-13); the per-city wording ("39 ₪ for the city")
- * belongs to the per-city purchase change and must not go live before that change does (docs/per-city-purchase-2026-12/TECH_REPORT.md).
+ * The price wording is per city ("39 ₪ for the city"), and on this branch the purchase is per city too (city_access_grants), so every
+ * line here, including "open another city any time" for owners, is true once this branch ships. Production showed the per-city wording
+ * early (owner decision 2026-12-14) while it took no payments; payments must not be switched on before this change ships.
  */
 export type LandingCopy = {
   cityNames: Record<"barcelona" | "prague" | "budapest", string>;

@@ -1,4 +1,4 @@
-import Logo from "../Logo";
+import Image from "next/image";
 
 /**
  * Homepage logo intro: the Travel Smarter mark appears in the centre for a moment, rushes towards the viewer and vanishes, revealing the page
@@ -18,8 +18,9 @@ export default function HomeLogoIntro() {
     <>
       <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       <div aria-hidden="true" className="home-logo-intro pointer-events-none fixed inset-0 z-[100] items-center justify-center bg-white">
-        <span className="home-logo-intro-mark inline-flex">
-          <Logo size="lg" />
+        {/* The original logo (with its lettering, on white), exactly as the intro showed it before the header switched to the cut-out mark. */}
+        <span className="home-logo-intro-mark inline-flex" style={{ width: 128, height: 128 }}>
+          <Image src="/brand/logo.png.jpeg" alt="" width={128} height={128} priority className="h-full w-full object-contain" />
         </span>
       </div>
     </>
