@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { useEffect, useRef, useState } from "react";
+import { createPortal, flushSync } from "react-dom";
 import Link from "next/link";
 import Price from "../../Price";
 import HomeVideo from "../HomeVideo";
@@ -51,41 +51,55 @@ export function StartButton({ city, tone = "brand", className = "" }: { city?: L
 }
 
 /**
- * "Watch the video · 18 sec": opens the existing product video in a modal (native <dialog>). Nothing loads until it is opened (the player
- * keeps preload="none"); it never plays by itself with sound: the visitor's own tap starts it.
+ * "Watch the video · 18 sec": opens the product video in an overlay. Nothing loads until it is opened (the player keeps preload="none"); it
+ * never plays by itself with sound: the visitor's own tap starts it.
+ *
+ * A plain fixed overlay (portal to <body>), not a native <dialog>: iPhone Safari did not paint the video inside a top-layer <dialog> with a
+ * blurred backdrop (owner's iPhone, 2026-12-16: grey box at 00:00, then white). Everything happens inside the tap (iPhone Safari starts a
+ * video with sound only from the tap itself): the overlay is rendered synchronously and the video started in the same click handler.
  */
 export function VideoButton({ tone = "dark" }: { tone?: "dark" | "light" }) {
   const { copy } = useLanding();
   const [open, setOpen] = useState(false);
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
-  // Everything happens INSIDE the visitor's tap (iPhone Safari starts a video with sound only from the tap itself, not from a later
-  // effect): the dialog is rendered synchronously, shown, and the video started in the same click handler. Where showModal() is missing
-  // or fails, the dialog is opened as a plain overlay instead, so the button never does nothing.
   const openVideo = () => {
     flushSync(() => setOpen(true));
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    try {
-      if (typeof dialog.showModal === "function") dialog.showModal();
-      else dialog.setAttribute("open", "");
-    } catch {
-      dialog.setAttribute("open", "");
-    }
-    dialog.querySelector("video")?.play().catch(() => {});
+    overlayRef.current?.querySelector("video")?.play().catch(() => {});
+    closeRef.current?.focus({ preventScroll: true });
   };
 
-  // Every way out (the close button, Escape, a tap outside) goes through here: unmounting the dialog also stops the video. The native
-  // "close" event is not relied on (some browsers deliver it late or not at all).
+  // Unmounting the overlay also stops the video. Focus goes back to the button that opened it.
   const close = () => {
-    const dialog = dialogRef.current;
-    if (dialog && typeof dialog.close === "function") dialog.close();
     setOpen(false);
+    triggerRef.current?.focus({ preventScroll: true });
   };
+
+  // While open: Escape closes, and the page behind does not scroll.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        triggerRef.current?.focus({ preventScroll: true });
+      }
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   return (
     <>
       <button
+        ref={triggerRef}
         type="button"
         onClick={openVideo}
         className={`inline-flex min-h-11 items-center gap-2.5 rounded-full px-2 py-1.5 text-sm font-semibold transition-colors ${tone === "light" ? "text-white hover:text-sky-surface" : "text-brand hover:text-brand-strong"} ${FOCUS}`}
@@ -98,40 +112,33 @@ export function VideoButton({ tone = "dark" }: { tone?: "dark" | "light" }) {
         {copy.cta.video}
       </button>
 
-      {open && (
-        <dialog
-          ref={dialogRef}
-          role="dialog"
-          aria-modal="true"
-          aria-label={copy.cta.videoTitle}
-          onCancel={(event) => {
-            event.preventDefault();
-            close();
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              event.preventDefault();
-              close();
-            }
-          }}
-          onClick={(event) => {
-            if (event.target === dialogRef.current) close();
-          }}
-          className="fixed inset-0 z-[60] m-auto h-fit w-[min(22rem,calc(100vw-2rem))] overflow-visible bg-transparent p-0 backdrop:bg-brand-deep/80 backdrop:backdrop-blur-sm"
-        >
-          <div className="relative">
-            <button
-              type="button"
-              onClick={close}
-              aria-label={copy.cta.videoClose}
-              className={`absolute -top-12 end-0 flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow ${FOCUS}`}
-            >
-              <IconClose className="h-5 w-5" />
-            </button>
-            <HomeVideo />
-          </div>
-        </dialog>
-      )}
+      {open &&
+        createPortal(
+          <div
+            ref={overlayRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={copy.cta.videoTitle}
+            onClick={(event) => {
+              if (event.target === event.currentTarget) close();
+            }}
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-brand-deep/85 p-4"
+          >
+            <div className="relative w-[min(22rem,calc(100vw-2rem))] pt-12">
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={close}
+                aria-label={copy.cta.videoClose}
+                className={`absolute top-0 end-0 flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink shadow ${FOCUS}`}
+              >
+                <IconClose className="h-5 w-5" />
+              </button>
+              <HomeVideo />
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
