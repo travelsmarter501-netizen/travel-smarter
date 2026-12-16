@@ -7,7 +7,7 @@
  * places, all fed from app/lib/commerce/pricing.ts. This script fails (exit 1) if any of these ever drift apart:
  *   - the newest price migration  <->  pricing.ts launch prices
  *   - pricing.ts  <->  the homepage catalog (both languages), Barcelona's destination entry and the four product data files
- *   - and it proves the old "reference" prices cannot reach payment code: none of the order / Allpay / webhook / fulfilment files imports pricing.ts.
+ *   - and it proves the old "reference" prices cannot reach payment code: none of the order / payment / fulfilment files imports pricing.ts.
  */
 import fs from "fs";
 import { PRODUCT_PRICES_ILS, type PricedCartId } from "./pricing";
@@ -69,14 +69,12 @@ const paymentFiles = [
   "app/lib/orders.ts",
   "app/checkout/actions.ts",
   "app/checkout/quote.ts",
-  "app/lib/allpay/createPayment.ts",
-  "app/lib/allpay/config.ts",
-  "app/lib/allpay/sign.ts",
+  "app/lib/payments/provider.ts",
+  "app/lib/payments/mock.ts",
   "app/lib/commerce/fulfillPaidOrder.ts",
   "app/lib/commerce/bundles.ts",
   "app/lib/commerce/personalizedPlan.ts",
   "app/planner/actions.ts",
-  "app/api/allpay/webhook/route.ts",
 ];
 for (const file of paymentFiles) {
   const text = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";

@@ -34,7 +34,7 @@ function clientProfile(user: { email?: string | null; user_metadata?: Record<str
  *   the start and the verified webhook grants the entitlement directly. `input.email` is ignored.
  * - Guest: an email is required (receipt/contact only -- never proof of ownership). The order has no
  *   owner; a one-time claim token is generated here, only its hash is stored, and the buyer returns
- *   from Allpay to /claim-purchase?token=... to attach the paid order to an account.
+ *   from the payment provider to /claim-purchase?token=... to attach the paid order to an account.
  *
  * Prices and product metadata are never read from the browser: only cart ids / known slugs come in,
  * and the database computes the total.
@@ -92,7 +92,7 @@ export async function startCartCheckout(input: { cartIds?: string[]; productSlug
   return result;
 }
 
-export async function startCustomPlanAllpayCheckout(requestId: string): Promise<StartCheckoutResult> {
+export async function startCustomPlanCheckout(requestId: string): Promise<StartCheckoutResult> {
   const supabase = await createClient();
   const {
     data: { user },

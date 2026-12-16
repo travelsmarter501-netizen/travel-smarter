@@ -89,14 +89,14 @@ async function openCityPaymentPage(orderId: string, client: { name?: string | nu
     await releaseCityCheckout(orderId);
     return result;
   }
-  // How long the page stays payable is the provider's fact: an Allpay page lives a week; the test provider's page 30 minutes.
+  // How long the page stays payable is the provider's fact: the default is a week; the test provider's page 30 minutes.
   const stored = await recordPaymentSession(orderId, result.provider, result.paymentUrl, result.provider === "mock" ? 30 : undefined);
   return { ok: true, paymentUrl: stored ?? result.paymentUrl, orderId };
 }
 
 /**
  * Buying a city (per-city purchase, owner decision 2026-12-13): 39 ILS for ONE city = its personalized plans + its full guide.
- *   questionnaire (free, nothing generated) -> review -> THIS action -> Allpay -> ... -> generatePersonalizedPlanAction.
+ *   questionnaire (free, nothing generated) -> review -> THIS action -> payment page -> ... -> generatePersonalizedPlanAction.
  *
  * The browser sends only its raw questionnaire answers (and, for a guest, an email). Everything else is decided here and in the database:
  * the answers are re-validated and rebuilt from an allow-list, the city is checked against the server's list, and create_city_plan_order

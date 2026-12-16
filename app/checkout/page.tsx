@@ -7,8 +7,7 @@ import { ownedCityIds } from "../lib/commerce/cityAccess";
 import { pendingClaimState } from "../claim-purchase/pendingClaimStatus";
 import { isComplimentaryUser } from "../lib/commerce/complimentary";
 import { isSellableProductSlug } from "../lib/commerce/catalog";
-import { getAllpayMode } from "../lib/allpay/config";
-import { activePaymentProvider } from "../lib/payments/provider";
+import { activePaymentProvider, paymentsAvailable, PAYMENTS_PAUSED_AR } from "../lib/payments/provider";
 import { createClient } from "../../utils/supabase/server";
 
 // The Personalized Plan check before payment builds the plan on the server, and a refused request also looks for the longest length that
@@ -24,8 +23,8 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   // (checkout itself fails closed in that case).
   let testMode = false;
   try {
-    // The test-only mock provider (never on production) is "no real payment" by definition; otherwise Allpay's own mode decides.
-    testMode = activePaymentProvider() === "mock" || getAllpayMode() === "test";
+    // The test-only mock provider (never on production) is "no real payment" by definition.
+    testMode = activePaymentProvider() === "mock";
   } catch {
     testMode = false;
   }
@@ -48,6 +47,11 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
     return (
       <main className="theme-brand py-10">
         <Container className="max-w-lg">
+          {!paymentsAvailable() && (
+            <p role="status" className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold leading-6 text-amber-900">
+              {PAYMENTS_PAUSED_AR}
+            </p>
+          )}
           <PersonalizedPlanCheckout
             testMode={testMode}
             signedIn={!!user}
@@ -64,6 +68,11 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   return (
     <main className="py-10">
       <Container className="max-w-lg">
+        {!paymentsAvailable() && (
+          <p role="status" className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold leading-6 text-amber-900">
+            {PAYMENTS_PAUSED_AR}
+          </p>
+        )}
         <CheckoutClient extraProductSlug={extraProductSlug} testMode={testMode} signedIn={!!user} />
       </Container>
     </main>

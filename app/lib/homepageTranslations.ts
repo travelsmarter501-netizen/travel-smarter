@@ -179,11 +179,11 @@ export type HomepageCopy = {
     /** Shown when the browser will not let us save the cart (blocked storage): it works for this visit only. */
     sessionOnly: string;
   };
-  /** Checkout page chrome (title, pay button, Allpay test-mode wording). */
+  /** Checkout page chrome (title, pay button, test-mode wording). */
   checkout: {
     title: string;
     payButton: string;
-    /** Shown instead of payButton while ALLPAY_MODE=test. */
+    /** Shown instead of payButton while the test payment provider is used. */
     payButtonTest: string;
     /** Under the pay button: "{terms}" and "{privacy}" become links to the legal pages. */
     consent: string;

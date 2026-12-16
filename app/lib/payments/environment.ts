@@ -33,7 +33,6 @@ export function environmentProblem(): string | null {
   if (env === "preview") {
     if (!url) return "This Preview has no NEXT_PUBLIC_SUPABASE_URL. A Preview needs its own TEST Supabase project (set the variables for the Preview environment).";
     if (isProductionDatabaseUrl(url)) return "This Preview is configured with the PRODUCTION database. A Preview must use a separate TEST Supabase project.";
-    if ((process.env.ALLPAY_MODE ?? "").trim() === "live") return "ALLPAY_MODE=live is set on a Preview. Real payments are only allowed on Vercel Production.";
   }
   return null;
 }

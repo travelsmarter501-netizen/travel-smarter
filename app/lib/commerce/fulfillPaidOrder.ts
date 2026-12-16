@@ -39,7 +39,7 @@ export async function settlePaidOrder(params: {
   orderId: string;
   amount: unknown;
   currency: unknown;
-  /** Which provider verified the payment ("allpay", "mock", later "grow"). Stored with the order and in the notification log. */
+  /** Which provider verified the payment ("mock" in tests, later "grow"; "allpay" on orders paid before 2026-12-16). Stored with the order and in the notification log. */
   provider: string;
   /** The provider's own id of the payment, when it sends one: the same id twice is the same payment. */
   providerRef?: string | null;
@@ -92,11 +92,6 @@ export async function settlePaidOrder(params: {
   return { ok: true, duplicate: outcome === "duplicate" };
 }
 
-/** The Allpay webhook's entry (unchanged behaviour). */
-export function fulfillPaidAllpayOrder(params: { orderId: string; amount: unknown; currency: unknown }) {
-  return settlePaidOrder({ ...params, provider: "allpay" });
-}
-
 async function grantOrderEntitlements(serviceRole: ReturnType<typeof createServiceRoleClient>, order: OrderRow, provider: string): Promise<boolean> {
   // Guest order: nothing to grant until it is claimed by an authenticated user. Never write a
   // null user_id (and never guess an owner from an email).
@@ -136,21 +131,12 @@ async function grantOrderEntitlements(serviceRole: ReturnType<typeof createServi
   // Included guides: "+ Barcelona Guide" Ready Plan bundles, and the city guide of a Personalized Plan of the earlier offer (no-op for every
   // other order; a per-city purchase gets its guide through the city grant).
   if (!(await recordBundledGuideEntitlement(serviceRole, { userId: order.user_id, orderId: order.id }))) {
-    console.error("[allpay] bundled guide entitlement could not be recorded (webhook will be retried)");
+    console.error("[payments] bundled guide entitlement could not be recorded (webhook will be retried)");
     return false;
   }
 
   await serviceRole.from("custom_plan_requests").update({ status: "paid" }).eq("order_id", order.id).eq("status", "pending_payment");
   return true;
-}
-
-/**
- * A chargeback notification (Allpay sends it to the same webhook, marked by `type`). Only a FULL reversal removes the access of that
- * order (owner decision 2026-12-13); a reverted chargeback gives it back. Decided and logged in the database (record_provider_reversal).
- */
-export function recordAllpayReversal(params: { orderId: string; kind: "chargeback" | "chargeback_revert"; orderState: unknown; amount: unknown }) {
-  // Allpay's order states (1 nothing taken back, 3 fully, 4 partly) are the same numbers as this site's neutral codes.
-  return recordProviderReversal({ ...params, provider: "allpay" });
 }
 
 /**

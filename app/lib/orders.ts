@@ -10,7 +10,7 @@ import type { CheckoutErrorCode } from "./commerce/checkoutErrors";
  * Commerce Foundation V1 -- order domain helpers.
  *
  * Creates `pending` orders (zero product access on their own) and reads a user's own orders.
- * Entitlements are granted only from the verified Allpay webhook (app/api/allpay/webhook).
+ * Entitlements are granted only from the verified payment notification (lib/commerce/fulfillPaidOrder.ts).
  *
  * Every read/write here derives the current user from the verified session
  * (`supabase.auth.getUser()`), never from a caller-supplied id -- the same trust boundary
@@ -290,7 +290,7 @@ export async function createPendingOrder(productSlugs: string[]): Promise<Create
  *
  * - Prices still come only from the database (the RPC sums products.price_ils itself).
  * - Only the SHA-256 hash of the claim token is persisted (the caller keeps the plaintext for the
- *   Allpay success URL). The order grants nothing and is unclaimable until the verified webhook marks
+ *   payment provider's success URL). The order grants nothing and is unclaimable until the verified webhook marks
  *   it paid.
  * - No already-owned exclusion: a guest has no verified identity yet. Duplicates are harmless at
  *   claim time (entitlements are inserted ON CONFLICT DO NOTHING).

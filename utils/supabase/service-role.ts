@@ -9,7 +9,7 @@ import { assertEnvironmentAllowed } from "../../app/lib/payments/environment";
  * `supabase.auth.getUser()` on the normal session-bound client from utils/supabase/server.ts).
  *
  * Reserved for genuinely trusted, backend-only operations that a real user session cannot
- * perform under RLS -- `create_pending_order` (see app/lib/orders.ts) and the Allpay webhook
+ * perform under RLS -- `create_pending_order` (see app/lib/orders.ts) and the payment notification
  * fulfillment path. It is never a shortcut
  * for "make development easier" -- see the Commerce Foundation V1 task's explicit rule against
  * permissive client-write policies, which this client exists to avoid ever needing.

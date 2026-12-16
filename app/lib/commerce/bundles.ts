@@ -22,7 +22,7 @@ const CITY_OFFER_TERMS = "plan_city_v1";
  *
  * It is called from the three places entitlements are created from a paid order, so a signed-in purchase and a claimed guest purchase end
  * with the identical set:
- *   - the verified Allpay webhook (fulfillPaidOrder.ts), for an order that already has an owner;
+ *   - the verified payment notification (fulfillPaidOrder.ts), for an order that already has an owner;
  *   - the guest claim (claim-purchase/actions.ts), for the order the authenticated user just claimed (or re-opened);
  *   - the verified-email recovery (recoverGuestPurchases.ts), for each order it just claimed, and its retry pass for claimed orders whose
  *     guide was never recorded (retryIncludedGuidesForClaimedOrders below).
@@ -30,12 +30,12 @@ const CITY_OFFER_TERMS = "plan_city_v1";
  * Rules: it grants only for an order that is PAID and OWNED by `userId` -- re-checked here from the order row itself, so a refunded (or
  * otherwise no longer paid) order re-opened through the claim page grants nothing. Each guide is granted at most ONCE per order: the grant
  * is recorded in public.included_guide_grants (order, guide), and a recorded guide is never granted again BY THAT ORDER, so deleting the
- * entitlement on purpose is final for the orders that already granted it; a NEW eligible paid order (no record) grants it again. The rows are inserted with the same (user_id, product_id) upsert-ignore the other entitlements use (source 'allpay',
+ * entitlement on purpose is final for the orders that already granted it; a NEW eligible paid order (no record) grants it again. The rows are inserted with the same (user_id, product_id) upsert-ignore the other entitlements use (source 'purchase'; rows written before 2026-12-16 say 'allpay',
  * payment_reference = order id), so a pre-existing guide entitlement (e.g. an earlier direct purchase) is harmless. No price, order total or
  * order_items row is touched.
  *
  * Returns false on any database error -- including a guide product row that does not exist yet -- so the caller can retry (the webhook then
- * answers 500 and Allpay redelivers; the redelivery goes through the idempotent "already paid" path and calls this again). Returns true when
+ * answers 500 and the provider redelivers; the redelivery goes through the idempotent "already paid" path and calls this again). Returns true when
  * there is nothing to grant.
  */
 export async function recordBundledGuideEntitlement(serviceRole: ServiceRole, params: { userId: string; orderId: string }): Promise<boolean> {
@@ -92,7 +92,7 @@ export async function recordBundledGuideEntitlement(serviceRole: ServiceRole, pa
   // Entitlement first, record second: if the record fails the next attempt re-runs the (idempotent) entitlement upsert and records it;
   // if the entitlement fails nothing is recorded, so the next attempt grants it.
   const { error } = await serviceRole.from("user_entitlements").upsert(
-    toGrant.map((guide) => ({ user_id: params.userId, product_id: guide.id, source: "allpay", payment_reference: params.orderId })),
+    toGrant.map((guide) => ({ user_id: params.userId, product_id: guide.id, source: "purchase", payment_reference: params.orderId })),
     { onConflict: "user_id,product_id", ignoreDuplicates: true }
   );
   if (error) return false;

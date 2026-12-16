@@ -89,7 +89,7 @@ export async function beginCityCheckout(params: {
   return { state: data.state as CityCheckoutState, orderId: data.order_id, paymentUrl: data.payment_url };
 }
 
-/** How long a stored payment page is treated as open. Allpay keeps a payment page for one week by default. */
+/** How long a stored payment page is treated as open. Default one week; a provider whose pages expire sooner passes its own lifetime. */
 const PAYMENT_SESSION_DAYS = 7;
 
 /**

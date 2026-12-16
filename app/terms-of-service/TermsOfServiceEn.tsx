@@ -79,7 +79,7 @@ export default function TermsOfServiceEn() {
           order is the price shown at checkout when you place it.
         </p>
         <p>
-          Payments are processed by third-party payment providers such as Allpay, on the provider’s own secure payment
+          Payments are processed by a licensed third-party payment provider, on the provider’s own secure payment
           page. Travel Smarter does not store your full card details. By paying you also agree to the payment provider’s
           terms. Your order is completed only after the payment provider confirms the payment to us.
         </p>

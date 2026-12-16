@@ -9,14 +9,14 @@ import { normalizeAttribution } from "../attributionTag";
  *
  * How it is kept safe and reliable:
  *   - The tag is re-validated here against the closed list in lib/attributionTag.ts; the browser's copy is never trusted.
- *   - The insert is started right after the order exists and runs WHILE the Allpay payment page is being created, so in the normal case it
- *     has finished before the checkout has anything to wait for. Nothing waits for it on the way to Allpay.
+ *   - The insert is started right after the order exists and runs WHILE the payment page is being created, so in the normal case it
+ *     has finished before the checkout has anything to wait for. Nothing waits for it on the way to the payment page.
  *   - It has its own hard time limit (aborted after ATTRIBUTION_TIMEOUT_MS) and never rejects: every failure -- a missing table, a database
  *     error, a timeout, a missing env var -- is logged as a short code only (no order id, no tag) and swallowed.
- *   - After the Allpay result is ready, finishAttribution() waits at most a short moment for the write; if it is still running it is handed
+ *   - After the payment-page result is ready, finishAttribution() waits at most a short moment for the write; if it is still running it is handed
  *     to Next's after() so the platform keeps the function alive until it settles, and the checkout response goes out immediately.
  *   - It writes only to its own table, insert-once (primary key = order id). It reads or changes nothing else: orders, prices, entitlements
- *     and the Allpay verification are not touched.
+ *     and the payment verification are not touched.
  */
 const ATTRIBUTION_TIMEOUT_MS = 1500;
 const MAX_WAIT_AFTER_PAYMENT_PAGE_MS = 250;

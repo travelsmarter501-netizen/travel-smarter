@@ -14,7 +14,7 @@ import { createClient } from "../../utils/supabase/server";
  *
  * Per-city purchase (owner decision 2026-12-13): ₪39 opens ONE city (its plans + its guide). This page is decided on the server from the
  * database (never from a stale browser draft):
- *   - someone with no city sees the free questionnaire; its last step goes to /checkout?plan=personalized (summary + Allpay button);
+ *   - someone with no city sees the free questionnaire; its last step goes to /checkout?plan=personalized (summary + pay button);
  *   - a customer with at least one city lands on "My Personalized Plans" (Open / Edit / Delete, plus "Create a new plan"); "Create a new
  *     plan" (?new=1) and "Edit plan" (?editPlan=<id>) open the questionnaire. For a city they HAVE it ends in "Create my plan" / "Update my
  *     plan" -- no checkout; for a city they do not have it ends in the checkout for that city. The server re-checks the city on both paths;

@@ -2,7 +2,7 @@
 
 # Travel Smarter — project instructions
 
-Arabic-first (RTL, English supported) travel-planning website. Next.js 16 (App Router, `proxy.ts`), TypeScript, Tailwind, Supabase (auth + Postgres), Allpay payments, deployed on Vercel from `main` (https://travelsmarters.com). Read `AGENTS.md` first: this Next.js version differs from older ones, so check `node_modules/next/dist/docs/` before writing framework code.
+Arabic-first (RTL, English supported) travel-planning website. Next.js 16 (App Router, `proxy.ts`), TypeScript, Tailwind, Supabase (auth + Postgres), payments through one provider module (`app/lib/payments/provider.ts`: no real provider since 2026-12-16, Grow planned), deployed on Vercel from `main` (https://travelsmarters.com). Read `AGENTS.md` first: this Next.js version differs from older ones, so check `node_modules/next/dist/docs/` before writing framework code.
 
 ## Where things are documented
 
@@ -20,7 +20,7 @@ The public presentation sells ONE product: a personalized travel itinerary (₪3
 - Keep each task inside the phase and scope the user asked for. Do not fix unrelated things on the way; report them instead.
 - Preserve unrelated uncommitted work. Check `git status` first.
 - Never print or store secrets, environment values, or customer data (emails, ids, claim tokens). Production checks are read-only unless the user explicitly says otherwise.
-- **Protected areas.** Changes to payments (Allpay), the webhook, prices, authentication, entitlements, database schema/RLS, or existing purchase access need an explicit task that describes the intended change. Never alter them as incidental cleanup. Existing buyers must keep access to everything they bought.
+- **Protected areas.** Changes to payments (the provider module and any webhook), prices, authentication, entitlements, database schema/RLS, or existing purchase access need an explicit task that describes the intended change. Never alter them as incidental cleanup. Existing buyers must keep access to everything they bought.
 - Database changes ship as migrations in `supabase/migrations/`. The user applies migrations themselves; never run them. `supabase/dry-run/` and `supabase/verify/` are untracked working files: never commit them.
 - Commit or push only when asked. When asked, commit exact files only and end commit messages with the `Co-Authored-By` line given in the session context. Pushing to `main` deploys to production through Vercel.
 - Verify with the checks that fit the change (`npx tsc --noEmit`, `npm run lint`, production build, targeted tests) and report only what was actually verified. For visual changes use the app preview to inspect mobile and desktop, Arabic RTL, and English where supported, and state the limits (an emulated viewport is not real Safari or a real iPhone).
@@ -32,5 +32,5 @@ The public presentation sells ONE product: a personalized travel itinerary (₪3
 - The real project folder is `C:\Users\user\OneDrive\שולחן העבודה\travel-planner` (Hebrew "ש"). A look-alike folder whose name uses an Arabic letter exists; never edit anything there.
 - There is no test suite in the repository, and `npm test` does not exist. Existing checks are `tsc`, `eslint`, and `next build`. Older ad-hoc test harnesses lived outside the repo and are gone.
 - Standard commands: `npm run dev`, `npm run build`, `npm run lint`. The preview server is defined in `.claude/launch.json`.
-- Allpay mode comes from `ALLPAY_MODE`; `live` is only permitted on the Vercel Production environment (`app/lib/allpay/config.ts`), and production appears to run live. Never create real orders or payments while testing.
+- The owner stopped working with Allpay on 2026-12-16 and its integration was removed: until a new provider is connected, checkout shows that payments are paused. The test-only mock provider (`PAYMENT_PROVIDER=mock`) never runs on Vercel Production or against the production database (`app/lib/payments/environment.ts`). Never create real orders or payments while testing.
 - **Production Supabase project: `glxdwkcsngpvlmdkiklr`** (the project the deployed site is built with, checked 2026-11-29 from the live bundle and a signed-in session). Before the owner runs any production migration or SQL, the instructions must name this full ref, and the SQL editor URL must contain `/project/glxdwkcsngpvlmdkiklr/`. Any other ref is a preview/test project: on 2026-11-29 the Prague guide migration was first run in another project by mistake. If the site ever moves project, re-check the ref from the deployed bundle and update this line.
