@@ -10,7 +10,7 @@ import { useLanguage } from "../../lib/language";
  * has the aspect of the site area alone (rows 151-781 of 848, 384x630) and the video is cropped to it with object-position. The poster is a
  * frame of that same area (14 s, a Prague plan day).
  */
-export const HOME_VIDEO_SRC = "/video/home-video-2026-12-13-music.mp4";
+export const HOME_VIDEO_SRC = "/video/home-video-2026-12-16.mp4";
 export const HOME_VIDEO_POSTER = "/video/home-video-poster.jpg";
 
 const noopSubscribe = () => () => {};
