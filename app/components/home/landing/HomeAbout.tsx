@@ -1,6 +1,7 @@
 "use client";
 
 import Container from "../../Container";
+import SocialLinks from "../../SocialLinks";
 import { BUSINESS_CONTACT } from "../../../lib/businessInfo";
 import { FOCUS, useLanding } from "./HeroShared";
 
@@ -37,6 +38,10 @@ export default function HomeAbout() {
                 {BUSINESS_CONTACT.email}
               </a>
             </p>
+            <div className="mt-3 flex items-center justify-center gap-3 md:justify-start">
+              <span className="text-sm text-ink">{about.follow}</span>
+              <SocialLinks />
+            </div>
           </div>
         </div>
       </Container>

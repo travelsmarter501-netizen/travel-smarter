@@ -51,9 +51,9 @@ export type LandingCopy = {
     ownerBody: string;
     myPlans: string;
   };
-  about: { title: string; stampNumber: string; stampLabel: string; paragraphs: string[]; contact: string };
+  about: { title: string; stampNumber: string; stampLabel: string; paragraphs: string[]; contact: string; follow: string };
   faq: { title: string; items: { question: string; answer: string }[]; refundLink: string; more: string };
-  footer: { slogan: string; contact: string; refund: string; nav: string };
+  footer: { slogan: string; contact: string; refund: string; nav: string; follow: string };
   nav: { how: string; example: string; price: string; about: string; faq: string };
 };
 
@@ -153,6 +153,7 @@ const ar: LandingCopy = {
       "من هون إجت الفكرة: نرتّبلك سفرتك حسب اهتماماتك، وإنت تستمتع بكل يوم فيها.",
     ],
     contact: "عندك سؤال؟ احكيلنا:",
+    follow: "تابعنا:",
   },
   faq: {
     title: "أسئلة قبل ما تبدأ",
@@ -196,7 +197,7 @@ const ar: LandingCopy = {
     refundLink: "سياسة الاسترجاع كاملة",
     more: "ما لقيت جوابك؟ راسلنا:",
   },
-  footer: { slogan: "خطّط أقل، واستمتع أكثر", contact: "تواصل معنا", refund: "سياسة الاسترجاع", nav: "روابط الموقع" },
+  footer: { slogan: "خطّط أقل، واستمتع أكثر", contact: "تواصل معنا", refund: "سياسة الاسترجاع", nav: "روابط الموقع", follow: "تابعنا" },
   nav: { how: "كيف بتشتغل", example: "مثال مجاني", price: "السعر", about: "مين إحنا", faq: "أسئلة" },
 };
 
@@ -296,6 +297,7 @@ const en: LandingCopy = {
       "That's where the idea came from: we plan your trip around what you enjoy, so you can enjoy every day of it.",
     ],
     contact: "Got a question? Write to us:",
+    follow: "Follow us:",
   },
   faq: {
     title: "Questions before you start",
@@ -339,7 +341,7 @@ const en: LandingCopy = {
     refundLink: "Full refund policy",
     more: "Didn't find your answer? Write to us:",
   },
-  footer: { slogan: "Plan less, enjoy more", contact: "Contact us", refund: "Refund policy", nav: "Site links" },
+  footer: { slogan: "Plan less, enjoy more", contact: "Contact us", refund: "Refund policy", nav: "Site links", follow: "Follow us" },
   nav: { how: "How it works", example: "Free example", price: "Price", about: "Who we are", faq: "Questions" },
 };
 
@@ -439,6 +441,7 @@ const he: LandingCopy = {
       "משם הגיע הרעיון: אנחנו מסדרים לכם את הטיול לפי מה שאתם אוהבים, ואתם נהנים מכל יום בו.",
     ],
     contact: "יש לכם שאלה? כתבו לנו:",
+    follow: "עקבו אחרינו:",
   },
   faq: {
     title: "שאלות לפני שמתחילים",
@@ -482,7 +485,7 @@ const he: LandingCopy = {
     refundLink: "מדיניות ההחזרים המלאה",
     more: "לא מצאתם תשובה? כתבו לנו:",
   },
-  footer: { slogan: "פחות תכנון, יותר הנאה", contact: "צרו קשר", refund: "מדיניות החזרים", nav: "קישורים באתר" },
+  footer: { slogan: "פחות תכנון, יותר הנאה", contact: "צרו קשר", refund: "מדיניות החזרים", nav: "קישורים באתר", follow: "עקבו אחרינו" },
   nav: { how: "איך זה עובד", example: "דוגמה בחינם", price: "מחיר", about: "מי אנחנו", faq: "שאלות" },
 };
 

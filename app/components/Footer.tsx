@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Container from "./Container";
 import Logo from "./Logo";
+import SocialLinks from "./SocialLinks";
 import { useLanguage } from "../lib/language";
 import { BUSINESS_CONTACT } from "../lib/businessInfo";
 import { LANDING_COPY } from "../lib/home/landingCopy";
@@ -12,7 +13,7 @@ const LINK = "rounded text-sm text-muted transition-colors hover:text-brand focu
 /**
  * Footer on every page (landing redesign 2026-12): the logo and the slogan, how to reach us (the support email, shown on every page now), the
  * account link, the legal pages (privacy, terms, the refund section of the terms), the photo credits page and the copyright line.
- * Social links are added only when the owner gives the real accounts. (`id="contact"` is kept for older links.)
+ * The brand's Instagram and TikTok (owner's accounts, 2026-12-16) sit under the email. (`id="contact"` is kept for older links.)
  */
 export default function Footer() {
   const { t, language } = useLanguage();
@@ -30,6 +31,10 @@ export default function Footer() {
               {BUSINESS_CONTACT.email}
             </a>
           </p>
+          <div className="mt-1 flex items-center gap-3">
+            <span className="text-sm text-ink">{copy.follow}</span>
+            <SocialLinks />
+          </div>
         </div>
         <nav aria-label={copy.nav} className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 sm:max-w-md sm:justify-end">
           <Link href="/account" className={LINK}>

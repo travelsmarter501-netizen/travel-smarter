@@ -11,4 +11,10 @@ export const BUSINESS_CONTACT = {
   email: "travelsmarter501@gmail.com",
 } as const;
 
+/** The brand's own social accounts (given by the owner on 2026-12-16), shown in the footer and the "Who we are" section. */
+export const BUSINESS_SOCIAL = {
+  instagram: "https://www.instagram.com/travel.smarter0",
+  tiktok: "https://www.tiktok.com/@travelsmarter2",
+} as const;
+
 export const BUSINESS_ADDRESS = "Israel";
