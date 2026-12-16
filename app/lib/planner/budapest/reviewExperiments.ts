@@ -5,7 +5,7 @@
  * - On only when PLANNER_REVIEW_EXPERIMENTS is exactly "on" (a server-side variable: never NEXT_PUBLIC, so a browser bundle reads it
  *   as unset). Unset, misspelled, anything else: off.
  * - Always off on the Vercel Production environment (VERCEL_ENV === "production"), whatever the variable says, so an env file copied
- *   there cannot switch it on. The same pattern as ALLPAY_MODE=live (app/lib/allpay/config.ts), the other way round.
+ *   there cannot switch it on. The same pattern as a production-only payment setting, the other way round.
  * - A test module may still pass the options explicitly (budapestModuleWith, review tools); an explicit option wins over the gate.
  *
  * Local use: `.env.development.local` (dev server) or the variable on the command line of a review tool.

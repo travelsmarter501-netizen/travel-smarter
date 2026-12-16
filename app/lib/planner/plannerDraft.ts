@@ -6,7 +6,7 @@ import { normalizePersonalizedAnswers, type PersonalizedPlanAnswers } from "./pe
  * The questionnaire's last button saves the customer's raw answers in THIS tab's session storage (never in the URL,
  * never sent anywhere yet) and opens /checkout?plan=personalized. The checkout page reads them back only to SHOW a
  * summary and to send them to startPersonalizedPlanCheckout when the customer presses pay -- that server action
- * re-validates and re-builds the answers from an allow-list and stores them with the order before Allpay. The draft is
+ * re-validates and re-builds the answers from an allow-list and stores them with the order before payment. The draft is
  * therefore display input only: it is never trusted, never an authorization, and nothing is stored on the server until
  * the customer pays (or at least presses the pay button).
  *

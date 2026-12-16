@@ -23,6 +23,8 @@ export type CheckoutErrorCode =
   | "order_items_failed"
   | "payment_page_failed"
   | "payment_setup_failed"
+  /** No payment provider is connected (2026-12-16): checkout stops before any order; nothing is charged. */
+  | "payments_paused"
   /** The Personalized Plan can only be bought through /planner (questionnaire first), never from the cart/checkout. */
   | "planner_answers_required"
   /** The submitted questionnaire answers failed server-side validation. */

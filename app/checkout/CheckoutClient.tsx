@@ -137,7 +137,7 @@ export default function CheckoutClient({
             <div className="mt-5 rounded-2xl bg-slate-50 px-4 py-3">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm font-semibold text-slate-700">{t.pricing.amountToPay}</span>
-                {/* Always in shekels: that is the currency Allpay charges, whatever display currency is selected. */}
+                {/* Always in shekels: that is the currency the payment provider charges, whatever display currency is selected. */}
                 <span dir="ltr" className="text-2xl font-extrabold text-slate-900">
                   {formatPrice(amountToPay, "ILS")}
                 </span>

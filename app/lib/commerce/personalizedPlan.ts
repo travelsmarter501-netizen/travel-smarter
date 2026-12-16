@@ -32,7 +32,7 @@ import type { TripDetailsInput } from "../planner/personalizedSummary";
  *
  * Buying it:
  *   questionnaire -> createPersonalizedPlanOrder (order + stored answers, atomically, price from the DB)
- *                 -> Allpay -> verified webhook / guest claim (unchanged) -> the order is PAID and OWNED, the entitlement is granted
+ *                 -> payment provider -> verified notification / guest claim (unchanged) -> the order is PAID and OWNED, the entitlement is granted
  *                 -> the first plan is built from the answers typed before paying (generatePersonalizedPlanForRequest, kept as it was:
  *                    lease + once-only completion protect that ONE request from being built twice)
  *

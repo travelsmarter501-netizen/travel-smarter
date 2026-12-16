@@ -179,11 +179,11 @@ export type HomepageCopy = {
     /** Shown when the browser will not let us save the cart (blocked storage): it works for this visit only. */
     sessionOnly: string;
   };
-  /** Checkout page chrome (title, pay button, Allpay test-mode wording). */
+  /** Checkout page chrome (title, pay button, test-mode wording). */
   checkout: {
     title: string;
     payButton: string;
-    /** Shown instead of payButton while ALLPAY_MODE=test. */
+    /** Shown instead of payButton while a test payment provider is used. */
     payButtonTest: string;
     /** Under the pay button: "{terms}" and "{privacy}" become links to the legal pages. */
     consent: string;
@@ -447,12 +447,12 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
     },
     checkout: {
       title: "إتمام الشراء",
-      payButton: "الدفع عبر Allpay",
-      payButtonTest: "الدفع عبر Allpay (تجريبي)",
+      payButton: "ادفع بأمان",
+      payButtonTest: "ادفع (تجريبي)",
       consent: "بالدفع إنت موافق على {terms} (ومنها سياسة الاسترجاع) و{privacy}.",
       consentTerms: "شروط الخدمة",
       consentPrivacy: "سياسة الخصوصية",
-      testBadge: "وضع اختبار Allpay — بدون دفع حقيقي",
+      testBadge: "وضع تجريبي: بدون دفع حقيقي",
       redirecting: "جاري التحويل للدفع...",
       selectedProduct: "منتج محدد للدفع",
       errors: {
@@ -468,6 +468,7 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
         order_not_pending: "هذا الطلب لم يعد بانتظار الدفع.",
         order_items_failed: "تعذّر تحميل منتجات الطلب.",
         payment_page_failed: "تعذّر فتح صفحة الدفع. حاول مرة أخرى.",
+        payments_paused: "الدفع متوقف مؤقتًا، وما انخصم منك إشي. جرّب كمان شوي، أو راسلنا.",
         payment_setup_failed: "تعذّر تجهيز الدفع حاليًا. حاول مرة أخرى بعد قليل، وإذا استمرت المشكلة تواصل معنا.",
         planner_answers_required: "الخطة المخصصة بتبدأ من صفحة المخطط: جاوب على الأسئلة أولًا ثم أكمل الدفع.",
         invalid_planner_answers: "بيانات الخطة غير صالحة. راجع إجاباتك وحاول مرة أخرى.",
@@ -724,12 +725,12 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
     },
     checkout: {
       title: "Checkout",
-      payButton: "Pay with Allpay",
-      payButtonTest: "Pay with Allpay (Test)",
+      payButton: "Pay securely",
+      payButtonTest: "Pay (test)",
       consent: "By paying you agree to the {terms} (including the refund policy) and the {privacy}.",
       consentTerms: "Terms of Service",
       consentPrivacy: "Privacy Policy",
-      testBadge: "Allpay test mode — no real payment",
+      testBadge: "Test mode: no real payment",
       redirecting: "Redirecting to payment...",
       selectedProduct: "Selected product",
       errors: {
@@ -745,6 +746,7 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
         order_not_pending: "This order is no longer awaiting payment.",
         order_items_failed: "We couldn’t load the products in your order.",
         payment_page_failed: "We couldn’t open the payment page. Please try again.",
+        payments_paused: "Payments are paused for now, and you haven’t been charged. Please try again later, or write to us.",
         payment_setup_failed: "We couldn’t set up the payment right now. Please try again in a moment, and contact us if the problem continues.",
         planner_answers_required: "The Personalized Plan starts on the planner page: answer the questions first, then continue to payment.",
         invalid_planner_answers: "Your plan details aren’t valid. Please review your answers and try again.",
@@ -1000,12 +1002,12 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
     },
     checkout: {
       title: "תשלום",
-      payButton: "תשלום ב־Allpay",
-      payButtonTest: "תשלום ב־Allpay (בדיקה)",
+      payButton: "לתשלום מאובטח",
+      payButtonTest: "לתשלום (בדיקה)",
       consent: "בתשלום אתם מסכימים ל{terms} (כולל מדיניות ההחזרים) ול{privacy}.",
       consentTerms: "תנאי השימוש",
       consentPrivacy: "מדיניות הפרטיות",
-      testBadge: "מצב בדיקה של Allpay — אין חיוב אמיתי",
+      testBadge: "מצב בדיקה: אין חיוב אמיתי",
       redirecting: "מעבירים אתכם לתשלום...",
       selectedProduct: "המוצר שנבחר",
       errors: {
@@ -1021,6 +1023,7 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
         order_not_pending: "ההזמנה הזו כבר לא ממתינה לתשלום.",
         order_items_failed: "לא הצלחנו לטעון את המוצרים בהזמנה.",
         payment_page_failed: "לא הצלחנו לפתוח את דף התשלום. נסו שוב.",
+        payments_paused: "התשלומים מושהים כרגע, ולא חויבתם. נסו שוב מאוחר יותר, או כתבו לנו.",
         payment_setup_failed: "לא הצלחנו להכין את התשלום כרגע. נסו שוב בעוד כמה רגעים, ואם הבעיה נמשכת צרו איתנו קשר.",
         planner_answers_required: "התוכנית האישית מתחילה בדף המתכנן: עונים קודם על השאלות, ואז ממשיכים לתשלום.",
         invalid_planner_answers: "פרטי התוכנית לא תקינים. בדקו את התשובות ונסו שוב.",

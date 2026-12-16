@@ -43,11 +43,11 @@ function addDays(iso: string, n: number): string {
 
 /**
  * /checkout for a Personalized Plan (/checkout?plan=personalized): a compact summary of what is being bought, the
- * guest email field, and the existing Allpay button.
+ * guest email field, and the pay button.
  *
  * The summary is built from the draft the questionnaire left in this tab's session storage -- display only. Pressing
  * pay sends those answers to startPersonalizedPlanCheckout, which validates and re-builds them on the server, stores
- * them with the new order (one transaction, price from the database) and only then hands the customer to Allpay.
+ * them with the new order (one transaction, price from the database) and only then hands the customer to the payment provider.
  * Nothing here decides the price, the destination that gets stored, or what is granted afterwards.
  */
 export default function PersonalizedPlanCheckout({
@@ -59,7 +59,7 @@ export default function PersonalizedPlanCheckout({
   testMode?: boolean;
   signedIn?: boolean;
   /**
-   * True only for an allowlisted account (decided on the server). Replaces the Allpay button with "create my complimentary
+   * True only for an allowlisted account (decided on the server). Replaces the pay button with "create my complimentary
    * plan": the same questionnaire, no payment. It is a UI switch only -- the server action re-checks the allowlist itself.
    */
   complimentary?: boolean;
@@ -254,7 +254,7 @@ export default function PersonalizedPlanCheckout({
             <div className="mt-5 rounded-2xl bg-slate-50 px-4 py-3">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm font-semibold text-slate-700">{t.pricing.amountToPay}</span>
-                {/* Always in shekels: that is the currency Allpay charges, whatever display currency is selected. */}
+                {/* Always in shekels: that is the currency the payment provider charges, whatever display currency is selected. */}
                 <span dir="ltr" className="text-2xl font-extrabold text-slate-900">
                   {formatPrice(priceIls, "ILS")}
                 </span>

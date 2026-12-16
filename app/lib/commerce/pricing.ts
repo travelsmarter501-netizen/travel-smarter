@@ -2,8 +2,8 @@
  * ONE place for the PRICES THE SITE DISPLAYS -- and for the launch-sale "was" prices.
  *
  * What is authoritative: the amount a customer is CHARGED comes only from the database, public.products.price_ils.
- * create_pending_order sums it, order_items snapshots it, Allpay is asked for exactly that snapshot and the webhook verifies it.
- * Nothing in this file is ever read by order creation, Allpay, payment verification or any report.
+ * create_pending_order sums it, order_items snapshots it, the payment provider is asked for exactly that snapshot and the webhook verifies it.
+ * Nothing in this file is ever read by order creation, the payment provider, payment verification or any report.
  *
  * - "launch" is the current price. It must equal products.price_ils (a migration sets it; app/lib/commerce/pricing.debug.ts fails if
  *   this file, the migrations, the homepage catalog and the product data files ever disagree).

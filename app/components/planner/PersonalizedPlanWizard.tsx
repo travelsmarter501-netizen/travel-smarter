@@ -48,7 +48,7 @@ const choiceClass = (active: boolean) => `${QUIZ_CHOICE_BASE} ${quizChoiceClass(
  * Nothing is generated here, nothing paid-for is shown, and no plan engine / guide data is imported: the four
  * questions only collect answers (destination, when, interests, accommodation). The last button saves them in this
  * tab's session storage (see lib/planner/plannerDraft.ts) and opens /checkout?plan=personalized, where a compact summary
- * and the Allpay button live. The server validates and stores the answers only when the customer presses pay there.
+ * and the pay button live. The server validates and stores the answers only when the customer presses pay there.
  *
  * `initialDraft` (only when the customer came back via "Edit answers") pre-fills every answer and opens the last step.
  * Everything the customer sees is bilingual through the site's language system (t.planner).

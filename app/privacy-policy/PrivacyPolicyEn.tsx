@@ -74,7 +74,7 @@ export default function PrivacyPolicyEn() {
 
       <LegalSection title="4. Payments">
         <p>
-          Payments are processed by third-party payment providers such as Allpay. When you check out, you are redirected to
+          Payments are processed by a licensed third-party payment provider. When you check out, you are redirected to
           the payment provider’s secure payment page, where you enter your payment details directly with the provider.
           Travel Smarter does not collect or store your full credit card number or security code.
         </p>
@@ -92,7 +92,7 @@ export default function PrivacyPolicyEn() {
             <strong>Supabase:</strong> database, authentication and storage of account, order, planner-answer and saved-plan data.
           </li>
           <li>
-            <strong>Allpay (and similar payment providers):</strong> payment processing.
+            <strong>Payment provider:</strong> payment processing.
           </li>
           <li>
             <strong>Google:</strong> if you choose to sign in with Google, Google authenticates you under its own privacy

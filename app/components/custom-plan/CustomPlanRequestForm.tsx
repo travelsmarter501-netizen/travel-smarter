@@ -17,7 +17,7 @@ import {
 import { inclusiveDayCount } from "../../lib/planner/dateOnly";
 import { readPendingCustomPlanRequest, writePendingCustomPlanRequest, clearPendingCustomPlanRequest } from "../../lib/customPlanRequestDraft";
 import { submitCustomPlanRequest } from "../../custom-plan/barcelona/actions";
-import { startCustomPlanAllpayCheckout } from "../../checkout/actions";
+import { startCustomPlanCheckout } from "../../checkout/actions";
 import type { V2PlannerInterest } from "../../lib/planner/v2PlannerTypes";
 
 /**
@@ -176,7 +176,7 @@ export default function CustomPlanRequestForm({ initialEmail = "", isLoggedIn }:
     if (!savedRequestId) return;
     setCheckoutLoading(true);
     setCheckoutError(null);
-    const result = await startCustomPlanAllpayCheckout(savedRequestId);
+    const result = await startCustomPlanCheckout(savedRequestId);
     setCheckoutLoading(false);
 
     if (!result.ok) {

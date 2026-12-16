@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { startCustomPlanAllpayCheckout } from "../../checkout/actions";
+import { startCustomPlanCheckout } from "../../checkout/actions";
 
 /**
  * "متابعة للدفع" for a `draft` Custom Plan request already saved in /account. Calls the same
@@ -20,7 +20,7 @@ export default function CustomPlanCheckoutButton({ requestId }: { requestId: str
   async function handleClick() {
     setLoading(true);
     setError(null);
-    const result = await startCustomPlanAllpayCheckout(requestId);
+    const result = await startCustomPlanCheckout(requestId);
     setLoading(false);
 
     if (!result.ok) {

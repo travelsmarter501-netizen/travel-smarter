@@ -13,9 +13,9 @@ import { createClient } from "../../utils/supabase/server";
  *
  * The Personalized Plan is an UNLOCK: a customer pays once (₪39) and then OWNS the planner. This page is decided on the server from the database
  * (never from a stale browser draft):
- *   - someone who does not own it sees the free questionnaire; its last step goes to /checkout?plan=personalized (summary + Allpay button);
+ *   - someone who does not own it sees the free questionnaire; its last step goes to /checkout?plan=personalized (summary + pay button);
  *   - an owner lands on "My Personalized Plans" (Open / Edit / Delete, plus a free "Create a new plan"); "Create a new plan" (?new=1) and
- *     "Edit plan" (?editPlan=<id>) open the questionnaire, which ends in "Create my plan" / "Update my plan" -- no checkout, no Allpay;
+ *     "Edit plan" (?editPlan=<id>) open the questionnaire, which ends in "Create my plan" / "Update my plan" -- no checkout, no payment;
  *   - a paid purchase of this browser that is not attached to an account yet goes to /claim-purchase first (it attaches it automatically);
  *   - an UNPAID (pending) order never changes this page: it shows as "awaiting payment confirmation" only for the specific order in ?order=<id>.
  */
