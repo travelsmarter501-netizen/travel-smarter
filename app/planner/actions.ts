@@ -89,8 +89,8 @@ async function openCityPaymentPage(orderId: string, client: { name?: string | nu
     await releaseCityCheckout(orderId);
     return result;
   }
-  // How long the page stays payable is the provider's fact: the default is a week; the test provider's page 30 minutes.
-  const stored = await recordPaymentSession(orderId, result.provider, result.paymentUrl, result.provider === "mock" ? 30 : undefined);
+  // How long the page stays payable is the provider's fact (Grow: 10 minutes; the test provider: 30).
+  const stored = await recordPaymentSession(orderId, result.provider, result.paymentUrl, result.lifetimeMinutes);
   return { ok: true, paymentUrl: stored ?? result.paymentUrl, orderId };
 }
 

@@ -2,6 +2,7 @@ import "server-only";
 import type { CheckoutErrorCode } from "../commerce/checkoutErrors";
 import { mockPaymentsAllowed } from "./environment";
 import { createMockPaymentPage } from "./mock";
+import { createGrowPaymentPage, growConfig, GROW_PAGE_LIFETIME_MINUTES } from "./grow";
 
 /**
  * The one place the site asks "open a payment page for this order". Everything before it (the order, the city, the price, who may buy)
@@ -12,23 +13,33 @@ import { createMockPaymentPage } from "./mock";
  *   3. tell the site about a reversal, if it sends such notifications (-> recordProviderReversal).
  * Adding a provider (Grow) = one file that creates its payment page, one webhook route, one line here. Nothing about cities changes.
  *
- * Owner decision 2026-12-16: the site no longer works with Allpay and its integration was removed. Until a real provider is connected,
- * a deployment without the test-only mock has NO payment provider: checkout shows that payments are paused and no order is charged.
+ * Owner decision 2026-12-16: the site no longer works with Allpay and its integration was removed. Grow (lib/payments/grow.ts) is written
+ * from its public documentation and is switched on per deployment with PAYMENT_PROVIDER=grow (+ GROW_* variables). A deployment with no
+ * usable provider shows that payments are paused and no order is charged.
  */
-export type PaymentProviderId = "mock";
+export type PaymentProviderId = "mock" | "grow";
 
-export type PaymentPageResult = { ok: true; paymentUrl: string; orderId: string; provider: PaymentProviderId } | { ok: false; error: string; code: CheckoutErrorCode };
+export type PaymentPageResult =
+  | { ok: true; paymentUrl: string; orderId: string; provider: PaymentProviderId; /** How long the page can be paid at. */ lifetimeMinutes: number }
+  | { ok: false; error: string; code: CheckoutErrorCode };
 
 /** Shown when no payment provider is connected. Nothing was charged. */
 export const PAYMENTS_PAUSED_AR = "الدفع متوقف مؤقتًا، وما انخصم منك إشي. جرّب كمان شوي، أو راسلنا.";
 
 export type PaymentClient = { name?: string | null; email?: string | null };
 
-/** Which provider this deployment uses: "mock" only where environment.ts allows it; otherwise none (payments paused). */
+/** Which provider this deployment uses: "mock" only where environment.ts allows it; "grow" only when its mode rules hold (grow.ts); otherwise none (payments paused). */
 export function activePaymentProvider(): PaymentProviderId | null {
   const asked = (process.env.PAYMENT_PROVIDER ?? "").trim();
   if (asked === "mock") return mockPaymentsAllowed() ? "mock" : null;
+  if (asked === "grow") return growConfig() ? "grow" : null;
   return null;
+}
+
+/** A test payment page (no real charge): the mock, or Grow's sandbox. The checkout page says so. */
+export function paymentsAreTest(): boolean {
+  const provider = activePaymentProvider();
+  return provider === "mock" || (provider === "grow" && growConfig()?.mode === "sandbox");
 }
 
 /** Whether this deployment can take a payment at all (shown on the checkout page before the customer fills anything in). */
@@ -40,9 +51,12 @@ export async function createPaymentPage(orderId: string, client: PaymentClient, 
   const provider = activePaymentProvider();
   if (provider === "mock") {
     const result = await createMockPaymentPage(orderId, options);
-    return result.ok ? { ...result, provider } : result;
+    return result.ok ? { ...result, provider, lifetimeMinutes: 30 } : result;
   }
-  void client;
+  if (provider === "grow") {
+    const result = await createGrowPaymentPage(orderId, client, options);
+    return result.ok ? { ...result, provider, lifetimeMinutes: GROW_PAGE_LIFETIME_MINUTES } : result;
+  }
   console.error("[payments] no payment provider is connected on this deployment: no payment page was created.");
   return { ok: false, error: PAYMENTS_PAUSED_AR, code: "payments_paused" };
 }

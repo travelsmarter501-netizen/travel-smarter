@@ -7,7 +7,7 @@ import { ownedCityIds } from "../lib/commerce/cityAccess";
 import { pendingClaimState } from "../claim-purchase/pendingClaimStatus";
 import { isComplimentaryUser } from "../lib/commerce/complimentary";
 import { isSellableProductSlug } from "../lib/commerce/catalog";
-import { activePaymentProvider, paymentsAvailable, PAYMENTS_PAUSED_AR } from "../lib/payments/provider";
+import { paymentsAreTest, paymentsAvailable, PAYMENTS_PAUSED_AR } from "../lib/payments/provider";
 import { createClient } from "../../utils/supabase/server";
 
 // The Personalized Plan check before payment builds the plan on the server, and a refused request also looks for the longest length that
@@ -24,7 +24,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   let testMode = false;
   try {
     // The test-only mock provider (never on production) is "no real payment" by definition.
-    testMode = activePaymentProvider() === "mock";
+    testMode = paymentsAreTest();
   } catch {
     testMode = false;
   }
