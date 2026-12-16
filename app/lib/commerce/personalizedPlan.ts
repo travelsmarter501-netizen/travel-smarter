@@ -534,7 +534,13 @@ type RequestRow = {
   generated_at: string | null;
   created_at: string;
   source: string;
-  orders: { status: string; created_at: string } | { status: string; created_at: string }[] | null;
+  orders: OrderBrief | OrderBrief[] | null;
+};
+type OrderBrief = {
+  status: string;
+  created_at: string;
+  /** A second payment for a city the buyer had already paid for (to be refunded): it gives no second "Build my plan" card. */
+  duplicate_of: string | null;
 };
 type PlanRow = {
   id: string;
@@ -569,7 +575,7 @@ export async function loadMyPersonalizedPlans(userId: string, options: { pending
   const [{ data: requestRows }, { data: planRows }] = await Promise.all([
     supabase
       .from("personalized_plan_requests")
-      .select("id, order_id, destination_id, answers, generated_at, created_at, source, orders(status, created_at)")
+      .select("id, order_id, destination_id, answers, generated_at, created_at, source, orders(status, created_at, duplicate_of)")
       .order("created_at", { ascending: false })
       .returns<RequestRow[]>(),
     supabase
@@ -592,7 +598,7 @@ export async function loadMyPersonalizedPlans(userId: string, options: { pending
       continue;
     }
     const order = Array.isArray(row.orders) ? row.orders[0] : row.orders;
-    if (!order) continue;
+    if (!order || order.duplicate_of) continue;
     if (order.status === "paid") requests.push({ ...base, state: "ready", complimentary: false });
     else if (order.status === "pending" && !!options.pendingOrderId && row.order_id === options.pendingOrderId)
       requests.push({ ...base, state: "pending", complimentary: false });

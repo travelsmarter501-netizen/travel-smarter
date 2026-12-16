@@ -420,7 +420,7 @@ export default function PersonalizedPlanWizard({
               ) : (
                 previewDays !== null && (
                   <p className="text-xs font-semibold text-teal-700">
-                    {fillCopy(wizard.tripDatesChosen, { from: shortDate(arrivalDate, language), to: shortDate(departureDate, language) })} · {fillCopy(wizard.tripLength, { n: previewDays })}
+                    {fillCopy(wizard.tripDatesChosen, { from: shortDate(arrivalDate, language), to: shortDate(departureDate, language) })} · {fillCopy(wizard.tripLength, { n: daysPhrase(previewDays) })}
                   </p>
                 )
               )}

@@ -183,7 +183,7 @@ export default function PersonalizedPlanCheckout({
   const destinationName = draft ? (copy.wizard.destinationNames[draft.destinationId] ?? draft.destinationId) : "";
   const days = draft?.answers.days ?? 0;
   const daysPhrase = (n: number) => (n === 1 ? copy.wizard.daysPhraseOne : n === 2 ? copy.wizard.daysPhraseTwo : fillCopy(copy.wizard.daysPhraseMany, { n }));
-  const daysText = days === 1 ? `1 ${copy.wizard.dayOne}` : fillCopy(copy.mine.daysCount, { n: days });
+  const daysText = days === 1 ? `1 ${copy.wizard.dayOne}` : days === 2 ? copy.wizard.daysPhraseTwo : fillCopy(copy.mine.daysCount, { n: days });
   const interestsText = !draft
     ? ""
     : draft.answers.surpriseMe

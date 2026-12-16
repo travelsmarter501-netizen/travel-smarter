@@ -29,6 +29,7 @@ const copy = {
     planTitle: "خطة {destination}",
     daysCount: "{n} أيام",
     dayOne: "يوم",
+    daysTwo: "يومين",
     open: "افتح الخطة",
     edit: "تعديل الخطة",
     delete: "حذف",
@@ -41,6 +42,7 @@ const copy = {
     planTitle: "{destination} plan",
     daysCount: "{n} days",
     dayOne: "day",
+    daysTwo: "2 days",
     open: "Open plan",
     edit: "Edit plan",
     delete: "Delete",
@@ -53,6 +55,7 @@ const copy = {
     planTitle: "תוכנית ל{destination}",
     daysCount: "{n} ימים",
     dayOne: "יום",
+    daysTwo: "יומיים",
     open: "פתיחת התוכנית",
     edit: "עריכת התוכנית",
     delete: "מחיקה",
@@ -82,7 +85,7 @@ export default function PlanCard({ plan }: { plan: PlanCardData }) {
   const [error, setError] = useState<string | null>(null);
 
   const destination = plannerDestinationName(plan.destinationId, lang);
-  const days = plan.days === null ? null : plan.days === 1 ? `1 ${c.dayOne}` : fillCopy(c.daysCount, { n: plan.days });
+  const days = plan.days === null ? null : plan.days === 1 ? `1 ${c.dayOne}` : plan.days === 2 ? c.daysTwo : fillCopy(c.daysCount, { n: plan.days });
   const trip = personalizedTripDetails(plan.details, lang);
   const interests = plan.interestsLine ?? trip.interests;
 
