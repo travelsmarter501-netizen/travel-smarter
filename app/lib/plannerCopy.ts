@@ -143,6 +143,10 @@ export type PlannerCopy = {
     price: string;
     emailLabel: string;
     emailHint: string;
+    /** Under the guest email field when the domain looks mistyped (gmial.com). Placeholder: {email} (the suggested address). */
+    emailTypoAsk: string;
+    /** The button that replaces the typed address with the suggestion. */
+    emailTypoFix: string;
     /** Under the price (landing redesign 2026-12): one payment for this city. Placeholder: {destination}. */
     oncePerCity: string;
     /** The "what happens after you pay" box above the pay button: a title, the steps and what to do if the confirmation email does not arrive. */
@@ -333,6 +337,8 @@ export const plannerCopyAr: PlannerCopy = {
     price: "المجموع",
     emailLabel: "البريد الإلكتروني",
     emailHint: "بعد الدفع بتفتح حساب أو بتسجّل دخول بنفس هاد الإيميل وبتأكّده، وبعدها بتبني خطتك.",
+    emailTypoAsk: "قصدك {email}؟",
+    emailTypoFix: "صلّحها",
     oncePerCity: "دفعة واحدة لمدينة {destination}، بدون اشتراك.",
     afterTitle: "شو بصير بعد الدفع؟",
     afterSteps: [
@@ -522,6 +528,8 @@ export const plannerCopyEn: PlannerCopy = {
     price: "Total",
     emailLabel: "Email",
     emailHint: "After paying, you'll create an account or sign in with this same email and confirm it, then build your plan.",
+    emailTypoAsk: "Did you mean {email}?",
+    emailTypoFix: "Fix it",
     oncePerCity: "One payment for {destination}, no subscription.",
     afterTitle: "What happens after you pay?",
     afterSteps: [
@@ -709,6 +717,8 @@ export const plannerCopyHe: PlannerCopy = {
     price: "סה״כ",
     emailLabel: "אימייל",
     emailHint: "אחרי התשלום פותחים חשבון או מתחברים עם אותו אימייל ומאשרים אותו, ואז בונים את התוכנית.",
+    emailTypoAsk: "התכוונת ל־{email}?",
+    emailTypoFix: "לתקן",
     oncePerCity: "תשלום אחד ל{destination}, בלי מנוי.",
     afterTitle: "מה קורה אחרי התשלום?",
     afterSteps: [

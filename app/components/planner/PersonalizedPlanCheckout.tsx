@@ -21,6 +21,7 @@ import { V2_INTEREST_DISPLAY_GROUPS, isV2DisplayGroupActive } from "../../lib/pl
 import type { CheckoutErrorCode } from "../../lib/commerce/checkoutErrors";
 import type { ComplimentaryErrorCode } from "../../lib/commerce/personalizedPlan";
 import CheckoutConsent from "../checkout/CheckoutConsent";
+import { suggestEmailFix } from "../../lib/emailTypo";
 
 const noopSubscribe = () => () => {};
 
@@ -81,6 +82,9 @@ export default function PersonalizedPlanCheckout({
   const draft = useMemo(() => parsePlannerDraft(rawDraft), [rawDraft]);
 
   const [email, setEmail] = useState("");
+  // A likely typo in the email domain (gmial.com) is pointed out once the buyer leaves the field. Only a hint: it never blocks paying.
+  const [emailTouched, setEmailTouched] = useState(false);
+  const emailSuggestion = emailTouched ? suggestEmailFix(email) : null;
   const [loading, setLoading] = useState(false);
   // While the server builds and checks the plan the button says so; "redirecting" only once a payment page actually exists.
   const [redirecting, setRedirecting] = useState(false);
@@ -337,9 +341,26 @@ export default function PersonalizedPlanCheckout({
                   required
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
+                  onBlur={() => setEmailTouched(true)}
                   placeholder="example@email.com"
                   className="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
                 />
+                {emailSuggestion && (
+                  <p role="status" className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                    <span>
+                      {summary.emailTypoAsk.split("{email}")[0]}
+                      <bdi dir="ltr" className="font-semibold">{emailSuggestion}</bdi>
+                      {summary.emailTypoAsk.split("{email}")[1]}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setEmail(emailSuggestion)}
+                      className="touch-target font-semibold text-teal-700 underline underline-offset-2 hover:text-teal-800"
+                    >
+                      {summary.emailTypoFix}
+                    </button>
+                  </p>
+                )}
                 <p className="mt-2 text-xs leading-5 text-slate-500">{summary.emailHint}</p>
                 <p className="mt-2">
                   <Link href={loginHref("/checkout?plan=personalized")} className="touch-target text-sm font-semibold text-teal-700 hover:underline">
