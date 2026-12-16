@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import Price from "../../Price";
 import HomeVideo from "../HomeVideo";
@@ -58,18 +59,27 @@ export function VideoButton({ tone = "dark" }: { tone?: "dark" | "light" }) {
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
+  // Everything happens INSIDE the visitor's tap (iPhone Safari starts a video with sound only from the tap itself, not from a later
+  // effect): the dialog is rendered synchronously, shown, and the video started in the same click handler. Where showModal() is missing
+  // or fails, the dialog is opened as a plain overlay instead, so the button never does nothing.
+  const openVideo = () => {
+    flushSync(() => setOpen(true));
     const dialog = dialogRef.current;
-    if (!open || !dialog) return;
-    dialog.showModal();
-    // The tap that opened the dialog counts as the visitor's gesture: start the video (the browser may refuse; the play button stays).
+    if (!dialog) return;
+    try {
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+    } catch {
+      dialog.setAttribute("open", "");
+    }
     dialog.querySelector("video")?.play().catch(() => {});
-  }, [open]);
+  };
 
   // Every way out (the close button, Escape, a tap outside) goes through here: unmounting the dialog also stops the video. The native
   // "close" event is not relied on (some browsers deliver it late or not at all).
   const close = () => {
-    dialogRef.current?.close();
+    const dialog = dialogRef.current;
+    if (dialog && typeof dialog.close === "function") dialog.close();
     setOpen(false);
   };
 
@@ -77,7 +87,7 @@ export function VideoButton({ tone = "dark" }: { tone?: "dark" | "light" }) {
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={openVideo}
         className={`inline-flex min-h-11 items-center gap-2.5 rounded-full px-2 py-1.5 text-sm font-semibold transition-colors ${tone === "light" ? "text-white hover:text-sky-surface" : "text-brand hover:text-brand-strong"} ${FOCUS}`}
       >
         <span aria-hidden="true" className={`flex h-8 w-8 items-center justify-center rounded-full ${tone === "light" ? "bg-white/15" : "bg-brand-tint"}`}>
@@ -107,7 +117,7 @@ export function VideoButton({ tone = "dark" }: { tone?: "dark" | "light" }) {
           onClick={(event) => {
             if (event.target === dialogRef.current) close();
           }}
-          className="m-auto w-[min(22rem,calc(100vw-2rem))] overflow-visible bg-transparent p-0 backdrop:bg-brand-deep/80 backdrop:backdrop-blur-sm"
+          className="fixed inset-0 z-[60] m-auto h-fit w-[min(22rem,calc(100vw-2rem))] overflow-visible bg-transparent p-0 backdrop:bg-brand-deep/80 backdrop:backdrop-blur-sm"
         >
           <div className="relative">
             <button
