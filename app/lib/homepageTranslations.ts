@@ -118,6 +118,8 @@ export type HomepageCopy = {
       play: string;
       posterAlt: string;
       unavailable: string;
+      /** A plain link to the video file, under the player: always works where the page player does not. */
+      openDirect: string;
       /** English / Hebrew only: the temporary demo video shows the Arabic version of the product. */
       languageNote?: string;
     };
@@ -375,6 +377,7 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
         play: "شغّل الفيديو",
         posterAlt: "مقتطف من خطة مثال: أيام الرحلة وأماكنها",
         unavailable: "الفيديو مش متاح هلأ.",
+        openDirect: "الفيديو مش شغّال؟ افتحه من هون",
       },
       offer: {
         title: "خطتك، على طريقتك",
@@ -652,6 +655,7 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
         play: "Play the video",
         posterAlt: "An excerpt of an example plan: the days of the trip and their places",
         unavailable: "The video isn't available right now.",
+        openDirect: "Video not playing? Open it here",
         languageNote: "The demo video shows the Arabic version.",
       },
       offer: {
@@ -929,6 +933,7 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
         play: "הפעלת הסרטון",
         posterAlt: "קטע מתוכנית לדוגמה: ימי הטיול והמקומות שלהם",
         unavailable: "הסרטון לא זמין כרגע.",
+        openDirect: "הסרטון לא עולה? פתחו אותו כאן",
         languageNote: "סרטון ההדגמה מוצג בערבית.",
       },
       offer: {
