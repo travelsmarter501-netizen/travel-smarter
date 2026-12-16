@@ -44,5 +44,5 @@ export async function createPaymentPage(orderId: string, client: PaymentClient, 
   }
   void client;
   console.error("[payments] no payment provider is connected on this deployment: no payment page was created.");
-  return { ok: false, error: PAYMENTS_PAUSED_AR, code: "payment_setup_failed" };
+  return { ok: false, error: PAYMENTS_PAUSED_AR, code: "payments_paused" };
 }
