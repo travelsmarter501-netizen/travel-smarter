@@ -293,7 +293,7 @@ export default function PersonalizedPlanCheckout({
             <section className="mt-5 rounded-2xl border border-slate-200 px-4 py-3.5">
               <h3 className="text-sm font-bold text-slate-900">{summary.afterTitle}</h3>
               <ol className="mt-2 space-y-1.5 text-sm leading-6 text-slate-700">
-                {summary.afterSteps.map((step, index) => (
+                {(signedIn ? summary.afterStepsSignedIn : summary.afterSteps).map((step, index) => (
                   <li key={step} className="flex gap-2.5">
                     <span aria-hidden="true" className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal-50 text-xs font-bold text-teal-800">
                       {index + 1}
@@ -302,7 +302,7 @@ export default function PersonalizedPlanCheckout({
                   </li>
                 ))}
               </ol>
-              <p className="mt-2 text-xs leading-5 text-slate-500">{summary.afterNoEmail}</p>
+              {!signedIn && <p className="mt-2 text-xs leading-5 text-slate-500">{summary.afterNoEmail}</p>}
             </section>
           )}
 

@@ -155,7 +155,11 @@ export default async function AccountPage() {
 
           <AccountCities cities={cities} priceIls={cityPriceIls} />
 
-          <AccountPurchases purchases={purchases} inheritedGuideFrom={hasInheritedGuideAccess && inheritedGuideFrom ? { slug: inheritedGuideFrom.productSlug, name: inheritedGuideFrom.productName } : null} />
+          {/* "My purchases" lists product rows (guides, Ready Plans, the earlier offer). A city bought on its own is shown in "Your cities" above, so
+              an empty list next to open cities would read as "you bought nothing": the section is left out then (test finding 2026-12-16). */}
+          {(purchases.length > 0 || hasInheritedGuideAccess || ownedCities.length === 0) && (
+            <AccountPurchases purchases={purchases} inheritedGuideFrom={hasInheritedGuideAccess && inheritedGuideFrom ? { slug: inheritedGuideFrom.productSlug, name: inheritedGuideFrom.productName } : null} />
+          )}
 
           <AccountPlans plans={plans} canCreate={ownedCities.length > 0} />
 

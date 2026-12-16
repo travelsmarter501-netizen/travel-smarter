@@ -32,6 +32,7 @@ const copy = {
     guide: "دليل المدينة",
     openFor: "افتح المدينة بـ",
     includes: "السعر يشمل خطتك المخصصة ودليل {city} الكامل. دفعة واحدة، بدون اشتراك.",
+    limitReached: "وصلت لـ{max} خطة محفوظة بهالمدينة. احذف خطة من «خططي المحفوظة» وبتقدر تعمل خطة جديدة.",
     keptPlans: "خططك المحفوظة لهذه المدينة ({n}) لم تُحذف، وتعود للظهور بعد فتح المدينة.",
   },
   en: {
@@ -44,6 +45,7 @@ const copy = {
     guide: "City guide",
     openFor: "Open this city for",
     includes: "The price includes your personal plan and the full {city} guide. One payment, no subscription.",
+    limitReached: "You’ve reached {max} saved plans for this city. Delete one in “My saved plans” to create a new one.",
     keptPlans: "Your saved plans for this city ({n}) haven’t been deleted. They come back once the city is open.",
   },
   he: {
@@ -56,6 +58,7 @@ const copy = {
     guide: "מדריך העיר",
     openFor: "פתיחת העיר ב־",
     includes: "המחיר כולל את התוכנית האישית ואת המדריך המלא ל{city}. תשלום אחד, בלי מנוי.",
+    limitReached: "הגעתם ל־{max} תוכניות שמורות בעיר הזאת. מחקו תוכנית ב„התוכניות השמורות שלי” כדי ליצור חדשה.",
     keptPlans: "התוכניות השמורות שלכם לעיר הזאת ({n}) לא נמחקו. הן יחזרו כשהעיר תיפתח.",
   },
 } as const;
@@ -90,10 +93,15 @@ export default function AccountCities({ cities, priceIls }: { cities: AccountCit
                 <span className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-teal-800 ring-1 ring-teal-200">{c.ownedBadge}</span>
               </div>
               <p className="mt-1 text-xs text-slate-500">{fillCopy(c.plansCount, { n: city.planCount, max: PLANS_PER_CITY })}</p>
+              {city.planCount >= PLANS_PER_CITY && (
+                <p className="mt-1 text-xs font-semibold leading-5 text-amber-800">{fillCopy(c.limitReached, { max: PLANS_PER_CITY })}</p>
+              )}
               <div className="mt-3 flex flex-wrap gap-2">
-                <Link href={newPlanHref} className={`${action} bg-teal-700 text-white shadow-sm hover:bg-teal-800`}>
-                  ＋ {c.createPlan}
-                </Link>
+                {city.planCount < PLANS_PER_CITY && (
+                  <Link href={newPlanHref} className={`${action} bg-teal-700 text-white shadow-sm hover:bg-teal-800`}>
+                    ＋ {c.createPlan}
+                  </Link>
+                )}
                 <Link href="/planner" className={`${action} border border-slate-300 bg-white text-slate-800 hover:bg-slate-50`}>
                   {c.myPlans}
                 </Link>

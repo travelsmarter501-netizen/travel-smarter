@@ -148,6 +148,8 @@ export type PlannerCopy = {
     /** The "what happens after you pay" box above the pay button: a title, the steps and what to do if the confirmation email does not arrive. */
     afterTitle: string;
     afterSteps: string[];
+    /** The same steps for a buyer who is already signed in: no account step. */
+    afterStepsSignedIn: string[];
     afterNoEmail: string;
     /** Guests only: sign in instead (the questionnaire answers stay in this tab / device and the page comes back after sign-in). */
     haveAccount: string;
@@ -334,8 +336,12 @@ export const plannerCopyAr: PlannerCopy = {
     oncePerCity: "دفعة واحدة لمدينة {destination}، بدون اشتراك.",
     afterTitle: "شو بصير بعد الدفع؟",
     afterSteps: [
-      "بتدفع بصفحة الدفع الآمنة (Allpay)، وبترجع لهون.",
+      "بتدفع بصفحة الدفع الآمنة، وبترجع لهون.",
       "بتفتح حساب أو بتسجّل دخول بنفس الإيميل، وبتأكّد الإيميل من الرسالة اللي بتوصلك.",
+      "بتضغط «ابنِ خطتي»: خطتك ودليل المدينة بيفتحولك، وبيضلّوا بحسابك.",
+    ],
+    afterStepsSignedIn: [
+      "بتدفع بصفحة الدفع الآمنة، وبترجع لهون.",
       "بتضغط «ابنِ خطتي»: خطتك ودليل المدينة بيفتحولك، وبيضلّوا بحسابك.",
     ],
     afterNoEmail: "ما وصلتك رسالة التأكيد؟ شوف بمجلد الـSpam، وإذا ما لقيتها راسلنا.",
@@ -363,7 +369,7 @@ export const plannerCopyAr: PlannerCopy = {
     createdOn: "أُنشئت في {date}",
     readyBadge: "تم تأكيد الدفع ✅",
     readyTitle: "خطتك جاهزة للبناء",
-    readyBody: "دفعتك لخطة {destination} ({days} أيام) مؤكدة. اضغط لنبني خطتك من إجاباتك اللي أرسلتها.",
+    readyBody: "دفعتك لخطة {destination} ({days}) مؤكدة. اضغط لنبني خطتك من إجاباتك اللي أرسلتها.",
     buildPlan: "ابنِ خطتي ✨",
     building: "عم نبني رحلتك...",
     buildingPhrases: ["عم نبني رحلتك...", "عم نرتّب الأماكن حسب الأيام والمناطق...", "عم نراجع مواعيد الأماكن..."],
@@ -373,7 +379,7 @@ export const plannerCopyAr: PlannerCopy = {
     newPlanNote: "بكل مدينة متاحة إلك: أنشئ خططك وعدّلها بدون دفع إضافي، حتى 30 خطة محفوظة للمدينة.",
     emptyOwner: "ما عندك خطط محفوظة حاليًا. أنشئ خطتك الأولى متى بدك.",
     complimentaryBadge: "✨ جاهزة للبناء",
-    complimentaryBody: "طلب خطتك لـ {destination} ({days} أيام) جاهز. اضغط لنبني خطتك من إجاباتك.",
+    complimentaryBody: "طلب خطتك لـ {destination} ({days}) جاهز. اضغط لنبني خطتك من إجاباتك.",
   },
   generateErrors: {
     login_required: "لازم تسجّل الدخول عشان نبني خطتك.",
@@ -519,8 +525,12 @@ export const plannerCopyEn: PlannerCopy = {
     oncePerCity: "One payment for {destination}, no subscription.",
     afterTitle: "What happens after you pay?",
     afterSteps: [
-      "You pay on the secure payment page (Allpay) and come back here.",
+      "You pay on the secure payment page and come back here.",
       "You create an account or sign in with the same email, and confirm it from the message you receive.",
+      "You tap “Build my plan”: your plan and the city guide open, and they stay in your account.",
+    ],
+    afterStepsSignedIn: [
+      "You pay on the secure payment page and come back here.",
       "You tap “Build my plan”: your plan and the city guide open, and they stay in your account.",
     ],
     afterNoEmail: "No confirmation email? Check your spam folder, and if it isn't there, write to us.",
@@ -548,7 +558,7 @@ export const plannerCopyEn: PlannerCopy = {
     createdOn: "Created {date}",
     readyBadge: "Payment confirmed ✅",
     readyTitle: "Your plan is ready to build",
-    readyBody: "Your payment for the {destination} plan ({days} days) is confirmed. Tap below and we’ll build it from the answers you submitted.",
+    readyBody: "Your payment for the {destination} plan ({days}) is confirmed. Tap below and we’ll build it from the answers you submitted.",
     buildPlan: "Build my plan ✨",
     building: "Building your trip...",
     buildingPhrases: ["Building your trip...", "Arranging places by day and area...", "Checking opening times..."],
@@ -558,7 +568,7 @@ export const plannerCopyEn: PlannerCopy = {
     newPlanNote: "In every city you have: create and edit plans with no extra payment, up to 30 saved plans per city.",
     emptyOwner: "You don't have any saved plan right now. Create your first one whenever you like.",
     complimentaryBadge: "✨ Ready to build",
-    complimentaryBody: "Your request for the {destination} plan ({days} days) is ready. Tap below and we’ll build it from your answers.",
+    complimentaryBody: "Your request for the {destination} plan ({days}) is ready. Tap below and we’ll build it from your answers.",
   },
   generateErrors: {
     login_required: "Please sign in so we can build your plan.",
@@ -702,8 +712,12 @@ export const plannerCopyHe: PlannerCopy = {
     oncePerCity: "תשלום אחד ל{destination}, בלי מנוי.",
     afterTitle: "מה קורה אחרי התשלום?",
     afterSteps: [
-      "משלמים בדף התשלום המאובטח (Allpay) וחוזרים לכאן.",
+      "משלמים בדף התשלום המאובטח וחוזרים לכאן.",
       "פותחים חשבון או מתחברים עם אותו אימייל, ומאשרים אותו מההודעה שמגיעה.",
+      "לוחצים על „בנו את התוכנית שלי”: התוכנית ומדריך העיר נפתחים ונשמרים בחשבון.",
+    ],
+    afterStepsSignedIn: [
+      "משלמים בדף התשלום המאובטח וחוזרים לכאן.",
       "לוחצים על „בנו את התוכנית שלי”: התוכנית ומדריך העיר נפתחים ונשמרים בחשבון.",
     ],
     afterNoEmail: "הודעת האישור לא הגיעה? בדקו בתיקיית הספאם, ואם היא לא שם, כתבו לנו.",
@@ -731,7 +745,7 @@ export const plannerCopyHe: PlannerCopy = {
     createdOn: "נוצרה {date}",
     readyBadge: "התשלום אושר ✅",
     readyTitle: "התוכנית שלכם מוכנה לבנייה",
-    readyBody: "התשלום שלכם על התוכנית ל{destination} ({days} ימים) אושר. לחצו למטה ונבנה אותה מהתשובות ששלחתם.",
+    readyBody: "התשלום שלכם על התוכנית ל{destination} ({days}) אושר. לחצו למטה ונבנה אותה מהתשובות ששלחתם.",
     buildPlan: "בנו את התוכנית שלי ✨",
     building: "בונים את הטיול שלכם...",
     buildingPhrases: ["בונים את הטיול שלכם...", "מסדרים את המקומות לפי ימים ואזורים...", "בודקים שעות פתיחה..."],
@@ -741,7 +755,7 @@ export const plannerCopyHe: PlannerCopy = {
     newPlanNote: "בכל עיר שפתוחה לכם: יוצרים ועורכים תוכניות בלי תשלום נוסף, עד 30 תוכניות שמורות לעיר.",
     emptyOwner: "אין לכם כרגע תוכנית שמורה. צרו את הראשונה מתי שתרצו.",
     complimentaryBadge: "✨ מוכנה לבנייה",
-    complimentaryBody: "הבקשה שלכם לתוכנית ל{destination} ({days} ימים) מוכנה. לחצו למטה ונבנה אותה מהתשובות שלכם.",
+    complimentaryBody: "הבקשה שלכם לתוכנית ל{destination} ({days}) מוכנה. לחצו למטה ונבנה אותה מהתשובות שלכם.",
   },
   generateErrors: {
     login_required: "התחברו כדי שנוכל לבנות את התוכנית.",

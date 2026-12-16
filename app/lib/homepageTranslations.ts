@@ -447,12 +447,12 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
     },
     checkout: {
       title: "إتمام الشراء",
-      payButton: "الدفع عبر Allpay",
-      payButtonTest: "الدفع عبر Allpay (تجريبي)",
+      payButton: "ادفع بأمان",
+      payButtonTest: "ادفع (تجريبي)",
       consent: "بالدفع إنت موافق على {terms} (ومنها سياسة الاسترجاع) و{privacy}.",
       consentTerms: "شروط الخدمة",
       consentPrivacy: "سياسة الخصوصية",
-      testBadge: "وضع اختبار Allpay — بدون دفع حقيقي",
+      testBadge: "وضع تجريبي: بدون دفع حقيقي",
       redirecting: "جاري التحويل للدفع...",
       selectedProduct: "منتج محدد للدفع",
       errors: {
@@ -727,12 +727,12 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
     },
     checkout: {
       title: "Checkout",
-      payButton: "Pay with Allpay",
-      payButtonTest: "Pay with Allpay (Test)",
+      payButton: "Pay securely",
+      payButtonTest: "Pay (test)",
       consent: "By paying you agree to the {terms} (including the refund policy) and the {privacy}.",
       consentTerms: "Terms of Service",
       consentPrivacy: "Privacy Policy",
-      testBadge: "Allpay test mode — no real payment",
+      testBadge: "Test mode: no real payment",
       redirecting: "Redirecting to payment...",
       selectedProduct: "Selected product",
       errors: {
@@ -1006,12 +1006,12 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
     },
     checkout: {
       title: "תשלום",
-      payButton: "תשלום ב־Allpay",
-      payButtonTest: "תשלום ב־Allpay (בדיקה)",
+      payButton: "לתשלום מאובטח",
+      payButtonTest: "לתשלום (בדיקה)",
       consent: "בתשלום אתם מסכימים ל{terms} (כולל מדיניות ההחזרים) ול{privacy}.",
       consentTerms: "תנאי השימוש",
       consentPrivacy: "מדיניות הפרטיות",
-      testBadge: "מצב בדיקה של Allpay — אין חיוב אמיתי",
+      testBadge: "מצב בדיקה: אין חיוב אמיתי",
       redirecting: "מעבירים אתכם לתשלום...",
       selectedProduct: "המוצר שנבחר",
       errors: {

@@ -132,7 +132,7 @@ function ReadyRequestCard({ request, destinationLabel }: { request: PlannerReque
       <p className="text-sm font-bold text-teal-800">{request.complimentary ? copy.mine.complimentaryBadge : copy.mine.readyBadge}</p>
       <h2 className="mt-1 text-lg font-bold text-slate-900">{copy.mine.readyTitle}</h2>
       <p className="mt-1 text-sm leading-6 text-slate-600">
-        {fillCopy(request.complimentary ? copy.mine.complimentaryBody : copy.mine.readyBody, { destination: destinationLabel, days: request.days ?? "" })}
+        {fillCopy(request.complimentary ? copy.mine.complimentaryBody : copy.mine.readyBody, { destination: destinationLabel, days: request.days === 1 ? copy.wizard.daysPhraseOne : request.days === 2 ? copy.wizard.daysPhraseTwo : request.days ? fillCopy(copy.wizard.daysPhraseMany, { n: request.days }) : "" })}
       </p>
       {errorCode && (
         <p role="alert" className="mt-3 text-sm font-semibold text-rose-600">
