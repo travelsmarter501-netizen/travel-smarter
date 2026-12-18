@@ -64,15 +64,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ sec
   const verified = await verifyNotification(notification);
   if (!verified.ok) {
     console.error(`[grow] notification refused (${verified.reason}) for order ${notification.orderId ?? "?"}`);
-    return NextResponse.json({ ok: false }, { status: verified.reason === "lookup_failed" ? 500 : 200 });
+    return NextResponse.json({ ok: false }, { status: verified.reason === "lookup_failed" || verified.reason === "not_paid_at_grow" ? 500 : 200 });
   }
 
   const result = await settlePaidOrder({
     orderId: verified.orderId,
-    amount: notification.sum,
+    // The amount and transaction Grow itself confirmed (getPaymentProcessInfo), not the posted ones.
+    amount: verified.sum,
     currency: "ILS",
     provider: "grow",
-    providerRef: notification.transactionId,
+    providerRef: verified.transactionId,
   });
   if (!result.ok) {
     const temporary = result.error === "update_failed" || result.error === "entitlement_failed";

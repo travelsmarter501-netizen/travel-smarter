@@ -26,7 +26,8 @@ export type PaymentPageResult =
 /** Shown when no payment provider is connected. Nothing was charged. */
 export const PAYMENTS_PAUSED_AR = "الدفع متوقف مؤقتًا، وما انخصم منك إشي. جرّب كمان شوي، أو راسلنا.";
 
-export type PaymentClient = { name?: string | null; email?: string | null };
+/** The buyer as the payment provider needs them. name/phone come from the checkout form (buyerContact.ts) and are not stored here. */
+export type PaymentClient = { name?: string | null; email?: string | null; phone?: string | null };
 
 /** Which provider this deployment uses: "mock" only where environment.ts allows it; "grow" only when its mode rules hold (grow.ts); otherwise none (payments paused). */
 export function activePaymentProvider(): PaymentProviderId | null {

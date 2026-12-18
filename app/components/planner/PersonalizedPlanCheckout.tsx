@@ -20,7 +20,7 @@ import { interestGroupLabelForDestination } from "../../lib/planner/plannerDesti
 import { V2_INTEREST_DISPLAY_GROUPS, isV2DisplayGroupActive } from "../../lib/planner/v2PlannerTypes";
 import type { CheckoutErrorCode } from "../../lib/commerce/checkoutErrors";
 import type { ComplimentaryErrorCode } from "../../lib/commerce/personalizedPlan";
-import CheckoutConsent from "../checkout/CheckoutConsent";
+import { BuyerContactFields, buyerContactReady, EMPTY_BUYER_CONTACT, type BuyerContact } from "../checkout/BuyerContactFields";
 import { suggestEmailFix } from "../../lib/emailTypo";
 
 const noopSubscribe = () => () => {};
@@ -82,6 +82,7 @@ export default function PersonalizedPlanCheckout({
   const draft = useMemo(() => parsePlannerDraft(rawDraft), [rawDraft]);
 
   const [email, setEmail] = useState("");
+  const [contact, setContact] = useState<BuyerContact>(EMPTY_BUYER_CONTACT);
   // A likely typo in the email domain (gmial.com) is pointed out once the buyer leaves the field. Only a hint: it never blocks paying.
   const [emailTouched, setEmailTouched] = useState(false);
   const emailSuggestion = emailTouched ? suggestEmailFix(email) : null;
@@ -128,6 +129,9 @@ export default function PersonalizedPlanCheckout({
         destinationId: draft.destinationId,
         answers: draft.rawAnswers,
         email: signedIn ? undefined : email,
+        fullName: contact.fullName,
+        phone: contact.phone,
+        acceptedTerms: contact.acceptedTerms,
         attribution: readAttribution(),
         shortenedFrom: draft.shortenedFrom,
       });
@@ -369,6 +373,7 @@ export default function PersonalizedPlanCheckout({
                 </p>
               </div>
             )}
+            <BuyerContactFields value={contact} onChange={setContact} />
 
             {error?.code === "plan_day_refused" && draft && (
               // Owner 2026-12-09: what works, said with confidence (not an error colour, no failed day, no reasons). Shortening is an explicit
@@ -439,12 +444,11 @@ export default function PersonalizedPlanCheckout({
             <button
               type="button"
               onClick={() => handlePay()}
-              disabled={loading || (!signedIn && email.trim().length === 0)}
+              disabled={loading || (!signedIn && email.trim().length === 0) || !buyerContactReady(contact)}
               className="mt-6 flex w-full items-center justify-center rounded-full bg-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-teal-800 disabled:opacity-60"
             >
               {loading ? (redirecting ? t.checkout.redirecting : copy.acceptance.checking) : testMode ? t.checkout.payButtonTest : t.checkout.payButton}
             </button>
-            <CheckoutConsent className="mt-2" />
 
             </>
           )}

@@ -3,16 +3,16 @@ import { timingSafeEqual } from "node:crypto";
 import { createServiceRoleClient } from "../../../utils/supabase/service-role";
 import type { CheckoutErrorCode } from "../commerce/checkoutErrors";
 import { isProductionDatabaseUrl, vercelEnvironment } from "./environment";
+import { normalizeFullName, normalizeIsraeliMobile } from "./buyerContact";
 
 /**
  * Grow (formerly Meshulam), "light" API: a payment page the customer is sent to, and a server-to-server notification when they paid.
- * Written from Grow's public documentation (developers.grow.business, read 2026-12-16) BEFORE any sandbox account existed. Every point the
- * documentation leaves open is marked "TO CONFIRM" and must be checked in the sandbox before this goes live:
- *   - the production host (the documentation lists only sandbox hosts);
- *   - the JSON shape of the createPaymentProcess answer (documented as an empty schema);
- *   - which statusCode means "paid" (the only example pairs "2" with "שולם");
- *   - how a notification is meant to be verified (no signature is documented; see verifyNotification below);
- *   - whether pageField[fullName] / pageField[phone] may be left out (documented as required).
+ * Written from Grow's public documentation (developers.grow.business, read 2026-12-16 and 2026-12-18) BEFORE any sandbox account existed.
+ * Documented and used here: the sandbox and production hosts ("Live environment" page), the createPaymentProcess answer
+ * ({ status: 1, err: "", data: { url, processId, processToken } }), fullName + Israeli mobile phone as required fields (error 717),
+ * getPaymentProcessInfo (the server-side look-up every notification is checked against), approveTransaction.
+ * Still TO CONFIRM in the sandbox: the full list of statusCode values (the documentation shows only "2" = "שולם", paid), and the exact
+ * content type of the notification post (documented only as "not JSON").
  *
  * What this file does NOT do: it never grants anything. A verified notification goes to settlePaidOrder (lib/commerce), the same
  * provider-neutral path every provider uses; the city, the price and who owns what stay in the database.
@@ -22,7 +22,7 @@ export type GrowMode = "sandbox" | "live";
 
 const HOSTS: Record<GrowMode, string> = {
   sandbox: "https://sandbox.meshulam.co.il",
-  // TO CONFIRM with Grow: not in the public documentation.
+  // Grow, "Live environment": every method except CreatePaymentLink is under https://secure.meshulam.co.il/api/light/server/1.0.
   live: "https://secure.meshulam.co.il",
 };
 
@@ -31,7 +31,23 @@ const API_PATH = "/api/light/server/1.0";
 /** Grow: "The URL will be valid for 10 min." The site stores this so a second attempt reuses the same page only while it can be paid. */
 export const GROW_PAGE_LIFETIME_MINUTES = 10;
 
-type GrowConfig = { mode: GrowMode; userId: string; pageCode: string; notifySecret: string; baseUrl: string };
+type GrowConfig = { mode: GrowMode; userId: string; pageCode: string; notifySecret: string; baseUrl: string; apiHost: string };
+
+/**
+ * Local tests only: GROW_API_BASE_URL may point the sandbox calls at a fake Grow server on this machine (http://127.0.0.1:<port>).
+ * Ignored on any Vercel deployment and in live mode.
+ */
+function apiHost(mode: GrowMode): string {
+  const override = (process.env.GROW_API_BASE_URL ?? "").trim();
+  if (!override || mode !== "sandbox" || process.env.VERCEL_ENV) return HOSTS[mode];
+  try {
+    const url = new URL(override);
+    if (url.protocol === "http:" && (url.hostname === "127.0.0.1" || url.hostname === "localhost")) return url.origin;
+  } catch {
+    // fall through
+  }
+  return HOSTS[mode];
+}
 
 /**
  * Grow mode rules (same spirit as the mock rules in environment.ts):
@@ -61,7 +77,7 @@ export function growConfig(): GrowConfig | null {
 
   const baseUrl = publicBaseUrl();
   if (!baseUrl) return fail("NEXT_PUBLIC_SITE_URL (or a Vercel URL) is required for the return and notification addresses.");
-  return { mode, userId, pageCode, notifySecret, baseUrl };
+  return { mode, userId, pageCode, notifySecret, baseUrl, apiHost: apiHost(mode) };
 }
 
 /** Grow's servers must reach the notification address and the customer must come back to this site: a public https origin. */
@@ -97,7 +113,7 @@ async function orderDescription(serviceRole: ReturnType<typeof createServiceRole
   return plain(city ? `Travel Smarter ${city} plan and guide` : "Travel Smarter travel plan");
 }
 
-export type GrowClient = { name?: string | null; email?: string | null };
+export type GrowClient = { name?: string | null; email?: string | null; phone?: string | null };
 
 /**
  * Opens a Grow payment page for a pending order. The order id travels as cField1 and comes back in the notification; the process id Grow
@@ -111,6 +127,13 @@ export async function createGrowPaymentPage(
   const setupFailed = { ok: false as const, error: "تعذّر تجهيز الدفع حاليًا. حاول مرة أخرى بعد قليل، وإذا استمرت المشكلة تواصل معنا.", code: "payment_setup_failed" as const };
   const config = growConfig();
   if (!config) return setupFailed;
+  // Required by Grow (error 717). The checkout actions validate both before any order exists; this is the last guard.
+  const fullName = normalizeFullName(client.name);
+  const phone = normalizeIsraeliMobile(client.phone);
+  if (!fullName || !phone) {
+    console.error("[grow] no valid full name and mobile number for this payment page");
+    return setupFailed;
+  }
 
   const serviceRole = createServiceRoleClient();
   const { data: order, error } = await serviceRole
@@ -138,14 +161,13 @@ export async function createGrowPaymentPage(
   form.set("cancelUrl", `${config.baseUrl}/checkout/cancelled?order_id=${encodeURIComponent(order.id)}`);
   form.set("notifyUrl", `${config.baseUrl}/api/payments/grow/notify/${config.notifySecret}`);
   form.set("cField1", order.id);
-  // Documented as required; sent only when the site actually has them (TO CONFIRM whether Grow's page then asks for them itself).
-  const fullName = plain(client.name ?? "", 60);
-  if (fullName.split(" ").length >= 2) form.set("pageField[fullName]", fullName);
+  form.set("pageField[fullName]", plain(fullName, 60));
+  form.set("pageField[phone]", phone);
   if (client.email) form.set("pageField[email]", client.email);
 
   let body: unknown;
   try {
-    const response = await fetch(`${HOSTS[config.mode]}${API_PATH}/createPaymentProcess`, { method: "POST", body: form, cache: "no-store" });
+    const response = await fetch(`${config.apiHost}${API_PATH}/createPaymentProcess`, { method: "POST", body: form, cache: "no-store" });
     body = await response.json().catch(() => null);
     if (!response.ok) {
       console.error(`[grow] createPaymentProcess HTTP ${response.status}`);
@@ -174,10 +196,7 @@ export async function createGrowPaymentPage(
   return { ok: true, paymentUrl: page.url, orderId: order.id };
 }
 
-/**
- * TO CONFIRM in the sandbox: the answer's JSON shape is not documented. Read the shape Grow's other answers use
- * ({ status: 1, err: "", data: { url, processId, processToken } }); anything else is treated as a failure.
- */
+/** Grow, "Regular Payment Response": { status: 1, err: "", data: { processId, processToken, url } }; anything else is a failure. */
 export function readCreateAnswer(body: unknown): { url: string; processId: string } | null {
   if (!body || typeof body !== "object") return null;
   const root = body as Record<string, unknown>;
@@ -249,11 +268,16 @@ export function notificationIsPaid(n: GrowNotification): boolean {
 }
 
 /**
- * The checks this site can make without a documented verification method: the secret notification address (checked by the route), the
- * order id we sent, and the process id Grow gave for THAT order. The amount is checked by settle_paid_order in the database.
- * TO CONFIRM with Grow: a server-side way to look a transaction up (or a signature), to add here before going live.
+ * A notification is believed only after Grow itself confirms it (no signature is documented):
+ *   1. the secret notification address (checked by the route);
+ *   2. the order id we sent (cField1) and the process id Grow gave for THAT order;
+ *   3. getPaymentProcessInfo, asked by this server with that process id and the notification's process token: Grow must list the
+ *      notification's transaction as paid (statusCode "2"). The amount Grow reports there is the one passed on, and settle_paid_order in
+ *      the database checks it against the order's price.
+ * A notification that fails 1-3 grants nothing. When Grow cannot be reached the answer is "lookup_failed" (the route answers 500, Grow
+ * sends the notification again).
  */
-export async function verifyNotification(n: GrowNotification): Promise<{ ok: true; orderId: string } | { ok: false; reason: string }> {
+export async function verifyNotification(n: GrowNotification): Promise<{ ok: true; orderId: string; sum: number; transactionId: string } | { ok: false; reason: string }> {
   if (!n.orderId) return { ok: false, reason: "no_order_id" };
   if (!n.processId) return { ok: false, reason: "no_process_id" };
   const { data: order, error } = await createServiceRoleClient()
@@ -264,7 +288,71 @@ export async function verifyNotification(n: GrowNotification): Promise<{ ok: tru
   if (error) return { ok: false, reason: "lookup_failed" };
   if (!order) return { ok: false, reason: "order_not_found" };
   if (order.provider !== "grow" || order.provider_order_id !== n.processId) return { ok: false, reason: "process_mismatch" };
-  return { ok: true, orderId: order.id };
+
+  const processToken = pickRaw(n.raw, "processToken");
+  if (!processToken || !n.transactionId) return { ok: false, reason: "no_process_token" };
+  const info = await getPaymentProcessInfo(n.processId, processToken);
+  if (info === "unreachable") return { ok: false, reason: "lookup_failed" };
+  if (!info) return { ok: false, reason: "grow_lookup_refused" };
+  const paid = info.find((t) => t.transactionId === n.transactionId && t.statusCode === "2");
+  if (!paid || paid.sum === null) return { ok: false, reason: "not_paid_at_grow" };
+  return { ok: true, orderId: order.id, sum: paid.sum, transactionId: paid.transactionId };
+}
+
+function pickRaw(raw: Record<string, string>, name: string): string | null {
+  for (const key of [name, `data[${name}]`]) {
+    const value = raw[key];
+    if (typeof value === "string" && value.trim() !== "") return value.trim();
+  }
+  return null;
+}
+
+type GrowTransaction = { transactionId: string; statusCode: string; sum: number | null };
+
+/**
+ * Grow, "Get Payment Process Info": POST pageCode + processId + processToken; answers { status: 1, data: { transactions: [...] } }.
+ * Returns the transactions, null when Grow answers but refuses (wrong process or token), "unreachable" when it cannot be asked.
+ */
+export async function getPaymentProcessInfo(processId: string, processToken: string): Promise<GrowTransaction[] | null | "unreachable"> {
+  const config = growConfig();
+  if (!config) return "unreachable";
+  const form = new FormData();
+  form.set("pageCode", config.pageCode);
+  form.set("processId", processId);
+  form.set("processToken", processToken);
+  let body: unknown;
+  try {
+    const response = await fetch(`${config.apiHost}${API_PATH}/getPaymentProcessInfo`, { method: "POST", body: form, cache: "no-store" });
+    if (!response.ok) {
+      console.error(`[grow] getPaymentProcessInfo HTTP ${response.status}`);
+      return "unreachable";
+    }
+    body = await response.json().catch(() => null);
+  } catch {
+    console.error("[grow] getPaymentProcessInfo could not be reached");
+    return "unreachable";
+  }
+  return readProcessInfo(body);
+}
+
+/** Reads getPaymentProcessInfo's answer (exported for tests). */
+export function readProcessInfo(body: unknown): GrowTransaction[] | null {
+  if (!body || typeof body !== "object") return null;
+  const root = body as Record<string, unknown>;
+  if (String(root.status ?? "") !== "1") return null;
+  const data = (root.data && typeof root.data === "object" ? root.data : {}) as Record<string, unknown>;
+  const list = Array.isArray(data.transactions) ? data.transactions : [];
+  const out: GrowTransaction[] = [];
+  for (const item of list) {
+    if (!item || typeof item !== "object") continue;
+    const t = item as Record<string, unknown>;
+    const transactionId = t.transactionId === undefined || t.transactionId === null ? "" : String(t.transactionId).trim();
+    const statusCode = t.statusCode === undefined || t.statusCode === null ? "" : String(t.statusCode).trim();
+    const sum = Number(t.sum);
+    if (!transactionId) continue;
+    out.push({ transactionId, statusCode, sum: Number.isFinite(sum) ? sum : null });
+  }
+  return out;
 }
 
 /**
@@ -286,7 +374,7 @@ export async function approveTransaction(n: GrowNotification): Promise<void> {
     if (typeof value === "string") form.set(name, value);
   }
   try {
-    const response = await fetch(`${HOSTS[config.mode]}${API_PATH}/approveTransaction`, { method: "POST", body: form, cache: "no-store" });
+    const response = await fetch(`${config.apiHost}${API_PATH}/approveTransaction`, { method: "POST", body: form, cache: "no-store" });
     if (!response.ok) console.error(`[grow] approveTransaction HTTP ${response.status} (Grow will send the notification again)`);
   } catch {
     console.error("[grow] approveTransaction could not be reached (Grow will send the notification again)");

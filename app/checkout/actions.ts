@@ -5,6 +5,7 @@ import { createPendingOrder, createGuestPendingOrder } from "../lib/orders";
 import { generateClaimToken, normalizeGuestEmail } from "../lib/commerce/claimToken";
 import { createCustomPlanPendingOrder } from "../lib/customPlanCommerce";
 import { createPaymentPage } from "../lib/payments/provider";
+import { INVALID_BUYER_CONTACT_AR, normalizeFullName, normalizeIsraeliMobile, TERMS_NOT_ACCEPTED_AR } from "../lib/payments/buyerContact";
 import { finishAttribution, recordOrderAttribution } from "../lib/commerce/orderAttribution";
 import { resolveCheckoutProductSlugs, PRODUCT_SLUGS } from "../lib/commerce/catalog";
 import type { CheckoutErrorCode, CheckoutPlanDayRefusal } from "../lib/commerce/checkoutErrors";
@@ -39,7 +40,16 @@ function clientProfile(user: { email?: string | null; user_metadata?: Record<str
  * Prices and product metadata are never read from the browser: only cart ids / known slugs come in,
  * and the database computes the total.
  */
-export async function startCartCheckout(input: { cartIds?: string[]; productSlugs?: string[]; email?: string; attribution?: unknown }): Promise<StartCheckoutResult> {
+export async function startCartCheckout(input: {
+  cartIds?: string[];
+  productSlugs?: string[];
+  email?: string;
+  /** Full name + Israeli mobile number, required by the payment provider (passed on, not stored). */
+  fullName?: string;
+  phone?: string;
+  acceptedTerms?: boolean;
+  attribution?: unknown;
+}): Promise<StartCheckoutResult> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -55,6 +65,10 @@ export async function startCartCheckout(input: { cartIds?: string[]; productSlug
   if (slugs.length === 0) {
     return { ok: false, error: "السلة فارغة.", code: "empty_cart" };
   }
+  if (input.acceptedTerms !== true) return { ok: false, error: TERMS_NOT_ACCEPTED_AR, code: "terms_not_accepted" };
+  const fullName = normalizeFullName(input.fullName);
+  const phone = normalizeIsraeliMobile(input.phone);
+  if (!fullName || !phone) return { ok: false, error: INVALID_BUYER_CONTACT_AR, code: "invalid_buyer_contact" };
 
   // The Personalized Plan is bought from /planner (questionnaire -> review -> pay), never from the cart.
   if (slugs.includes(PRODUCT_SLUGS.personalizedPlan)) {
@@ -69,7 +83,7 @@ export async function startCartCheckout(input: { cartIds?: string[]; productSlug
 
     // Campaign attribution: best effort, bounded, runs alongside the payment-page request (see lib/commerce/orderAttribution.ts).
     const attribution = recordOrderAttribution(order.data.id, input.attribution);
-    const result = await createPaymentPage(order.data.id, clientProfile(user));
+    const result = await createPaymentPage(order.data.id, { name: fullName, phone, email: user.email ?? null });
     await finishAttribution(attribution);
     return result;
   }
@@ -87,7 +101,7 @@ export async function startCartCheckout(input: { cartIds?: string[]; productSlug
   }
 
   const attribution = recordOrderAttribution(order.data.id, input.attribution);
-  const result = await createPaymentPage(order.data.id, { email }, { claimToken });
+  const result = await createPaymentPage(order.data.id, { name: fullName, phone, email }, { claimToken });
   await finishAttribution(attribution);
   return result;
 }

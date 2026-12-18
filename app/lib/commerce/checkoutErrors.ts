@@ -42,7 +42,11 @@ export type CheckoutErrorCode =
   /** A guest must sign in to continue with this email. Deliberately says nothing about why (an account, or a purchase, may exist). */
   | "sign_in_required"
   /** Another request of the same buyer is opening the payment page for this city right now. */
-  | "checkout_in_progress";
+  | "checkout_in_progress"
+  /** The full name (two words) or the Israeli mobile number on the checkout form is missing or invalid (the payment provider needs both). */
+  | "invalid_buyer_contact"
+  /** The terms-of-service box on the checkout form was not ticked. */
+  | "terms_not_accepted";
 
 /** The failing day of a refused request (plain data, safe for the browser). */
 export type CheckoutPlanDayRefusal = { dayNumber: number; date: string | null; reason: "content" | "closed" | "food" | "schedule" | "daylight" };

@@ -1,7 +1,8 @@
 "use server";
 
 import { createClient } from "../../utils/supabase/server";
-import { createPaymentPage } from "../lib/payments/provider";
+import { createPaymentPage, type PaymentClient } from "../lib/payments/provider";
+import { INVALID_BUYER_CONTACT_AR, normalizeFullName, normalizeIsraeliMobile, TERMS_NOT_ACCEPTED_AR } from "../lib/payments/buyerContact";
 import { finishAttribution, recordOrderAttribution } from "../lib/commerce/orderAttribution";
 import { generateClaimToken, hashClaimToken, normalizeGuestEmail } from "../lib/commerce/claimToken";
 import {
@@ -83,7 +84,7 @@ function checkoutStop(state: CityCheckout["state"]): StartCheckoutResult | null 
  * Opens THE payment page of a freshly created city order and remembers it, so another attempt for the same city is sent to this same
  * page instead of a second one. If the page cannot be opened, the checkout is closed at once (the next attempt starts a fresh one).
  */
-async function openCityPaymentPage(orderId: string, client: { name?: string | null; email?: string | null }, options: { claimToken?: string } = {}): Promise<StartCheckoutResult> {
+async function openCityPaymentPage(orderId: string, client: PaymentClient, options: { claimToken?: string } = {}): Promise<StartCheckoutResult> {
   const result = await createPaymentPage(orderId, client, options);
   if (!result.ok) {
     await releaseCityCheckout(orderId);
@@ -111,6 +112,11 @@ export async function startPersonalizedPlanCheckout(input: {
   destinationId?: unknown;
   answers?: unknown;
   email?: unknown;
+  /** The buyer's full name and Israeli mobile number (required by the payment provider; passed on, not stored). */
+  fullName?: unknown;
+  phone?: unknown;
+  /** The terms-of-service box on the checkout form. */
+  acceptedTerms?: unknown;
   attribution?: unknown;
   /** The draft's original length when the customer chose the suggested shorter plan; only ever adds the check. */
   shortenedFrom?: unknown;
@@ -119,6 +125,11 @@ export async function startPersonalizedPlanCheckout(input: {
   if (!normalized.ok) {
     return { ok: false, error: "بيانات الخطة غير صالحة. راجع إجاباتك وحاول مرة أخرى.", code: "invalid_planner_answers" };
   }
+
+  if (input?.acceptedTerms !== true) return { ok: false, error: TERMS_NOT_ACCEPTED_AR, code: "terms_not_accepted" };
+  const fullName = normalizeFullName(input?.fullName);
+  const phone = normalizeIsraeliMobile(input?.phone);
+  if (!fullName || !phone) return { ok: false, error: INVALID_BUYER_CONTACT_AR, code: "invalid_buyer_contact" };
 
   const supabase = await createClient();
   const {
@@ -159,10 +170,9 @@ export async function startPersonalizedPlanCheckout(input: {
       return { ok: false, error: PLAN_CHECK_UNAVAILABLE_AR, code: "plan_check_unavailable" };
     }
 
-    const name = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : null;
     // Campaign attribution: best effort, bounded, alongside the payment-page request (see lib/commerce/orderAttribution.ts).
     const attribution = recordOrderAttribution(begun.orderId, input?.attribution);
-    const result = await openCityPaymentPage(begun.orderId, { name, email: user.email ?? null });
+    const result = await openCityPaymentPage(begun.orderId, { name: fullName, phone, email: user.email ?? null });
     await finishAttribution(attribution);
     return result;
   }
@@ -197,7 +207,7 @@ export async function startPersonalizedPlanCheckout(input: {
   }
 
   const attribution = recordOrderAttribution(begun.orderId, input?.attribution);
-  const result = await openCityPaymentPage(begun.orderId, { email }, { claimToken });
+  const result = await openCityPaymentPage(begun.orderId, { name: fullName, phone, email }, { claimToken });
   await finishAttribution(attribution);
   return result;
 }
