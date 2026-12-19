@@ -79,9 +79,9 @@ export default function Header() {
         <div id="mobile-menu" className="border-t border-line bg-white shadow-lg">
           <Container className="flex flex-col gap-1 py-3 sm:max-w-sm sm:ms-auto sm:me-0 sm:px-4">
             {navLinks.map((link) => (
-              <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)} className={MENU_ITEM}>
+              <Link key={link.href} href={link.href} onClick={() => setMenuOpen(false)} className={MENU_ITEM}>
                 {link.label}
-              </a>
+              </Link>
             ))}
             {signedIn && (
               <Link href={MY_PLANS_HREF} onClick={() => setMenuOpen(false)} className={MENU_ITEM}>
