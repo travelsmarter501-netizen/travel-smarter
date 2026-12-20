@@ -3,6 +3,12 @@ import type { CheckoutErrorCode } from "../commerce/checkoutErrors";
 import { mockPaymentsAllowed } from "./environment";
 import { createMockPaymentPage } from "./mock";
 import { createGrowPaymentPage, growConfig, GROW_PAGE_LIFETIME_MINUTES } from "./grow";
+import { createGrowMakePaymentPage, growMakeConfig, growTransportIsMake } from "./growMake";
+
+/** Grow's settings for this deployment, through Make (GROW_TRANSPORT=make) or through Grow's own API. */
+function growSettings(): { mode: "sandbox" | "live" } | null {
+  return growTransportIsMake() ? growMakeConfig() : growConfig();
+}
 
 /**
  * The one place the site asks "open a payment page for this order". Everything before it (the order, the city, the price, who may buy)
@@ -33,14 +39,14 @@ export type PaymentClient = { name?: string | null; email?: string | null; phone
 export function activePaymentProvider(): PaymentProviderId | null {
   const asked = (process.env.PAYMENT_PROVIDER ?? "").trim();
   if (asked === "mock") return mockPaymentsAllowed() ? "mock" : null;
-  if (asked === "grow") return growConfig() ? "grow" : null;
+  if (asked === "grow") return growSettings() ? "grow" : null;
   return null;
 }
 
 /** A test payment page (no real charge): the mock, or Grow's sandbox. The checkout page says so. */
 export function paymentsAreTest(): boolean {
   const provider = activePaymentProvider();
-  return provider === "mock" || (provider === "grow" && growConfig()?.mode === "sandbox");
+  return provider === "mock" || (provider === "grow" && growSettings()?.mode === "sandbox");
 }
 
 /** Whether this deployment can take a payment at all (shown on the checkout page before the customer fills anything in). */
@@ -55,7 +61,7 @@ export async function createPaymentPage(orderId: string, client: PaymentClient, 
     return result.ok ? { ...result, provider, lifetimeMinutes: 30 } : result;
   }
   if (provider === "grow") {
-    const result = await createGrowPaymentPage(orderId, client, options);
+    const result = growTransportIsMake() ? await createGrowMakePaymentPage(orderId, client, options) : await createGrowPaymentPage(orderId, client, options);
     return result.ok ? { ...result, provider, lifetimeMinutes: GROW_PAGE_LIFETIME_MINUTES } : result;
   }
   console.error("[payments] no payment provider is connected on this deployment: no payment page was created.");

@@ -81,7 +81,7 @@ export function growConfig(): GrowConfig | null {
 }
 
 /** Grow's servers must reach the notification address and the customer must come back to this site: a public https origin. */
-function publicBaseUrl(): string | null {
+export function publicBaseUrl(): string | null {
   const explicit = (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim();
   const vercel = (process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL ?? "").trim();
   const base = explicit || (vercel ? `https://${vercel}` : "");
@@ -97,7 +97,7 @@ function publicBaseUrl(): string | null {
 }
 
 /** Grow: "Do not include any special characters" in descriptions and custom fields. Letters, digits and spaces only. */
-function plain(text: string, max = 60): string {
+export function plain(text: string, max = 60): string {
   return text
     .replace(/[^A-Za-z0-9֐-׿؀-ۿ ]+/g, " ")
     .replace(/\s+/g, " ")
@@ -107,7 +107,7 @@ function plain(text: string, max = 60): string {
 
 const CITY_NAMES: Record<string, string> = { barcelona: "Barcelona", prague: "Prague", budapest: "Budapest" };
 
-async function orderDescription(serviceRole: ReturnType<typeof createServiceRoleClient>, orderId: string): Promise<string> {
+export async function orderDescription(serviceRole: ReturnType<typeof createServiceRoleClient>, orderId: string): Promise<string> {
   const { data } = await serviceRole.from("personalized_plan_requests").select("destination_id").eq("order_id", orderId).maybeSingle<{ destination_id: string }>();
   const city = data?.destination_id ? CITY_NAMES[data.destination_id] : undefined;
   return plain(city ? `Travel Smarter ${city} plan and guide` : "Travel Smarter travel plan");
