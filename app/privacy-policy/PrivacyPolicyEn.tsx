@@ -40,6 +40,12 @@ export default function PrivacyPolicyEn() {
             without an account, this also includes the email address you enter.
           </li>
           <li>
+            <strong>Contact details entered at checkout:</strong> your full name and mobile phone number, which the payment
+            provider requires. We pass them, together with your email address, to the payment provider to create the
+            payment page and to send you the payment confirmation. We do not store your name or phone number in our
+            database.
+          </li>
+          <li>
             <strong>Trip planning information:</strong> the destination, trip length or travel dates, interests, and the
             accommodation name or address you enter into the planner. When you continue to payment for a personalized plan,
             these answers are stored with your order so that we can create and provide the plan you purchased, and they
@@ -83,6 +89,16 @@ export default function PrivacyPolicyEn() {
           status, amount and currency, so that we can activate your purchase. The payment provider handles your payment
           data under its own terms and privacy policy, which we encourage you to read.
         </p>
+        <p>
+          Our payment provider is Grow. To connect our website to Grow we use the automation platform Make (make.com) as an
+          intermediary: when you start to pay, we send through it to Grow the order reference, the amount, a short
+          description of the product, your full name, your mobile phone number and your email address, to create the
+          payment page; after payment, Make passes the payment confirmation from Grow back to us. Your full card number
+          never passes through our website or through Make; you enter it only on Grow’s page. The payment confirmation data
+          that Make receives from Grow may include details such as the amount, the payer’s name and contact details, and
+          the last digits of the card. Make may keep an execution log of these messages for a limited period under its own
+          policies.
+        </p>
       </LegalSection>
 
       <LegalSection title="5. Service providers and third parties">
@@ -92,7 +108,12 @@ export default function PrivacyPolicyEn() {
             <strong>Supabase:</strong> database, authentication and storage of account, order, planner-answer and saved-plan data.
           </li>
           <li>
-            <strong>Payment provider:</strong> payment processing.
+            <strong>Grow (payment provider):</strong> payment processing and receiving your payment details on its secure
+            page.
+          </li>
+          <li>
+            <strong>Make (make.com):</strong> an automation platform we use as an intermediary between our website and Grow,
+            to create the payment page and pass on the payment confirmation (see Section 4).
           </li>
           <li>
             <strong>Google:</strong> if you choose to sign in with Google, Google authenticates you under its own privacy
