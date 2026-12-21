@@ -191,6 +191,12 @@ export type HomepageCopy = {
     consent: string;
     consentTerms: string;
     consentPrivacy: string;
+    /** The terms box on the checkout form ({terms}, {privacy} are links). */
+    consentCheckbox: string;
+    fullNameLabel: string;
+    phoneLabel: string;
+    /** Why the name and phone are asked for (the payment company needs them). */
+    contactHint: string;
     testBadge: string;
     /** Pay-button text while the payment page is being opened. */
     redirecting: string;
@@ -455,6 +461,10 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
       consent: "بالدفع إنت موافق على {terms} (ومنها سياسة الاسترجاع) و{privacy}.",
       consentTerms: "شروط الخدمة",
       consentPrivacy: "سياسة الخصوصية",
+      consentCheckbox: "قرأت وموافق على {terms} (ومنها سياسة الاسترجاع) و{privacy}.",
+      fullNameLabel: "الاسم الكامل",
+      phoneLabel: "رقم الموبايل",
+      contactHint: "شركة الدفع بتطلب الاسم والموبايل، وبتبعتلك على الموبايل تأكيد الدفع.",
       testBadge: "وضع تجريبي: بدون دفع حقيقي",
       redirecting: "جاري التحويل للدفع...",
       selectedProduct: "منتج محدد للدفع",
@@ -479,6 +489,8 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
         plan_day_refused: "لهالاختيار منقترح تضيف اهتمامات أو تغيّر مدة الرحلة، لتطلع خطتك بأحلى شكل.",
         plan_check_unavailable: "ما قدرنا نجهّز خطتك هلق. جرّب كمان شوي — ما انخصم منك أي مبلغ.",
         planner_already_unlocked: "مخطط الرحلات المخصص مفتوح لك مسبقًا — أنشئ خطتك بدون أي دفع جديد.",
+        invalid_buyer_contact: "اكتب اسمك الكامل (اسمين على الأقل) ورقم موبايل إسرائيلي صحيح، مثل 0501234567.",
+        terms_not_accepted: "لازم توافق على شروط الخدمة وسياسة الخصوصية قبل الدفع.",
       },
     },
     pricing: {
@@ -734,6 +746,10 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
       consent: "By paying you agree to the {terms} (including the refund policy) and the {privacy}.",
       consentTerms: "Terms of Service",
       consentPrivacy: "Privacy Policy",
+      consentCheckbox: "I have read and agree to the {terms} (including the refund policy) and the {privacy}.",
+      fullNameLabel: "Full name",
+      phoneLabel: "Mobile number",
+      contactHint: "The payment company requires your name and mobile number, and texts you the payment confirmation.",
       testBadge: "Test mode: no real payment",
       redirecting: "Redirecting to payment...",
       selectedProduct: "Selected product",
@@ -758,6 +774,8 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
         plan_day_refused: "For this choice, we suggest adding interests or changing the trip length, so your plan comes out at its best.",
         plan_check_unavailable: "We couldn’t check your plan right now. Please try again shortly. You haven’t been charged.",
         planner_already_unlocked: "Your personalized planner is already unlocked — create your plan with no new payment.",
+        invalid_buyer_contact: "Enter your full name (at least two names) and a valid Israeli mobile number, like 0501234567.",
+        terms_not_accepted: "Please agree to the Terms of Service and the Privacy Policy before paying.",
       },
     },
     pricing: {
@@ -1012,6 +1030,10 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
       consent: "בתשלום אתם מסכימים ל{terms} (כולל מדיניות ההחזרים) ול{privacy}.",
       consentTerms: "תנאי השימוש",
       consentPrivacy: "מדיניות הפרטיות",
+      consentCheckbox: "קראתי ואני מסכים/ה ל{terms} (כולל מדיניות ההחזרים) ול{privacy}.",
+      fullNameLabel: "שם מלא",
+      phoneLabel: "מספר נייד",
+      contactHint: "חברת הסליקה דורשת שם ומספר נייד, ושולחת לנייד אישור על התשלום.",
       testBadge: "מצב בדיקה: אין חיוב אמיתי",
       redirecting: "מעבירים אתכם לתשלום...",
       selectedProduct: "המוצר שנבחר",
@@ -1036,6 +1058,8 @@ export const homepageTranslations: Record<Language, HomepageCopy> = {
         plan_day_refused: "לבחירה הזאת אנחנו ממליצים להוסיף תחומי עניין או לשנות את משך הטיול, כדי שהתוכנית תצא במיטבה.",
         plan_check_unavailable: "לא הצלחנו לבדוק את התוכנית כרגע. נסו שוב בעוד רגע. לא חויבתם.",
         planner_already_unlocked: "מתכנן הטיול האישי שלכם כבר פתוח — צרו תוכנית בלי תשלום חדש.",
+        invalid_buyer_contact: "הזינו שם מלא (לפחות שני שמות) ומספר נייד ישראלי תקין, למשל 0501234567.",
+        terms_not_accepted: "יש לאשר את תנאי השימוש ומדיניות הפרטיות לפני התשלום.",
       },
     },
     pricing: {

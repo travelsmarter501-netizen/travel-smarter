@@ -13,7 +13,7 @@ import { referencePriceIfDiscounted } from "../lib/commerce/pricing";
 import { quoteCheckout, type CheckoutQuote } from "./quote";
 import { startCartCheckout } from "./actions";
 import type { CheckoutErrorCode } from "../lib/commerce/checkoutErrors";
-import CheckoutConsent from "../components/checkout/CheckoutConsent";
+import { BuyerContactFields, buyerContactReady, EMPTY_BUYER_CONTACT, type BuyerContact } from "../components/checkout/BuyerContactFields";
 
 export default function CheckoutClient({
   extraProductSlug,
@@ -28,6 +28,7 @@ export default function CheckoutClient({
   const { language, t } = useLanguage();
   const plannerCopy = usePlannerCopy();
   const [email, setEmail] = useState("");
+  const [contact, setContact] = useState<BuyerContact>(EMPTY_BUYER_CONTACT);
   const [loading, setLoading] = useState(false);
   // Kept as {code, message} (not a string) so the text follows the language if it is switched after an error.
   const [error, setError] = useState<{ code?: CheckoutErrorCode; message: string } | null>(null);
@@ -65,6 +66,9 @@ export default function CheckoutClient({
       productSlugs: extraProductSlug ? [extraProductSlug] : undefined,
       // Only meaningful for guests; the server ignores it for a signed-in customer.
       email: signedIn ? undefined : email,
+      fullName: contact.fullName,
+      phone: contact.phone,
+      acceptedTerms: contact.acceptedTerms,
       // Which campaign link this tab arrived from (or nothing). The server re-validates it; it never affects the order or the price.
       attribution: readAttribution(),
     });
@@ -169,6 +173,8 @@ export default function CheckoutClient({
             </div>
           )}
 
+          <BuyerContactFields value={contact} onChange={setContact} />
+
           {error && (
             <p role="alert" className="mt-4 text-sm font-semibold text-rose-600">
               {error.code ? t.checkout.errors[error.code] : error.message}
@@ -186,12 +192,11 @@ export default function CheckoutClient({
           <button
             type="button"
             onClick={handlePay}
-            disabled={loading || empty || (!signedIn && email.trim().length === 0)}
+            disabled={loading || empty || (!signedIn && email.trim().length === 0) || !buyerContactReady(contact)}
             className="mt-6 flex w-full items-center justify-center rounded-full bg-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-teal-800 disabled:opacity-60"
           >
             {loading ? t.checkout.redirecting : testMode ? t.checkout.payButtonTest : t.checkout.payButton}
           </button>
-          <CheckoutConsent className="mt-2" />
         </>
       )}
     </div>

@@ -36,7 +36,11 @@ export type CheckoutErrorCode =
   /** Before payment (2026-12-03): a day of the actual plan fails the server's check (Budapest 8+ days / year-end dates). No payment page. */
   | "plan_day_refused"
   /** Before payment: the accepted plan could not be stored, so a request that needs it is not sent to payment. */
-  | "plan_check_unavailable";
+  | "plan_check_unavailable"
+  /** The full name (two words) or the Israeli mobile number on the checkout form is missing or invalid (the payment provider needs both). */
+  | "invalid_buyer_contact"
+  /** The terms-of-service box on the checkout form was not ticked. */
+  | "terms_not_accepted";
 
 /** The failing day of a refused request (plain data, safe for the browser). */
 export type CheckoutPlanDayRefusal = { dayNumber: number; date: string | null; reason: "content" | "closed" | "food" | "schedule" | "daylight" };

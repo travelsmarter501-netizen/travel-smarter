@@ -7,7 +7,7 @@ import { getPersonalizedPlanPriceIls, ownsPersonalizedPlan } from "../lib/commer
 import { pendingClaimState } from "../claim-purchase/pendingClaimStatus";
 import { isComplimentaryUser } from "../lib/commerce/complimentary";
 import { isSellableProductSlug } from "../lib/commerce/catalog";
-import { PAYMENTS_PAUSED_AR } from "../lib/payments/paused";
+import { paymentsAreTest, paymentsAvailable, PAYMENTS_PAUSED_AR } from "../lib/payments/provider";
 import { createClient } from "../../utils/supabase/server";
 
 // The Personalized Plan check before payment builds the plan on the server, and a refused request also looks for the longest length that
@@ -21,8 +21,12 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   // The "test mode" banner is shown ONLY when the server is actually in test mode, so real
   // customers are never told "no real payment" while being charged. Misconfigured mode -> no banner
   // (checkout itself fails closed in that case).
-  // No payment provider is connected (2026-12-16): never a "test mode" banner; the page says payments are paused.
-  const testMode = false;
+  let testMode = false;
+  try {
+    testMode = paymentsAreTest();
+  } catch {
+    testMode = false;
+  }
 
   // Guests may check out; the form only needs to know whether to ask for an email. This is a UI hint
   // only -- startCartCheckout re-verifies the session on the server and ignores a client-claimed state.
@@ -42,9 +46,11 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
     return (
       <main className="theme-brand py-10">
         <Container className="max-w-lg">
-          <p role="status" className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold leading-6 text-amber-900">
-            {PAYMENTS_PAUSED_AR}
-          </p>
+          {!paymentsAvailable() && (
+            <p role="status" className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold leading-6 text-amber-900">
+              {PAYMENTS_PAUSED_AR}
+            </p>
+          )}
           <PersonalizedPlanCheckout
             testMode={testMode}
             signedIn={!!user}
@@ -60,9 +66,11 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
   return (
     <main className="py-10">
       <Container className="max-w-lg">
-        <p role="status" className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold leading-6 text-amber-900">
-          {PAYMENTS_PAUSED_AR}
-        </p>
+        {!paymentsAvailable() && (
+          <p role="status" className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold leading-6 text-amber-900">
+            {PAYMENTS_PAUSED_AR}
+          </p>
+        )}
         <CheckoutClient extraProductSlug={extraProductSlug} testMode={testMode} signedIn={!!user} />
       </Container>
     </main>
