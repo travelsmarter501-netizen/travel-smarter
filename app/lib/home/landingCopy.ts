@@ -6,9 +6,10 @@ import type { Language } from "../homepageTranslations";
  * (Hebrew still needs a native speaker's review before it is shown; it is off in production, releaseScope.ts).
  *
  * `{price}` is replaced by the price in the visitor's currency (TextWithPrice); `{city}` by the city's name.
- * The price wording is per city ("39 ₪ for the city"), the model the owner chose. Owner decision 2026-12-14: show it on the live site
- * before the per-city purchase ships, because production takes no payments yet (no payment provider keys) and has no real customers.
- * Payments must not be switched on in production before the per-city purchase change (docs/per-city-purchase-2026-12/TECH_REPORT.md).
+ * The price wording matches what is built today: ONE payment of 39 ₪ opens every city offered now (Barcelona, Prague, Budapest), with the
+ * full guide of each city planned. Owner decision 2026-12-23, so payments could go live before the per-city purchase exists. The per-city
+ * model (39 ₪ per city, docs/per-city-purchase-2026-12/TECH_REPORT.md) is a separate later phase; when it ships, this wording must change
+ * with it. The saved-plans limit (30) is shared by all cities, so it is never worded "per city". No promise about future cities.
  */
 export type LandingCopy = {
   cityNames: Record<"barcelona" | "prague" | "budapest", string>;
@@ -64,7 +65,7 @@ const ar: LandingCopy = {
     description: "احكيلنا وين مسافر وشو بتحب، وبنرتّبلك الأماكن والمطاعم والتنقّلات يوم بيوم.",
     citiesLabel: "وين ناوي تسافر؟",
     includes: "خطة مخصّصة + دليل المدينة الكامل",
-    terms: "دفعة واحدة للمدينة · بدون اشتراك",
+    terms: "دفعة واحدة لكل المدن · بدون اشتراك",
   },
   cta: {
     start: "ابدأ خطتك",
@@ -92,7 +93,7 @@ const ar: LandingCopy = {
     title: "كيف بتشتغل؟",
     steps: [
       { title: "احكيلنا عن سفرتك", text: "المدينة، الأيام، شو بتحب ووين ساكن. الأسئلة مجانية." },
-      { title: "ادفع مرة وحدة للمدينة", text: "دفعة وحدة بتفتحلك خطط المدينة ودليلها الكامل." },
+      { title: "ادفع مرة وحدة", text: "دفعة وحدة بتفتحلك خطط المدن المتاحة اليوم، مع الدليل الكامل لكل مدينة." },
       { title: "افتح خطتك", text: "افتح حساب بنفس الإيميل اللي دفعت فيه وأكّده، وخطتك ودليلك بيجهزوا." },
     ],
   },
@@ -123,7 +124,7 @@ const ar: LandingCopy = {
     start: "ابدأ خطتك",
   },
   pricing: {
-    perCity: "{price} للمدينة",
+    perCity: "{price} لكل المدن",
     once: "دفعة واحدة، بدون اشتراك",
     planTitle: "خطتك المخصصة",
     planText: "برنامج يومي حسب أيامك واهتماماتك ومكان سكنك.",
@@ -134,7 +135,7 @@ const ar: LandingCopy = {
       "برنامج يومي بالأماكن والأوقات ومدة كل زيارة",
       "مطاعم على طريقك، وطرق التنقّل بين المحطات",
       "تفاصيل كل مكان وساعات عمله وروابط الخرائط",
-      "تعديل خطتك وإعادة بنائها، وخطط جديدة لنفس المدينة بدون دفع إضافي: حتى 30 خطة محفوظة للمدينة",
+      "تعديل خطتك وإعادة بنائها، وخطط جديدة بدون دفع إضافي: حتى 30 خطة محفوظة",
       "تحميل الخطة بصيغة PDF",
       "بدون تاريخ انتهاء",
     ],
@@ -165,7 +166,7 @@ const ar: LandingCopy = {
       },
       {
         question: "الـ39 شيكل بتشمل كل المدن؟",
-        answer: "الـ39 شيكل بتشمل خطة السفر المخصصة ودليل المدينة اللي بتختارها. وإذا حبيت تخطّط لمدينة ثانية، بتقدر تفتحها بدفعة منفصلة.",
+        answer: "أكيد. دفعة وحدة بـ39 شيكل بتفتحلك المدن المتاحة اليوم: برشلونة وبراغ وبودابست، مع الدليل الكامل لكل مدينة بتعمل إلها خطة.",
       },
       {
         question: "دليل المدينة مشمول بالسعر؟",
@@ -173,7 +174,7 @@ const ar: LandingCopy = {
       },
       {
         question: "إذا غيّرت موعد سفرتي لنفس المدينة، لازم أدفع مرة ثانية؟",
-        answer: "لا، بتقدر تعدّل خطتك وتعمل خطة جديدة لنفس المدينة بدون دفع إضافي. بتقدر تحفظ حتى 30 خطة لكل مدينة، وإذا وصلت للحد بتحذف خطة قديمة وبتعمل غيرها.",
+        answer: "لا، بتقدر تعدّل خطتك وتعمل خطة جديدة لنفس المدينة بدون دفع إضافي. بتقدر تحفظ حتى 30 خطة بحسابك، وإذا وصلت للحد بتحذف خطة قديمة وبتعمل غيرها.",
       },
       {
         question: "كيف بوصل لخطتي بعد الدفع؟",
@@ -208,7 +209,7 @@ const en: LandingCopy = {
     description: "Tell us where you're going and what you enjoy, and we'll line up the places, the food and getting around, day by day.",
     citiesLabel: "Where are you headed?",
     includes: "Personal plan + the full city guide",
-    terms: "One payment per city · no subscription",
+    terms: "One payment for every city · no subscription",
   },
   cta: {
     start: "Start your plan",
@@ -236,7 +237,7 @@ const en: LandingCopy = {
     title: "How it works",
     steps: [
       { title: "Tell us about your trip", text: "The city, your days, what you enjoy and where you're staying. The questions are free." },
-      { title: "Pay once for the city", text: "One payment opens that city's plans and its full guide." },
+      { title: "Pay once", text: "One payment opens plans for every city we offer today, with the full guide for each city." },
       { title: "Open your plan", text: "Create an account with the email you paid with and confirm it. Your plan and guide are ready for you." },
     ],
   },
@@ -267,7 +268,7 @@ const en: LandingCopy = {
     start: "Start your plan",
   },
   pricing: {
-    perCity: "{price} per city",
+    perCity: "{price} for every city",
     once: "One payment, no subscription",
     planTitle: "Your personal plan",
     planText: "A day-by-day plan around your days, interests and where you're staying.",
@@ -278,7 +279,7 @@ const en: LandingCopy = {
       "A daily plan with places, times and how long each visit takes",
       "Places to eat along your way, and how to get between stops",
       "Details for every place, opening hours and map links",
-      "Edit or rebuild your plan, and make new plans for the same city at no extra cost: up to 30 saved plans per city",
+      "Edit or rebuild your plan, and make new plans at no extra cost: up to 30 saved plans",
       "Download your plan as a PDF",
       "No expiry date",
     ],
@@ -309,7 +310,7 @@ const en: LandingCopy = {
       },
       {
         question: "Does the 39 ₪ cover every city?",
-        answer: "The 39 ₪ covers your personal plan and the guide for the city you choose. To plan another city, you can open it with a separate payment.",
+        answer: "Yes. One payment of 39 ₪ opens every city we offer today: Barcelona, Prague and Budapest, with the full guide for each city you make a plan for.",
       },
       {
         question: "Is the city guide included in the price?",
@@ -317,7 +318,7 @@ const en: LandingCopy = {
       },
       {
         question: "If my dates change for the same city, do I pay again?",
-        answer: "No. You can edit your plan or make a new one for the same city at no extra cost. You can keep up to 30 saved plans per city; at the limit, delete an old plan to make a new one.",
+        answer: "No. You can edit your plan or make a new one for the same city at no extra cost. You can keep up to 30 saved plans in your account; at the limit, delete an old plan to make a new one.",
       },
       {
         question: "How do I get to my plan after paying?",
@@ -352,7 +353,7 @@ const he: LandingCopy = {
     description: "ספרו לנו לאן אתם טסים ומה אתם אוהבים, ואנחנו נסדר לכם את המקומות, האוכל והתחבורה, יום אחרי יום.",
     citiesLabel: "לאן אתם טסים?",
     includes: "תוכנית אישית + מדריך העיר המלא",
-    terms: "תשלום אחד לעיר · בלי מנוי",
+    terms: "תשלום אחד לכל הערים · בלי מנוי",
   },
   cta: {
     start: "להתחיל את התוכנית",
@@ -380,7 +381,7 @@ const he: LandingCopy = {
     title: "איך זה עובד?",
     steps: [
       { title: "ספרו לנו על הטיול", text: "העיר, הימים, מה אתם אוהבים ואיפה אתם ישנים. השאלות בחינם." },
-      { title: "משלמים פעם אחת לעיר", text: "תשלום אחד פותח את התוכניות של העיר ואת המדריך המלא שלה." },
+      { title: "משלמים פעם אחת", text: "תשלום אחד פותח את התוכניות של כל הערים שאנחנו מציעים כיום, עם המדריך המלא של כל עיר." },
       { title: "פותחים את התוכנית", text: "פותחים חשבון עם המייל שאיתו שילמתם ומאשרים אותו, והתוכנית והמדריך מוכנים." },
     ],
   },
@@ -411,7 +412,7 @@ const he: LandingCopy = {
     start: "להתחיל את התוכנית",
   },
   pricing: {
-    perCity: "{price} לעיר",
+    perCity: "{price} לכל הערים",
     once: "תשלום אחד, בלי מנוי",
     planTitle: "התוכנית האישית שלכם",
     planText: "תוכנית יומית לפי הימים, תחומי העניין ומקום הלינה שלכם.",
@@ -422,7 +423,7 @@ const he: LandingCopy = {
       "תוכנית יומית עם מקומות, שעות ומשך כל ביקור",
       "מקומות לאכול בדרך, ואיך מגיעים בין התחנות",
       "פרטים על כל מקום, שעות פתיחה וקישורים למפות",
-      "עריכה ובנייה מחדש של התוכנית, ותוכניות חדשות לאותה עיר בלי תשלום נוסף: עד 30 תוכניות שמורות לעיר",
+      "עריכה ובנייה מחדש של התוכנית, ותוכניות חדשות בלי תשלום נוסף: עד 30 תוכניות שמורות",
       "הורדת התוכנית כקובץ PDF",
       "בלי תאריך תפוגה",
     ],
@@ -453,7 +454,7 @@ const he: LandingCopy = {
       },
       {
         question: "האם 39 ₪ כוללים את כל הערים?",
-        answer: "39 ₪ כוללים את התוכנית האישית ואת המדריך של העיר שבחרתם. כדי לתכנן עיר נוספת, אפשר לפתוח אותה בתשלום נפרד.",
+        answer: "כן. תשלום אחד של 39 ₪ פותח את כל הערים שאנחנו מציעים כיום: ברצלונה, פראג ובודפשט, עם המדריך המלא של כל עיר שיוצרים לה תוכנית.",
       },
       {
         question: "מדריך העיר כלול במחיר?",
@@ -461,7 +462,7 @@ const he: LandingCopy = {
       },
       {
         question: "אם התאריכים משתנים באותה עיר, צריך לשלם שוב?",
-        answer: "לא. אפשר לערוך את התוכנית או ליצור תוכנית חדשה לאותה עיר בלי תשלום נוסף. אפשר לשמור עד 30 תוכניות לכל עיר; כשמגיעים למגבלה מוחקים תוכנית ישנה ויוצרים חדשה.",
+        answer: "לא. אפשר לערוך את התוכנית או ליצור תוכנית חדשה לאותה עיר בלי תשלום נוסף. אפשר לשמור עד 30 תוכניות בחשבון; כשמגיעים למגבלה מוחקים תוכנית ישנה ויוצרים חדשה.",
       },
       {
         question: "איך מגיעים לתוכנית אחרי התשלום?",
